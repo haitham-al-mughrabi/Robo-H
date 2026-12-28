@@ -727,7 +727,7 @@ fn create_dir(path: String) -> Result<(), String> {
 fn file_stub(kind: &str, name: &str) -> String {
     match kind {
         "page" => format!(
-            "*** Settings ***\nResource    POM/Keywords/UI/Generic/Clickables.resource\nVariables   POM/Locators/Shared/Login.py\n\n\n*** Keywords ***\n{name}\n    [Documentation]    Name: {name}\n    ...    Type: [Single-Action-Keyword]\n    Generic Click Element\n    ...    element_locator=${{LOCATOR}}\n"
+            "*** Settings ***\nLibrary     Libraries/Keywords/GenericClickables.py\nVariables   POM/Locators/Shared/Login.py\n\n\n*** Keywords ***\n{name}\n    [Documentation]    Name: {name}\n    ...    Type: [Single-Action-Keyword]\n    Generic Click Element\n    ...    element_locator=${{LOCATOR}}\n"
         ),
         "module" => format!(
             "*** Settings ***\nResource    POM/Keywords/UI/Pages/Shared/Login.resource\n\n\n*** Keywords ***\n{name}\n    [Documentation]\n    ...    Name: {name}\n    ...    Module: Module\n    ...    Type: [Module-Keyword]\n    # compose Page keywords here\n"
@@ -1799,7 +1799,6 @@ fn template_exclude_prefixes() -> Vec<&'static str> {
         "POM/Locators/Training_Provider",
         "POM/Locators/Shared/Login.py",
         "POM/Locators/Shared/Main_Page_Navigation.py",
-        "POM/Locators/Shared/Shared_Calender.py",
         // sample API flows
         "POM/Keywords/API/Calls",
         "POM/Keywords/API/Actions",
@@ -8553,7 +8552,7 @@ mod tests {
 
     #[test]
     fn file_stubs_use_root_imports_and_browser() {        let page = file_stub("page", "My Page");
-        assert!(page.contains("Resource    POM/Keywords/UI/Generic/Clickables.resource"));
+        assert!(page.contains("Library     Libraries/Keywords/GenericClickables.py"));
         assert!(page.contains("Single-Action-Keyword"));
         assert!(!page.contains("../"));
         let calls = file_stub("calls", "My Call");
@@ -8978,28 +8977,30 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("easyrf-scaffold-test-{}-{tag}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             scaffold_new_project(dir.to_string_lossy().to_string(), tpl, vec![]).unwrap();
-            // Generic layer matches the chosen library, never the other one.
-            let generic = dir.join("POM").join("Keywords").join("UI").join("Generic");
-            let files: Vec<_> = std::fs::read_dir(&generic).unwrap().map(|e| e.unwrap().path()).collect();
-            assert_eq!(files.len(), 10, "expected 10 generic files");
-            for f in &files {
-                let c = std::fs::read_to_string(f).unwrap();
-                if lib == "selenium" {
-                    assert!(
-                        !c.contains("Library      Browser"),
-                        "selenium file must not import Browser: {}",
-                        f.display()
-                    );
-                }
+            // Generic UI keywords live in shared Python libraries; both
+            // Browser and Selenium templates ship the same implementation.
+            assert!(!dir.join("POM").join("Keywords").join("UI").join("Generic").exists());
+            assert!(!dir.join("Utilities").exists());
+            let generic_dir = dir.join("Libraries").join("Keywords");
+            for name in [
+                "GenericClickables.py",
+                "GenericFillers.py",
+                "GenericCaptures.py",
+                "GenericAssertors.py",
+                "GenericTogglers.py",
+                "GenericUploaders.py",
+                "GenericPickers.py",
+                "GenericGetters.py",
+                "GenericReporting.py",
+                "GenericAlertion.py",
+            ] {
+                assert!(generic_dir.join(name).exists(), "missing {}", name);
             }
-            let click = std::fs::read_to_string(generic.join("Clickables.resource")).unwrap();
+            let click = std::fs::read_to_string(generic_dir.join("GenericClickables.py")).unwrap();
             assert!(click.contains("Generic Click Element"));
-            if lib == "selenium" {
-                assert!(click.contains("Library      SeleniumLibrary"));
-            } else {
-                // browser and minimal are Browser-based
-                assert!(click.contains("Library      Browser"));
-            }
+            assert!(click.contains("class GenericClickables"));
+            assert!(!click.contains("import Browser") && !click.contains("Library      Browser"));
+            assert!(dir.join("Libraries").join("Utilities").join("WebLibraryAdapter.py").exists());
             // Config, deps and entry points exist per variant.
             let (cfg, _) = read_easyrf(&dir);
             // minimal is Browser-based; its easyrf says so.
@@ -9121,7 +9122,7 @@ mod tests {
         assert!(!dir.join("POM").join("Keywords").join("UI").join("Pages").join("Shared").join("Login.resource").exists());
         assert!(!dir.join("POM").join("Keywords").join("API").join("Calls").join("Shared").join("Health.resource").exists());
         assert!(!dir.join("POM").join("Keywords").join("API").join("Actions").join("Health.resource").exists());
-        assert!(dir.join("POM").join("Keywords").join("UI").join("Generic").join("Clickables.resource").exists());
+        assert!(dir.join("Libraries").join("Keywords").join("GenericClickables.py").exists());
         // smoke swapped for a self-contained one since its imports vanished
         let smoke = std::fs::read_to_string(dir.join("Tests").join("Smoke.robot")).unwrap();
         assert!(smoke.contains("Template Is Alive"), "got:\n{smoke}");
@@ -9195,7 +9196,6 @@ mod tests {
             "POM/Keywords/UI/Pages/__init__.robot",
             "POM/Locators/Shared/Login.py",
             "POM/Locators/Shared/Main_Page_Navigation.py",
-            "POM/Locators/Shared/Shared_Calender.py",
         ];
         expected.sort();
         let mut missing_sorted = missing.clone();

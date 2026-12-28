@@ -3,7 +3,7 @@ Documentation       Set setup, teardown and global variables values.
 Library             Collections
 Library             Browser
 
-Resource            Utilities/FileDirOperations.resource
+Library             Libraries/Utilities/FileDirOperations.py
 Resource            Resources/Configurations/Execution.resource
 Resource            Resources/Variables/FilePaths/Configurations.resource
 
@@ -16,7 +16,7 @@ Variables           Resources/Configurations/Baselines/DefaultTestsMessages.py
 Setup Browser Context
     [Documentation]    Setup Browser Context
     # Creates Debug Directory
-    Check & Create Directory    directory_path=${DEBUGGING_DIRECTORY_PATH}
+    Check And Create Directory    directory_path=${DEBUGGING_DIRECTORY_PATH}
 
     # Define Data Wrappers
     ${context_options}=    Prepare Context Options
@@ -72,7 +72,7 @@ Configure Video Recording
 
 Prepare Video Directory Path
     [Documentation]    Prepare Video Directory Path
-    Check & Create Directory    directory_path=${VIDEO_RECORDING_DIRECTORY_PATH}
+    Check And Create Directory    directory_path=${VIDEO_RECORDING_DIRECTORY_PATH}
 
     ${optimized_suite_name}=    Replace String    ${SUITE_NAME}    ${SPACE}    ${EMPTY}
     ${optimized_suite_name}=    Replace String    ${optimized_suite_name}    -    ${EMPTY}
@@ -84,14 +84,14 @@ Prepare Video Directory Path
 
     FOR    ${sub_directory}    IN    @{sub_directories}
         ${test_video_path}=    Catenate    SEPARATOR=${/}    ${test_video_path}    ${sub_directory}
-        Check & Create Directory    directory_path=${test_video_path}
+        Check And Create Directory    directory_path=${test_video_path}
     END
 
     ${split_test_name}=    Split String    ${TEST NAME}    ${SPACE}    ${1}
     ${optimized_test_name}=    Set Variable    ${split_test_name[0]}
     ${test_video_path}=    Set Variable    ${test_video_path}${/}${optimized_test_name}
 
-    Check & Create Directory    directory_path=${test_video_path}
+    Check And Create Directory    directory_path=${test_video_path}
 
     RETURN    ${test_video_path}
 
@@ -101,8 +101,8 @@ Configure HAR Recording
     ${har_proprieties}=    Set Variable    ${None}
 
     IF    ${enable_har}
-        Check & Create Directory    directory_path=${HAR_RECORDING_DIRECTORY_PATH}
-        Check & Delete File    file_path=${HAR_RECORDING_FILE_PATH}
+        Check And Create Directory    directory_path=${HAR_RECORDING_DIRECTORY_PATH}
+        Delete File If Exists    file_path=${HAR_RECORDING_FILE_PATH}
 
         ${har_proprieties}=    Create Dictionary
         ...    omitContent=${OMITCONTENT}
@@ -117,8 +117,8 @@ Configure Playwright Tracing
     ${tracing_file_path}=    Set Variable    ${None}
 
     IF    ${playwright_tracing}
-        Check & Delete File    file_path=${PLAYWRIGHT_TRACING_FILE_PATH}
-        Check & Create File    file_path=${PLAYWRIGHT_TRACING_FILE_PATH}    content=${EMPTY}
+        Delete File If Exists    file_path=${PLAYWRIGHT_TRACING_FILE_PATH}
+        Check And Create File    file_path=${PLAYWRIGHT_TRACING_FILE_PATH}    content=${EMPTY}
         ${tracing_file_path}=    Set Variable    ${PLAYWRIGHT_TRACING_FILE_PATH}
     END
 

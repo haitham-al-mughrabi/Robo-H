@@ -8,7 +8,7 @@ export const GROUP_ORDER = ["UI · Generic", "UI · Pages", "UI · Modules", "AP
 
 export function groupOf(source: string, docType?: string): string {
   const p = source.replace(/\\/g, "/");
-  if (p.includes("UI/Generic")) return "UI · Generic";
+  if (p.includes("UI/Generic") || p.includes("Libraries/Keywords/Generic")) return "UI · Generic";
   if (p.includes("UI/Pages")) return "UI · Pages";
   if (p.includes("UI/Modules")) return "UI · Modules";
   if (p.includes("API/Calls")) return "API · Calls";

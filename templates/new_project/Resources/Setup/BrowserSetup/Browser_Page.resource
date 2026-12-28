@@ -4,7 +4,6 @@ Library             Collections
 Library             Browser
 Library             Libraries/Utilities/VariableUtils.py
 
-Resource            Utilities/FileDirOperations.resource
 
 Variables           Resources/DataSources/Setup/BrowserConfigurations.py
 Variables           Resources/Configurations/Baselines/DefaultBaseValues.py
@@ -38,7 +37,7 @@ Switch Between Tabs
         ...    ${page_id}=${None}
         ...    ${context}=ALL
         ...    ${browser}=ALL
-    ${is_id_provided}    Check Nullability    ${page_id}
+    ${is_id_provided}    Is Not None    ${page_id}
     IF    not ${is_id_provided}
         Fail    Page Object Is Not Provided. Aborting!
     END

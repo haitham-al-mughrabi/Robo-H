@@ -1,0 +1,65 @@
+import time
+
+from robot.api.deco import keyword
+from robot.utils import timestr_to_secs
+
+from Libraries.Utilities.AlertSystem import AlertSystem
+from Libraries.Utilities.WebLibraryAdapter import WebLibraryAdapter
+
+
+class GenericAlertion:
+    """Generic custom in-page alert keyword (Browser or Selenium)."""
+
+    ROBOT_LIBRARY_SCOPE = "GLOBAL"
+    ROBOT_AUTO_KEYWORDS = False
+
+    def __init__(self):
+        self._alert_system = AlertSystem()
+        self.web = WebLibraryAdapter()
+
+    @keyword("Generic Custom Automation Alertion")
+    def generic_custom_automation_alertion(
+        self,
+        alert_title,
+        alert_context,
+        timeout=5000,
+        status_index=0,
+        context_direction="rtl",
+        alert_position=5,
+        add_sleep=False,
+        sleep_duration="1s",
+    ):
+        self._alert_system.load_alert_system_resources()
+        self._alert_system.add_custom_automation_alert(
+            alert_title=alert_title,
+            alert_context=alert_context,
+            timeout=timeout,
+            status_index=int(status_index),
+            context_direction=context_direction,
+            alert_position=int(alert_position),
+        )
+        if str(add_sleep).strip().lower() in ("true", "1", "yes", "on"):
+            time.sleep(timestr_to_secs(str(sleep_duration)))
+
+    @keyword("Generic Accept Browser Alert")
+    def generic_accept_browser_alert(self, timeout=None):
+        return self.web.wait_for_alert("accept", timeout=timeout)
+
+    @keyword("Generic Dismiss Browser Alert")
+    def generic_dismiss_browser_alert(self, timeout=None):
+        return self.web.wait_for_alert("dismiss", timeout=timeout)
+
+    @keyword("Generic Enter Text In Browser Prompt")
+    def generic_enter_text_in_browser_prompt(self, text, action="accept", timeout=None):
+        return self.web.wait_for_alert(
+            action=action, prompt_input=str(text), timeout=timeout
+        )
+
+    @keyword("Generic Handle Browser Alert")
+    def generic_handle_browser_alert(self, action="accept", prompt_input="", timeout=None):
+        """Handles a browser alert/confirm/prompt with accept or dismiss."""
+        return self.web.wait_for_alert(
+            action=action,
+            prompt_input=str(prompt_input or ""),
+            timeout=timeout,
+        )

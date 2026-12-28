@@ -204,3 +204,43 @@ class ApiKeyGenerator:
         alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
         return "-".join("".join(random.choices(alphabet, k=int(segment_length)))
                         for _ in range(int(segments)))
+
+    @keyword("Sign Webhook Payload")
+    def sign_webhook_payload(self, secret: str, payload) -> str:
+        """
+        Signs a webhook payload with HMAC-SHA256 (hex digest).
+
+        Args:
+            secret: Shared webhook secret.
+            payload: Payload string (or bytes).
+
+        Returns:
+            Lowercase hex signature string.
+
+        Example:
+        | ${sig}= | Sign Webhook Payload | ${secret} | ${body} |
+        """
+        import hashlib as _hashlib
+        import hmac as _hmac
+        body = payload if isinstance(payload, (bytes, bytearray)) else str(payload).encode("utf-8")
+        return _hmac.new(str(secret).encode("utf-8"), body, _hashlib.sha256).hexdigest()
+
+    @keyword("Verify Webhook Signature")
+    def verify_webhook_signature(self, secret: str, payload, signature: str) -> bool:
+        """
+        Verifies a webhook HMAC-SHA256 signature with a timing-safe compare.
+
+        Args:
+            secret: Shared webhook secret.
+            payload: Payload string (or bytes) as received.
+            signature: Presented hex signature.
+
+        Returns:
+            True on match, False otherwise.
+
+        Example:
+        | ${ok}= | Verify Webhook Signature | ${secret} | ${body} | ${sig} |
+        """
+        import hmac as _hmac
+        expected = self.sign_webhook_payload(secret, payload)
+        return _hmac.compare_digest(expected, str(signature).strip().lower())

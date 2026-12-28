@@ -15,8 +15,6 @@ class WorkflowDisplay:
 
     def __init__(self):
         self.builtin = BuiltIn()
-        BuiltIn().import_library('Browser')
-        self.browser = BuiltIn().get_library_instance('Browser')
         self.workflow_id = "workflow-display-container"
         self.direction = 'ltr'
         self.path_extractor = PathExtractor()

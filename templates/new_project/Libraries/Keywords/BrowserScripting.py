@@ -1,6 +1,7 @@
 import os
 from robot.api.deco import keyword, library
 from robot.libraries.BuiltIn import BuiltIn
+from Libraries.Utilities.WebLibraryAdapter import WebLibraryAdapter
 
 
 @library(doc_format='ROBOT')
@@ -16,10 +17,9 @@ class BrowserScripting:
         """Lazy-load Browser library on first access"""
         if self._browser is None:
             try:
-                self.builtin.import_library('Browser')
-                self._browser = self.builtin.get_library_instance('Browser')
+                self._browser = WebLibraryAdapter()
             except Exception as e:
-                raise RuntimeError(f"Failed to load Browser library: {e}")
+                raise RuntimeError(f"Failed to resolve Browser/SeleniumLibrary: {e}")
         return self._browser
 
     @property

@@ -1,5 +1,8 @@
+import time
+
 from robot.api.deco import keyword
-from Browser import Browser
+from robot.libraries.BuiltIn import BuiltIn
+from Libraries.Utilities.WebLibraryAdapter import WebLibraryAdapter
 
 
 class StorageManager:
@@ -18,8 +21,7 @@ class StorageManager:
     def _get_browser(self):
         """Get Browser library instance."""
         if self.browser is None:
-            from robot.libraries.BuiltIn import BuiltIn
-            self.browser = BuiltIn().get_library_instance('Browser')
+            self.browser = WebLibraryAdapter()
         return self.browser
     
     def _clean_output(self, value):
@@ -252,3 +254,58 @@ class StorageManager:
             # Clean all values in the dictionary
             return {k: self._clean_output(v) for k, v in data.items()}
         return {}
+
+    # ---- Legacy utility keyword aliases (moved from Utilities/LocalStorage) ----
+
+    @keyword("Globalize Local Storage Data")
+    def globalize_local_storage_data(self) -> dict:
+        time.sleep(5)
+        data = self.get_all_local_storage_items()
+        BuiltIn().set_global_variable("${LOCAL_STORAGE}", data)
+        return data
+
+    @keyword("Get Certain Data From Global Local Storage")
+    def get_certain_data_from_global_local_storage(self, data_key):
+        storage = BuiltIn().get_variable_value("${LOCAL_STORAGE}", None)
+        if storage is None:
+            raise AssertionError("Global variable ${LOCAL_STORAGE} is not set")
+        value = storage.get(data_key) if hasattr(storage, "get") else None
+        if value is None:
+            raise AssertionError(
+                f"The Key {data_key} could not be found in the local storage. Aborting!"
+            )
+        return str(value).strip("'\" ")
+
+    @keyword("Add A Value To Local Storage")
+    def add_value_to_local_storage(self, key, value):
+        self.set_local_storage_item(key, value)
+        time.sleep(5)
+        self._get_browser().reload()
+        time.sleep(2)
+        stored = self.get_local_storage_item(key)
+        if str(stored) != str(value):
+            raise AssertionError(
+                "Local storage value was not persisted after reloading the page"
+            )
+
+    @keyword("Load Up Local Storage Items By JS")
+    def load_up_local_storage_items_by_js(self) -> dict:
+        return self.get_all_local_storage_items()
+
+    @keyword("Check If Local Storage Has A Certain Key")
+    def check_if_local_storage_has_certain_key(self, desired_key) -> bool:
+        return desired_key in self.get_all_local_storage_items()
+
+    @keyword("Convert Local Storage Object To Dictionary")
+    def convert_local_storage_object_to_dictionary(self, ls_object) -> dict:
+        if isinstance(ls_object, dict):
+            return ls_object
+        import json
+        return json.loads(str(ls_object))
+
+    @keyword("Convert Local Storage Sub Object To Dictionary")
+    def convert_local_storage_sub_object_to_dictionary(self, sub_object) -> dict:
+        if isinstance(sub_object, dict):
+            return sub_object
+        import json
+        return json.loads(str(sub_object))

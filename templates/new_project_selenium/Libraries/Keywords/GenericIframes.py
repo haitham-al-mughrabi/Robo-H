@@ -1,0 +1,347 @@
+from robot.api.deco import keyword
+
+from Libraries.Utilities.GenericSupport import GenericSupport
+
+
+class GenericIframes(GenericSupport):
+    """Same-origin iframe helpers (Browser or Selenium)."""
+
+    ROBOT_LIBRARY_SCOPE = "GLOBAL"
+
+    _PREFIX = (
+        "(elements,arg)=>{ const frameSelector = String(arg[0]); const innerSelector = arg[1]; "
+        "const frame = findFrame(frameSelector); "
+    )
+
+    _HELPERS = (
+        "const findFrame = (selector) => { try { return document.querySelector(selector); } catch (e) { return null; } }; "
+        "const getDoc = (frame) => { try { return frame && frame.contentDocument ? frame.contentDocument : null; } catch (e) { return null; } }; "
+        "const findInner = (frame, selector) => { const doc = getDoc(frame); if (!doc) { return null; } try { return doc.querySelector(selector); } catch (e) { return null; } }; "
+    )
+
+    def _run(self, frame_selector, inner_selector, body, extra_args=None):
+        script = (
+            "(elements,arg)=>{ "
+            + self._HELPERS
+            + "const frame = findFrame(String(arg[0])); const innerSelector = arg[1]; "
+            + "const inner = innerSelector !== null && innerSelector !== undefined ? findInner(frame, innerSelector) : null; "
+            + body
+        )
+        args = [frame_selector] + (list(extra_args) if extra_args is not None else [inner_selector])
+        return self.web.evaluate_javascript(
+            "html", script, arg=args, all_elements=False
+        )
+
+    @keyword("Generic Iframe Count")
+    def generic_iframe_count(self):
+        script = (
+            "(elements,arg)=>{ return document.querySelectorAll('iframe, frame').length; }"
+        )
+        return int(self.web.evaluate_javascript("html", script, all_elements=False) or 0)
+
+    @keyword("Generic Iframe Element Exists")
+    def generic_iframe_element_exists(self, frame_selector, inner_selector):
+        ok = self._run(frame_selector, inner_selector, "return Boolean(inner); }")
+        return bool(ok)
+
+    @keyword("Generic Iframe Click")
+    def generic_iframe_click(self, frame_selector, inner_selector, scroll_to_element=True):
+        ok = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } if (arg[2]) { inner.scrollIntoView({block: 'center'}); } inner.click(); return true; }",
+            extra_args=[inner_selector, self._bool(scroll_to_element)],
+        )
+        if not self._bool(ok):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' was not found")
+        return True
+
+    @keyword("Generic Iframe Click By Text")
+    def generic_iframe_click_by_text(self, frame_selector, text, tag="button, a, [role=button]", exact=True):
+        script = (
+            "(elements,arg)=>{ "
+            + self._HELPERS
+            + "const frame = findFrame(String(arg[0])); const doc = getDoc(frame); if (!doc) { return false; } "
+            + "const wanted = String(arg[1]).replace(/\\s+/g, ' ').trim().toLowerCase(); const exact = Boolean(arg[2]); "
+            + "const normalize = (s) => String(s || '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            + "const items = Array.from(doc.querySelectorAll(String(arg[3]))); "
+            + "const target = items.find((el) => exact ? normalize(el.textContent) === wanted : normalize(el.textContent).includes(wanted)); "
+            + "if (!target) { return false; } target.scrollIntoView({block: 'center'}); target.click(); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "html", script, arg=[frame_selector, text, self._bool(exact), tag], all_elements=False
+        )
+        if not self._bool(ok):
+            self._fail(f"Iframe element with text '{text}' in '{frame_selector}' was not found")
+        return True
+
+    @keyword("Generic Iframe Fill")
+    def generic_iframe_fill(self, frame_selector, inner_selector, text_to_fill, clear=True):
+        ok = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } inner.focus(); "
+            "inner.value = Boolean(arg[2]) ? String(arg[3]) : (String(inner.value || '') + String(arg[3])); "
+            "inner.dispatchEvent(new Event('input', {bubbles: true})); "
+            "inner.dispatchEvent(new Event('change', {bubbles: true})); return true; }",
+            extra_args=[inner_selector, self._bool(clear), str(text_to_fill)],
+        )
+        if not self._bool(ok):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' was not found")
+        return True
+
+    @keyword("Generic Iframe Get Text")
+    def generic_iframe_get_text(self, frame_selector, inner_selector, strip_text=True):
+        value = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return null; } return String(inner.innerText || inner.textContent || ''); }",
+        )
+        if value is None:
+            return ""
+        return " ".join(str(value).split()) if self._bool(strip_text) else str(value)
+
+    @keyword("Generic Iframe Get Attribute")
+    def generic_iframe_get_attribute(self, frame_selector, inner_selector, attribute_name):
+        return self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return null; } return inner.getAttribute(String(arg[2])); }",
+            extra_args=[inner_selector, attribute_name],
+        )
+
+    @keyword("Generic Iframe Element Count")
+    def generic_iframe_element_count(self, frame_selector, inner_selector):
+        """Counts elements matching inner_selector inside a same-origin iframe."""
+        script = (
+            "(elements,arg)=>{ "
+            + self._HELPERS
+            + "const frame = findFrame(String(arg[0])); const doc = getDoc(frame); if (!doc) { return 0; } "
+            + "try { return doc.querySelectorAll(String(arg[1])).length; } catch (e) { return 0; } }"
+        )
+        return int(self.web.evaluate_javascript(
+            "html", script, arg=[frame_selector, inner_selector], all_elements=False
+        ) or 0)
+
+
+    @keyword("Generic Capture Iframe Sources")
+    def generic_capture_iframe_sources(self):
+        """Returns metadata for all iframes/frames on the page."""
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('iframe, frame')).map((frame, index) => { "
+            "let sameOrigin = false; try { sameOrigin = Boolean(frame.contentDocument); } catch (e) { sameOrigin = false; } "
+            "return { index: index, id: frame.id || '', name: frame.getAttribute('name') || '', "
+            "src: frame.getAttribute('src') || '', title: frame.getAttribute('title') || '', "
+            "width: frame.getAttribute('width') || '', height: frame.getAttribute('height') || '', same_origin: sameOrigin }; }); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Iframe Wait For Element")
+    def generic_iframe_wait_for_element(self, frame_selector, inner_selector, timeout=None):
+        """Waits until an element exists inside a same-origin iframe."""
+        self._wait_until(
+            lambda: self.generic_iframe_element_exists(frame_selector, inner_selector),
+            timeout,
+            f"Iframe element '{inner_selector}' did not appear in '{frame_selector}'",
+        )
+        return True
+
+    @keyword("Generic Iframe Wait For Text")
+    def generic_iframe_wait_for_text(self, frame_selector, text, ignore_case=False, timeout=None):
+        """Waits until a same-origin iframe body contains the expected text."""
+        expected = str(text)
+        ignore = self._bool(ignore_case)
+
+        def predicate():
+            actual = self.generic_iframe_get_text(frame_selector, "body", strip_text=True)
+            return True if self._match_text(actual, expected, "contains", ignore) else False
+
+        self._wait_until(
+            predicate,
+            timeout,
+            f"Iframe '{frame_selector}' did not contain text '{expected}'",
+        )
+        return True
+
+    @keyword("Generic Iframe Capture Input Value")
+    def generic_iframe_capture_input_value(self, frame_selector, inner_selector):
+        """Returns the value of an input/select/textarea inside a same-origin iframe."""
+        value = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return null; } return String(inner.value !== undefined ? inner.value : ''); }",
+        )
+        return "" if value is None else str(value)
+
+
+    @keyword("Generic Iframe Clear Input")
+    def generic_iframe_clear_input(self, frame_selector, inner_selector):
+        """Clears an input/textarea inside a same-origin iframe and fires events."""
+        ok = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } inner.focus(); inner.value = ''; "
+            "inner.dispatchEvent(new Event('input', {bubbles: true})); "
+            "inner.dispatchEvent(new Event('change', {bubbles: true})); return true; }",
+        )
+        if not self._bool(ok):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' was not found")
+        return True
+
+    @keyword("Generic Iframe Assert Element Visible")
+    def generic_iframe_assert_element_visible(self, frame_selector, inner_selector, fail_on_error=True):
+        """Asserts an element inside a same-origin iframe is visible."""
+        visible = self._bool(self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } const win = (frame && frame.contentWindow) || window; "
+            "const style = win.getComputedStyle(inner); const rect = inner.getBoundingClientRect(); "
+            "return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || 1) > 0 && rect.width > 0 && rect.height > 0; }",
+        ))
+        if not visible and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' is not visible")
+        return visible
+
+
+    @keyword("Generic Iframe Focus Element")
+    def generic_iframe_focus_element(self, frame_selector, inner_selector):
+        """Focuses an element inside a same-origin iframe."""
+        ok = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } if (inner.scrollIntoView) { inner.scrollIntoView({block: 'center'}); } inner.focus(); return true; }",
+        )
+        if not self._bool(ok):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' was not found")
+        return True
+
+
+    @keyword("Generic Iframe Capture Text List")
+    def generic_iframe_capture_text_list(self, frame_selector, inner_selector, strip_text=True):
+        """Returns text values of all matching elements inside a same-origin iframe."""
+        script = (
+            "(elements,arg)=>{ "
+            + self._HELPERS
+            + "const frame = findFrame(String(arg[0])); const doc = getDoc(frame); if (!doc) { return []; } "
+            + "const strip = Boolean(arg[2]); return Array.from(doc.querySelectorAll(String(arg[1]))).map((el) => { "
+            + "let text = String(el.innerText || el.textContent || ''); if (strip) { text = text.replace(/\\s+/g, ' ').trim(); } return text; }); }"
+        )
+        result = self.web.evaluate_javascript(
+            "html", script, arg=[frame_selector, inner_selector, self._bool(strip_text)], all_elements=False
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Iframe Select Dropdown Option")
+    def generic_iframe_select_dropdown_option(self, frame_selector, inner_selector, option, by="label", exact=False):
+        """Selects an option in a select element inside a same-origin iframe."""
+        script = (
+            "(elements,arg)=>{ "
+            + self._HELPERS
+            + "const frame = findFrame(String(arg[0])); const inner = findInner(frame, String(arg[1])); if (!inner || inner.tagName !== 'SELECT') { return false; } "
+            + "const wanted = String(arg[2]); const by = String(arg[3] || 'label').toLowerCase(); const exact = Boolean(arg[4]); "
+            + "const normalize = (value) => String(value || '').replace(/\\s+/g, ' ').trim().toLowerCase(); const target = normalize(wanted); "
+            + "const options = Array.from(inner.options); const match = options.find((item) => { const text = normalize(item.textContent); const value = normalize(item.value); "
+            + "const source = by === 'value' ? value : by === 'index' ? String(options.indexOf(item)) : text; return exact ? source === target : source.includes(target); }); "
+            + "if (!match) { return false; } options.forEach((item) => { item.selected = false; }); match.selected = true; "
+            + "inner.dispatchEvent(new Event('input', {bubbles: true})); inner.dispatchEvent(new Event('change', {bubbles: true})); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "html", script, arg=[frame_selector, inner_selector, option, by, self._bool(exact)], all_elements=False
+        )
+        if not self._bool(ok):
+            self._fail(f"Option '{option}' was not found in iframe dropdown '{inner_selector}'")
+        return True
+
+
+    @keyword("Generic Iframe Capture HTML")
+    def generic_iframe_capture_html(self, frame_selector, inner_selector, outer=True):
+        """Returns outerHTML (default) or innerHTML of an element inside an iframe."""
+        script = (
+            "(elements,arg)=>{ "
+            + self._HELPERS
+            + "const frame = findFrame(String(arg[0])); const doc = getDoc(frame); if (!doc) { return ''; } "
+            + "let inner = null; try { inner = doc.querySelector(String(arg[1])); } catch (e) { inner = null; } if (!inner) { return ''; } "
+            + "return Boolean(arg[2]) ? String(inner.outerHTML || '') : String(inner.innerHTML || ''); }"
+        )
+        result = self.web.evaluate_javascript(
+            "html", script, arg=[frame_selector, inner_selector, self._bool(outer)], all_elements=False
+        )
+        return str(result or "")
+
+
+    @keyword("Generic Iframe Scroll Into View")
+    def generic_iframe_scroll_into_view(self, frame_selector, inner_selector):
+        """Scrolls an element inside a same-origin iframe into the center of its view."""
+        ok = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } inner.scrollIntoView({block: 'center', inline: 'center'}); return true; }",
+        )
+        if not self._bool(ok):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' was not found")
+        return True
+
+
+    @keyword("Generic Iframe Capture Element Box")
+    def generic_iframe_capture_element_box(self, frame_selector, inner_selector):
+        """Returns the bounding box of an element inside a same-origin iframe."""
+        value = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return {}; } const r = inner.getBoundingClientRect(); "
+            "return { x: r.x, y: r.y, top: r.top, right: r.right, bottom: r.bottom, left: r.left, width: r.width, height: r.height }; }",
+        )
+        return dict(value or {})
+
+
+    @keyword("Generic Iframe Assert Element Count At Least")
+    def generic_iframe_assert_element_count_at_least(self, frame_selector, inner_selector, minimum_count, fail_on_error=True):
+        """Asserts an iframe contains at least minimum_count matching elements."""
+        actual = self.generic_iframe_element_count(frame_selector, inner_selector)
+        ok = int(actual) >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe '{frame_selector}' has {actual} elements matching '{inner_selector}', expected at least {minimum_count}")
+        return ok
+
+
+    @keyword("Generic Iframe Assert Text Contains")
+    def generic_iframe_assert_text_contains(self, frame_selector, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the body text of a same-origin iframe contains expected_text."""
+        actual = self.generic_iframe_get_text(frame_selector, "body", strip_text=True)
+        ok = self._match_text(actual, expected_text, "contains", ignore_case)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe '{frame_selector}' text did not contain '{expected_text}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Hidden")
+    def generic_iframe_assert_element_hidden(self, frame_selector, inner_selector, fail_on_error=True):
+        """Asserts an element inside a same-origin iframe is missing or hidden."""
+        hidden = self._bool(self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return true; } const win = (frame && frame.contentWindow) || window; const style = win.getComputedStyle(inner); "
+            "const rect = inner.getBoundingClientRect(); return style.display === 'none' || style.visibility === 'hidden' || "
+            "Number(style.opacity || 1) === 0 || rect.width === 0 || rect.height === 0; }",
+        ))
+        if not hidden and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' is visible but expected hidden")
+        return hidden
+
+
+    @keyword("Generic Iframe Assert Element Text Contains")
+    def generic_iframe_assert_element_text_contains(self, frame_selector, inner_selector, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts an iframe element's text contains the expected value."""
+        actual = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        ok = self._match_text(actual, expected_text, "contains", ignore_case)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' text was '{actual}', expected to contain '{expected_text}'")
+        return ok
+
+    @keyword("Generic Iframe Click If Exists")
+    def generic_iframe_click_if_exists(self, frame_selector, inner_selector, scroll_to_element=True):
+        """Clicks an iframe element if it exists and returns True, otherwise returns False."""
+        if not self.generic_iframe_element_exists(frame_selector, inner_selector):
+            return False
+        self.generic_iframe_click(frame_selector, inner_selector, scroll_to_element=scroll_to_element)
+        return True

@@ -1,0 +1,383 @@
+from robot.api import logger
+from robot.api.deco import keyword
+
+from Libraries.Utilities.GenericSupport import GenericSupport
+
+
+class GenericAccessibility(GenericSupport):
+    """Lightweight accessibility checks for common UI issues (Browser or Selenium)."""
+
+    ROBOT_LIBRARY_SCOPE = "GLOBAL"
+
+    _DUPLICATE_IDS_JS = (
+        "(elements,arg)=>{ const counts = {}; "
+        "Array.from(document.querySelectorAll('[id]')).forEach((el) => { const id = el.id; if (!id) { return; } counts[id] = (counts[id] || 0) + 1; }); "
+        "return Object.keys(counts).filter((id) => counts[id] > 1); }"
+    )
+    _MISSING_ALT_JS = (
+        "(elements,arg)=>{ return Array.from(document.images || []).filter((img) => !img.hasAttribute('alt') || !String(img.getAttribute('alt') || '').trim())"
+        ".filter((img) => { const r = img.getBoundingClientRect ? img.getBoundingClientRect() : {width: 1, height: 1}; return r.width > 0 && r.height > 0; })"
+        ".map((img) => ({src: img.currentSrc || img.src || '', id: img.id || ''})); }"
+    )
+    _UNLABELED_INPUTS_JS = (
+        "(elements,arg)=>{ return Array.from(document.querySelectorAll('input, select, textarea')).filter((el) => { "
+        "const type = String(el.getAttribute('type') || '').toLowerCase(); "
+        "if (['hidden', 'submit', 'button', 'reset', 'image'].includes(type)) { return false; } "
+        "if (el.getAttribute('aria-hidden') === 'true') { return false; } "
+        "const labelled = (el.labels && el.labels.length) || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title'); "
+        "return !labelled; }).map((el) => ({tag: String(el.tagName || '').toLowerCase(), id: el.id || '', name: el.name || '', type: el.getAttribute('type') || ''})); }"
+    )
+    _EMPTY_BUTTONS_JS = (
+        "(elements,arg)=>{ return Array.from(document.querySelectorAll('button, a[href], [role=button], input[type=button], input[type=submit]')).filter((el) => { "
+        "const text = String(el.innerText || el.textContent || el.value || '').replace(/\\s+/g, ' ').trim(); "
+        "const label = el.getAttribute('aria-label') || el.getAttribute('title') || ''; "
+        "const imgAlt = el.querySelector ? (el.querySelector('img[alt]') || {}).alt : ''; "
+        "return !text && !label && !imgAlt; }).map((el) => ({tag: String(el.tagName || '').toLowerCase(), id: el.id || '', class_name: el.className || ''})); }"
+    )
+
+    def _eval(self, script):
+        return self.web.evaluate_javascript("html", script, all_elements=False)
+
+    @keyword("Generic Capture Duplicate Ids")
+    def generic_capture_duplicate_ids(self):
+        return list(self._eval(self._DUPLICATE_IDS_JS) or [])
+
+    @keyword("Generic Capture Images Missing Alt")
+    def generic_capture_images_missing_alt(self):
+        return [dict(item) for item in (self._eval(self._MISSING_ALT_JS) or [])]
+
+    @keyword("Generic Capture Inputs Without Labels")
+    def generic_capture_inputs_without_labels(self):
+        return [dict(item) for item in (self._eval(self._UNLABELED_INPUTS_JS) or [])]
+
+    @keyword("Generic Capture Empty Buttons")
+    def generic_capture_empty_buttons(self):
+        return [dict(item) for item in (self._eval(self._EMPTY_BUTTONS_JS) or [])]
+
+    @keyword("Generic Capture Accessibility Summary")
+    def generic_capture_accessibility_summary(self):
+        """Returns counts and lists for duplicate IDs, missing alt text, unlabeled inputs and empty buttons."""
+        summary = {
+            "duplicate_ids": self.generic_capture_duplicate_ids(),
+            "images_missing_alt": self.generic_capture_images_missing_alt(),
+            "inputs_without_labels": self.generic_capture_inputs_without_labels(),
+            "empty_buttons": self.generic_capture_empty_buttons(),
+        }
+        summary["issue_count"] = sum(len(value) for value in summary.values())
+        return summary
+
+    def _finish(self, issues, label, fail_on_error):
+        if issues:
+            message = f"Accessibility issue ({label}): {issues}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return len(issues) == 0
+
+    @keyword("Generic Assert No Duplicate Ids")
+    def generic_assert_no_duplicate_ids(self, fail_on_error=True):
+        return self._finish(self.generic_capture_duplicate_ids(), "duplicate ids", fail_on_error)
+
+    @keyword("Generic Assert No Images Missing Alt")
+    def generic_assert_no_images_missing_alt(self, fail_on_error=True):
+        return self._finish(self.generic_capture_images_missing_alt(), "images missing alt", fail_on_error)
+
+    @keyword("Generic Assert No Unlabeled Inputs")
+    def generic_assert_no_unlabeled_inputs(self, fail_on_error=True):
+        return self._finish(self.generic_capture_inputs_without_labels(), "inputs without labels", fail_on_error)
+
+    @keyword("Generic Assert No Empty Buttons")
+    def generic_assert_no_empty_buttons(self, fail_on_error=True):
+        return self._finish(self.generic_capture_empty_buttons(), "empty buttons/links", fail_on_error)
+
+    @keyword("Generic Assert No Accessibility Violations")
+    def generic_assert_no_accessibility_violations(self, fail_on_error=True):
+        summary = self.generic_capture_accessibility_summary()
+        if summary["issue_count"] > 0:
+            message = f"Accessibility violations found: {summary}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return summary["issue_count"] == 0
+
+    @keyword("Generic Assert Page Has Language Attribute")
+    def generic_assert_page_has_language_attribute(self, fail_on_error=True):
+        lang = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.documentElement ? String(document.documentElement.lang || '') : ''; }",
+            all_elements=False,
+        )
+        ok = bool(str(lang or "").strip())
+        if not ok:
+            message = "HTML element is missing a non-empty lang attribute"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Element Focusable")
+    def generic_assert_element_focusable(self, element_locator, fail_on_error=True):
+        locator = self._strip_locator(element_locator)
+        focusable = bool(self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return false; } "
+            "const tag = String(elements.tagName || '').toLowerCase(); "
+            "if (elements.disabled || elements.tabIndex >= 0) { return !elements.disabled; } "
+            "if (elements.hasAttribute('tabindex')) { return Number(elements.getAttribute('tabindex')) >= 0; } "
+            "if (['a', 'button', 'input', 'select', 'textarea'].includes(tag)) { return true; } "
+            "return Boolean(elements.isContentEditable); }",
+            all_elements=False,
+        ))
+        if not focusable:
+            message = f"Element '{locator}' is not keyboard focusable"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return focusable
+
+    @keyword("Generic Capture Elements Missing Accessible Name")
+    def generic_capture_elements_missing_accessible_name(self):
+        """Returns interactive elements with no text, aria-label, title, alt or associated label."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('button, a[href], input, select, textarea, [role=button], [role=link], [role=tab]'))"
+            ".filter((el) => { const type = String(el.getAttribute('type') || '').toLowerCase(); "
+            "if (el.tagName === 'INPUT' && ['hidden', 'submit', 'button', 'reset'].includes(type)) { return false; } "
+            "if (el.getAttribute('aria-hidden') === 'true') { return false; } "
+            "const text = String(el.innerText || el.textContent || el.value || '').replace(/\\s+/g, ' ').trim(); "
+            "const label = el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title') || ''; "
+            "const labelled = el.labels && el.labels.length; "
+            "const imgAlt = el.querySelector ? ((el.querySelector('img[alt]') || {}).alt || '') : ''; "
+            "return !text && !label && !labelled && !imgAlt; })"
+            ".map((el) => ({tag: String(el.tagName || '').toLowerCase(), id: el.id || '', name: el.name || '', class_name: el.className || ''})); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert No Elements Missing Accessible Name")
+    def generic_assert_no_elements_missing_accessible_name(self, fail_on_error=True):
+        missing = self.generic_capture_elements_missing_accessible_name()
+        if missing:
+            message = f"Interactive elements missing accessible name: {missing}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return len(missing) == 0
+
+    @keyword("Generic Assert Page Has Title")
+    def generic_assert_page_has_title(self, fail_on_error=True):
+        title = self.web.get_title()
+        ok = bool(str(title or "").strip())
+        if not ok:
+            message = "Page title is empty"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert No Empty Headings")
+    def generic_assert_no_empty_headings(self, fail_on_error=True):
+        empty = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6'))"
+            ".filter((h) => !String(h.innerText || h.textContent || '').trim()).map((h) => String(h.tagName || '').toLowerCase()); }",
+            all_elements=False,
+        )
+        empty = list(empty or [])
+        if empty:
+            message = f"Empty headings found: {empty}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return len(empty) == 0
+
+
+    @keyword("Generic Assert Element Has Accessible Name")
+    def generic_assert_element_has_accessible_name(self, element_locator, fail_on_error=True):
+        """Asserts an element exposes a non-empty accessible name."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ const el = elements; if (!el) { return false; } "
+            "const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "let name = clean(el.getAttribute('aria-label')); "
+            "if (!name && el.getAttribute('aria-labelledby')) { name = clean(String(el.getAttribute('aria-labelledby')).split(/\\s+/).map((id) => { const node = document.getElementById(id); return node ? (node.innerText || node.textContent || '') : ''; }).join(' ')); } "
+            "if (!name) { name = clean(el.getAttribute('title')); } "
+            "if (!name) { name = clean(el.getAttribute('alt')); } "
+            "if (!name && el.labels && el.labels.length) { name = clean(Array.from(el.labels).map((label) => label.innerText || label.textContent || '').join(' ')); } "
+            "if (!name && ['BUTTON', 'A', 'SUMMARY'].includes(el.tagName)) { name = clean(el.innerText || el.textContent); } "
+            "if (!name && el.tagName === 'INPUT' && ['submit', 'button', 'reset'].includes(String(el.type || '').toLowerCase())) { name = clean(el.value); } "
+            "if (!name) { name = clean(el.getAttribute('placeholder')); } "
+            "return name.length > 0; }",
+            all_elements=False,
+        )
+        ok = self._bool(result)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{locator}' has no accessible name")
+        return ok
+
+    @keyword("Generic Capture Images Missing Alt Text")
+    def generic_capture_images_missing_alt_text(self):
+        """Returns image sources/selectors that lack non-empty alt text."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('img'))"
+            ".filter((img) => !String(img.getAttribute('alt') || '').trim())"
+            ".map((img) => img.getAttribute('src') || img.id || String(img.outerHTML || '').slice(0, 120)); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Images Have Alt Text")
+    def generic_assert_all_images_have_alt_text(self, fail_on_error=True):
+        """Asserts every image on the page has non-empty alt text."""
+        missing = self.generic_capture_images_missing_alt_text()
+        if missing and self._bool(fail_on_error):
+            self._fail(f"Images missing alt text: {missing}")
+        return len(missing) == 0
+
+
+    @keyword("Generic Capture Focusable Elements")
+    def generic_capture_focusable_elements(self):
+        """Returns focusable elements in DOM order with tag, label and text metadata."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const selector = 'a[href], button, input, select, textarea, [tabindex], [contenteditable=true]'; "
+            "return Array.from(document.querySelectorAll(selector)).filter((el) => { const tabindex = el.getAttribute('tabindex'); "
+            "if (el.disabled || (tabindex !== null && Number(tabindex) < 0)) { return false; } "
+            "const style = window.getComputedStyle(el); const rect = el.getBoundingClientRect(); "
+            "return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0; })"
+            ".map((el) => ({ tag: String(el.tagName || '').toLowerCase(), id: el.id || '', name: el.getAttribute('name') || '', "
+            "type: el.getAttribute('type') || '', role: el.getAttribute('role') || '', tabindex: el.getAttribute('tabindex') || '', "
+            "aria_label: el.getAttribute('aria-label') || '', text: String(el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 120) })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Capture Inputs Missing Labels")
+    def generic_capture_inputs_missing_labels(self):
+        """Returns form fields that have no associated label, aria-label, title or placeholder."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('input, select, textarea')).filter((el) => { "
+            "const type = String(el.getAttribute('type') || '').toLowerCase(); if (['hidden', 'submit', 'button', 'reset', 'image'].includes(type)) { return false; } "
+            "let label = clean(el.getAttribute('aria-label')); if (!label && el.getAttribute('aria-labelledby')) { label = clean(String(el.getAttribute('aria-labelledby')).split(/\\s+/).map((id) => { const node = document.getElementById(id); return node ? (node.innerText || node.textContent || '') : ''; }).join(' ')); } "
+            "if (!label && el.labels && el.labels.length) { label = clean(Array.from(el.labels).map((item) => item.innerText || item.textContent || '').join(' ')); } "
+            "if (!label) { label = clean(el.getAttribute('title') || el.getAttribute('placeholder')); } return label.length === 0; })"
+            ".map((el) => ({ tag: String(el.tagName || '').toLowerCase(), id: el.id || '', name: el.getAttribute('name') || '', type: el.getAttribute('type') || '', outer: String(el.outerHTML || '').slice(0, 140) })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Inputs Have Labels")
+    def generic_assert_all_inputs_have_labels(self, fail_on_error=True):
+        """Asserts every visible form field has an associated label or aria-label."""
+        missing = self.generic_capture_inputs_missing_labels()
+        if missing and self._bool(fail_on_error):
+            self._fail(f"Form fields missing labels: {missing}")
+        return len(missing) == 0
+
+    @keyword("Generic Assert Page Has Main Landmark")
+    def generic_assert_page_has_main_landmark(self, fail_on_error=True):
+        """Asserts the page exposes a main landmark (<main> or role=main)."""
+        ok = self._bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Boolean(document.querySelector('main, [role=main]')); }",
+            all_elements=False,
+        ))
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no <main> element or role='main' landmark")
+        return ok
+
+
+    @keyword("Generic Assert Page Has Exactly One H1")
+    def generic_assert_page_has_exactly_one_h1(self, fail_on_error=True):
+        """Asserts the page contains exactly one h1 heading."""
+        count = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll('h1').length; }",
+            all_elements=False,
+        )
+        count = int(count or 0)
+        ok = count == 1
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page has {count} h1 headings, expected exactly 1")
+        return ok
+
+
+    @keyword("Generic Assert Page Language Equals")
+    def generic_assert_page_language_equals(self, expected_language, ignore_case=True, fail_on_error=True):
+        """Asserts the html lang attribute equals expected_language."""
+        actual = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return String(document.documentElement.getAttribute('lang') || '').trim(); }",
+            all_elements=False,
+        )
+        actual_text = str(actual or "")
+        expected = str(expected_language).strip()
+        ok = actual_text.lower() == expected.lower() if self._bool(ignore_case) else actual_text == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page language was '{actual_text}', expected '{expected}'")
+        return ok
+
+
+    @keyword("Generic Assert No Skipped Heading Levels")
+    def generic_assert_no_skipped_heading_levels(self, fail_on_error=True):
+        """Asserts visible headings do not jump down by more than one level."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const headingElements = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')); const skipped = []; let previous = 0; "
+            "headingElements.forEach((el) => { const style = window.getComputedStyle(el); if (style.display === 'none' || style.visibility === 'hidden') { return; } "
+            "const level = Number(String(el.tagName || '').slice(1)); if (previous > 0 && level > previous + 1) { skipped.push({ from: previous, to: level, "
+            "text: String(el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim() }); } previous = level; }); return skipped; }",
+            all_elements=False,
+        )
+        skipped = [dict(item) for item in (result or [])]
+        if skipped and self._bool(fail_on_error):
+            self._fail(f"Skipped heading levels found: {skipped}")
+        return len(skipped) == 0
+
+
+    @keyword("Generic Assert Page Has No Empty Links")
+    def generic_assert_page_has_no_empty_links(self, fail_on_error=True):
+        """Asserts all anchors have an href or an accessible name."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('a')).filter((link) => { "
+            "const href = link.getAttribute('href'); const text = clean(link.innerText || link.textContent || ''); "
+            "const label = clean(link.getAttribute('aria-label') || link.getAttribute('title') || ''); "
+            "const imgAlt = clean(Array.from(link.querySelectorAll('img')).map((img) => img.getAttribute('alt') || '').join(' ')); "
+            "return !href && !text && !label && !imgAlt; }).map((link) => link.outerHTML ? String(link.outerHTML).slice(0, 140) : 'a'); }",
+            all_elements=False,
+        )
+        empty_links = list(result or [])
+        if empty_links and self._bool(fail_on_error):
+            self._fail(f"Empty links found: {empty_links}")
+        return len(empty_links) == 0
+
+    @keyword("Generic Assert Focusable Elements Count At Least")
+    def generic_assert_focusable_elements_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts the page has at least minimum_count focusable elements."""
+        focusable = self.generic_capture_focusable_elements()
+        actual = len(focusable)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} focusable elements, expected at least {minimum_count}")
+        return ok
+
+
+    @keyword("Generic Assert Page Has Meta Description")
+    def generic_assert_page_has_meta_description(self, fail_on_error=True):
+        """Asserts the page has a meta description tag with non-empty content."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const meta = document.querySelector('meta[name=description i], meta[property=\"og:description\" i]'); "
+            "if (!meta) { return false; } return String(meta.getAttribute('content') || '').trim().length > 0; }",
+            all_elements=False,
+        )
+        ok = self._bool(result)
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no non-empty meta description")
+        return ok

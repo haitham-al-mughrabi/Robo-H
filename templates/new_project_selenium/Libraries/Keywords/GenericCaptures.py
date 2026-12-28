@@ -1,0 +1,1015 @@
+from robot.api.deco import keyword
+
+from Libraries.Utilities.GenericSupport import GenericSupport
+
+
+class GenericCaptures(GenericSupport):
+    """Generic element text/attribute capture keywords (Browser or Selenium)."""
+
+    ROBOT_LIBRARY_SCOPE = "GLOBAL"
+
+    @keyword("Generic Capture Element Text")
+    def generic_capture_element_text(
+        self,
+        element_locator,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        strip_text=False,
+        take_screen_shot=False,
+    ):
+        return self._capture_text_impl(
+            element_locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            strip_text=strip_text,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Capture Element Attribute")
+    def generic_capture_element_attribute(
+        self,
+        element_locator,
+        attribute_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        strip_value=False,
+        take_screen_shot=False,
+    ):
+        return self._capture_attribute_impl(
+            element_locator,
+            attribute_name,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            strip_value=strip_value,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Capture Input Value")
+    def generic_capture_input_value(
+        self,
+        element_locator,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        strip_value=False,
+        take_screen_shot=False,
+    ):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        self._scroll_if_needed(locator, scroll_to_element)
+        self._screenshot_if_needed(take_screen_shot, locator)
+        value = self._field_value_js(locator)
+        if self._bool(strip_value):
+            value = self._strip_value(value)
+        return value
+
+    @keyword("Generic Capture Element Texts")
+    def generic_capture_element_texts(
+        self,
+        element_locator,
+        scroll_to_element=False,
+        wait_for_element_state=True,
+        strip_text=True,
+        take_screen_shot=False,
+    ):
+        locator = self._strip_locator(element_locator)
+        if self._bool(wait_for_element_state):
+            self._wait(
+                locator,
+                "attached",
+                None,
+                self._message(
+                    "DEFAULT_ELEMENT_DOES_NOT_EXISTS_VALIDATION_MESSAGE",
+                    "Element did not reach the expected state",
+                ),
+            )
+        self._scroll_if_needed(locator, scroll_to_element)
+        self._screenshot_if_needed(take_screen_shot, locator)
+        texts = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!Array.isArray(elements)) { elements = [elements]; } "
+            "return elements.filter(Boolean).map((el) => (el.innerText || el.textContent || ''))"
+            ".map((text) => arg ? text.trim() : text); }",
+            arg=self._bool(strip_text),
+            all_elements=True,
+        )
+        return list(texts or [])
+
+    @keyword("Generic Capture Element Count")
+    def generic_capture_element_count(self, element_locator):
+        return int(self.web.get_element_count(self._strip_locator(element_locator)))
+
+    @keyword("Generic Capture Checkbox State")
+    def generic_capture_checkbox_state(
+        self,
+        element_locator,
+        scroll_to_element=False,
+        wait_for_element_state=True,
+    ):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        self._scroll_if_needed(locator, scroll_to_element)
+        return self._checked_js(locator)
+
+    @keyword("Generic Capture Element Visibility")
+    def generic_capture_element_visibility(self, element_locator):
+        return self._element_visible_js(element_locator)
+
+    @keyword("Generic Capture Computed CSS Property")
+    def generic_capture_computed_css_property(
+        self,
+        element_locator,
+        css_property,
+        scroll_to_element=False,
+        wait_for_element_state=True,
+    ):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        self._scroll_if_needed(locator, scroll_to_element)
+        value = self._computed_style_js(locator, css_property)
+        return "" if value is None else str(value).strip()
+
+    @keyword("Generic Capture Page Title")
+    def generic_capture_page_title(self):
+        return self.web.get_title()
+
+    @keyword("Generic Capture Page URL")
+    def generic_capture_page_url(self):
+        return self.web.get_location()
+
+    @keyword("Generic Capture Element Bounding Box")
+    def generic_capture_element_bounding_box(
+        self,
+        element_locator,
+        scroll_to_element=False,
+        wait_for_element_state=True,
+    ):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        self._scroll_if_needed(locator, scroll_to_element)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return null; } "
+            "const r = elements.getBoundingClientRect(); "
+            "return {x: r.x, y: r.y, width: r.width, height: r.height, "
+            "top: r.top, right: r.right, bottom: r.bottom, left: r.left}; }",
+            all_elements=False,
+        )
+        return dict(result) if result is not None else None
+
+    @keyword("Generic Capture Element HTML")
+    def generic_capture_element_html(
+        self,
+        element_locator,
+        inner_only=False,
+        scroll_to_element=False,
+        wait_for_element_state=True,
+    ):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        self._scroll_if_needed(locator, scroll_to_element)
+        return self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } "
+            "return arg ? String(elements.innerHTML || '') : String(elements.outerHTML || ''); }",
+            arg=self._bool(inner_only),
+            all_elements=False,
+        )
+
+    @keyword("Generic Capture Attribute Map")
+    def generic_capture_attribute_map(
+        self,
+        element_locator,
+        scroll_to_element=False,
+        wait_for_element_state=True,
+    ):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        self._scroll_if_needed(locator, scroll_to_element)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } "
+            "const result = {}; Array.from(elements.attributes || []).forEach((a) => { result[a.name] = a.value; }); "
+            "return result; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Page Scroll Position")
+    def generic_capture_page_scroll_position(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
+            "return {scroll_x: window.scrollX, scroll_y: window.scrollY, "
+            "scroll_height: doc.scrollHeight, viewport_height: window.innerHeight}; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Element Scroll Position")
+    def generic_capture_element_scroll_position(self, element_locator):
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return null; } "
+            "return {scroll_top: elements.scrollTop, scroll_left: elements.scrollLeft, "
+            "scroll_height: elements.scrollHeight, scroll_width: elements.scrollWidth, "
+            "client_height: elements.clientHeight, client_width: elements.clientWidth}; }",
+            all_elements=False,
+        )
+        return dict(result) if result is not None else None
+
+    @keyword("Generic Capture Page Source")
+    def generic_capture_page_source(self):
+        return self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.documentElement ? document.documentElement.outerHTML : ''; }",
+            all_elements=False,
+        )
+
+    @keyword("Generic Capture Body Text")
+    def generic_capture_body_text(self, strip_text=True):
+        text = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.body ? String(document.body.innerText || document.body.textContent || '') : ''; }",
+            all_elements=False,
+        )
+        if self._bool(strip_text):
+            return " ".join(str(text or "").split())
+        return text
+
+    @keyword("Generic Capture Active Element")
+    def generic_capture_active_element(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const el = document.activeElement; if (!el) { return null; } "
+            "return {tag: String(el.tagName || '').toLowerCase(), id: el.id || '', name: el.getAttribute ? (el.getAttribute('name') || '') : '', "
+            "type: el.getAttribute ? (el.getAttribute('type') || '') : '', value: el.value !== undefined ? el.value : '', "
+            "text: String(el.innerText || el.textContent || '').trim().slice(0, 200), class_name: el.className || ''}; }",
+            all_elements=False,
+        )
+        return dict(result) if result is not None else None
+
+    @keyword("Generic Capture Element Tag Name")
+    def generic_capture_element_tag_name(self, element_locator, wait_for_element_state=True):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        value = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ return elements ? String(elements.tagName || '').toLowerCase() : ''; }",
+            all_elements=False,
+        )
+        return str(value or "").lower()
+
+    @keyword("Generic Capture Element Class List")
+    def generic_capture_element_class_list(self, element_locator, wait_for_element_state=True):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return []; } "
+            "return Array.from(elements.classList || []); }",
+            all_elements=False,
+        )
+        return list(result or [])
+
+    @keyword("Generic Capture Element Computed Styles")
+    def generic_capture_element_computed_styles(
+        self,
+        element_locator,
+        css_properties,
+        scroll_to_element=False,
+        wait_for_element_state=True,
+    ):
+        if isinstance(css_properties, str):
+            properties = [item.strip() for item in css_properties.split(",") if item.strip()]
+        else:
+            properties = [str(item) for item in css_properties]
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        self._scroll_if_needed(locator, scroll_to_element)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } "
+            "const styles = window.getComputedStyle(elements); const out = {}; "
+            "arg.forEach((prop) => { out[prop] = styles.getPropertyValue(prop); }); return out; }",
+            arg=[properties],
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Element Text Content")
+    def generic_capture_element_text_content(
+        self,
+        element_locator,
+        strip_text=True,
+        wait_for_element_state=True,
+    ):
+        locator = self._strip_locator(element_locator)
+        self._wait_ready(locator, wait_for_element_state)
+        value = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } "
+            "return String(elements.textContent || ''); }",
+            all_elements=False,
+        )
+        return " ".join(str(value or "").split()) if self._bool(strip_text) else str(value or "")
+
+    @keyword("Generic Capture Cookies")
+    def generic_capture_cookies(self):
+        return self.web.get_cookies()
+
+    @keyword("Generic Capture Cookie")
+    def generic_capture_cookie(self, cookie_name):
+        cookie = self.web.get_cookie(cookie_name)
+        if cookie is None:
+            return None
+        return cookie.get("value") if hasattr(cookie, "get") else cookie
+
+    @keyword("Generic Capture Local Storage Item")
+    def generic_capture_local_storage_item(self, key):
+        return self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.getItem(arg[0]); }",
+            arg=[key],
+            all_elements=False,
+        )
+
+    @keyword("Generic Capture Session Storage Item")
+    def generic_capture_session_storage_item(self, key):
+        return self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.getItem(arg[0]); }",
+            arg=[key],
+            all_elements=False,
+        )
+
+    @keyword("Generic Capture All Local Storage")
+    def generic_capture_all_local_storage(self):
+        import json
+
+        raw = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return JSON.stringify(Object.assign({}, window.localStorage)); }",
+            all_elements=False,
+        )
+        try:
+            return json.loads(raw) if raw else {}
+        except Exception:
+            return {}
+
+    @keyword("Generic Capture All Session Storage")
+    def generic_capture_all_session_storage(self):
+        import json
+
+        raw = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return JSON.stringify(Object.assign({}, window.sessionStorage)); }",
+            all_elements=False,
+        )
+        try:
+            return json.loads(raw) if raw else {}
+        except Exception:
+            return {}
+
+    @keyword("Generic Capture Visible Element Count")
+    def generic_capture_visible_element_count(self, element_locator):
+        count = self.web.evaluate_javascript(
+            self._strip_locator(element_locator),
+            "(elements,arg)=>{ if (!Array.isArray(elements)) { elements = [elements]; } "
+            "return elements.filter((el) => { if (!el) { return false; } "
+            "const s = window.getComputedStyle(el); const r = el.getBoundingClientRect(); "
+            "return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; }).length; }",
+            all_elements=True,
+        )
+        return int(count or 0)
+
+    @keyword("Generic Capture Form Values")
+    def generic_capture_form_values(self, form_locator=None):
+        """Returns a dictionary of form field names/ids/placeholders to current values."""
+        locator = self._strip_locator(form_locator) if form_locator else "html"
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ const root = elements && elements.querySelectorAll ? elements : document; "
+            "if (root.tagName === 'FORM') { "
+            "  const fields = root.querySelectorAll('input, textarea, select'); "
+            "  const out = {}; fields.forEach((el) => { const key = el.name || el.id || el.getAttribute('placeholder') || el.getAttribute('data-testid'); "
+            "  if (!key) { return; } if (el.type === 'checkbox' || el.type === 'radio') { out[key] = Boolean(el.checked); } "
+            "  else if (el.tagName === 'SELECT' && el.multiple) { out[key] = Array.from(el.selectedOptions || []).map((o) => o.value); } "
+            "  else { out[key] = el.value; } }); return out; } "
+            "return {}; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Viewport Size")
+    def generic_capture_viewport_size(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return {width: window.innerWidth, height: window.innerHeight, "
+            "device_pixel_ratio: window.devicePixelRatio}; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Page Dimensions")
+    def generic_capture_page_dimensions(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
+            "return {scroll_width: doc.scrollWidth, scroll_height: doc.scrollHeight, "
+            "client_width: doc.clientWidth, client_height: doc.clientHeight}; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Document Ready State")
+    def generic_capture_document_ready_state(self):
+        return self.web.get_ready_state()
+
+    @keyword("Generic Capture Performance Navigation Timing")
+    def generic_capture_performance_navigation_timing(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const entries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : []; "
+            "const e = entries && entries.length ? entries[0] : {}; "
+            "return {type: e.type || '', duration_ms: e.duration || 0, "
+            "dom_content_loaded_ms: e.domContentLoadedEventEnd || 0, load_event_ms: e.loadEventEnd || 0, "
+            "request_start_ms: e.requestStart || 0, response_end_ms: e.responseEnd || 0, "
+            "transfer_size_bytes: e.transferSize || 0}; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Broken Image Sources")
+    def generic_capture_broken_image_sources(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.images || []).filter((img) => "
+            "!img.complete || img.naturalWidth === 0).map((img) => ({src: img.currentSrc || img.src || '', alt: img.alt || ''})); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Capture Browser Timezone")
+    def generic_capture_browser_timezone(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const resolved = {}; try { resolved.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { resolved.timezone = ''; } "
+            "resolved.offset_minutes = new Date().getTimezoneOffset(); "
+            "resolved.local_time = new Date().toString(); return resolved; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Page Language")
+    def generic_capture_page_language(self):
+        value = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.documentElement ? String(document.documentElement.lang || '') : ''; }",
+            all_elements=False,
+        )
+        return str(value or "")
+
+    @keyword("Generic Capture Meta Content")
+    def generic_capture_meta_content(self, name_or_property):
+        """Returns the content of <meta name=...> or <meta property=...>."""
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); "
+            "const meta = document.querySelector('meta[name="' + key + '"], meta[property="' + key + '"]'); "
+            "return meta ? String(meta.getAttribute('content') || '') : null; }"
+        )
+        return self.web.evaluate_javascript(
+            "html", script, arg=[name_or_property], all_elements=False
+        )
+
+    @keyword("Generic Capture Horizontal Overflow")
+    def generic_capture_horizontal_overflow(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
+            "return {scroll_width: doc.scrollWidth, client_width: doc.clientWidth, "
+            "overflow_pixels: Math.max(0, doc.scrollWidth - doc.clientWidth), "
+            "has_overflow: doc.scrollWidth > doc.clientWidth + 1}; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Resource Timing Summary")
+    def generic_capture_resource_timing_summary(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const entries = performance.getEntriesByType ? performance.getEntriesByType('resource') : []; "
+            "let transfer = 0; let duration = 0; const types = {}; "
+            "entries.forEach((entry) => { transfer += Number(entry.transferSize || 0); duration += Number(entry.duration || 0); "
+            "const type = entry.initiatorType || 'other'; types[type] = (types[type] || 0) + 1; }); "
+            "return {resource_count: entries.length, total_transfer_bytes: transfer, total_duration_ms: Math.round(duration), types_by_count: types}; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Performance Paint Timing")
+    def generic_capture_performance_paint_timing(self):
+        """Returns first-contentful-paint / largest-contentful-paint timings when available."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const entries = performance.getEntriesByType ? performance.getEntriesByType('paint') : []; "
+            "const out = {}; entries.forEach((entry) => { out[entry.name] = Math.round(entry.startTime); }); "
+            "const lcp = performance.getEntriesByType ? performance.getEntriesByType('largest-contentful-paint') : []; "
+            "if (lcp && lcp.length) { out['largest-contentful-paint'] = Math.round(lcp[lcp.length - 1].startTime); } return out; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Element Aria Attributes")
+    def generic_capture_element_aria_attributes(self, element_locator):
+        """Returns a dictionary of ARIA attributes present on an element."""
+        result = self.web.evaluate_javascript(
+            self._strip_locator(element_locator),
+            "(elements,arg)=>{ if (!elements) { return {}; } const out = {}; "
+            "Array.from(elements.attributes || []).forEach((attr) => { if (attr.name.startsWith('aria-') || attr.name === 'role') { out[attr.name] = attr.value; } }); "
+            "return out; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Page Meta Tags")
+    def generic_capture_page_meta_tags(self):
+        """Returns a dictionary of meta name/property to content."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const out = {}; "
+            "Array.from(document.querySelectorAll('meta[name], meta[property]')).forEach((meta) => { "
+            "const key = meta.getAttribute('name') || meta.getAttribute('property'); if (key) { out[key] = meta.getAttribute('content') || ''; } }); "
+            "return out; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Links")
+    def generic_capture_links(self):
+        """Returns visible anchor links as {text, href, target} dictionaries."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('a[href]')).map((link) => ({ "
+            "text: String(link.innerText || link.textContent || '').replace(/\\s+/g, ' ').trim(), "
+            "href: link.href || link.getAttribute('href') || '', target: link.getAttribute('target') || '' })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Capture Image Sources")
+    def generic_capture_image_sources(self):
+        """Returns all page images as {src, alt, width, height} dictionaries."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.images || []).map((img) => ({ "
+            "src: img.currentSrc || img.src || '', alt: img.alt || '', "
+            "width: img.naturalWidth || 0, height: img.naturalHeight || 0 })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Capture CSS Variable")
+    def generic_capture_css_variable(self, variable_name, element_locator=None):
+        """Returns the computed value of a CSS custom property (e.g. --accent)."""
+        name = str(variable_name)
+        if not name.startswith("--"):
+            name = "--" + name
+        locator = self._strip_locator(element_locator) if element_locator else "html"
+        script = (
+            "(elements,arg)=>{ const target = elements || document.documentElement; "
+            "return window.getComputedStyle(target).getPropertyValue(arg[0]).trim(); }"
+        )
+        value = self.web.evaluate_javascript(
+            locator, script, arg=[name], all_elements=False
+        )
+        return str(value or "").strip()
+
+    @keyword("Generic Capture Headings")
+    def generic_capture_headings(self):
+        """Returns page headings as {level, text} dictionaries."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((h) => ({ "
+            "level: Number(String(h.tagName || '').slice(1)), "
+            "text: String(h.innerText || h.textContent || '').replace(/\\s+/g, ' ').trim() })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Capture Element Direction")
+    def generic_capture_element_direction(self, element_locator=None):
+        """Returns computed text direction (ltr/rtl) for an element or the page root."""
+        locator = self._strip_locator(element_locator) if element_locator else "html"
+        value = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ const el = elements || document.documentElement; "
+            "return window.getComputedStyle(el).direction || ''; }",
+            all_elements=False,
+        )
+        return str(value or "")
+
+    @keyword("Generic Capture Selection Text")
+    def generic_capture_selection_text(self, strip_text=False):
+        """Returns the currently selected/highlighted text on the page."""
+        value = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const sel = window.getSelection ? window.getSelection() : null; return sel ? String(sel.toString() || '') : ''; }",
+            all_elements=False,
+        )
+        text = str(value or "")
+        return text.strip() if self._bool(strip_text) else text
+
+    @keyword("Generic Capture Page Visibility State")
+    def generic_capture_page_visibility_state(self):
+        value = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.visibilityState || ''; }",
+            all_elements=False,
+        )
+        return str(value or "")
+
+
+    @keyword("Generic Capture DOM Summary")
+    def generic_capture_dom_summary(self):
+        """Returns element counts on the page (total, links, buttons, images, forms, iframes, etc.)."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const count = (sel) => document.querySelectorAll(sel).length; "
+            "return { total_elements: count('*'), links: count('a'), buttons: count('button, input[type=button], input[type=submit]'), "
+            "images: count('img'), inputs: count('input, textarea, select'), forms: count('form'), "
+            "iframes: count('iframe'), headings: count('h1, h2, h3, h4, h5, h6'), tables: count('table'), "
+            "scripts: count('script'), styles: count('style, link[rel=stylesheet]') }; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Page Text Length")
+    def generic_capture_page_text_length(self, strip_text=True):
+        """Returns the character length of visible page text."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const text = document.body ? String(document.body.innerText || document.body.textContent || '') : ''; "
+            "return arg[0] ? text.trim().length : text.length; }",
+            arg=[self._bool(strip_text)],
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Capture Element Client Dimensions")
+    def generic_capture_element_client_dimensions(self, element_locator):
+        """Returns client/scroll dimensions and position info for an element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } const r = elements.getBoundingClientRect(); "
+            "return { width: r.width, height: r.height, top: r.top, left: r.left, "
+            "client_width: elements.clientWidth, client_height: elements.clientHeight, "
+            "scroll_width: elements.scrollWidth, scroll_height: elements.scrollHeight }; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Active Element Info")
+    def generic_capture_active_element_info(self):
+        """Returns details about the currently focused element."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const el = document.activeElement; if (!el) { return {}; } "
+            "return { tag: String(el.tagName || '').toLowerCase(), id: el.id || '', name: el.getAttribute('name') || '', "
+            "type: el.getAttribute('type') || '', value: el.value !== undefined ? String(el.value || '') : '', "
+            "class_name: el.className ? String(el.className) : '', "
+            "text: String(el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 200), "
+            "aria_label: el.getAttribute('aria-label') || '', placeholder: el.getAttribute('placeholder') || '' }; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+
+    @keyword("Generic Capture Page Fonts")
+    def generic_capture_page_fonts(self):
+        """Returns the unique font families used on visible page elements."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const fonts = new Set(); Array.from(document.querySelectorAll('body *')).forEach((el) => { "
+            "const style = window.getComputedStyle(el); if (style.display !== 'none' && style.visibility !== 'hidden') { "
+            "const family = String(style.fontFamily || '').trim(); if (family) { fonts.add(family); } } }); return Array.from(fonts).sort(); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Capture All CSS Custom Properties")
+    def generic_capture_all_css_custom_properties(self, element_locator=None):
+        """Returns all CSS custom properties (--*) computed on an element/root."""
+        locator = self._strip_locator(element_locator) if element_locator else "html"
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ const el = elements || document.documentElement; const style = window.getComputedStyle(el); "
+            "const out = {}; for (let i = 0; i < style.length; i++) { const prop = style[i]; "
+            "if (prop && prop.indexOf('--') === 0) { out[prop] = String(style.getPropertyValue(prop) || '').trim(); } } return out; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Element Pseudo Style")
+    def generic_capture_element_pseudo_style(self, element_locator, pseudo_element="::before", property_name="content"):
+        """Returns a computed CSS property from an element's ::before/::after pseudo-element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements, String(arg[0])); "
+            "return String(style.getPropertyValue(String(arg[1])) || '').trim(); }",
+            arg=[str(pseudo_element), str(property_name)],
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+    @keyword("Generic Capture Element Overflow")
+    def generic_capture_element_overflow(self, element_locator):
+        """Returns overflow state and scroll/client dimensions for an element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } const sw = elements.scrollWidth; const cw = elements.clientWidth; "
+            "const sh = elements.scrollHeight; const ch = elements.clientHeight; "
+            "return { horizontal: sw > cw, vertical: sh > ch, scroll_width: sw, client_width: cw, scroll_height: sh, client_height: ch, "
+            "overflow_x: sw - cw, overflow_y: sh - ch }; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Media Elements")
+    def generic_capture_media_elements(self):
+        """Returns metadata and playback state for audio/video elements on the page."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('audio, video')).map((media, index) => ({ "
+            "index: index, tag: String(media.tagName || '').toLowerCase(), src: media.currentSrc || media.getAttribute('src') || '', "
+            "paused: Boolean(media.paused), muted: Boolean(media.muted), volume: media.volume, current_time: media.currentTime, "
+            "duration: Number.isFinite(media.duration) ? media.duration : null, ready_state: media.readyState, "
+            "loop: Boolean(media.loop), autoplay: Boolean(media.autoplay), controls: Boolean(media.controls), "
+            "poster: media.getAttribute('poster') || '' })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Capture Image Details")
+    def generic_capture_image_details(self):
+        """Returns source, alt, dimensions and load state for all images on the page."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('img')).map((img, index) => ({ "
+            "index: index, src: img.currentSrc || img.getAttribute('src') || '', alt: img.getAttribute('alt') || '', "
+            "width: img.width, height: img.height, natural_width: img.naturalWidth, natural_height: img.naturalHeight, "
+            "loaded: Boolean(img.complete && img.naturalWidth > 0), loading: img.getAttribute('loading') || '', "
+            "lazy: String(img.getAttribute('loading') || '').toLowerCase() === 'lazy', srcset: img.getAttribute('srcset') || '' })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+
+    @keyword("Generic Capture Page Text Sample")
+    def generic_capture_page_text_sample(self, max_chars=500, strip_text=True):
+        """Returns a truncated sample of visible page text."""
+        limit = max(1, int(max_chars))
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ let text = document.body ? String(document.body.innerText || document.body.textContent || '') : ''; "
+            "if (arg[1]) { text = text.trim(); } return text.slice(0, Number(arg[0])); }",
+            arg=[limit, self._bool(strip_text)],
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Aria State")
+    def generic_capture_element_aria_state(self, element_locator):
+        """Returns ARIA state attributes for an element (expanded, pressed, checked, selected, etc.)."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } const read = (name) => elements.getAttribute(name); "
+            "return { role: read('role') || '', expanded: read('aria-expanded'), pressed: read('aria-pressed'), "
+            "checked: read('aria-checked'), selected: read('aria-selected'), disabled: read('aria-disabled'), "
+            "hidden: read('aria-hidden'), busy: read('aria-busy'), current: read('aria-current'), "
+            "required: read('aria-required'), invalid: read('aria-invalid'), label: read('aria-label') || '' }; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+
+    @keyword("Generic Capture Heading Hierarchy")
+    def generic_capture_heading_hierarchy(self):
+        """Returns headings in DOM order with level, tag and text."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((heading, index) => ({ "
+            "index: index, level: Number(String(heading.tagName || '').slice(1)), tag: String(heading.tagName || '').toLowerCase(), "
+            "text: String(heading.innerText || heading.textContent || '').replace(/\\s+/g, ' ').trim(), id: heading.id || '', "
+            "hidden: Boolean(heading.hidden) || window.getComputedStyle(heading).display === 'none' })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Capture Landmark Elements")
+    def generic_capture_landmark_elements(self):
+        """Returns ARIA/HTML landmarks (main, nav, header, footer, aside, regions)."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const selector = 'header, nav, main, footer, aside, section[aria-label], section[aria-labelledby], "
+            "[role=banner], [role=navigation], [role=main], [role=contentinfo], [role=complementary], [role=region], [role=search], [role=form]'; "
+            "const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll(selector)).map((el, index) => ({ index: index, tag: String(el.tagName || '').toLowerCase(), "
+            "role: el.getAttribute('role') || '', aria_label: el.getAttribute('aria-label') || '', id: el.id || '', "
+            "text: clean(el.innerText || el.textContent).slice(0, 200) })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+
+    @keyword("Generic Capture Script Sources")
+    def generic_capture_script_sources(self):
+        """Returns metadata for script tags (src, type, async/defer and inline size)."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('script')).map((script, index) => ({ "
+            "index: index, src: script.getAttribute('src') || '', type: script.getAttribute('type') || '', "
+            "async: Boolean(script.async), defer: Boolean(script.defer), inline: !script.getAttribute('src'), "
+            "inline_length: script.getAttribute('src') ? 0 : String(script.textContent || '').length })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Capture Stylesheet Links")
+    def generic_capture_stylesheet_links(self):
+        """Returns metadata for linked stylesheets (href, media, disabled, title)."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('link[rel~=stylesheet i]')).map((link, index) => ({ "
+            "index: index, href: link.getAttribute('href') || '', media: link.getAttribute('media') || 'all', "
+            "disabled: Boolean(link.disabled), title: link.getAttribute('title') || '', id: link.id || '' })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+
+    @keyword("Generic Capture Element Label Text")
+    def generic_capture_element_label_text(self, element_locator):
+        """Returns the associated label text for a form field or aria-label fallback."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ const el = elements; if (!el) { return ''; } const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "let label = ''; if (el.labels && el.labels.length) { label = clean(Array.from(el.labels).map((item) => item.innerText || item.textContent || '').join(' ')); } "
+            "if (!label && el.getAttribute('aria-labelledby')) { label = clean(String(el.getAttribute('aria-labelledby')).split(/\\s+/).map((id) => { const node = document.getElementById(id); return node ? (node.innerText || node.textContent || '') : ''; }).join(' ')); } "
+            "if (!label) { label = clean(el.getAttribute('aria-label')); } "
+            "if (!label && el.closest) { const wrap = el.closest('label'); if (wrap) { label = clean(wrap.innerText || wrap.textContent || ''); } } "
+            "return label; }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Page Color Scheme")
+    def generic_capture_page_color_scheme(self):
+        """Returns the active preferred color scheme: 'dark' or 'light'."""
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ try { return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (e) { return 'light'; } }",
+            all_elements=False,
+        )
+        return str(result or "light")
+
+
+    @keyword("Generic Capture Element Visibility Ratio")
+    def generic_capture_element_visibility_ratio(self, element_locator):
+        """Returns the percentage (0-100) of an element's area visible in the viewport."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return 0; } const r = elements.getBoundingClientRect(); "
+            "if (r.width <= 0 || r.height <= 0) { return 0; } const vw = window.innerWidth || document.documentElement.clientWidth || 0; "
+            "const vh = window.innerHeight || document.documentElement.clientHeight || 0; "
+            "const visibleWidth = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)); "
+            "const visibleHeight = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)); "
+            "const ratio = (visibleWidth * visibleHeight) * 100.0 / (r.width * r.height); return Math.round(Math.min(100, Math.max(0, ratio)) * 100) / 100; }",
+            all_elements=False,
+        )
+        return float(result or 0.0)
+
+    @keyword("Generic Capture Element Accessibility Name")
+    def generic_capture_element_accessibility_name(self, element_locator):
+        """Returns the computed accessible name of an element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ const el = elements; if (!el) { return ''; } const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "let name = clean(el.getAttribute('aria-label')); "
+            "if (!name && el.getAttribute('aria-labelledby')) { name = clean(String(el.getAttribute('aria-labelledby')).split(/\\s+/).map((id) => { const node = document.getElementById(id); return node ? (node.innerText || node.textContent || '') : ''; }).join(' ')); } "
+            "if (!name) { name = clean(el.getAttribute('alt')); } "
+            "if (!name && el.labels && el.labels.length) { name = clean(Array.from(el.labels).map((label) => label.innerText || label.textContent || '').join(' ')); } "
+            "if (!name && ['BUTTON', 'A', 'SUMMARY'].includes(el.tagName)) { name = clean(el.innerText || el.textContent); } "
+            "if (!name && el.tagName === 'INPUT' && ['submit', 'button', 'reset'].includes(String(el.type || '').toLowerCase())) { name = clean(el.value); } "
+            "if (!name) { name = clean(el.getAttribute('placeholder') || el.getAttribute('title')); } return name; }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+    @keyword("Generic Capture Element Z Index")
+    def generic_capture_element_z_index(self, element_locator):
+        """Returns the computed z-index of an element (typically 'auto' or a number string)."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).zIndex || 'auto'); }",
+            all_elements=False,
+        )
+        return str(result or "auto")
+
+    @keyword("Generic Capture Element Opacity")
+    def generic_capture_element_opacity(self, element_locator):
+        """Returns the computed opacity of an element as a number between 0 and 1."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return 0; } const value = Number(window.getComputedStyle(elements).opacity); return Number.isFinite(value) ? value : 1; }",
+            all_elements=False,
+        )
+        return float(result if result is not None else 0.0)
+
+
+    @keyword("Generic Capture Element Typography")
+    def generic_capture_element_typography(self, element_locator):
+        """Returns computed typography styles (font, size, weight, line-height, color) for an element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } const s = window.getComputedStyle(elements); "
+            "return { font_family: s.fontFamily || '', font_size: s.fontSize || '', font_weight: s.fontWeight || '', "
+            "font_style: s.fontStyle || '', line_height: s.lineHeight || '', letter_spacing: s.letterSpacing || '', "
+            "text_transform: s.textTransform || '', text_align: s.textAlign || '', color: s.color || '' }; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+    @keyword("Generic Capture Element Background")
+    def generic_capture_element_background(self, element_locator):
+        """Returns computed background color/image/repeat/size/position for an element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } const s = window.getComputedStyle(elements); "
+            "return { color: s.backgroundColor || '', image: s.backgroundImage || '', repeat: s.backgroundRepeat || '', "
+            "size: s.backgroundSize || '', position: s.backgroundPosition || '', attachment: s.backgroundAttachment || '' }; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+
+    @keyword("Generic Capture Element Cursor")
+    def generic_capture_element_cursor(self, element_locator):
+        """Returns the computed CSS cursor style for an element (e.g. pointer, default)."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).cursor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border")
+    def generic_capture_element_border(self, element_locator):
+        """Returns computed border width, style, color and radius for an element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } const s = window.getComputedStyle(elements); "
+            "return { width: s.borderTopWidth || '', style: s.borderTopStyle || '', color: s.borderTopColor || '', "
+            "radius: s.borderRadius || '', left_width: s.borderLeftWidth || '', bottom_width: s.borderBottomWidth || '', right_width: s.borderRightWidth || '' }; }",
+            all_elements=False,
+        )
+        return dict(result or {})
+
+
+    @keyword("Generic Capture Element Box Shadow")
+    def generic_capture_element_box_shadow(self, element_locator):
+        """Returns the computed box-shadow of an element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).boxShadow || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Outline")
+    def generic_capture_element_outline(self, element_locator):
+        """Returns computed outline width, style, color and offset for an element."""
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return {}; } const s = window.getComputedStyle(elements); "
+            "return { width: s.outlineWidth || '', style: s.outlineStyle || '', color: s.outlineColor || '', offset: s.outlineOffset || '' }; }",
+            all_elements=False,
+        )
+        return dict(result or {})

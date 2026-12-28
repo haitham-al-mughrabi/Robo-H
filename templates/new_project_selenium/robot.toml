@@ -12,8 +12,7 @@ pythonpath = [
     "Resources/Setup",
     "Resources/Variables",
     "Resources/DataSources",
-    "Extension",
-    "Utilities"
+    "Extension"
 ]
 
 variable = [

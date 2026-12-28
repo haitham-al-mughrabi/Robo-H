@@ -1,6 +1,6 @@
 *** Settings ***
-Resource     POM/Keywords/UI/Generic/Clickables.resource
-Resource     POM/Keywords/UI/Generic/Fillers.resource
+Library      Libraries/Keywords/GenericClickables.py
+Library      Libraries/Keywords/GenericFillers.py
 Variables    POM/Locators/Shared/Login.py
 
 

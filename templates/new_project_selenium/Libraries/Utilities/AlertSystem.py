@@ -3,6 +3,7 @@ from robot.api import logger
 from robot.api.deco import keyword, library
 from robot.libraries.BuiltIn import BuiltIn
 from Libraries.Utilities.PathExtractor import PathExtractor
+from Libraries.Utilities.WebLibraryAdapter import WebLibraryAdapter
 
 
 @library(doc_format = 'ROBOT')
@@ -22,8 +23,7 @@ class AlertSystem:
         The JavaScript file path is determined automatically using PathExtractor.
         """
         self.builtin = BuiltIn()
-        BuiltIn().import_library('Browser')
-        self.browser = BuiltIn().get_library_instance('Browser')
+        self.browser = WebLibraryAdapter()
         self._resources_loaded_flag = False
         self.path_extractor = PathExtractor()
         # Set the JS file path

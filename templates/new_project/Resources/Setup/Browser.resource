@@ -6,7 +6,7 @@ Library             Libraries/Utilities/VariableUtils.py
 Resource            Resources/Setup/BrowserSetup/Browser_Context.resource
 Resource            Resources/Setup/BrowserSetup/Browser_Page.resource
 Resource            Resources/Setup/BrowserSetup/Browser_Configurations.resource
-Resource            Utilities/ExecutionConfiguration.resource
+Library             Libraries/Utilities/ExecutionConfiguration.py
 Resource            Resources/Configurations/Execution.resource
 Resource            Resources/Variables/FilePaths/Configurations.resource
 Resource            root_path.resource

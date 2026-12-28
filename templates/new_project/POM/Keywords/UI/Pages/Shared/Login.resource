@@ -1,5 +1,5 @@
 *** Settings ***
-Resource    POM/Keywords/UI/Generic/Clickables.resource
+Library     Libraries/Keywords/GenericClickables.py
 Variables   POM/Locators/Shared/Main_Page_Navigation.py
 Variables   POM/Locators/Shared/Login.py
 

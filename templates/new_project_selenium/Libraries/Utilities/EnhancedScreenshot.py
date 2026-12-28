@@ -1,14 +1,14 @@
 from robot.api import logger
 from robot.api.deco import keyword, library
 from robot.libraries.BuiltIn import BuiltIn
+from Libraries.Utilities.WebLibraryAdapter import WebLibraryAdapter
 
 
 @library(doc_format='ROBOT')
 class EnhancedScreenshot:
     def __init__(self):
         self.builtin = BuiltIn()
-        BuiltIn().import_library('Browser')
-        self.browser = BuiltIn().get_library_instance('Browser')
+        self.browser = WebLibraryAdapter()
 
     @keyword("Enhanced Element Screenshot")
     def enhanced_element_screenshot(self, element_locator: str, outline_configurations="pass"):
@@ -31,7 +31,7 @@ class EnhancedScreenshot:
         };
         """
         self.browser.evaluate_javascript('html', js_code, arg=configurations, all_elements=False)
-        self.browser.take_screenshot(fullPage=True, log_screenshot=True)
+        self.browser.take_screenshot(full_page=True, log_screenshot=True)
         js_code = """(elements,arg)=>{
         let element = document.evaluate(arg[0],document ,null,XPathResult.FIRST_ORDERED_NODE_TYPE,null).singleNodeValue;
         element.style.outlineOffset = '';

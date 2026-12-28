@@ -20,7 +20,7 @@ pub enum Layer {
 
 pub fn classify(path: &str) -> Layer {
     let p = path.replace('\\', "/").to_lowercase();
-    if p.contains("pom/keywords/ui/generic") {
+    if p.contains("pom/keywords/ui/generic") || p.contains("libraries/keywords/generic") {
         Layer::UiGeneric
     } else if p.contains("pom/keywords/ui/pages") {
         Layer::UiPages
@@ -70,7 +70,8 @@ pub fn validate_import(parent_file: &str, import_path: &str) -> Option<String> {
         return Some(format!("Import must be root-relative (POM/... Libraries/... Resources/...), got: {import_path}"));
     }
 
-    let is_generic = import_is(&low, "pom/keywords/ui/generic");
+    let is_generic = import_is(&low, "pom/keywords/ui/generic")
+        || import_is(&low, "libraries/keywords/generic");
     let is_pages = import_is(&low, "pom/keywords/ui/pages");
     let is_modules = import_is(&low, "pom/keywords/ui/modules");
     let is_calls = import_is(&low, "pom/keywords/api/calls");
@@ -153,6 +154,12 @@ mod tests {
             "POM/Keywords/UI/Generic/Clickables.resource",
         );
         assert!(err.is_some());
+        let lib_err = validate_import(
+            "POM/Keywords/UI/Modules/Login.resource",
+            "Libraries/Keywords/GenericClickables.py",
+        );
+        assert!(lib_err.is_some());
+        assert_eq!(classify("Libraries/Keywords/GenericClickables.py"), Layer::UiGeneric);
     }
 
     #[test]
@@ -160,6 +167,7 @@ mod tests {
         assert!(validate_import("Tests/Smoke.robot", "POM/Keywords/API/Calls/Shared/Health.resource").is_some());
         assert!(validate_import("Tests/Smoke.robot", "POM/Keywords/UI/Pages/Shared/Login.resource").is_some());
         assert!(validate_import("Tests/Smoke.robot", "POM/Keywords/UI/Generic/Clickables.resource").is_some());
+        assert!(validate_import("Tests/Smoke.robot", "Libraries/Keywords/GenericClickables.py").is_some());
         assert!(validate_import("Tests/Smoke.robot", "POM/Keywords/UI/Modules/Login.resource").is_none());
         assert!(validate_import("Tests/Smoke.robot", "POM/Keywords/API/Actions/Health.resource").is_none());
     }

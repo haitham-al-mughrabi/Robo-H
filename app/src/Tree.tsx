@@ -43,7 +43,7 @@ import type { SplitSide } from "./splitLayout";
 
 function badge(path: string): { label: string; cls: string } | null {
   const p = path.replace(/\\/g, "/");
-  if (p.includes("UI/Generic")) return { label: "GENERIC", cls: "gen" };
+  if (p.includes("UI/Generic") || p.includes("Libraries/Keywords/Generic")) return { label: "GENERIC", cls: "gen" };
   if (p.includes("UI/Pages")) return { label: "PAGE", cls: "page" };
   if (p.includes("UI/Modules")) return { label: "MODULE", cls: "mod" };
   if (p.includes("API/Calls")) return { label: "CALL", cls: "call" };

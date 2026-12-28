@@ -1,0 +1,925 @@
+import re
+
+from robot.api import logger
+from robot.api.deco import keyword
+
+from Libraries.Utilities.GenericSupport import GenericSupport
+
+
+class GenericTables(GenericSupport):
+    """Useful generic HTML table keywords (Browser or Selenium)."""
+
+    ROBOT_LIBRARY_SCOPE = "GLOBAL"
+
+    _ROWS_JS = (
+        "(elements,arg)=>{ if (!elements) { return []; } "
+        "let table = elements; "
+        "if (table.tagName !== 'TABLE') { table = (table.closest ? table.closest('table') : null) || "
+        "(table.querySelector ? table.querySelector('table') : null); } "
+        "if (!table) { return []; } "
+        "const strip = Boolean(arg[0]); "
+        "return Array.from(table.querySelectorAll('tr')).map((row) => "
+        "Array.from(row.querySelectorAll('th,td')).map((cell) => { "
+        "const text = String(cell.innerText || cell.textContent || ''); "
+        "return strip ? text.trim() : text; })).filter((row) => row.length > 0); }"
+    )
+
+    @staticmethod
+    def _normalize(value):
+        return " ".join(str("" if value is None else value).replace("\n", " ").split())
+
+    def _rows(self, table_locator, strip_text=True, include_header=True, wait_for_table=True):
+        locator = self._strip_locator(table_locator)
+        if self._bool(wait_for_table):
+            self._wait(
+                locator,
+                "attached",
+                None,
+                self._message(
+                    "DEFAULT_ELEMENT_DOES_NOT_EXISTS_VALIDATION_MESSAGE",
+                    "Table did not appear",
+                ),
+            )
+        rows = self.web.evaluate_javascript(
+            locator, self._ROWS_JS, arg=[self._bool(strip_text)], all_elements=False
+        )
+        rows = [list(row) for row in (rows or [])]
+        if not self._bool(include_header) and rows:
+            rows = rows[1:]
+        return rows
+
+    @keyword("Generic Capture Table Rows")
+    def generic_capture_table_rows(
+        self,
+        table_locator,
+        strip_text=True,
+        include_header=True,
+        wait_for_table=True,
+    ):
+        """Returns all table rows as a list of lists of cell texts."""
+        return self._rows(table_locator, strip_text, include_header, wait_for_table)
+
+    @keyword("Generic Capture Table Headers")
+    def generic_capture_table_headers(self, table_locator, strip_text=True, wait_for_table=True):
+        """Returns the first row (headers) of a table."""
+        rows = self._rows(table_locator, strip_text, True, wait_for_table)
+        return rows[0] if rows else []
+
+    @keyword("Generic Capture Table Column")
+    def generic_capture_table_column(
+        self,
+        table_locator,
+        column_index,
+        strip_text=True,
+        include_header=True,
+        wait_for_table=True,
+    ):
+        """Returns all cell values for a zero-based column index."""
+        rows = self._rows(table_locator, strip_text, include_header, wait_for_table)
+        index = int(column_index)
+        return [row[index] if index < len(row) else None for row in rows]
+
+    @keyword("Generic Capture Table Cell Text")
+    def generic_capture_table_cell_text(
+        self,
+        table_locator,
+        row_index,
+        column_index,
+        strip_text=True,
+        wait_for_table=True,
+    ):
+        """Returns the text of one cell by zero-based row and column index."""
+        rows = self._rows(table_locator, strip_text, True, wait_for_table)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            self._fail(f"Table cell ({r}, {c}) is out of range for {len(rows)} rows")
+        return rows[r][c]
+
+    def _find_cell(self, table_locator, text, column_index=None, exact=False, wait_for_table=True):
+        locator = self._strip_locator(table_locator)
+        script = (
+            "(elements,arg)=>{ if (!elements) { return null; } "
+            "let table = elements; "
+            "if (table.tagName !== 'TABLE') { table = (table.closest ? table.closest('table') : null) || "
+            "(table.querySelector ? table.querySelector('table') : null); } "
+            "if (!table) { return null; } "
+            "const wanted = String(arg[0] ?? '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            "const exact = Boolean(arg[1]); const column = arg[2]; "
+            "const rows = Array.from(table.querySelectorAll('tr')); "
+            "for (let r = 0; r < rows.length; r++) { "
+            "  const cells = Array.from(rows[r].querySelectorAll('th,td')); "
+            "  for (let c = 0; c < cells.length; c++) { "
+            "    if (column !== null && column !== undefined && column !== '' && Number(column) !== c) { continue; } "
+            "    const value = String(cells[c].innerText || cells[c].textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            "    const matches = exact ? value === wanted : value.includes(wanted); "
+            "    if (matches) { return {row: r, column: c, text: String(cells[c].innerText || cells[c].textContent || '').trim()}; } "
+            "  } } return null; }"
+        )
+        return self.web.evaluate_javascript(
+            locator,
+            script,
+            arg=[text, self._bool(exact), column_index],
+            all_elements=False,
+        )
+
+    @keyword("Generic Click Table Cell By Text")
+    def generic_click_table_cell_by_text(
+        self,
+        table_locator,
+        text,
+        column_index=None,
+        exact=False,
+        scroll_to_element=True,
+    ):
+        """Finds a table cell containing the text and clicks it via JavaScript."""
+        locator = self._strip_locator(table_locator)
+        self._wait(locator, "attached", None, None)
+        script = (
+            "(elements,arg)=>{ if (!elements) { return null; } "
+            "let table = elements; "
+            "if (table.tagName !== 'TABLE') { table = (table.closest ? table.closest('table') : null) || "
+            "(table.querySelector ? table.querySelector('table') : null); } "
+            "if (!table) { return null; } "
+            "const wanted = String(arg[0] ?? '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            "const exact = Boolean(arg[1]); const column = arg[2]; const scroll = Boolean(arg[3]); "
+            "const rows = Array.from(table.querySelectorAll('tr')); "
+            "for (let r = 0; r < rows.length; r++) { "
+            "  const cells = Array.from(rows[r].querySelectorAll('th,td')); "
+            "  for (let c = 0; c < cells.length; c++) { "
+            "    if (column !== null && column !== undefined && column !== '' && Number(column) !== c) { continue; } "
+            "    const value = String(cells[c].innerText || cells[c].textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            "    const matches = exact ? value === wanted : value.includes(wanted); "
+            "    if (matches) { if (scroll) { cells[c].scrollIntoView({block: 'center', inline: 'center'}); } "
+            "      cells[c].dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true})); "
+            "      return {row: r, column: c}; } "
+            "  } } return null; }"
+        )
+        result = self.web.evaluate_javascript(
+            locator,
+            script,
+            arg=[text, self._bool(exact), column_index, self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if result is None:
+            self._fail(f"Table cell containing '{text}' was not found in '{locator}'")
+        return result
+
+    @keyword("Generic Get Table Row Index")
+    def generic_get_table_row_index(
+        self,
+        table_locator,
+        text,
+        column_index=None,
+        exact=False,
+    ):
+        """Returns the zero-based row index containing the text, or -1 when not found."""
+        found = self._find_cell(table_locator, text, column_index, exact)
+        return -1 if found is None else int(found["row"])
+
+    @keyword("Generic Assert Table Contains Row")
+    def generic_assert_table_contains_row(
+        self,
+        table_locator,
+        expected_row,
+        exact_row=False,
+        fail_on_error=True,
+    ):
+        """
+        Asserts that a row contains all expected values (or equals them when exact_row=True).
+        """
+        rows = self._rows(table_locator, strip_text=True, include_header=True)
+        expected = [self._normalize(cell) for cell in (expected_row if isinstance(expected_row, (list, tuple)) else [expected_row])]
+        found = False
+        for row in rows:
+            normalized = [self._normalize(cell) for cell in row]
+            if self._bool(exact_row):
+                if normalized == expected:
+                    found = True
+                    break
+            elif all(any(value == cell for cell in normalized) for value in expected):
+                found = True
+                break
+        if not found:
+            message = f"Table '{table_locator}' does not contain row {expected}. Rows: {rows}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return found
+
+    @keyword("Generic Assert Table Cell Equals")
+    def generic_assert_table_cell_equals(
+        self,
+        table_locator,
+        row_index,
+        column_index,
+        expected_value,
+        fail_on_error=True,
+    ):
+        """Asserts one table cell value equals the expected text."""
+        actual = self.generic_capture_table_cell_text(table_locator, row_index, column_index)
+        ok = self._normalize(actual) == self._normalize(expected_value)
+        if not ok:
+            message = (
+                f"Table cell ({row_index}, {column_index}) was '{actual}', "
+                f"expected '{expected_value}'"
+            )
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Row Count")
+    def generic_assert_table_row_count(
+        self,
+        table_locator,
+        expected_count,
+        include_header=True,
+        fail_on_error=True,
+    ):
+        """Asserts the number of rows in a table."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        expected = int(expected_count)
+        if len(rows) != expected:
+            message = (
+                f"Table '{table_locator}' has {len(rows)} rows, expected {expected}"
+            )
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return len(rows) == expected
+
+    @keyword("Generic Capture Table Row By Index")
+    def generic_capture_table_row_by_index(self, table_locator, row_index, include_header=True):
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        index = int(row_index)
+        if index < 0 or index >= len(rows):
+            self._fail(f"Row index {index} is out of range for {len(rows)} rows")
+        return rows[index]
+
+    @keyword("Generic Capture Table Row By Text")
+    def generic_capture_table_row_by_text(
+        self,
+        table_locator,
+        text,
+        column_index=None,
+        exact=False,
+    ):
+        found = self._find_cell(table_locator, text, column_index, exact)
+        if found is None:
+            return None
+        rows = self._rows(table_locator, strip_text=True, include_header=True)
+        row_index = int(found["row"])
+        return rows[row_index] if 0 <= row_index < len(rows) else None
+
+    @keyword("Generic Get Table Column Index")
+    def generic_get_table_column_index(self, table_locator, header_text, exact=False, ignore_case=True):
+        headers = self.generic_capture_table_headers(table_locator)
+        for index, header in enumerate(headers):
+            if self._match_text(header, header_text, "exact" if self._bool(exact) else "contains", ignore_case):
+                return index
+        return -1
+
+    @keyword("Generic Capture Table Rows Where")
+    def generic_capture_table_rows_where(
+        self,
+        table_locator,
+        column_index,
+        text,
+        exact=False,
+        strip_text=True,
+        include_header=True,
+    ):
+        """Returns all rows whose given column matches the text."""
+        rows = self._rows(table_locator, strip_text, include_header)
+        col = int(column_index)
+        result = []
+        for row in rows:
+            if col < 0 or col >= len(row):
+                continue
+            if self._match_text(row[col], text, "exact" if self._bool(exact) else "contains", True):
+                result.append(row)
+        return result
+
+    @keyword("Generic Capture Table Row Count")
+    def generic_capture_table_row_count(self, table_locator, include_header=True):
+        return len(self._rows(table_locator, strip_text=True, include_header=include_header))
+
+    @keyword("Generic Click Table Row By Text")
+    def generic_click_table_row_by_text(
+        self,
+        table_locator,
+        text,
+        column_index=None,
+        exact=False,
+        scroll_to_element=True,
+    ):
+        """Finds the first row containing the text and clicks that row."""
+        locator = self._strip_locator(table_locator)
+        self._wait(locator, "attached", None, None)
+        script = (
+            "(elements,arg)=>{ if (!elements) { return null; } "
+            "let table = elements; if (table.tagName !== 'TABLE') { "
+            "table = (table.closest ? table.closest('table') : null) || "
+            "(table.querySelector ? table.querySelector('table') : null); } "
+            "if (!table) { return null; } "
+            "const wanted = String(arg[0] ?? '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            "const exact = Boolean(arg[1]); const column = arg[2]; const scroll = Boolean(arg[3]); "
+            "const rows = Array.from(table.querySelectorAll('tr')); "
+            "for (let r = 0; r < rows.length; r++) { "
+            "  if (column !== null && column !== undefined && column !== '') { "
+            "    const cells = Array.from(rows[r].querySelectorAll('th,td')); "
+            "    const cell = cells[Number(column)]; if (!cell) { continue; } "
+            "    const value = String(cell.innerText || cell.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            "    if (exact ? value !== wanted : !value.includes(wanted)) { continue; } "
+            "  } else { "
+            "    const rowText = String(rows[r].innerText || rows[r].textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            "    if (exact ? rowText !== wanted : !rowText.includes(wanted)) { continue; } "
+            "  } "
+            "  if (scroll) { rows[r].scrollIntoView({block: 'center', inline: 'center'}); } "
+            "  rows[r].dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true})); "
+            "  return r; } return null; }"
+        )
+        result = self.web.evaluate_javascript(
+            locator,
+            script,
+            arg=[text, self._bool(exact), column_index, self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if result is None:
+            self._fail(f"Table row containing '{text}' was not found in '{locator}'")
+        return int(result)
+
+    @keyword("Generic Capture Table Column By Header")
+    def generic_capture_table_column_by_header(
+        self,
+        table_locator,
+        header_text,
+        include_header=False,
+    ):
+        column_index = self.generic_get_table_column_index(table_locator, header_text)
+        if column_index < 0:
+            self._fail(f"Column header '{header_text}' was not found in '{table_locator}'")
+        return self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+
+    @keyword("Generic Click Table Cell By Coordinates")
+    def generic_click_table_cell_by_coordinates(
+        self,
+        table_locator,
+        row_index,
+        column_index,
+        scroll_to_element=True,
+    ):
+        locator = self._strip_locator(table_locator)
+        self._wait(locator, "attached", None, None)
+        script = (
+            "(elements,arg)=>{ if (!elements) { return false; } "
+            "let table = elements; if (table.tagName !== 'TABLE') { "
+            "table = (table.closest ? table.closest('table') : null) || "
+            "(table.querySelector ? table.querySelector('table') : null); } "
+            "if (!table) { return false; } "
+            "const rows = Array.from(table.querySelectorAll('tr')); const row = rows[Number(arg[0])]; "
+            "if (!row) { return false; } const cells = Array.from(row.querySelectorAll('th,td')); "
+            "const cell = cells[Number(arg[1])]; if (!cell) { return false; } "
+            "if (arg[2]) { cell.scrollIntoView({block: 'center', inline: 'center'}); } "
+            "cell.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true})); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            locator,
+            script,
+            arg=[int(row_index), int(column_index), self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if not self._bool(ok):
+            self._fail(
+                f"Table cell ({row_index}, {column_index}) was not found in '{locator}'"
+            )
+        return True
+
+    @keyword("Generic Capture Table Cell By Header")
+    def generic_capture_table_cell_by_header(
+        self,
+        table_locator,
+        row_index,
+        header_text,
+        include_header=True,
+    ):
+        column_index = self.generic_get_table_column_index(table_locator, header_text)
+        if column_index < 0:
+            self._fail(f"Column header '{header_text}' was not found in '{table_locator}'")
+        effective_row = int(row_index) if self._bool(include_header) else int(row_index) + 1
+        return self.generic_capture_table_cell_text(
+            table_locator, effective_row, column_index
+        )
+
+    @keyword("Generic Assert Table Column Contains")
+    def generic_assert_table_column_contains(
+        self,
+        table_locator,
+        column_index,
+        expected_value,
+        ignore_case=True,
+        include_header=False,
+        fail_on_error=True,
+    ):
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        ok = any(self._match_text(value, expected_value, "contains", ignore_case) for value in values)
+        if not ok:
+            message = (
+                f"Column {column_index} in '{table_locator}' does not contain '{expected_value}'. "
+                f"Values: {values}"
+            )
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Cell By Header Equals")
+    def generic_assert_table_cell_by_header_equals(
+        self,
+        table_locator,
+        row_index,
+        header_text,
+        expected_value,
+        include_header=True,
+        fail_on_error=True,
+    ):
+        column_index = self.generic_get_table_column_index(table_locator, header_text)
+        if column_index < 0:
+            message = f"Column header '{header_text}' was not found in '{table_locator}'"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+            return False
+        effective_row = int(row_index) if self._bool(include_header) else int(row_index) + 1
+        return self.generic_assert_table_cell_equals(
+            table_locator,
+            effective_row,
+            column_index,
+            expected_value,
+            fail_on_error=fail_on_error,
+        )
+
+    @keyword("Generic Click Table Cell By Header")
+    def generic_click_table_cell_by_header(
+        self,
+        table_locator,
+        row_index,
+        header_text,
+        include_header=True,
+        scroll_to_element=True,
+    ):
+        column_index = self.generic_get_table_column_index(table_locator, header_text)
+        if column_index < 0:
+            self._fail(f"Column header '{header_text}' was not found in '{table_locator}'")
+        effective_row = int(row_index) if self._bool(include_header) else int(row_index) + 1
+        return self.generic_click_table_cell_by_coordinates(
+            table_locator, effective_row, column_index, scroll_to_element=scroll_to_element
+        )
+
+    @keyword("Generic Capture Table Unique Column Values")
+    def generic_capture_table_unique_column_values(
+        self,
+        table_locator,
+        column_index,
+        include_header=False,
+    ):
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        seen = []
+        for value in values:
+            if value not in seen:
+                seen.append(value)
+        return seen
+
+    @keyword("Generic Click Table Header To Sort")
+    def generic_click_table_header_to_sort(self, table_locator, header_text, exact=False):
+        """Clicks the table header cell whose text matches, to trigger sorting."""
+        locator = self._strip_locator(table_locator)
+        self._wait(locator, "attached", None, None)
+        script = (
+            "(elements,arg)=>{ if (!elements) { return false; } let table = elements; "
+            "if (table.tagName !== 'TABLE') { table = (table.closest ? table.closest('table') : null) || "
+            "(table.querySelector ? table.querySelector('table') : null); } if (!table) { return false; } "
+            "const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim().toLowerCase(); const exact = Boolean(arg[1]); "
+            "const normalize = (s) => String(s || '').replace(/\\s+/g, ' ').trim().toLowerCase(); "
+            "const headers = Array.from(table.querySelectorAll('thead th, tr:first-child th, tr:first-child td')); "
+            "const header = headers.find((cell) => exact ? normalize(cell.textContent) === wanted : normalize(cell.textContent).includes(wanted)); "
+            "if (!header) { return false; } header.scrollIntoView({block: 'center'}); header.click(); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            locator, script, arg=[header_text, self._bool(exact)], all_elements=False
+        )
+        if not self._bool(ok):
+            self._fail(f"Table header '{header_text}' was not found in '{locator}'")
+        return True
+
+    @keyword("Generic Capture Table Column Sum")
+    def generic_capture_table_column_sum(self, table_locator, column_index, include_header=False):
+        """Sums numeric values in a column (non-numeric cells are ignored)."""
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        total = 0.0
+        for value in values:
+            text = str(value or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+            try:
+                total += float(text)
+            except ValueError:
+                continue
+        return round(total, 2)
+
+    @keyword("Generic Assert Table Sorted By Column")
+    def generic_assert_table_sorted_by_column(
+        self,
+        table_locator,
+        column_index,
+        descending=False,
+        numeric=False,
+        include_header=False,
+        fail_on_error=True,
+    ):
+        """Asserts that table rows are sorted by the given column."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        col = int(column_index)
+        values = [row[col] for row in rows if col < len(row)]
+        if self._bool(numeric):
+            keys = [float(str(value).replace(",", "")) for value in values]
+        else:
+            keys = [str(value).lower() for value in values]
+        expected = sorted(keys, reverse=self._bool(descending))
+        ok = keys == expected
+        if not ok:
+            message = (
+                f"Table '{table_locator}' is not sorted by column {col} "
+                f"({'descending' if self._bool(descending) else 'ascending'}). Values: {values}"
+            )
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Header Contains")
+    def generic_assert_table_header_contains(
+        self,
+        table_locator,
+        header_text,
+        ignore_case=True,
+        fail_on_error=True,
+    ):
+        headers = self.generic_capture_table_headers(table_locator)
+        ok = any(self._match_text(header, header_text, "contains", ignore_case) for header in headers)
+        if not ok:
+            message = f"Table '{table_locator}' header does not contain '{header_text}'. Headers: {headers}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+    @keyword("Generic Capture Table Column Numeric Stats")
+    def generic_capture_table_column_numeric_stats(
+        self,
+        table_locator,
+        column_index,
+        include_header=False,
+    ):
+        """Returns count, min, max, sum and average for numeric values in a column."""
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        numbers = []
+        for value in values:
+            text = str(value or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+            try:
+                numbers.append(float(text))
+            except ValueError:
+                continue
+        if not numbers:
+            return {"count": 0, "min": None, "max": None, "sum": 0.0, "average": None}
+        total = sum(numbers)
+        return {
+            "count": len(numbers),
+            "min": min(numbers),
+            "max": max(numbers),
+            "sum": round(total, 2),
+            "average": round(total / len(numbers), 2),
+        }
+
+    @keyword("Generic Assert Table Cell Contains")
+    def generic_assert_table_cell_contains(
+        self,
+        table_locator,
+        row_index,
+        column_index,
+        expected_substring,
+        include_header=True,
+        ignore_case=True,
+        fail_on_error=True,
+    ):
+        """Asserts a table cell contains the expected text."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            message = f"Table cell ({r}, {c}) is out of range for {len(rows)} rows"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+            return False
+        actual = str(rows[r][c] or "")
+        expected = str(expected_substring)
+        ok = self._match_text(actual, expected, "contains", ignore_case)
+        if not ok:
+            message = f"Table cell ({r}, {c}) was '{actual}', expected to contain '{expected}'"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+    @keyword("Generic Assert Table Cell Matches Regex")
+    def generic_assert_table_cell_matches_regex(
+        self,
+        table_locator,
+        row_index,
+        column_index,
+        pattern,
+        include_header=True,
+        ignore_case=False,
+        fail_on_error=True,
+    ):
+        """Asserts a table cell matches a regular expression."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            message = f"Table cell ({r}, {c}) is out of range for {len(rows)} rows"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+            return False
+        actual = str(rows[r][c] or "")
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), actual, flags) is not None
+        if not ok:
+            message = f"Table cell ({r}, {c}) was '{actual}', did not match regex '{pattern}'"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+    @keyword("Generic Capture Table Column Empty Count")
+    def generic_capture_table_column_empty_count(self, table_locator, column_index, include_header=False):
+        """Returns the number of empty cells in a table column."""
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        return sum(1 for value in values if value is None or str(value).strip() == "")
+
+    @keyword("Generic Capture Table Cell By Row Text And Header")
+    def generic_capture_table_cell_by_row_text_and_header(
+        self,
+        table_locator,
+        row_text,
+        header_text,
+        exact=False,
+    ):
+        """Returns the cell value where a row matches row_text and a column matches header_text."""
+        headers = self.generic_capture_table_headers(table_locator, strip_text=True)
+        header_index = None
+        for index, header in enumerate(headers):
+            if self._match_text(header, header_text, "exact" if self._bool(exact) else "contains", True):
+                header_index = index
+                break
+        if header_index is None:
+            self._fail(f"Header '{header_text}' was not found in table '{table_locator}'. Headers: {headers}")
+        rows = self._rows(table_locator, strip_text=True, include_header=False)
+        for row in rows:
+            if any(self._match_text(cell, row_text, "exact" if self._bool(exact) else "contains", True) for cell in row):
+                return row[header_index] if header_index < len(row) else None
+        self._fail(f"Row containing '{row_text}' was not found in table '{table_locator}'")
+
+
+    @keyword("Generic Assert Table Cell Greater Than")
+    def generic_assert_table_cell_greater_than(
+        self,
+        table_locator,
+        row_index,
+        column_index,
+        expected_value,
+        include_header=True,
+        fail_on_error=True,
+    ):
+        """Asserts a numeric table cell is greater than expected_value."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            message = f"Table cell ({r}, {c}) is out of range for {len(rows)} rows"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+            return False
+        raw = str(rows[r][c] or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+        try:
+            actual = float(raw)
+            expected = float(str(expected_value).replace(",", "").strip())
+            ok = actual > expected
+            message = f"Table cell ({r}, {c}) was {actual}, expected greater than {expected}"
+        except ValueError:
+            ok = False
+            message = f"Table cell ({r}, {c}) value '{raw}' is not numeric"
+        if not ok:
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Cell Less Than")
+    def generic_assert_table_cell_less_than(
+        self,
+        table_locator,
+        row_index,
+        column_index,
+        expected_value,
+        include_header=True,
+        fail_on_error=True,
+    ):
+        """Asserts a numeric table cell is less than expected_value."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            message = f"Table cell ({r}, {c}) is out of range for {len(rows)} rows"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+            return False
+        raw = str(rows[r][c] or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+        try:
+            actual = float(raw)
+            expected = float(str(expected_value).replace(",", "").strip())
+            ok = actual < expected
+            message = f"Table cell ({r}, {c}) was {actual}, expected less than {expected}"
+        except ValueError:
+            ok = False
+            message = f"Table cell ({r}, {c}) value '{raw}' is not numeric"
+        if not ok:
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+    @keyword("Generic Capture Table Footer Cells")
+    def generic_capture_table_footer_cells(self, table_locator, strip_text=True, wait_for_table=True):
+        """Returns footer rows of a table as a list of cell text lists."""
+        locator = self._strip_locator(table_locator)
+        if self._bool(wait_for_table):
+            self._wait_ready(locator, True)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ const root = elements; if (!root) { return []; } "
+            "return Array.from(root.querySelectorAll('tfoot tr')).map((row) => Array.from(row.querySelectorAll('th, td')).map((cell) => { "
+            "let text = String(cell.innerText || cell.textContent || ''); if (arg[0]) { text = text.replace(/\\s+/g, ' ').trim(); } return text; })); }",
+            arg=[self._bool(strip_text)],
+            all_elements=False,
+        )
+        return [[str(cell) for cell in row] for row in (result or [])]
+
+
+    @keyword("Generic Assert Table Column All Non Empty")
+    def generic_assert_table_column_all_non_empty(
+        self,
+        table_locator,
+        column_index,
+        include_header=False,
+        fail_on_error=True,
+    ):
+        """Asserts every body row has a non-empty value in the given column."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        column = int(column_index)
+        empty_rows = []
+        for index, row in enumerate(rows):
+            if column >= len(row) or row[column] is None or str(row[column]).strip() == "":
+                empty_rows.append(index)
+        ok = len(empty_rows) == 0
+        if not ok:
+            message = f"Table '{table_locator}' column {column} has empty cells at row indexes: {empty_rows}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+    @keyword("Generic Assert Table Column All Numeric")
+    def generic_assert_table_column_all_numeric(
+        self,
+        table_locator,
+        column_index,
+        include_header=False,
+        fail_on_error=True,
+    ):
+        """Asserts every body row has a numeric value in the given column."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        column = int(column_index)
+        non_numeric_rows = []
+        for index, row in enumerate(rows):
+            if column >= len(row):
+                non_numeric_rows.append(index)
+                continue
+            raw = str(row[column] or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+            try:
+                float(raw)
+            except ValueError:
+                non_numeric_rows.append(index)
+        ok = len(non_numeric_rows) == 0
+        if not ok:
+            message = f"Table '{table_locator}' column {column} has non-numeric cells at row indexes: {non_numeric_rows}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+    @keyword("Generic Capture Table Column Duplicate Values")
+    def generic_capture_table_column_duplicate_values(
+        self,
+        table_locator,
+        column_index,
+        include_header=False,
+    ):
+        """Returns values that appear more than once in the given table column."""
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        counts = {}
+        order = []
+        for value in values:
+            text = "" if value is None else str(value).strip()
+            if text == "":
+                continue
+            if text not in counts:
+                counts[text] = 0
+                order.append(text)
+            counts[text] += 1
+        return [text for text in order if counts[text] > 1]
+
+
+    @keyword("Generic Assert Table Column Has No Duplicates")
+    def generic_assert_table_column_has_no_duplicates(
+        self,
+        table_locator,
+        column_index,
+        include_header=False,
+        fail_on_error=True,
+    ):
+        """Asserts a table column has no duplicate non-empty values."""
+        duplicates = self.generic_capture_table_column_duplicate_values(
+            table_locator, column_index, include_header=include_header
+        )
+        ok = len(duplicates) == 0
+        if not ok:
+            message = f"Table '{table_locator}' column {column_index} has duplicate values: {duplicates}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+    @keyword("Generic Capture Table Cell Link Href")
+    def generic_capture_table_cell_link_href(self, table_locator, row_index, column_index, include_header=True):
+        """Returns the href of a link inside a table cell, or empty string when none exists."""
+        locator = self._strip_locator(table_locator)
+        script = (
+            "(elements,arg)=>{ const root = elements; if (!root) { return ''; } "
+            "let rows = Array.from(root.querySelectorAll('tr')); if (!arg[2] && rows.length && rows[0].querySelector('th')) { rows = rows.slice(1); } "
+            "const row = rows[Number(arg[0])]; if (!row) { return ''; } const cells = row.querySelectorAll('th, td'); const cell = cells[Number(arg[1])]; "
+            "if (!cell) { return ''; } const link = cell.querySelector('a[href]'); return link ? String(link.getAttribute('href') || '') : ''; }"
+        )
+        result = self.web.evaluate_javascript(
+            locator, script, arg=[int(row_index), int(column_index), self._bool(include_header)], all_elements=False
+        )
+        return str(result or "")
+
+    @keyword("Generic Assert Table Cell Empty")
+    def generic_assert_table_cell_empty(self, table_locator, row_index, column_index, include_header=True, fail_on_error=True):
+        """Asserts a table cell exists and is empty."""
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            message = f"Table cell ({r}, {c}) is out of range for {len(rows)} rows"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+            return False
+        value = rows[r][c]
+        ok = value is None or str(value).strip() == ""
+        if not ok:
+            message = f"Table cell ({r}, {c}) was '{value}', expected empty"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
