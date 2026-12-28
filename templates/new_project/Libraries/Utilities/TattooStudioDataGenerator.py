@@ -46,17 +46,51 @@ class TattooStudioDataGenerator:
 
     @keyword("Get Tattoo Styles")
     def get_tattoo_styles(self):
-        """Returns supported tattoo styles."""
+        """Returns supported tattoo styles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Tattoo Styles |
+        """
         return list(self.STYLES)
 
     @keyword("Get Tattoo Placements")
     def get_tattoo_placements(self):
-        """Returns supported body placement areas."""
+        """Returns supported body placement areas.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Tattoo Placements |
+        """
         return list(self.PLACEMENTS)
 
     @keyword("Generate Tattoo Artist")
     def generate_tattoo_artist(self, name=None, style=None, experience_years=None, city=None, status=None):
-        """Generates a tattoo artist with styles, portfolio, hygiene certs, rates and availability."""
+        """Generates a tattoo artist with styles, portfolio, hygiene certs, rates and availability.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``artist_id``, ``artist_code``, ``name``, ``stage_name``, ``primary_style``, ``styles``, ``experience_years``, ``specialties``, ``city``, ``studio_id``, ``phone``, ``email``, ``instagram_handle``, ``portfolio_url``, ``hourly_rate``, ``minimum_charge``, ``day_rate``, ``deposit_requirement``, ``currency``, ``hygiene_certified``, ``bloodborne_pathogens_certified``, ``work_days``, ``books_open``, ``waitlist_weeks``, ``rating``, ``reviews_count``, ``appointments_completed``, ``guest_artist``, ``status``.
+
+        Example:
+        | ${result}= | Generate Tattoo Artist |
+        """
         style = style or random.choice(self.STYLES)
         if style not in self.STYLES:
             style = random.choice(self.STYLES)
@@ -96,7 +130,22 @@ class TattooStudioDataGenerator:
 
     @keyword("Generate Tattoo Design")
     def generate_tattoo_design(self, artist=None, client=None, style=None, placement=None, size=None, status=None):
-        """Generates a tattoo design with style, placement, size, description, quote and approval."""
+        """Generates a tattoo design with style, placement, size, description, quote and approval.
+
+        Arguments:
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``placement`` (default ``None``): Optional body placement override.
+        - ``size`` (default ``None``): Optional size override or crew size depending on the keyword.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``design_id``, ``design_code``, ``name``, ``style``, ``placement``, ``body_side``, ``size_category``, ``size_cm``, ``color_mode``, ``subject``, ``description``, ``custom_design``, ``reference_images_count``, ``artist_id``, ``artist_name``, ``client_id``, ``client_name``, ``estimated_sessions``, ``estimated_hours``, ``estimated_price``, ``deposit_required``, ``deposit_amount``, ``currency``, ``image_files_count``, ``created_date``, ``approval_deadline``, ``revision_count``, ``approved``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Tattoo Design |
+        """
         artist = artist or self.generate_tattoo_artist()
         style = style or artist.get("primary_style", random.choice(self.STYLES))
         if style not in self.STYLES:
@@ -146,7 +195,20 @@ class TattooStudioDataGenerator:
 
     @keyword("Generate Tattoo Client")
     def generate_tattoo_client(self, name=None, age=None, city=None, status=None):
-        """Generates a tattoo client profile with skin tone, medical flags, preferences and consent."""
+        """Generates a tattoo client profile with skin tone, medical flags, preferences and consent.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``age`` (default ``None``): Optional age in years.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``client_id``, ``client_number``, ``name``, ``gender``, ``age``, ``birth_date``, ``phone``, ``email``, ``city``, ``skin_tone``, ``preferred_styles``, ``preferred_artist``, ``existing_tattoos``, ``first_tattoo``, ``pain_tolerance``, ``allergies``, ``medical_flags``, ``on_medication``, ``tattoo_cover_up_request``, ``budget_range``, ``deposit_credit``, ``loyalty_points``, ``referral_source``, ``consent_signed``, ``id_verified``, ``status``.
+
+        Example:
+        | ${result}= | Generate Tattoo Client |
+        """
         gender = random.choice(["male", "female", "female"])
         age = int(age) if age is not None else random.randint(18, 65)
         first = random.choice(self.FIRST_NAMES)
@@ -183,7 +245,21 @@ class TattooStudioDataGenerator:
 
     @keyword("Generate Tattoo Consultation")
     def generate_tattoo_consultation(self, client=None, artist=None, design=None, days_from_now=None, status=None):
-        """Generates a tattoo consultation with date, duration, brief, deposit and outcome."""
+        """Generates a tattoo consultation with date, duration, brief, deposit and outcome.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``design`` (default ``None``): Optional tattoo design dictionary used to link fields.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``consultation_id``, ``consultation_number``, ``client_id``, ``client_name``, ``client_phone``, ``artist_id``, ``artist_name``, ``design_id``, ``design_name``, ``consultation_date``, ``start_time``, ``duration_minutes``, ``type``, ``brief``, ``placement_discussed``, ``size_discussed``, ``reference_images_received``, ``deposit_quoted``, ``deposit_collected``, ``booking_followed``, ``medical_screening_done``, ``age_id_checked``, ``skin_suitability_discussed``, ``aftercare_explained``, ``outcome``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Tattoo Consultation |
+        """
         client = client or self.generate_tattoo_client()
         artist = artist or self.generate_tattoo_artist()
         design = design or self.generate_tattoo_design(artist=artist, client=client)
@@ -224,7 +300,21 @@ class TattooStudioDataGenerator:
 
     @keyword("Generate Tattoo Appointment")
     def generate_tattoo_appointment(self, client=None, artist=None, design=None, days_from_now=None, status=None):
-        """Generates a tattoo appointment with schedule, duration, price, deposit, seat and status."""
+        """Generates a tattoo appointment with schedule, duration, price, deposit, seat and status.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``design`` (default ``None``): Optional tattoo design dictionary used to link fields.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``appointment_id``, ``booking_reference``, ``client_id``, ``client_name``, ``client_phone``, ``artist_id``, ``artist_name``, ``studio_name``, ``city``, ``design_id``, ``design_name``, ``style``, ``placement``, ``appointment_date``, ``start_time``, ``duration_hours``, ``seat_room``, ``price``, ``deposit_paid``, ``balance_due``, ``currency``, ``payment_method``, ``payment_status``, ``session_number``, ``total_sessions_planned``, ``numbing_cream``, ``skin_prepared``, ``second_artist_assist``, ``break_minutes``, ``touch_up_included``, ``touch_up_window_days``, ``aftercare_kit_provided``, ``consent_form_signed``, ``age_verified``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Tattoo Appointment |
+        """
         client = client or self.generate_tattoo_client()
         artist = artist or self.generate_tattoo_artist()
         design = design or self.generate_tattoo_design(artist=artist, client=client)
@@ -275,7 +365,21 @@ class TattooStudioDataGenerator:
 
     @keyword("Generate Tattoo Consent Form")
     def generate_tattoo_consent_form(self, client=None, artist=None, appointment=None, signed=None, status=None):
-        """Generates a tattoo consent form with declarations, medical answers and signature status."""
+        """Generates a tattoo consent form with declarations, medical answers and signature status.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``appointment`` (default ``None``): Optional appointment dictionary used to link fields.
+        - ``signed`` (default ``None``): Optional consent signature state override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``consent_id``, ``form_number``, ``client_id``, ``client_name``, ``age``, ``id_number``, ``artist_id``, ``artist_name``, ``appointment_id``, ``design_description``, ``placement``, ``medical_answers``, ``declarations``, ``photo_consent``, ``guardian_required``, ``guardian_present``, ``signed``, ``signed_at``, ``signature_method``, ``witness_name``, ``version``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Tattoo Consent Form |
+        """
         client = client or self.generate_tattoo_client()
         artist = artist or self.generate_tattoo_artist()
         appointment = appointment or {}
@@ -328,7 +432,21 @@ class TattooStudioDataGenerator:
 
     @keyword("Generate Aftercare Follow-Up")
     def generate_aftercare_followup(self, appointment=None, client=None, issue=None, days_after=None, status=None):
-        """Generates a tattoo aftercare follow-up with healing assessment, issue and advice."""
+        """Generates a tattoo aftercare follow-up with healing assessment, issue and advice.
+
+        Arguments:
+        - ``appointment`` (default ``None``): Optional appointment dictionary used to link fields.
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``issue`` (default ``None``): Optional issue description override.
+        - ``days_after`` (default ``None``): Optional number of days after the appointment for the follow-up.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``followup_id``, ``followup_number``, ``appointment_id``, ``client_id``, ``client_name``, ``artist_name``, ``design_name``, ``placement``, ``followup_date``, ``day_after_procedure``, ``healing_status``, ``issue``, ``photos_received``, ``redness_level``, ``swelling_level``, ``scabbing``, ``itching``, ``infection_signs``, ``advice_given``, ``product_recommended``, ``medical_referral``, ``touch_up_needed``, ``touch_up_booked``, ``satisfaction_rating``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Aftercare Follow-Up |
+        """
         appointment = appointment or self.generate_tattoo_appointment()
         client = client or {"client_id": appointment.get("client_id"), "name": appointment.get("client_name")}
         issue = issue or random.choice(self.AFTERCARE_ISSUES)
@@ -367,7 +485,20 @@ class TattooStudioDataGenerator:
 
     @keyword("Generate Tattoo Review")
     def generate_tattoo_review(self, artist=None, appointment=None, client_name=None, rating=None):
-        """Generates a tattoo studio review with ratings, comment and recommendation."""
+        """Generates a tattoo studio review with ratings, comment and recommendation.
+
+        Arguments:
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``appointment`` (default ``None``): Optional appointment dictionary used to link fields.
+        - ``client_name`` (default ``None``): Optional client name value used to override the generated default; a realistic value is chosen when omitted.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``artist_id``, ``artist_name``, ``appointment_id``, ``client_name``, ``rating``, ``artistry_rating``, ``cleanliness_rating``, ``professionalism_rating``, ``value_rating``, ``comment``, ``recommended``, ``would_return``, ``tattoo_style``, ``placement``, ``photos_shared``, ``verified_client``, ``helpful_count``, ``created_at``, ``studio_response``, ``status``.
+
+        Example:
+        | ${result}= | Generate Tattoo Review |
+        """
         artist = artist or self.generate_tattoo_artist()
         rating = int(rating) if rating is not None else random.choice([2, 3, 4, 4, 5, 5, 5])
         comments = {

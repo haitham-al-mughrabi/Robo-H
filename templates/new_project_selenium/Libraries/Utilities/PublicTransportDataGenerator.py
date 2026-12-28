@@ -40,12 +40,35 @@ class PublicTransportDataGenerator:
 
     @keyword("Get Transport Modes")
     def get_transport_modes(self):
-        """Returns supported public-transport modes."""
+        """Returns supported public-transport modes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Transport Modes |
+        """
         return list(self.MODES)
 
     @keyword("Generate Transit Route")
     def generate_transit_route(self, mode=None, city=None, code=None, stop_count=None):
-        """Generates a transit route with stop list and service frequency."""
+        """Generates a transit route with stop list and service frequency.
+
+        Arguments:
+        - ``mode`` (default ``None``): Optional mode value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``code`` (default ``None``): Optional code value; the default or a generated value is used when omitted.
+        - ``stop_count`` (default ``None``): Optional number of stop items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``route_id``, ``code``, ``name``, ``mode``, ``city``, ``direction``, ``stops``, ``stop_count``, ``distance_km``, ``frequency_minutes``, ``start_time``, ``end_time``, ``status``.
+
+        Example:
+        | ${result}= | Generate Transit Route |
+        """
         mode = mode or random.choice(self.MODES)
         if mode not in self.MODES:
             raise ValueError(f"Unsupported mode '{mode}'")
@@ -80,7 +103,18 @@ class PublicTransportDataGenerator:
 
     @keyword("Generate Transit Stop")
     def generate_transit_stop(self, route=None, name=None):
-        """Generates an individual transit stop."""
+        """Generates an individual transit stop.
+
+        Arguments:
+        - ``route`` (default ``None``): Optional route value; the default or a generated value is used when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+
+        Returns:
+        Dictionary with keys: ``stop_id``, ``name``, ``route_id``, ``city``, ``lat``, ``lon``, ``shelter``, ``accessible``, ``ticket_machine``, ``status``.
+
+        Example:
+        | ${result}= | Generate Transit Stop |
+        """
         route = route or self.generate_transit_route()
         return {
             "stop_id": f"stop_{secrets.token_hex(3)}",
@@ -97,7 +131,18 @@ class PublicTransportDataGenerator:
 
     @keyword("Generate Transit Vehicle")
     def generate_transit_vehicle(self, mode=None, route=None):
-        """Generates a transit vehicle assigned to a mode/route."""
+        """Generates a transit vehicle assigned to a mode/route.
+
+        Arguments:
+        - ``mode`` (default ``None``): Optional mode value; the default or a generated value is used when omitted.
+        - ``route`` (default ``None``): Optional route value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``vehicle_id``, ``fleet_number``, ``mode``, ``route_id``, ``capacity``, ``manufacturer``, ``model``, ``year``, ``fuel_type``, ``accessible``, ``status``.
+
+        Example:
+        | ${result}= | Generate Transit Vehicle |
+        """
         route = route or self.generate_transit_route()
         mode = mode or route.get("mode", random.choice(self.MODES))
         return {
@@ -116,7 +161,20 @@ class PublicTransportDataGenerator:
 
     @keyword("Generate Transit Trip")
     def generate_transit_trip(self, route=None, vehicle=None, stop=None, delay_minutes=None):
-        """Generates a scheduled/actual trip with delay and occupancy."""
+        """Generates a scheduled/actual trip with delay and occupancy.
+
+        Arguments:
+        - ``route`` (default ``None``): Optional route value; the default or a generated value is used when omitted.
+        - ``vehicle`` (default ``None``): Optional training vehicle dictionary used to link fields.
+        - ``stop`` (default ``None``): Optional stop value; the default or a generated value is used when omitted.
+        - ``delay_minutes`` (default ``None``): Optional duration/value for delay minutes; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``trip_id``, ``route_id``, ``vehicle_id``, ``stop_id``, ``stop_name``, ``scheduled_at``, ``actual_at``, ``delay_minutes``, ``occupancy``, ``occupancy_percent``, ``capacity``, ``passengers_boarded``, ``passengers_alighted``, ``status``.
+
+        Example:
+        | ${result}= | Generate Transit Trip |
+        """
         route = route or self.generate_transit_route()
         vehicle = vehicle or self.generate_transit_vehicle(route=route)
         stops = route.get("stops", [])
@@ -145,7 +203,19 @@ class PublicTransportDataGenerator:
 
     @keyword("Generate Passenger Trip")
     def generate_passenger_trip(self, trip=None, passenger_type=None, ticket_type=None):
-        """Generates a passenger travel/fare record."""
+        """Generates a passenger travel/fare record.
+
+        Arguments:
+        - ``trip`` (default ``None``): Optional trip dictionary used to link vessel and dates.
+        - ``passenger_type`` (default ``None``): Optional passenger type override; a realistic value is chosen when omitted.
+        - ``ticket_type`` (default ``None``): Optional ticket type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``passenger_trip_id``, ``trip_id``, ``route_id``, ``passenger_type``, ``ticket_type``, ``fare``, ``currency``, ``payment_method``, ``boarded_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Passenger Trip |
+        """
         trip = trip or self.generate_transit_trip()
         passenger_type = passenger_type or random.choice(self.PASSENGER_TYPES)
         ticket_type = ticket_type or random.choice(self.TICKET_TYPES)
@@ -170,7 +240,19 @@ class PublicTransportDataGenerator:
 
     @keyword("Generate Delay Incident")
     def generate_delay_incident(self, route=None, trip=None, reason=None):
-        """Generates a transit delay incident report."""
+        """Generates a transit delay incident report.
+
+        Arguments:
+        - ``route`` (default ``None``): Optional route value; the default or a generated value is used when omitted.
+        - ``trip`` (default ``None``): Optional trip dictionary used to link vessel and dates.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``route_id``, ``trip_id``, ``mode``, ``reason``, ``delay_minutes``, ``reported_at``, ``resolved_at``, ``affected_passengers``, ``severity``, ``status``.
+
+        Example:
+        | ${result}= | Generate Delay Incident |
+        """
         route = route or self.generate_transit_route()
         trip = trip or self.generate_transit_trip(route=route)
         delay = random.randint(3, 90)

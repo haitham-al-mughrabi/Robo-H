@@ -42,17 +42,51 @@ class CruiseDataGenerator:
 
     @keyword("Get Cruise Lines")
     def get_cruise_lines(self):
-        """Returns supported cruise lines."""
+        """Returns supported cruise lines.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Cruise Lines |
+        """
         return list(self.CRUISE_LINES)
 
     @keyword("Get Cruise Cabin Types")
     def get_cruise_cabin_types(self):
-        """Returns supported cabin types with base price and capacity."""
+        """Returns supported cabin types with base price and capacity.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``type``, ``base_price``, ``occupancy``, ``currency``.
+
+        Example:
+        | ${values}= | Get Cruise Cabin Types |
+        """
         return [{"type": name, "base_price": price, "occupancy": occ, "currency": "SAR"} for name, price, occ in self.CABIN_TYPES]
 
     @keyword("Generate Cruise Ship")
     def generate_cruise_ship(self, name=None, cruise_line=None, ship_type=None, capacity=None, status=None):
-        """Generates a cruise ship with capacity, decks, cabins, facilities and status."""
+        """Generates a cruise ship with capacity, decks, cabins, facilities and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``cruise_line`` (default ``None``): Optional cruise line value; the default or a generated value is used when omitted.
+        - ``ship_type`` (default ``None``): Optional ship type override; a realistic value is chosen when omitted.
+        - ``capacity`` (default ``None``): Optional capacity override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``ship_id``, ``imo_number``, ``name``, ``cruise_line``, ``ship_type``, ``built_year``, ``refurbished_year``, ``flag``, ``guest_capacity``, ``crew_count``, ``cabins_count``, ``decks_count``, ``tonnage_gt``, ``length_m``, ``beam_m``, ``speed_knots``, ``home_ports``, ``sailing_regions``, ``restaurants_count``, ``bars_count``, ``pools_count``, ``theaters_count``, ``spa``, ``casino``, ``kids_club``, ``waterpark``, ``wifi_included``, ``all_inclusive``, ``family_friendly``, ``accessible_cabins``, ``christened_by``, ``rating``, ``reviews_count``, ``status``.
+
+        Example:
+        | ${result}= | Generate Cruise Ship |
+        """
         cruise_line = cruise_line or random.choice(self.CRUISE_LINES)
         if cruise_line not in self.CRUISE_LINES:
             cruise_line = random.choice(self.CRUISE_LINES)
@@ -100,7 +134,22 @@ class CruiseDataGenerator:
 
     @keyword("Generate Cruise Itinerary")
     def generate_cruise_itinerary(self, ship=None, itinerary_name=None, region=None, nights=None, days_from_now=None, status=None):
-        """Generates a cruise itinerary with sailing dates, ports of call and nightly pricing."""
+        """Generates a cruise itinerary with sailing dates, ports of call and nightly pricing.
+
+        Arguments:
+        - ``ship`` (default ``None``): Optional ship value; the default or a generated value is used when omitted.
+        - ``itinerary_name`` (default ``None``): Optional itinerary name override; a realistic value is chosen when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``nights`` (default ``None``): Optional nights value; the default or a generated value is used when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``itinerary_id``, ``itinerary_code``, ``name``, ``ship_id``, ``ship_name``, ``cruise_line``, ``region``, ``nights``, ``days_count``, ``sailing_date``, ``return_date``, ``embarkation_port``, ``disembarkation_port``, ``ports_of_call``, ``ports_count``, ``sea_days``, ``days``, ``inside_price_from``, ``balcony_price_from``, ``suite_price_from``, ``single_supplement_percent``, ``taxes_fees_per_person``, ``currency``, ``booking_deadline``, ``cabin_availability_percent``, ``promotion``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Cruise Itinerary |
+        """
         ship = ship or self.generate_cruise_ship()
         region = region or random.choice(ship.get("sailing_regions", ["Red Sea", "Arabian Gulf", "Mediterranean"]))
         nights = int(nights) if nights is not None else random.choice([2, 3, 4, 5, 7, 10, 12, 14])
@@ -150,7 +199,21 @@ class CruiseDataGenerator:
 
     @keyword("Generate Cruise Cabin")
     def generate_cruise_cabin(self, ship=None, cabin_type=None, deck=None, cabin_number=None, status=None):
-        """Generates a cruise cabin with deck, number, capacity, price, amenities and status."""
+        """Generates a cruise cabin with deck, number, capacity, price, amenities and status.
+
+        Arguments:
+        - ``ship`` (default ``None``): Optional ship value; the default or a generated value is used when omitted.
+        - ``cabin_type`` (default ``None``): Optional cabin type override; a realistic value is chosen when omitted.
+        - ``deck`` (default ``None``): Optional deck value; the default or a generated value is used when omitted.
+        - ``cabin_number`` (default ``None``): Optional cabin number value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cabin_id``, ``cabin_number``, ``ship_id``, ``ship_name``, ``deck``, ``deck_name``, ``side``, ``cabin_type``, ``category``, ``occupancy``, ``max_occupancy``, ``bed_configuration``, ``size_sqm``, ``balcony``, ``balcony_size_sqm``, ``window``, ``connecting``, ``accessible``, ``amenities``, ``price_per_person``, ``price_per_night``, ``currency``, ``obstructed_view``, ``noise_risk``, ``location_note``, ``status``.
+
+        Example:
+        | ${result}= | Generate Cruise Cabin |
+        """
         ship = ship or self.generate_cruise_ship()
         if cabin_type:
             found = next((c for c in self.CABIN_TYPES if cabin_type.lower() in c[0].lower()), None)
@@ -191,7 +254,21 @@ class CruiseDataGenerator:
 
     @keyword("Generate Cruise Booking")
     def generate_cruise_booking(self, itinerary=None, cabin=None, lead_guest_name=None, guests_count=None, status=None):
-        """Generates a cruise booking with guests, cabin, fare, taxes, deposit and balance."""
+        """Generates a cruise booking with guests, cabin, fare, taxes, deposit and balance.
+
+        Arguments:
+        - ``itinerary`` (default ``None``): Optional itinerary value; the default or a generated value is used when omitted.
+        - ``cabin`` (default ``None``): Optional cabin value; the default or a generated value is used when omitted.
+        - ``lead_guest_name`` (default ``None``): Optional lead guest name override; a realistic value is chosen when omitted.
+        - ``guests_count`` (default ``None``): Optional number of guests items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``booking_id``, ``booking_reference``, ``itinerary_id``, ``itinerary_name``, ``ship_name``, ``sailing_date``, ``nights``, ``cabin_id``, ``cabin_number``, ``cabin_type``, ``lead_guest_name``, ``lead_guest_phone``, ``lead_guest_email``, ``guests_count``, ``guests``, ``fare_per_person``, ``fare_total``, ``taxes_and_fees``, ``extras``, ``extras_total``, ``subtotal``, ``discount``, ``vat``, ``total``, ``deposit_paid``, ``amount_paid``, ``balance_due``, ``currency``, ``payment_method``, ``payment_status``, ``final_payment_due``, ``loyalty_tier``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Cruise Booking |
+        """
         itinerary = itinerary or self.generate_cruise_itinerary()
         cabin = cabin or self.generate_cruise_cabin()
         lead = lead_guest_name or self._person()
@@ -255,7 +332,21 @@ class CruiseDataGenerator:
 
     @keyword("Generate Cruise Excursion")
     def generate_cruise_excursion(self, itinerary=None, port=None, excursion_name=None, duration_hours=None, price=None):
-        """Generates a shore excursion with port, duration, price, capacity and availability."""
+        """Generates a shore excursion with port, duration, price, capacity and availability.
+
+        Arguments:
+        - ``itinerary`` (default ``None``): Optional itinerary value; the default or a generated value is used when omitted.
+        - ``port`` (default ``None``): Optional port override.
+        - ``excursion_name`` (default ``None``): Optional excursion name override; a realistic value is chosen when omitted.
+        - ``duration_hours`` (default ``None``): Optional duration in hours.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``excursion_id``, ``excursion_code``, ``itinerary_id``, ``itinerary_name``, ``port``, ``name``, ``category``, ``description``, ``duration_hours``, ``price``, ``child_price``, ``currency``, ``capacity``, ``booked``, ``spots_available``, ``min_participants``, ``transport_included``, ``meal_included``, ``guide_language``, ``difficulty``, ``age_restriction``, ``accessible``, ``weather_dependent``, ``meeting_point``, ``cancellable_until_hours``, ``rating``, ``reviews_count``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Cruise Excursion |
+        """
         itinerary = itinerary or self.generate_cruise_itinerary()
         ports = [d["port"] for d in itinerary.get("days", []) if d.get("port")]
         port = port or (random.choice(ports) if ports else random.choice(self.PORTS[:10]))
@@ -299,7 +390,19 @@ class CruiseDataGenerator:
 
     @keyword("Generate Onboard Account")
     def generate_onboard_account(self, booking=None, charges_count=None, status=None):
-        """Generates an onboard folio/account with charges, credits, balance and payment."""
+        """Generates an onboard folio/account with charges, credits, balance and payment.
+
+        Arguments:
+        - ``booking`` (default ``None``): Optional cinema booking dictionary used to link fields.
+        - ``charges_count`` (default ``None``): Optional number of charges items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``account_id``, ``folio_number``, ``booking_id``, ``booking_reference``, ``lead_guest_name``, ``cabin_number``, ``ship_name``, ``sailing_date``, ``charges``, ``charges_count``, ``total_charges``, ``credits``, ``prepaid_credit``, ``balance_due``, ``currency``, ``credit_limit``, ``card_on_file``, ``settlement_method``, ``settled``, ``settled_at``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Onboard Account |
+        """
         booking = booking or self.generate_cruise_booking()
         count = int(charges_count) if charges_count is not None else random.randint(2, 8)
         charge_pool = [("Specialty restaurant", 180), ("Spa treatment", 350), ("Drinks package", 450), ("Shore excursion", 320), ("Photo package", 220), ("Laundry", 90), ("WiFi day pass", 60), ("Onboard shop", 140), ("Casino", 500), ("Room service", 55), ("Gratuities", 400)]
@@ -340,7 +443,20 @@ class CruiseDataGenerator:
 
     @keyword("Generate Cruise Review")
     def generate_cruise_review(self, ship=None, itinerary=None, customer_name=None, rating=None):
-        """Generates a cruise review with category ratings, comment, recommendation and response."""
+        """Generates a cruise review with category ratings, comment, recommendation and response.
+
+        Arguments:
+        - ``ship`` (default ``None``): Optional ship value; the default or a generated value is used when omitted.
+        - ``itinerary`` (default ``None``): Optional itinerary value; the default or a generated value is used when omitted.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``ship_id``, ``ship_name``, ``cruise_line``, ``itinerary_id``, ``itinerary_name``, ``customer_name``, ``rating``, ``cabin_rating``, ``food_rating``, ``service_rating``, ``entertainment_rating``, ``value_rating``, ``comment``, ``recommended``, ``would_sail_again``, ``sailed_date``, ``cabin_type``, ``travel_party``, ``verified_booking``, ``helpful_count``, ``created_at``, ``cruise_line_response``, ``status``.
+
+        Example:
+        | ${result}= | Generate Cruise Review |
+        """
         ship = ship or self.generate_cruise_ship()
         rating = int(rating) if rating is not None else random.choice([2, 3, 4, 4, 5, 5, 5])
         comments = {

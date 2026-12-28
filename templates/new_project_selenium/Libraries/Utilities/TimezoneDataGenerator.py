@@ -48,10 +48,9 @@ class TimezoneDataGenerator:
 
     @keyword("Generate Timezone Name")
     def generate_timezone_name(self, gulf_only: bool = False) -> str:
-        """
-        Generates a random IANA timezone name.
+        """Generates a random IANA timezone name.
 
-        Args:
+        Arguments:
             gulf_only: Restrict to Gulf timezones.
 
         Returns:
@@ -68,10 +67,9 @@ class TimezoneDataGenerator:
     @keyword("Get Current Time In Timezone")
     def get_current_time_in_timezone(self, timezone_name: str,
                                      result_format: str = "%Y-%m-%d %H:%M:%S") -> str:
-        """
-        Returns the current time in the given timezone.
+        """Returns the current time in the given timezone.
 
-        Args:
+        Arguments:
             timezone_name: IANA timezone name.
             result_format: strftime format for the result.
 
@@ -85,11 +83,10 @@ class TimezoneDataGenerator:
 
     @keyword("Get UTC Offset Hours")
     def get_utc_offset_hours(self, timezone_name: str) -> float:
-        """
-        Returns the current UTC offset of a timezone in hours
+        """Returns the current UTC offset of a timezone in hours
         (DST-aware, based on right now).
 
-        Args:
+        Arguments:
             timezone_name: IANA timezone name.
 
         Returns:
@@ -106,8 +103,10 @@ class TimezoneDataGenerator:
 
     @keyword("Get Supported Timezones")
     def get_supported_timezones(self) -> List[str]:
-        """
-        Returns the timezone names supported by this library.
+        """Returns the timezone names supported by this library.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of IANA timezone names.
@@ -119,11 +118,10 @@ class TimezoneDataGenerator:
 
     @keyword("Uses DST")
     def uses_dst(self, timezone_name: str) -> bool:
-        """
-        Checks whether a timezone observes daylight saving time
+        """Checks whether a timezone observes daylight saving time
         (compares January vs July UTC offsets).
 
-        Args:
+        Arguments:
             timezone_name: IANA timezone name.
 
         Returns:
@@ -140,11 +138,10 @@ class TimezoneDataGenerator:
 
     @keyword("Get DST Transitions")
     def get_dst_transitions(self, timezone_name: str, year: int) -> list:
-        """
-        Finds daylight-saving changeover dates by walking the year and
+        """Finds daylight-saving changeover dates by walking the year and
         comparing noon UTC offsets (computed from system tzdata).
 
-        Args:
+        Arguments:
             timezone_name: IANA timezone name.
             year: Year to scan.
 
@@ -178,10 +175,9 @@ class TimezoneDataGenerator:
     def find_meeting_overlap(self, timezone_one: str, timezone_two: str,
                              date_str: str, start_hour: int = 9,
                              end_hour: int = 17) -> dict:
-        """
-        Intersects two local business-day windows converted to UTC.
+        """Intersects two local business-day windows converted to UTC.
 
-        Args:
+        Arguments:
             timezone_one: First IANA timezone.
             timezone_two: Second IANA timezone.
             date_str: Date YYYY-MM-DD (evaluated in each zone's local day).
@@ -226,11 +222,10 @@ class TimezoneDataGenerator:
     @keyword("Convert Time Between Zones")
     def convert_time_between_zones(self, datetime_str: str, from_timezone: str,
                                    to_timezone: str) -> dict:
-        """
-        Converts ``YYYY-MM-DD HH:MM`` between IANA timezones
+        """Converts ``YYYY-MM-DD HH:MM`` between IANA timezones
         (e.g. ``2026-01-01 12:00`` Asia/Riyadh becomes ``09:00`` UTC).
 
-        Args:
+        Arguments:
             datetime_str: Local datetime in the source zone.
             from_timezone: Source IANA timezone.
             to_timezone: Target IANA timezone.

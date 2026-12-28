@@ -54,10 +54,9 @@ class FlightDataGenerator:
 
     @keyword("Generate Airport Code")
     def generate_airport_code(self, saudi_only: bool = False) -> str:
-        """
-        Generates a random IATA airport code.
+        """Generates a random IATA airport code.
 
-        Args:
+        Arguments:
             saudi_only: Restrict to Saudi airports.
 
         Returns:
@@ -71,10 +70,9 @@ class FlightDataGenerator:
 
     @keyword("Get Airport City")
     def get_airport_city(self, airport_code: str) -> str:
-        """
-        Returns the city for an airport code known to this library.
+        """Returns the city for an airport code known to this library.
 
-        Args:
+        Arguments:
             airport_code: 3-letter IATA code.
 
         Returns:
@@ -91,10 +89,9 @@ class FlightDataGenerator:
 
     @keyword("Generate Flight Number")
     def generate_flight_number(self, airline: str = None) -> str:
-        """
-        Generates a flight number (airline code + 1-4 digits).
+        """Generates a flight number (airline code + 1-4 digits).
 
-        Args:
+        Arguments:
             airline: Airline code (random one when omitted).
 
         Returns:
@@ -110,8 +107,10 @@ class FlightDataGenerator:
 
     @keyword("Generate PNR")
     def generate_pnr(self) -> str:
-        """
-        Generates a 6-character booking PNR.
+        """Generates a 6-character booking PNR.
+
+        Arguments:
+        No arguments.
 
         Returns:
             PNR string.
@@ -123,10 +122,9 @@ class FlightDataGenerator:
 
     @keyword("Validate PNR")
     def validate_pnr(self, pnr) -> bool:
-        """
-        Validates PNR format (6 chars from the PNR alphabet).
+        """Validates PNR format (6 chars from the PNR alphabet).
 
-        Args:
+        Arguments:
             pnr: PNR string to validate.
 
         Returns:
@@ -140,10 +138,9 @@ class FlightDataGenerator:
 
     @keyword("Generate Seat Number")
     def generate_seat_number(self, max_row: int = 60) -> str:
-        """
-        Generates a random economy seat (row + A-F letter).
+        """Generates a random economy seat (row + A-F letter).
 
-        Args:
+        Arguments:
             max_row: Highest row number.
 
         Returns:
@@ -156,8 +153,10 @@ class FlightDataGenerator:
 
     @keyword("Generate Booking Reference")
     def generate_booking_reference(self) -> str:
-        """
-        Generates an 8-character booking reference.
+        """Generates an 8-character booking reference.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Booking reference string.
@@ -169,10 +168,9 @@ class FlightDataGenerator:
 
     @keyword("Generate Trip")
     def generate_trip(self, saudi_only: bool = False) -> dict:
-        """
-        Generates a one-way trip dictionary with distinct origin/destination.
+        """Generates a one-way trip dictionary with distinct origin/destination.
 
-        Args:
+        Arguments:
             saudi_only: Domestic Saudi trip only.
 
         Returns:
@@ -197,10 +195,9 @@ class FlightDataGenerator:
 
     @keyword("Generate Multiple PNRs")
     def generate_multiple_pnrs(self, count=5) -> List[str]:
-        """
-        Generates multiple unique PNRs.
+        """Generates multiple unique PNRs.
 
-        Args:
+        Arguments:
             count: How many PNRs to generate.
 
         Returns:
@@ -221,11 +218,10 @@ class FlightDataGenerator:
 
     @keyword("Generate Multi City Itinerary")
     def generate_multi_city_itinerary(self, legs: int = 3, saudi_only: bool = False) -> dict:
-        """
-        Generates a chained multi-city itinerary where each leg departs
+        """Generates a chained multi-city itinerary where each leg departs
         from the previous leg's destination.
 
-        Args:
+        Arguments:
             legs: Number of flight legs (minimum 2).
             saudi_only: Domestic Saudi legs only.
 
@@ -253,9 +249,11 @@ class FlightDataGenerator:
 
     @keyword("Generate SSR Code")
     def generate_ssr_code(self) -> dict:
-        """
-        Generates a random IATA Special Service Request code
+        """Generates a random IATA Special Service Request code
         (meals, assistance, extras).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with code and description keys.
@@ -277,10 +275,9 @@ class FlightDataGenerator:
 
     @keyword("Generate Seat Map")
     def generate_seat_map(self, rows: int = 30, occupied_ratio: float = 0.6) -> dict:
-        """
-        Generates a single-aisle seat map (ABC-DEF, exit rows 10-11).
+        """Generates a single-aisle seat map (ABC-DEF, exit rows 10-11).
 
-        Args:
+        Arguments:
             rows: Number of rows.
             occupied_ratio: Fraction of seats marked occupied (0-1).
 

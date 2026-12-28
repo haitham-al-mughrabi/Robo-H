@@ -40,23 +40,77 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Capture Duplicate Ids")
     def generic_capture_duplicate_ids(self):
+        """Captures duplicate IDs.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Duplicate Ids |
+        """
         return list(self._eval(self._DUPLICATE_IDS_JS) or [])
 
     @keyword("Generic Capture Images Missing Alt")
     def generic_capture_images_missing_alt(self):
+        """Captures images missing alt.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Images Missing Alt |
+        """
         return [dict(item) for item in (self._eval(self._MISSING_ALT_JS) or [])]
 
     @keyword("Generic Capture Inputs Without Labels")
     def generic_capture_inputs_without_labels(self):
+        """Captures inputs without labels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Inputs Without Labels |
+        """
         return [dict(item) for item in (self._eval(self._UNLABELED_INPUTS_JS) or [])]
 
     @keyword("Generic Capture Empty Buttons")
     def generic_capture_empty_buttons(self):
+        """Captures empty buttons.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Empty Buttons |
+        """
         return [dict(item) for item in (self._eval(self._EMPTY_BUTTONS_JS) or [])]
 
     @keyword("Generic Capture Accessibility Summary")
     def generic_capture_accessibility_summary(self):
-        """Returns counts and lists for duplicate IDs, missing alt text, unlabeled inputs and empty buttons."""
+        """Returns counts and lists for duplicate IDs, missing alt text, unlabeled inputs and empty buttons.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Accessibility Summary |
+        """
         summary = {
             "duplicate_ids": self.generic_capture_duplicate_ids(),
             "images_missing_alt": self.generic_capture_images_missing_alt(),
@@ -76,22 +130,77 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert No Duplicate Ids")
     def generic_assert_no_duplicate_ids(self, fail_on_error=True):
+        """Asserts no duplicate IDs.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Duplicate Ids |
+        """
         return self._finish(self.generic_capture_duplicate_ids(), "duplicate ids", fail_on_error)
 
     @keyword("Generic Assert No Images Missing Alt")
     def generic_assert_no_images_missing_alt(self, fail_on_error=True):
+        """Asserts no images missing alt.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Images Missing Alt |
+        """
         return self._finish(self.generic_capture_images_missing_alt(), "images missing alt", fail_on_error)
 
     @keyword("Generic Assert No Unlabeled Inputs")
     def generic_assert_no_unlabeled_inputs(self, fail_on_error=True):
+        """Asserts no unlabeled inputs.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Unlabeled Inputs |
+        """
         return self._finish(self.generic_capture_inputs_without_labels(), "inputs without labels", fail_on_error)
 
     @keyword("Generic Assert No Empty Buttons")
     def generic_assert_no_empty_buttons(self, fail_on_error=True):
+        """Asserts no empty buttons.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Empty Buttons |
+        """
         return self._finish(self.generic_capture_empty_buttons(), "empty buttons/links", fail_on_error)
 
     @keyword("Generic Assert No Accessibility Violations")
     def generic_assert_no_accessibility_violations(self, fail_on_error=True):
+        """Asserts no accessibility violations.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Accessibility Violations |
+        """
         summary = self.generic_capture_accessibility_summary()
         if summary["issue_count"] > 0:
             message = f"Accessibility violations found: {summary}"
@@ -102,6 +211,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Page Has Language Attribute")
     def generic_assert_page_has_language_attribute(self, fail_on_error=True):
+        """Asserts page has language attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Has Language Attribute |
+        """
         lang = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.documentElement ? String(document.documentElement.lang || '') : ''; }",
@@ -117,6 +237,18 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Element Focusable")
     def generic_assert_element_focusable(self, element_locator, fail_on_error=True):
+        """Asserts element focusable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Focusable | //div |
+        """
         locator = self._strip_locator(element_locator)
         focusable = bool(self.web.evaluate_javascript(
             locator,
@@ -137,7 +269,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Capture Elements Missing Accessible Name")
     def generic_capture_elements_missing_accessible_name(self):
-        """Returns interactive elements with no text, aria-label, title, alt or associated label."""
+        """Returns interactive elements with no text, aria-label, title, alt or associated label.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Elements Missing Accessible Name |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('button, a[href], input, select, textarea, [role=button], [role=link], [role=tab]'))"
@@ -156,6 +298,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert No Elements Missing Accessible Name")
     def generic_assert_no_elements_missing_accessible_name(self, fail_on_error=True):
+        """Asserts no elements missing accessible name.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Elements Missing Accessible Name |
+        """
         missing = self.generic_capture_elements_missing_accessible_name()
         if missing:
             message = f"Interactive elements missing accessible name: {missing}"
@@ -166,6 +319,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Page Has Title")
     def generic_assert_page_has_title(self, fail_on_error=True):
+        """Asserts page has title.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Has Title |
+        """
         title = self.web.get_title()
         ok = bool(str(title or "").strip())
         if not ok:
@@ -177,6 +341,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert No Empty Headings")
     def generic_assert_no_empty_headings(self, fail_on_error=True):
+        """Asserts no empty headings.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Empty Headings |
+        """
         empty = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6'))"
@@ -194,7 +369,18 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Element Has Accessible Name")
     def generic_assert_element_has_accessible_name(self, element_locator, fail_on_error=True):
-        """Asserts an element exposes a non-empty accessible name."""
+        """Asserts an element exposes a non-empty accessible name.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has Accessible Name | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -218,7 +404,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Capture Images Missing Alt Text")
     def generic_capture_images_missing_alt_text(self):
-        """Returns image sources/selectors that lack non-empty alt text."""
+        """Returns image sources/selectors that lack non-empty alt text.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Images Missing Alt Text |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('img'))"
@@ -230,7 +426,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert All Images Have Alt Text")
     def generic_assert_all_images_have_alt_text(self, fail_on_error=True):
-        """Asserts every image on the page has non-empty alt text."""
+        """Asserts every image on the page has non-empty alt text.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert All Images Have Alt Text |
+        """
         missing = self.generic_capture_images_missing_alt_text()
         if missing and self._bool(fail_on_error):
             self._fail(f"Images missing alt text: {missing}")
@@ -239,7 +445,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Capture Focusable Elements")
     def generic_capture_focusable_elements(self):
-        """Returns focusable elements in DOM order with tag, label and text metadata."""
+        """Returns focusable elements in DOM order with tag, label and text metadata.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Focusable Elements |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const selector = 'a[href], button, input, select, textarea, [tabindex], [contenteditable=true]'; "
@@ -256,7 +472,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Capture Inputs Missing Labels")
     def generic_capture_inputs_missing_labels(self):
-        """Returns form fields that have no associated label, aria-label, title or placeholder."""
+        """Returns form fields that have no associated label, aria-label, title or placeholder.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Inputs Missing Labels |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
@@ -272,7 +498,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert All Inputs Have Labels")
     def generic_assert_all_inputs_have_labels(self, fail_on_error=True):
-        """Asserts every visible form field has an associated label or aria-label."""
+        """Asserts every visible form field has an associated label or aria-label.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert All Inputs Have Labels |
+        """
         missing = self.generic_capture_inputs_missing_labels()
         if missing and self._bool(fail_on_error):
             self._fail(f"Form fields missing labels: {missing}")
@@ -280,7 +516,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Page Has Main Landmark")
     def generic_assert_page_has_main_landmark(self, fail_on_error=True):
-        """Asserts the page exposes a main landmark (<main> or role=main)."""
+        """Asserts the page exposes a main landmark (<main> or role=main).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Has Main Landmark |
+        """
         ok = self._bool(self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Boolean(document.querySelector('main, [role=main]')); }",
@@ -293,7 +539,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Page Has Exactly One H1")
     def generic_assert_page_has_exactly_one_h1(self, fail_on_error=True):
-        """Asserts the page contains exactly one h1 heading."""
+        """Asserts the page contains exactly one h1 heading.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Has Exactly One H1 |
+        """
         count = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.querySelectorAll('h1').length; }",
@@ -308,7 +564,19 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Page Language Equals")
     def generic_assert_page_language_equals(self, expected_language, ignore_case=True, fail_on_error=True):
-        """Asserts the html lang attribute equals expected_language."""
+        """Asserts the html lang attribute equals expected_language.
+
+        Arguments:
+        - ``expected_language`` (required): Expected language code or language attribute value.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Language Equals | en |
+        """
         actual = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return String(document.documentElement.getAttribute('lang') || '').trim(); }",
@@ -324,7 +592,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert No Skipped Heading Levels")
     def generic_assert_no_skipped_heading_levels(self, fail_on_error=True):
-        """Asserts visible headings do not jump down by more than one level."""
+        """Asserts visible headings do not jump down by more than one level.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Skipped Heading Levels |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const headingElements = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')); const skipped = []; let previous = 0; "
@@ -341,7 +619,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Page Has No Empty Links")
     def generic_assert_page_has_no_empty_links(self, fail_on_error=True):
-        """Asserts all anchors have an href or an accessible name."""
+        """Asserts all anchors have an href or an accessible name.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every anchor has an href or accessible name.
+
+        Example:
+        | ${result}= | Generic Assert Page Has No Empty Links |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
@@ -359,7 +647,18 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Focusable Elements Count At Least")
     def generic_assert_focusable_elements_count_at_least(self, minimum_count, fail_on_error=True):
-        """Asserts the page has at least minimum_count focusable elements."""
+        """Asserts the page has at least minimum_count focusable elements.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of focusable elements required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the focusable element count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Focusable Elements Count At Least | 1 |
+        """
         focusable = self.generic_capture_focusable_elements()
         actual = len(focusable)
         ok = actual >= int(minimum_count)
@@ -370,7 +669,17 @@ class GenericAccessibility(GenericSupport):
 
     @keyword("Generic Assert Page Has Meta Description")
     def generic_assert_page_has_meta_description(self, fail_on_error=True):
-        """Asserts the page has a meta description tag with non-empty content."""
+        """Asserts the page has a meta description tag with non-empty content.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a non-empty meta description exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Meta Description |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const meta = document.querySelector('meta[name=description i], meta[property=\"og:description\" i]'); "

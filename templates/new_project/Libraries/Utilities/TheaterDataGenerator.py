@@ -51,17 +51,51 @@ class TheaterDataGenerator:
 
     @keyword("Get Theater Genres")
     def get_theater_genres(self):
-        """Returns supported theater genres."""
+        """Returns supported theater genres.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Theater Genres |
+        """
         return list(self.GENRES)
 
     @keyword("Get Theater Venues")
     def get_theater_venues(self):
-        """Returns supported theater venues."""
+        """Returns supported theater venues.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Theater Venues |
+        """
         return list(self.VENUES)
 
     @keyword("Generate Theater Play")
     def generate_theater_play(self, title=None, genre=None, playwright=None, language=None, status=None):
-        """Generates a play/script with genre, acts, scenes, cast size and synopsis."""
+        """Generates a play/script with genre, acts, scenes, cast size and synopsis.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``genre`` (default ``None``): Optional movie genre override.
+        - ``playwright`` (default ``None``): Optional playwright value; the default or a generated value is used when omitted.
+        - ``language`` (default ``None``): Optional movie language override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``play_id``, ``play_code``, ``title``, ``genre``, ``playwright``, ``translator``, ``language``, ``acts_count``, ``scenes_count``, ``cast_size``, ``ensemble_size``, ``musicians_count``, ``duration_minutes``, ``interval_after_minutes``, ``script_pages``, ``synopsis``, ``target_audience``, ``premiere_year``, ``original_or_adaptation``, ``rights_cleared``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Theater Play |
+        """
         genre = genre or random.choice(self.GENRES)
         if genre not in self.GENRES:
             raise ValueError(f"Unsupported genre '{genre}'")
@@ -96,7 +130,23 @@ class TheaterDataGenerator:
 
     @keyword("Generate Theater Production")
     def generate_theater_production(self, play=None, title=None, venue=None, city=None, opening_days=None, budget=None, status=None):
-        """Generates a theater production with venue, dates, director, budget and sales."""
+        """Generates a theater production with venue, dates, director, budget and sales.
+
+        Arguments:
+        - ``play`` (default ``None``): Optional play value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title override.
+        - ``venue`` (default ``None``): Optional venue value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``opening_days`` (default ``None``): Optional day offset/value for opening days; derived from today when omitted.
+        - ``budget`` (default ``None``): Optional budget value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``production_id``, ``production_code``, ``play_id``, ``title``, ``genre``, ``production_type``, ``language``, ``director``, ``playwright``, ``producer``, ``venue``, ``city``, ``opening_date``, ``closing_date``, ``run_days``, ``shows_per_week``, ``total_shows_planned``, ``total_shows_performed``, ``capacity_per_show``, ``tickets_sold``, ``sell_percent``, ``budget``, ``amount_spent``, ``currency``, ``cast_size``, ``crew_size``, ``musicians``, ``age_rating``, ``has_interval``, ``accessibility``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Theater Production |
+        """
         play = play or self.generate_theater_play()
         venue = venue or random.choice(self.VENUES)
         city = city or random.choice(self.CITIES)
@@ -145,7 +195,21 @@ class TheaterDataGenerator:
 
     @keyword("Generate Theater Cast Member")
     def generate_theater_cast_member(self, production=None, role_type=None, actor_name=None, character_name=None, status=None):
-        """Generates a cast member with character, role type, contract, salary and status."""
+        """Generates a cast member with character, role type, contract, salary and status.
+
+        Arguments:
+        - ``production`` (default ``None``): Optional production value; the default or a generated value is used when omitted.
+        - ``role_type`` (default ``None``): Optional role type override; a realistic value is chosen when omitted.
+        - ``actor_name`` (default ``None``): Optional actor name override; a realistic value is chosen when omitted.
+        - ``character_name`` (default ``None``): Optional character name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cast_id``, ``production_id``, ``production_title``, ``actor_name``, ``stage_name``, ``character_name``, ``role_type``, ``gender``, ``age_range``, ``nationality``, ``agent``, ``contract_status``, ``contract_start``, ``contract_end``, ``salary``, ``performance_fee_per_show``, ``currency``, ``scenes_count``, ``lines_count``, ``songs_count``, ``dance_required``, ``dialect_coach_required``, ``availability_confirmed``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Theater Cast Member |
+        """
         production = production or self.generate_theater_production()
         role_type = role_type or random.choice(self.ROLE_TYPES)
         actor = actor_name or self._person()
@@ -182,7 +246,21 @@ class TheaterDataGenerator:
 
     @keyword("Generate Rehearsal Schedule")
     def generate_rehearsal_schedule(self, production=None, rehearsal_type=None, days_offset=None, duration_hours=None, location=None):
-        """Generates a rehearsal schedule with type, scenes, cast called and notes."""
+        """Generates a rehearsal schedule with type, scenes, cast called and notes.
+
+        Arguments:
+        - ``production`` (default ``None``): Optional production value; the default or a generated value is used when omitted.
+        - ``rehearsal_type`` (default ``None``): Optional rehearsal type override; a realistic value is chosen when omitted.
+        - ``days_offset`` (default ``None``): Optional days offset value; the default or a generated value is used when omitted.
+        - ``duration_hours`` (default ``None``): Optional duration in hours.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``rehearsal_id``, ``rehearsal_number``, ``production_id``, ``production_title``, ``rehearsal_type``, ``rehearsal_date``, ``start_time``, ``end_time``, ``duration_hours``, ``location``, ``director``, ``stage_manager``, ``scenes_covered``, ``cast_called``, ``cast_count``, ``props_required``, ``costume_required``, ``notes``, ``cancelled``, ``status``.
+
+        Example:
+        | ${result}= | Generate Rehearsal Schedule |
+        """
         production = production or self.generate_theater_production()
         rehearsal_type = rehearsal_type or random.choice(self.REHEARSAL_TYPES)
         if rehearsal_type not in self.REHEARSAL_TYPES:
@@ -215,7 +293,21 @@ class TheaterDataGenerator:
 
     @keyword("Generate Theater Performance")
     def generate_theater_performance(self, production=None, venue=None, days_ahead=None, time=None, status=None):
-        """Generates a single theater performance with date, time, sales, venue and status."""
+        """Generates a single theater performance with date, time, sales, venue and status.
+
+        Arguments:
+        - ``production`` (default ``None``): Optional production value; the default or a generated value is used when omitted.
+        - ``venue`` (default ``None``): Optional venue value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``time`` (default ``None``): Optional time value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``performance_id``, ``performance_number``, ``production_id``, ``production_title``, ``production_type``, ``venue``, ``city``, ``performance_date``, ``day_of_week``, ``start_time``, ``doors_open_time``, ``runtime_minutes``, ``has_interval``, ``capacity``, ``tickets_sold``, ``tickets_available``, ``sell_percent``, ``cast_called_time``, ``crew_call_time``, ``curtain_call``, ``post_show_talk``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Theater Performance |
+        """
         production = production or self.generate_theater_production()
         performance_date = date.today() + timedelta(days=int(days_ahead) if days_ahead is not None else random.randint(-15, 45))
         start = time or random.choice(["17:00", "18:00", "19:00", "19:30", "20:00", "20:30", "21:00"])
@@ -249,7 +341,21 @@ class TheaterDataGenerator:
 
     @keyword("Generate Theater Ticket")
     def generate_theater_ticket(self, performance=None, customer_name=None, tier=None, quantity=None, status=None):
-        """Generates a theater ticket order with seating, pricing, fees, VAT and QR."""
+        """Generates a theater ticket order with seating, pricing, fees, VAT and QR.
+
+        Arguments:
+        - ``performance`` (default ``None``): Optional performance value; the default or a generated value is used when omitted.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``tier`` (default ``None``): Optional tier value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``ticket_id``, ``order_number``, ``performance_id``, ``production_title``, ``venue``, ``performance_date``, ``start_time``, ``customer_name``, ``customer_phone``, ``tier``, ``section``, ``row``, ``seats``, ``quantity``, ``unit_price``, ``subtotal``, ``booking_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``qr_code``, ``status``, ``purchased_at``, ``accessibility_seat``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Theater Ticket |
+        """
         performance = performance or self.generate_theater_performance()
         tier = tier or random.choice(list(self.TICKET_TIERS.keys()))
         if tier not in self.TICKET_TIERS:
@@ -292,7 +398,20 @@ class TheaterDataGenerator:
 
     @keyword("Generate Theater Review")
     def generate_theater_review(self, production=None, critic_name=None, rating=None, publication=None):
-        """Generates a theater review with ratings, headline, excerpt and publication."""
+        """Generates a theater review with ratings, headline, excerpt and publication.
+
+        Arguments:
+        - ``production`` (default ``None``): Optional production value; the default or a generated value is used when omitted.
+        - ``critic_name`` (default ``None``): Optional critic name override; a realistic value is chosen when omitted.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+        - ``publication`` (default ``None``): Optional publication value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``production_id``, ``production_title``, ``venue``, ``critic_name``, ``publication``, ``rating``, ``max_rating``, ``performance_rating``, ``direction_rating``, ``set_design_rating``, ``headline``, ``excerpt``, ``recommended``, ``published_at``, ``would_watch_again``, ``helpful_count``, ``status``.
+
+        Example:
+        | ${result}= | Generate Theater Review |
+        """
         production = production or self.generate_theater_production()
         rating = float(rating) if rating is not None else random.choice([1.5, 2, 2.5, 3, 3.5, 4, 4, 4.5, 5])
         headlines = {

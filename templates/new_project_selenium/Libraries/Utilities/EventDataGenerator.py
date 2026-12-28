@@ -43,10 +43,9 @@ class EventDataGenerator:
 
     @keyword("Generate Event")
     def generate_event(self, event_type: str = None) -> dict:
-        """
-        Generates an event (concert or football match) with tier prices.
+        """Generates an event (concert or football match) with tier prices.
 
-        Args:
+        Arguments:
             event_type: ``Concert`` or ``Match`` (random when omitted).
 
         Returns:
@@ -81,10 +80,9 @@ class EventDataGenerator:
     @keyword("Generate Event Booking")
     def generate_event_booking(self, event_type: str = None,
                                tier: str = None, quantity: int = 2) -> dict:
-        """
-        Generates an event booking with reconciled totals.
+        """Generates an event booking with reconciled totals.
 
-        Args:
+        Arguments:
             event_type: ``Concert`` or ``Match`` (random when omitted).
             tier: Ticket tier (random when omitted).
             quantity: Number of tickets.
@@ -117,8 +115,10 @@ class EventDataGenerator:
 
     @keyword("Get Event Tiers")
     def get_event_tiers(self) -> List[str]:
-        """
-        Returns the supported ticket tier names.
+        """Returns the supported ticket tier names.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of tier names.

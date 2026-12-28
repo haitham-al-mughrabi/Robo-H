@@ -33,17 +33,50 @@ class ExperimentDataGenerator:
 
     @keyword("Get Experiment Metrics")
     def get_experiment_metrics(self):
-        """Returns supported experiment metric names."""
+        """Returns supported experiment metric names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Experiment Metrics |
+        """
         return list(self.METRICS)
 
     @keyword("Get Experiment Statuses")
     def get_experiment_statuses(self):
-        """Returns supported experiment statuses."""
+        """Returns supported experiment statuses.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Experiment Statuses |
+        """
         return list(self.STATUSES)
 
     @keyword("Generate Experiment")
     def generate_experiment(self, name=None, metric=None, status=None, traffic_percent=None):
-        """Generates an A/B experiment definition."""
+        """Generates an A/B experiment definition.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``metric`` (default ``None``): Optional metric value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``traffic_percent`` (default ``None``): Optional traffic percent value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``experiment_id``, ``key``, ``name``, ``hypothesis``, ``primary_metric``, ``secondary_metrics``, ``status``, ``platform``, ``segment``, ``traffic_percent``, ``start_date``, ``end_date``, ``owner``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Experiment |
+        """
         metric = metric or random.choice(self.METRICS)
         if metric not in self.METRICS:
             raise ValueError(f"Unsupported metric '{metric}'")
@@ -67,7 +100,19 @@ class ExperimentDataGenerator:
 
     @keyword("Generate Variant")
     def generate_variant(self, experiment=None, name=None, traffic_weight=None):
-        """Generates an experiment variant with traffic allocation."""
+        """Generates an experiment variant with traffic allocation.
+
+        Arguments:
+        - ``experiment`` (default ``None``): Optional experiment value; the default or a generated value is used when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``traffic_weight`` (default ``None``): Optional traffic weight value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``variant_id``, ``experiment_id``, ``name``, ``is_control``, ``traffic_weight``, ``description``, ``config``, ``flag``.
+
+        Example:
+        | ${result}= | Generate Variant |
+        """
         experiment = experiment or self.generate_experiment()
         name = name or random.choice(["Control", "Variant A", "Variant B", "Variant C", "Treatment"])
         return {
@@ -82,7 +127,18 @@ class ExperimentDataGenerator:
 
     @keyword("Generate Variants")
     def generate_variants(self, experiment=None, variant_count=2):
-        """Generates control + N variants with weights that sum to 100."""
+        """Generates control + N variants with weights that sum to 100.
+
+        Arguments:
+        - ``experiment`` (default ``None``): Optional experiment value; the default or a generated value is used when omitted.
+        - ``variant_count`` (default ``2``): Optional number of variant items; randomized when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Variants |
+        """
         experiment = experiment or self.generate_experiment()
         count = max(1, int(variant_count))
         weights = [random.randint(10, 50) for _ in range(count)]
@@ -103,7 +159,19 @@ class ExperimentDataGenerator:
 
     @keyword("Generate User Assignment")
     def generate_user_assignment(self, experiment=None, variant=None, user_id=None):
-        """Generates a user-to-variant assignment record."""
+        """Generates a user-to-variant assignment record.
+
+        Arguments:
+        - ``experiment`` (default ``None``): Optional experiment value; the default or a generated value is used when omitted.
+        - ``variant`` (default ``None``): Optional variant value; the default or a generated value is used when omitted.
+        - ``user_id`` (default ``None``): Optional user identifier; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``assignment_id``, ``experiment_id``, ``variant_id``, ``variant_name``, ``user_id``, ``device``, ``platform``, ``country``, ``assigned_at``, ``eligible``.
+
+        Example:
+        | ${result}= | Generate User Assignment |
+        """
         experiment = experiment or self.generate_experiment()
         variant = variant or self.generate_variant(experiment)
         return {
@@ -121,7 +189,19 @@ class ExperimentDataGenerator:
 
     @keyword("Generate Conversion Event")
     def generate_conversion_event(self, assignment=None, event_type=None, value=None):
-        """Generates an experiment exposure/conversion event."""
+        """Generates an experiment exposure/conversion event.
+
+        Arguments:
+        - ``assignment`` (default ``None``): Optional assignment value; the default or a generated value is used when omitted.
+        - ``event_type`` (default ``None``): Optional event type override; a realistic value is chosen when omitted.
+        - ``value`` (default ``None``): Value to use or validate.
+
+        Returns:
+        Dictionary with keys: ``event_id``, ``experiment_id``, ``variant_id``, ``variant_name``, ``user_id``, ``event_type``, ``is_conversion``, ``value``, ``currency``, ``occurred_at``, ``properties``, ``page``, ``device``.
+
+        Example:
+        | ${result}= | Generate Conversion Event |
+        """
         assignment = assignment or self.generate_user_assignment()
         event_type = event_type or random.choice(self.EVENT_TYPES)
         is_conversion = event_type in ("conversion", "purchase", "signup")
@@ -141,10 +221,19 @@ class ExperimentDataGenerator:
 
     @keyword("Generate Experiment Result")
     def generate_experiment_result(self, experiment=None, variants=None):
-        """
-        Generates a statistically formatted experiment result summary.
+        """Generates a statistically formatted experiment result summary.
 
         Higher-is-better result: lift = (variant_rate - control_rate) / control_rate * 100.
+
+        Arguments:
+        - ``experiment`` (default ``None``): Optional experiment value; the default or a generated value is used when omitted.
+        - ``variants`` (default ``None``): Optional variants value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``result_id``, ``experiment_id``, ``primary_metric``, ``computed_at``, ``variants``, ``winner``, ``winner_lift_percent``, ``confidence_percent``, ``statistically_significant``, ``recommendation``.
+
+        Example:
+        | ${result}= | Generate Experiment Result |
         """
         experiment = experiment or self.generate_experiment()
         variants = variants or self.generate_variants(experiment, 2)

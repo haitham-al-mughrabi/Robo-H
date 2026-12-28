@@ -57,17 +57,52 @@ class PetCareDataGenerator:
 
     @keyword("Get Pet Types")
     def get_pet_types(self):
-        """Returns supported pet types."""
+        """Returns supported pet types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Pet Types |
+        """
         return list(self.PET_TYPES)
 
     @keyword("Get Pet Grooming Services")
     def get_pet_grooming_services(self):
-        """Returns supported grooming services with base prices."""
+        """Returns supported grooming services with base prices.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``service``, ``base_price``, ``currency``.
+
+        Example:
+        | ${values}= | Get Pet Grooming Services |
+        """
         return [{"service": name, "base_price": price, "currency": "SAR"} for name, price in self.GROOMING_SERVICES]
 
     @keyword("Generate Pet Profile")
     def generate_pet_profile(self, name=None, pet_type=None, breed=None, age_months=None, weight_kg=None, owner=None):
-        """Generates a pet profile with microchip, vaccinations, temperament and owner."""
+        """Generates a pet profile with microchip, vaccinations, temperament and owner.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``pet_type`` (default ``None``): Optional pet type override; a realistic value is chosen when omitted.
+        - ``breed`` (default ``None``): Optional breed value; the default or a generated value is used when omitted.
+        - ``age_months`` (default ``None``): Optional duration/value for age months; generated when omitted.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+        - ``owner`` (default ``None``): Optional owner value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``pet_id``, ``pet_name``, ``pet_type``, ``breed``, ``gender``, ``birth_date``, ``age_months``, ``age_years``, ``color``, ``weight_kg``, ``microchip_number``, ``microchipped``, ``neutered``, ``vaccinated``, ``vaccination_expiry``, ``rabies_tag``, ``temperament``, ``energy_level``, ``good_with_children``, ``good_with_other_pets``, ``allergies``, ``medical_conditions``, ``medications``, ``diet``, ``feeding_schedule``, ``special_instructions``, ``owner_name``, ``owner_phone``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Pet Profile |
+        """
         pet_type = pet_type or random.choice(self.PET_TYPES)
         if pet_type not in self.PET_TYPES:
             raise ValueError(f"Unsupported pet_type '{pet_type}'")
@@ -112,7 +147,20 @@ class PetCareDataGenerator:
 
     @keyword("Generate Pet Owner")
     def generate_pet_owner(self, name=None, city=None, pets=None, phone=None):
-        """Generates a pet owner profile with contact, address, pets and emergency contact."""
+        """Generates a pet owner profile with contact, address, pets and emergency contact.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``pets`` (default ``None``): Optional pets value; the default or a generated value is used when omitted.
+        - ``phone`` (default ``None``): Phone number value.
+
+        Returns:
+        Dictionary with keys: ``owner_id``, ``full_name``, ``phone``, ``email``, ``city``, ``district``, ``address``, ``national_id``, ``emergency_contact_name``, ``emergency_contact_phone``, ``pets_count``, ``pets``, ``preferred_groomer``, ``loyalty_points``, ``loyalty_tier``, ``total_spent``, ``currency``, ``marketing_consent``, ``status``, ``created_at``, ``pet_id``, ``name``, ``type``, ``breed``.
+
+        Example:
+        | ${result}= | Generate Pet Owner |
+        """
         pets = list(pets) if pets else []
         return {
             "owner_id": f"own_{secrets.token_hex(4)}",
@@ -139,7 +187,23 @@ class PetCareDataGenerator:
 
     @keyword("Generate Grooming Appointment")
     def generate_grooming_appointment(self, pet=None, owner=None, groomer_name=None, service=None, days_ahead=None, status=None, start_time=None):
-        """Generates a grooming appointment with service, groomer, price and status."""
+        """Generates a grooming appointment with service, groomer, price and status.
+
+        Arguments:
+        - ``pet`` (default ``None``): Optional pet value; the default or a generated value is used when omitted.
+        - ``owner`` (default ``None``): Optional owner value; the default or a generated value is used when omitted.
+        - ``groomer_name`` (default ``None``): Optional groomer name override; a realistic value is chosen when omitted.
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``start_time`` (default ``None``): Optional start time override (``HH:MM``).
+
+        Returns:
+        Dictionary with keys: ``appointment_id``, ``booking_reference``, ``pet_id``, ``pet_name``, ``pet_type``, ``breed``, ``owner_id``, ``owner_name``, ``owner_phone``, ``service``, ``groomer_name``, ``appointment_date``, ``start_time``, ``start_at``, ``end_at``, ``duration_minutes``, ``price``, ``deposit_paid``, ``currency``, ``status``, ``bring_items``, ``special_notes``, ``reminder_sent``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Grooming Appointment |
+        """
         pet = pet or self.generate_pet_profile()
         owner = owner or {"owner_id": None, "full_name": pet.get("owner_name"), "phone": pet.get("owner_phone")}
         if service:
@@ -183,7 +247,22 @@ class PetCareDataGenerator:
 
     @keyword("Generate Boarding Stay")
     def generate_boarding_stay(self, pet=None, owner=None, check_in_days=None, nights=None, kennel_type=None, status=None):
-        """Generates a pet boarding stay with kennel, dates, feeding notes and total."""
+        """Generates a pet boarding stay with kennel, dates, feeding notes and total.
+
+        Arguments:
+        - ``pet`` (default ``None``): Optional pet value; the default or a generated value is used when omitted.
+        - ``owner`` (default ``None``): Optional owner value; the default or a generated value is used when omitted.
+        - ``check_in_days`` (default ``None``): Optional day offset/value for check in days; derived from today when omitted.
+        - ``nights`` (default ``None``): Optional nights value; the default or a generated value is used when omitted.
+        - ``kennel_type`` (default ``None``): Optional kennel type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``stay_id``, ``booking_reference``, ``pet_id``, ``pet_name``, ``pet_type``, ``breed``, ``owner_id``, ``owner_name``, ``owner_phone``, ``kennel_type``, ``kennel_number``, ``check_in_date``, ``check_out_date``, ``nights``, ``rate_per_night``, ``total``, ``deposit_paid``, ``balance_due``, ``currency``, ``food_provided``, ``food_brand``, ``meals_per_day``, ``medication_required``, ``medication_instructions``, ``belongings``, ``emergency_vet_authorization``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Boarding Stay |
+        """
         pet = pet or self.generate_pet_profile()
         owner = owner or {"owner_id": None, "full_name": pet.get("owner_name"), "phone": pet.get("owner_phone")}
         check_in = date.today() + timedelta(days=int(check_in_days) if check_in_days is not None else random.choice([0, 1, 2, 5, 10, 20]))
@@ -229,7 +308,21 @@ class PetCareDataGenerator:
 
     @keyword("Generate Dog Walking Session")
     def generate_dog_walking_session(self, pet=None, owner=None, walker_name=None, days_ahead=None, duration_minutes=None):
-        """Generates a dog-walking session with route, distance, duration and status."""
+        """Generates a dog-walking session with route, distance, duration and status.
+
+        Arguments:
+        - ``pet`` (default ``None``): Optional pet value; the default or a generated value is used when omitted.
+        - ``owner`` (default ``None``): Optional owner value; the default or a generated value is used when omitted.
+        - ``walker_name`` (default ``None``): Optional walker name override; a realistic value is chosen when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+
+        Returns:
+        Dictionary with keys: ``session_id``, ``pet_id``, ``pet_name``, ``breed``, ``owner_id``, ``owner_name``, ``walker_name``, ``walker_phone``, ``session_date``, ``start_time``, ``start_at``, ``end_at``, ``duration_minutes``, ``distance_km``, ``route``, ``leash_used``, ``muzzle_used``, ``water_provided``, ``potty_breaks``, ``paws_cleaned``, ``temperature_c``, ``status``, ``photo_sent``, ``incidents``, ``notes``, ``currency``, ``price``.
+
+        Example:
+        | ${result}= | Generate Dog Walking Session |
+        """
         pet = pet or self.generate_pet_profile(pet_type="Dog")
         owner = owner or {"owner_id": None, "full_name": pet.get("owner_name"), "phone": pet.get("owner_phone")}
         day = date.today() + timedelta(days=int(days_ahead) if days_ahead is not None else random.choice([0, 0, 1, 2, 3]))
@@ -270,7 +363,22 @@ class PetCareDataGenerator:
 
     @keyword("Generate Training Session")
     def generate_training_session(self, pet=None, owner=None, trainer_name=None, program=None, days_ahead=None, duration_minutes=None):
-        """Generates a pet training session with skill, progress, homework and status."""
+        """Generates a pet training session with skill, progress, homework and status.
+
+        Arguments:
+        - ``pet`` (default ``None``): Optional pet value; the default or a generated value is used when omitted.
+        - ``owner`` (default ``None``): Optional owner value; the default or a generated value is used when omitted.
+        - ``trainer_name`` (default ``None``): Optional trainer name override; a realistic value is chosen when omitted.
+        - ``program`` (default ``None``): Optional program value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+
+        Returns:
+        Dictionary with keys: ``session_id``, ``pet_id``, ``pet_name``, ``breed``, ``owner_id``, ``owner_name``, ``trainer_name``, ``program``, ``session_number``, ``total_sessions``, ``focus_skill``, ``session_date``, ``start_time``, ``duration_minutes``, ``location``, ``progress_percent``, ``obedience_score``, ``treats_used``, ``distractions_present``, ``homework``, ``owner_participation``, ``status``, ``notes``, ``currency``, ``price``.
+
+        Example:
+        | ${result}= | Generate Training Session |
+        """
         pet = pet or self.generate_pet_profile(pet_type="Dog")
         owner = owner or {"owner_id": None, "full_name": pet.get("owner_name"), "phone": pet.get("owner_phone")}
         program = program or random.choice(["Puppy Basics", "Obedience Level 1", "Obedience Level 2", "Behavior Modification", "Agility Intro", "Private Coaching"])
@@ -308,7 +416,20 @@ class PetCareDataGenerator:
 
     @keyword("Generate Pet Care Invoice")
     def generate_pet_care_invoice(self, owner=None, pet=None, services=None, payment_status=None):
-        """Generates a pet-care invoice with service lines, VAT and total."""
+        """Generates a pet-care invoice with service lines, VAT and total.
+
+        Arguments:
+        - ``owner`` (default ``None``): Optional owner value; the default or a generated value is used when omitted.
+        - ``pet`` (default ``None``): Optional pet value; the default or a generated value is used when omitted.
+        - ``services`` (default ``None``): Optional services value; the default or a generated value is used when omitted.
+        - ``payment_status`` (default ``None``): Optional payment status override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``owner_name``, ``owner_phone``, ``pet_name``, ``pet_type``, ``lines``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``issue_date``, ``due_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pet Care Invoice |
+        """
         owner = owner or self.generate_pet_owner(pets=[pet] if pet else [])
         pet = pet or self.generate_pet_profile(owner=owner)
         if services:
@@ -344,7 +465,20 @@ class PetCareDataGenerator:
 
     @keyword("Generate Pet Vaccination Record")
     def generate_pet_vaccination_record(self, pet=None, vaccine=None, given_days_ago=None, valid_months=None):
-        """Generates a pet vaccination record with batch, next due date and vet details."""
+        """Generates a pet vaccination record with batch, next due date and vet details.
+
+        Arguments:
+        - ``pet`` (default ``None``): Optional pet value; the default or a generated value is used when omitted.
+        - ``vaccine`` (default ``None``): Optional vaccine value; the default or a generated value is used when omitted.
+        - ``given_days_ago`` (default ``None``): Optional day offset/value for given days ago; derived from today when omitted.
+        - ``valid_months`` (default ``None``): Optional duration/value for valid months; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``record_id``, ``certificate_number``, ``pet_id``, ``pet_name``, ``pet_type``, ``owner_name``, ``vaccine``, ``manufacturer``, ``batch_number``, ``given_date``, ``next_due_date``, ``days_until_due``, ``valid_months``, ``dose_ml``, ``route``, ``clinic_name``, ``veterinarian``, ``lot_expiry_date``, ``reaction_observed``, ``reaction_notes``, ``certificate_issued``, ``status``.
+
+        Example:
+        | ${result}= | Generate Pet Vaccination Record |
+        """
         pet = pet or self.generate_pet_profile()
         vaccine = vaccine or random.choice(self.VACCINES)
         if vaccine not in self.VACCINES:

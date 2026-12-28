@@ -44,12 +44,32 @@ class MaritimeDataGenerator:
 
     @keyword("Get Vessel Types")
     def get_vessel_types(self):
-        """Returns supported vessel types."""
+        """Returns supported vessel types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Vessel Types |
+        """
         return list(self.VESSEL_TYPES)
 
     @keyword("Get Ports")
     def get_ports(self):
-        """Returns known ports as dictionaries with code, name and country."""
+        """Returns known ports as dictionaries with code, name and country.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``code``, ``name``, ``country``.
+
+        Example:
+        | ${values}= | Get Ports |
+        """
         return [
             {"code": code, "name": name, "country": country}
             for code, name, country in self.PORTS
@@ -57,7 +77,18 @@ class MaritimeDataGenerator:
 
     @keyword("Generate Vessel")
     def generate_vessel(self, name=None, vessel_type=None):
-        """Generates a vessel profile."""
+        """Generates a vessel profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``vessel_type`` (default ``None``): Optional vessel type override; must be one of ``Get Fishing Vessel Types``.
+
+        Returns:
+        Dictionary with keys: ``vessel_id``, ``name``, ``imo_number``, ``mmsi``, ``call_sign``, ``vessel_type``, ``flag``, ``gross_tonnage``, ``teu_capacity``, ``year_built``, ``operator``, ``status``.
+
+        Example:
+        | ${result}= | Generate Vessel |
+        """
         vessel_type = vessel_type or random.choice(self.VESSEL_TYPES)
         if vessel_type not in self.VESSEL_TYPES:
             raise ValueError(f"Unsupported vessel_type '{vessel_type}'")
@@ -79,7 +110,18 @@ class MaritimeDataGenerator:
 
     @keyword("Generate Voyage")
     def generate_voyage(self, vessel=None, status=None):
-        """Generates a voyage between two ports with ETA/ETD dates."""
+        """Generates a voyage between two ports with ETA/ETD dates.
+
+        Arguments:
+        - ``vessel`` (default ``None``): Optional vessel dictionary used to link IDs and ports.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``voyage_id``, ``voyage_number``, ``vessel_id``, ``vessel_name``, ``origin_port``, ``destination_port``, ``etd``, ``eta``, ``duration_days``, ``status``, ``delay_hours``, ``code``, ``name``, ``country``.
+
+        Example:
+        | ${result}= | Generate Voyage |
+        """
         vessel = vessel or self.generate_vessel()
         departure = random.choice(self.PORTS)
         arrival = random.choice([port for port in self.PORTS if port[0] != departure[0]])
@@ -103,7 +145,18 @@ class MaritimeDataGenerator:
 
     @keyword("Generate Port Call")
     def generate_port_call(self, voyage=None, port=None):
-        """Generates a port call record with arrival/departure and berth details."""
+        """Generates a port call record with arrival/departure and berth details.
+
+        Arguments:
+        - ``voyage`` (default ``None``): Optional voyage value; the default or a generated value is used when omitted.
+        - ``port`` (default ``None``): Optional port override.
+
+        Returns:
+        Dictionary with keys: ``port_call_id``, ``voyage_id``, ``vessel_id``, ``port``, ``berth``, ``arrival_at``, ``departure_at``, ``stay_hours``, ``pilot_onboard``, ``status``.
+
+        Example:
+        | ${result}= | Generate Port Call |
+        """
         voyage = voyage or self.generate_voyage()
         if port is None:
             code, name, country = random.choice(self.PORTS)
@@ -125,7 +178,18 @@ class MaritimeDataGenerator:
 
     @keyword("Generate Container")
     def generate_container(self, container_type=None, cargo_type=None):
-        """Generates a shipping container record."""
+        """Generates a shipping container record.
+
+        Arguments:
+        - ``container_type`` (default ``None``): Optional container type override; a realistic value is chosen when omitted.
+        - ``cargo_type`` (default ``None``): Optional cargo type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``container_id``, ``container_number``, ``type``, ``cargo_type``, ``gross_weight_kg``, ``seal_number``, ``owner``, ``status``.
+
+        Example:
+        | ${result}= | Generate Container |
+        """
         container_type = container_type or random.choice(self.CONTAINER_TYPES)
         if container_type not in self.CONTAINER_TYPES:
             raise ValueError(f"Unsupported container_type '{container_type}'")
@@ -143,7 +207,18 @@ class MaritimeDataGenerator:
 
     @keyword("Generate Bill Of Lading")
     def generate_bill_of_lading(self, voyage=None, container_count=None):
-        """Generates a bill of lading linking a voyage and container list."""
+        """Generates a bill of lading linking a voyage and container list.
+
+        Arguments:
+        - ``voyage`` (default ``None``): Optional voyage value; the default or a generated value is used when omitted.
+        - ``container_count`` (default ``None``): Optional number of container items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``bill_of_lading_id``, ``bl_number``, ``voyage_id``, ``shipper``, ``consignee``, ``notify_party``, ``origin_port``, ``destination_port``, ``containers``, ``container_count``, ``freight_terms``, ``issue_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Bill Of Lading |
+        """
         voyage = voyage or self.generate_voyage()
         count = int(container_count) if container_count is not None else random.randint(1, 5)
         containers = [self.generate_container() for _ in range(count)]
@@ -165,7 +240,19 @@ class MaritimeDataGenerator:
 
     @keyword("Generate Container Event")
     def generate_container_event(self, container=None, event_type=None, location=None):
-        """Generates a container tracking event."""
+        """Generates a container tracking event.
+
+        Arguments:
+        - ``container`` (default ``None``): Optional container value; the default or a generated value is used when omitted.
+        - ``event_type`` (default ``None``): Optional event type override; a realistic value is chosen when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``event_id``, ``container_id``, ``container_number``, ``event_type``, ``location``, ``vessel_id``, ``occurred_at``, ``description``, ``code``, ``name``, ``country``.
+
+        Example:
+        | ${result}= | Generate Container Event |
+        """
         container = container or self.generate_container()
         code, name, country = random.choice(self.PORTS)
         event_type = event_type or random.choice(self.CONTAINER_EVENTS)

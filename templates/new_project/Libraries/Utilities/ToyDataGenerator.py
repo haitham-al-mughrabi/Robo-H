@@ -52,17 +52,51 @@ class ToyDataGenerator:
 
     @keyword("Get Toy Categories")
     def get_toy_categories(self):
-        """Returns supported toy categories."""
+        """Returns supported toy categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Toy Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Toy Age Groups")
     def get_toy_age_groups(self):
-        """Returns supported toy age groups."""
+        """Returns supported toy age groups.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Toy Age Groups |
+        """
         return list(self.AGE_GROUPS)
 
     @keyword("Generate Toy Product")
     def generate_toy_product(self, name=None, category=None, age_group=None, price=None, stock_quantity=None):
-        """Generates a toy product with safety certs, age group, price and stock."""
+        """Generates a toy product with safety certs, age group, price and stock.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``age_group`` (default ``None``): Optional age group value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``toy_id``, ``sku``, ``name``, ``brand``, ``category``, ``age_group``, ``min_age_months``, ``pieces_count``, ``material``, ``color``, ``dimensions_cm``, ``weight_g``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``reorder_level``, ``battery_required``, ``battery_type``, ``lights``, ``sounds``, ``waterproof``, ``small_parts_warning``, ``choking_hazard``, ``safety_standards``, ``safety_tested``, ``educational``, ``bilingual``, ``rating``, ``reviews_count``, ``status``, ``created_at``, ``length``, ``width``, ``height``, ``0-6m``, ``6-12m``, ``1-2y``, ``3-5y``, ``6-8y``, ``9-12y``, ``13+``.
+
+        Example:
+        | ${result}= | Generate Toy Product |
+        """
         if name:
             found = next((p for p in self.TOY_PRODUCTS if name.lower() in p[0].lower()), None)
             prod_name, prod_category, prod_age, base = found or (name, category or random.choice(self.CATEGORIES), age_group or random.choice(self.AGE_GROUPS), random.uniform(30, 400))
@@ -115,7 +149,20 @@ class ToyDataGenerator:
 
     @keyword("Generate Toy Safety Test")
     def generate_toy_safety_test(self, toy=None, test_type=None, lab_name=None, status=None):
-        """Generates a toy safety test record with standard, result, lab and certificate."""
+        """Generates a toy safety test record with standard, result, lab and certificate.
+
+        Arguments:
+        - ``toy`` (default ``None``): Optional toy value; the default or a generated value is used when omitted.
+        - ``test_type`` (default ``None``): Optional driving test type override.
+        - ``lab_name`` (default ``None``): Optional lab name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``test_id``, ``report_number``, ``toy_id``, ``toy_name``, ``sku``, ``age_group``, ``test_type``, ``standard``, ``lab_name``, ``lab_accreditation``, ``sample_size``, ``test_date``, ``result``, ``measured_value``, ``limit_value``, ``failure_reason``, ``certificate_number``, ``certificate_expiry``, ``retest_required``, ``retest_date``, ``inspector``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Toy Safety Test |
+        """
         toy = toy or self.generate_toy_product()
         test_type = test_type or random.choice(self.TEST_TYPES)
         if test_type not in self.TEST_TYPES:
@@ -151,7 +198,21 @@ class ToyDataGenerator:
 
     @keyword("Generate Toy Rental")
     def generate_toy_rental(self, toy=None, customer_name=None, days=None, start_days_from_now=None, status=None):
-        """Generates a toy rental with duration, fee, deposit, cleaning fee and condition."""
+        """Generates a toy rental with duration, fee, deposit, cleaning fee and condition.
+
+        Arguments:
+        - ``toy`` (default ``None``): Optional toy value; the default or a generated value is used when omitted.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``days`` (default ``None``): Optional days value; the default or a generated value is used when omitted.
+        - ``start_days_from_now`` (default ``None``): Optional day offset/value for start days from now; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``rental_id``, ``rental_number``, ``toy_id``, ``toy_name``, ``category``, ``age_group``, ``customer_name``, ``customer_phone``, ``start_date``, ``end_date``, ``days``, ``daily_fee``, ``rental_fee``, ``cleaning_fee``, ``deposit``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``pickup_branch``, ``delivery_included``, ``condition_on_pickup``, ``condition_on_return``, ``damage_reported``, ``damage_notes``, ``deposit_refunded``, ``cleaning_required``, ``sanitized``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Toy Rental |
+        """
         toy = toy or self.generate_toy_product()
         customer_name = customer_name or self._person()
         start = date.today() + timedelta(days=int(start_days_from_now) if start_days_from_now is not None else random.choice([0, 0, 1, 2, 3, 5]))
@@ -197,7 +258,21 @@ class ToyDataGenerator:
 
     @keyword("Generate Toy Order")
     def generate_toy_order(self, customer_name=None, toys=None, items_count=None, city=None, status=None):
-        """Generates a toy order with item lines, discount, VAT, shipping and gift wrap."""
+        """Generates a toy order with item lines, discount, VAT, shipping and gift wrap.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``toys`` (default ``None``): Optional toys value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``city``, ``delivery_address``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``discount``, ``shipping_fee``, ``gift_wrap``, ``gift_wrap_fee``, ``gift_message``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``delivery_method``, ``delivery_date``, ``status``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Toy Order |
+        """
         if toys:
             toys_source = list(toys)
         else:
@@ -249,7 +324,19 @@ class ToyDataGenerator:
 
     @keyword("Generate Toy Inventory Record")
     def generate_toy_inventory_record(self, toy=None, warehouse=None, city=None):
-        """Generates a toy inventory record with bin location, quantities, reorder and count."""
+        """Generates a toy inventory record with bin location, quantities, reorder and count.
+
+        Arguments:
+        - ``toy`` (default ``None``): Optional toy value; the default or a generated value is used when omitted.
+        - ``warehouse`` (default ``None``): Optional warehouse value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``inventory_id``, ``toy_id``, ``sku``, ``toy_name``, ``category``, ``warehouse``, ``city``, ``zone``, ``aisle``, ``bin``, ``quantity_on_hand``, ``reserved_quantity``, ``damaged_quantity``, ``available_quantity``, ``reorder_level``, ``reorder_needed``, ``unit_cost``, ``total_value``, ``currency``, ``last_count_date``, ``last_received_date``, ``status``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Toy Inventory Record |
+        """
         toy = toy or self.generate_toy_product()
         city = city or random.choice(self.CITIES)
         qty = random.randint(0, 200)
@@ -284,7 +371,20 @@ class ToyDataGenerator:
 
     @keyword("Generate Toy Recall Notice")
     def generate_toy_recall_notice(self, toy=None, reason=None, authority=None, status=None):
-        """Generates a toy recall notice with affected batches, units, remedy and status."""
+        """Generates a toy recall notice with affected batches, units, remedy and status.
+
+        Arguments:
+        - ``toy`` (default ``None``): Optional toy value; the default or a generated value is used when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+        - ``authority`` (default ``None``): Optional permit authority override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``recall_id``, ``recall_number``, ``toy_id``, ``toy_name``, ``sku``, ``brand``, ``category``, ``reason``, ``hazard_description``, ``authority``, ``announced_date``, ``affected_batch_from``, ``affected_batch_to``, ``units_affected``, ``units_returned``, ``distribution_countries``, ``sold_online``, ``remedy``, ``consumer_action``, ``contact_phone``, ``contact_email``, ``recall_ends_date``, ``refund_value``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Toy Recall Notice |
+        """
         toy = toy or self.generate_toy_product()
         reason = reason or random.choice(self.RECALL_REASONS)
         if reason not in self.RECALL_REASONS:

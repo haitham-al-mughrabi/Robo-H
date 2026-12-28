@@ -41,17 +41,48 @@ class CharityDataGenerator:
 
     @keyword("Get Campaign Types")
     def get_campaign_types(self):
-        """Returns supported charity campaign types."""
+        """Returns supported charity campaign types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Campaign Types |
+        """
         return list(self.CAMPAIGN_TYPES)
 
     @keyword("Get Donation Methods")
     def get_donation_methods(self):
-        """Returns supported donation payment methods."""
+        """Returns supported donation payment methods.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Donation Methods |
+        """
         return list(self.DONATION_METHODS)
 
     @keyword("Generate Donor")
     def generate_donor(self, donor_type=None, country="Saudi Arabia"):
-        """Generates a donor profile."""
+        """Generates a donor profile.
+
+        Arguments:
+        - ``donor_type`` (default ``None``): Optional donor type override; a realistic value is chosen when omitted.
+        - ``country`` (default ``'Saudi Arabia'``): Country name override.
+
+        Returns:
+        Dictionary with keys: ``donor_id``, ``name``, ``donor_type``, ``email``, ``phone``, ``country``, ``total_donated``, ``currency``, ``recurring_donor``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Donor |
+        """
         donor_type = donor_type or random.choice(self.DONOR_TYPES)
         return {
             "donor_id": f"dnr_{secrets.token_hex(5)}",
@@ -74,7 +105,20 @@ class CharityDataGenerator:
         goal_amount=None,
         status=None,
     ):
-        """Generates a fundraising campaign with progress percentage."""
+        """Generates a fundraising campaign with progress percentage.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``campaign_type`` (default ``None``): Optional campaign type override; a realistic value is chosen when omitted.
+        - ``goal_amount`` (default ``None``): Optional goal amount override; calculated when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``campaign_id``, ``name``, ``campaign_type``, ``goal_amount``, ``raised_amount``, ``progress_percent``, ``donors_count``, ``currency``, ``start_date``, ``end_date``, ``status``, ``description``.
+
+        Example:
+        | ${result}= | Generate Donation Campaign |
+        """
         campaign_type = campaign_type or random.choice(self.CAMPAIGN_TYPES)
         if campaign_type not in self.CAMPAIGN_TYPES:
             raise ValueError(f"Unsupported campaign_type '{campaign_type}'")
@@ -108,7 +152,22 @@ class CharityDataGenerator:
         status=None,
         frequency=None,
     ):
-        """Generates a donation transaction with receipt number."""
+        """Generates a donation transaction with receipt number.
+
+        Arguments:
+        - ``campaign`` (default ``None``): Optional campaign value; the default or a generated value is used when omitted.
+        - ``donor`` (default ``None``): Optional donor dictionary used to link donation fields.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``frequency`` (default ``None``): Optional frequency value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``donation_id``, ``campaign_id``, ``campaign_type``, ``donor_id``, ``amount``, ``currency``, ``method``, ``status``, ``frequency``, ``is_recurring``, ``created_at``, ``receipt_number``, ``tax_deductible``.
+
+        Example:
+        | ${result}= | Generate Donation |
+        """
         campaign = campaign or self.generate_donation_campaign()
         donor = donor or self.generate_donor()
         amount = round(float(amount), 2) if amount is not None else round(random.choice([50, 100, 250, 500, 1000, 2500, 5000]), 2)
@@ -131,7 +190,18 @@ class CharityDataGenerator:
 
     @keyword("Generate Volunteer")
     def generate_volunteer(self, name=None, status=None):
-        """Generates a volunteer profile."""
+        """Generates a volunteer profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``volunteer_id``, ``name``, ``email``, ``phone``, ``skills``, ``availability``, ``city``, ``status``, ``total_hours``, ``background_check``, ``joined_at``.
+
+        Example:
+        | ${result}= | Generate Volunteer |
+        """
         return {
             "volunteer_id": f"vol_{secrets.token_hex(5)}",
             "name": name or self._person(),
@@ -148,7 +218,19 @@ class CharityDataGenerator:
 
     @keyword("Generate Volunteer Shift")
     def generate_volunteer_shift(self, volunteer=None, campaign=None, status=None):
-        """Generates a volunteer shift assignment with computed hours."""
+        """Generates a volunteer shift assignment with computed hours.
+
+        Arguments:
+        - ``volunteer`` (default ``None``): Optional volunteer value; the default or a generated value is used when omitted.
+        - ``campaign`` (default ``None``): Optional campaign value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``shift_id``, ``volunteer_id``, ``campaign_id``, ``role``, ``date``, ``start_time``, ``end_time``, ``hours``, ``status``, ``supervisor``.
+
+        Example:
+        | ${result}= | Generate Volunteer Shift |
+        """
         volunteer = volunteer or self.generate_volunteer()
         campaign = campaign or self.generate_donation_campaign()
         shift_date = date.today() + timedelta(days=random.randint(-10, 14))
@@ -169,7 +251,20 @@ class CharityDataGenerator:
 
     @keyword("Generate Grant")
     def generate_grant(self, program_name=None, amount=None, currency="SAR", status=None):
-        """Generates an institutional grant record."""
+        """Generates an institutional grant record.
+
+        Arguments:
+        - ``program_name`` (default ``None``): Optional program name override; a realistic value is chosen when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``grant_id``, ``program_name``, ``donor_organization``, ``amount``, ``currency``, ``status``, ``submitted_at``, ``approved_at``, ``reporting_due_date``, ``impact_metrics``, ``manager``, ``beneficiaries_target``, ``beneficiaries_reached``, ``regions``.
+
+        Example:
+        | ${result}= | Generate Grant |
+        """
         submitted = date.today() - timedelta(days=random.randint(10, 200))
         return {
             "grant_id": f"grnt_{secrets.token_hex(5)}",
@@ -191,7 +286,18 @@ class CharityDataGenerator:
 
     @keyword("Generate Beneficiary")
     def generate_beneficiary(self, category=None, region=None):
-        """Generates a beneficiary registration record (privacy-light test data)."""
+        """Generates a beneficiary registration record (privacy-light test data).
+
+        Arguments:
+        - ``category`` (default ``None``): Category value override.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``beneficiary_id``, ``category``, ``region``, ``household_size``, ``status``, ``registered_at``, ``assistance_type``, ``monthly_amount``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Beneficiary |
+        """
         return {
             "beneficiary_id": f"bnf_{secrets.token_hex(5)}",
             "category": category or random.choice(self.BENEFICIARY_CATEGORIES),

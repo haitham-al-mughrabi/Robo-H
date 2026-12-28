@@ -41,17 +41,50 @@ class FloristDataGenerator:
 
     @keyword("Get Flower Types")
     def get_flower_types(self):
-        """Returns flower types with English/Arabic names and common colors."""
+        """Returns flower types with English/Arabic names and common colors.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name_en``, ``color``, ``name_ar``.
+
+        Example:
+        | ${values}= | Get Flower Types |
+        """
         return [{"name_en": en, "color": color, "name_ar": ar} for en, color, ar in self.FLOWERS]
 
     @keyword("Get Florist Occasions")
     def get_florist_occasions(self):
-        """Returns supported flower-gifting occasions."""
+        """Returns supported flower-gifting occasions.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Florist Occasions |
+        """
         return list(self.OCCASIONS)
 
     @keyword("Generate Flower Bouquet")
     def generate_flower_bouquet(self, name=None, occasion=None, stem_count=None, color_scheme=None):
-        """Generates a flower bouquet with stems, wrapping and care instructions."""
+        """Generates a flower bouquet with stems, wrapping and care instructions.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``occasion`` (default ``None``): Optional occasion value; the default or a generated value is used when omitted.
+        - ``stem_count`` (default ``None``): Optional number of stem items; randomized when omitted.
+        - ``color_scheme`` (default ``None``): Optional color scheme value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``bouquet_id``, ``name``, ``occasion``, ``stem_count``, ``flowers``, ``color_scheme``, ``wrapping``, ``wrapping_cost``, ``filler``, ``addons``, ``card_message``, ``cost``, ``price``, ``currency``, ``freshness_days``, ``care_instructions``, ``available``.
+
+        Example:
+        | ${result}= | Generate Flower Bouquet |
+        """
         occasion = occasion or random.choice(self.OCCASIONS)
         if occasion not in self.OCCASIONS:
             raise ValueError(f"Unsupported occasion '{occasion}'")
@@ -96,7 +129,20 @@ class FloristDataGenerator:
 
     @keyword("Generate Flower Arrangement")
     def generate_flower_arrangement(self, name=None, arrangement_type=None, occasion=None, size=None):
-        """Generates a flower arrangement/centerpiece with dimensions and pricing."""
+        """Generates a flower arrangement/centerpiece with dimensions and pricing.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``arrangement_type`` (default ``None``): Optional arrangement type override; a realistic value is chosen when omitted.
+        - ``occasion`` (default ``None``): Optional occasion value; the default or a generated value is used when omitted.
+        - ``size`` (default ``None``): Optional size override or crew size depending on the keyword.
+
+        Returns:
+        Dictionary with keys: ``arrangement_id``, ``name``, ``arrangement_type``, ``occasion``, ``size``, ``stems_total``, ``flowers``, ``container``, ``dimensions_cm``, ``color_scheme``, ``greenery``, ``price``, ``currency``, ``setup_required``, ``preparation_hours``, ``freshness_days``, ``status``, ``created_at``, ``height``, ``width``.
+
+        Example:
+        | ${result}= | Generate Flower Arrangement |
+        """
         arrangement_type = arrangement_type or random.choice(self.ARRANGEMENT_TYPES)
         if arrangement_type not in self.ARRANGEMENT_TYPES:
             raise ValueError(f"Unsupported arrangement_type '{arrangement_type}'")
@@ -135,7 +181,22 @@ class FloristDataGenerator:
 
     @keyword("Generate Florist Order")
     def generate_florist_order(self, customer_name=None, bouquet=None, arrangement=None, occasion=None, city=None, status=None):
-        """Generates a florist order with recipient, delivery slot, card and totals."""
+        """Generates a florist order with recipient, delivery slot, card and totals.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``bouquet`` (default ``None``): Optional bouquet value; the default or a generated value is used when omitted.
+        - ``arrangement`` (default ``None``): Optional arrangement value; the default or a generated value is used when omitted.
+        - ``occasion`` (default ``None``): Optional occasion value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``recipient_name``, ``recipient_phone``, ``city``, ``delivery_address``, ``occasion``, ``bouquet``, ``arrangement``, ``card_message``, ``gift_wrap``, ``delivery_date``, ``delivery_slot``, ``same_day``, ``subtotal``, ``delivery_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``status``, ``florist``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Florist Order |
+        """
         bouquet = bouquet or (None if arrangement else self.generate_flower_bouquet(occasion=occasion))
         arrangement = arrangement or None
         subtotal = float((bouquet or {}).get("price") or (arrangement or {}).get("price") or self.generate_flower_bouquet().get("price", 200))
@@ -178,7 +239,21 @@ class FloristDataGenerator:
 
     @keyword("Generate Flower Delivery")
     def generate_flower_delivery(self, order=None, city=None, delivery_type=None, driver_name=None, status=None):
-        """Generates a flower delivery record with driver, time window and status."""
+        """Generates a flower delivery record with driver, time window and status.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``delivery_type`` (default ``None``): Optional delivery type override; a realistic value is chosen when omitted.
+        - ``driver_name`` (default ``None``): Optional driver name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``delivery_id``, ``delivery_number``, ``order_id``, ``order_number``, ``recipient_name``, ``recipient_phone``, ``city``, ``address``, ``delivery_type``, ``delivery_date``, ``delivery_slot``, ``driver_name``, ``driver_phone``, ``vehicle``, ``dispatch_at``, ``eta_at``, ``temperature_c``, ``water_pack_included``, ``status``, ``proof_of_delivery``, ``recipient_signature``, ``delivery_fee``, ``currency``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Flower Delivery |
+        """
         order = order or self.generate_florist_order()
         city = city or order.get("city") or random.choice(self.CITIES)
         delivery_type = delivery_type or random.choice(self.DELIVERY_TYPES)
@@ -212,7 +287,20 @@ class FloristDataGenerator:
 
     @keyword("Generate Flower Subscription")
     def generate_flower_subscription(self, customer_name=None, plan=None, city=None, frequency=None):
-        """Generates a recurring flower subscription with frequency and renewal data."""
+        """Generates a recurring flower subscription with frequency and renewal data.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``frequency`` (default ``None``): Optional frequency value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``subscription_id``, ``customer_name``, ``plan``, ``frequency``, ``deliveries_per_month``, ``city``, ``delivery_address``, ``price_per_month``, ``currency``, ``start_date``, ``end_date``, ``next_delivery_date``, ``preferred_day``, ``preferred_time``, ``flower_preferences``, ``color_preference``, ``auto_renew``, ``deliveries_completed``, ``status``, ``payment_method``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Flower Subscription |
+        """
         plan = plan or random.choice(["Weekly Fresh", "Bi-Weekly", "Monthly Blooms", "Office Plan", "Luxury Weekly", "Seasonal Box"])
         frequency = frequency or random.choice(["weekly", "biweekly", "monthly"])
         arrivals = {"weekly": 4, "biweekly": 2, "monthly": 1}.get(frequency, 1)
@@ -246,7 +334,20 @@ class FloristDataGenerator:
 
     @keyword("Generate Floral Event Setup")
     def generate_floral_event_setup(self, event_name=None, event_type=None, guest_count=None, venue=None):
-        """Generates an event floral design setup with arrangements, setup crew and total."""
+        """Generates an event floral design setup with arrangements, setup crew and total.
+
+        Arguments:
+        - ``event_name`` (default ``None``): JavaScript event name to dispatch (for example ``click``).
+        - ``event_type`` (default ``None``): Optional event type override; a realistic value is chosen when omitted.
+        - ``guest_count`` (default ``None``): Optional number of guest items; randomized when omitted.
+        - ``venue`` (default ``None``): Optional venue value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``setup_id``, ``event_name``, ``event_type``, ``event_date``, ``venue``, ``city``, ``guest_count``, ``tables_count``, ``centerpiece``, ``centerpiece_quantity``, ``centerpiece_total``, ``stage_arrangement``, ``entrance_arrangement``, ``color_palette``, ``flowers``, ``setup_crew``, ``setup_hours``, ``teardown_included``, ``subtotal``, ``setup_fee``, ``vat``, ``total``, ``deposit``, ``currency``, ``status``, ``planner``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Floral Event Setup |
+        """
         event_type = event_type or random.choice(["Wedding", "Corporate Gala", "Engagement", "Conference", "Birthday", "Product Launch", "Ramadan Iftar"])
         guests = int(guest_count) if guest_count is not None else random.choice([30, 50, 100, 200, 350, 500])
         tables = max(1, guests // random.randint(8, 12))

@@ -35,17 +35,49 @@ class FacilityDataGenerator:
 
     @keyword("Get Building Types")
     def get_building_types(self):
-        """Returns supported building types."""
+        """Returns supported building types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Building Types |
+        """
         return list(self.BUILDING_TYPES)
 
     @keyword("Get Ticket Categories")
     def get_ticket_categories(self):
-        """Returns supported maintenance ticket categories."""
+        """Returns supported maintenance ticket categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Ticket Categories |
+        """
         return list(self.TICKET_CATEGORIES)
 
     @keyword("Generate Building")
     def generate_building(self, name=None, building_type=None, city=None):
-        """Generates a building/facility profile."""
+        """Generates a building/facility profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``building_type`` (default ``None``): Optional building type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``building_id``, ``name``, ``building_type``, ``address``, ``city``, ``floors``, ``total_area_sqm``, ``year_built``, ``manager``, ``status``.
+
+        Example:
+        | ${result}= | Generate Building |
+        """
         building_type = building_type or random.choice(self.BUILDING_TYPES)
         if building_type not in self.BUILDING_TYPES:
             raise ValueError(f"Unsupported building_type '{building_type}'")
@@ -65,7 +97,18 @@ class FacilityDataGenerator:
 
     @keyword("Generate Floor")
     def generate_floor(self, building=None, floor_number=None):
-        """Generates a building floor record."""
+        """Generates a building floor record.
+
+        Arguments:
+        - ``building`` (default ``None``): Optional building value; the default or a generated value is used when omitted.
+        - ``floor_number`` (default ``None``): Optional floor number value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``floor_id``, ``building_id``, ``floor_number``, ``name``, ``area_sqm``, ``room_count``, ``occupancy_percent``.
+
+        Example:
+        | ${result}= | Generate Floor |
+        """
         building = building or self.generate_building()
         number = int(floor_number) if floor_number is not None else random.randint(1, int(building.get("floors", 10)))
         total_floors = max(1, int(building.get("floors", 10)))
@@ -82,7 +125,20 @@ class FacilityDataGenerator:
 
     @keyword("Generate Room")
     def generate_room(self, building=None, floor=None, room_type=None, status=None):
-        """Generates a room/space inside a building."""
+        """Generates a room/space inside a building.
+
+        Arguments:
+        - ``building`` (default ``None``): Optional building value; the default or a generated value is used when omitted.
+        - ``floor`` (default ``None``): Optional floor value; the default or a generated value is used when omitted.
+        - ``room_type`` (default ``None``): Optional room type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``room_id``, ``building_id``, ``floor_id``, ``floor_number``, ``room_number``, ``room_type``, ``capacity``, ``area_sqm``, ``status``, ``assigned_to``, ``equipment``.
+
+        Example:
+        | ${result}= | Generate Room |
+        """
         building = building or self.generate_building()
         floor = floor or self.generate_floor(building)
         room_type = room_type or random.choice(self.ROOM_TYPES)
@@ -104,7 +160,18 @@ class FacilityDataGenerator:
 
     @keyword("Generate Space Booking")
     def generate_space_booking(self, room=None, status=None):
-        """Generates a room/space booking with consistent time range."""
+        """Generates a room/space booking with consistent time range.
+
+        Arguments:
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``booking_id``, ``room_id``, ``building_id``, ``room_name``, ``booked_by``, ``title``, ``start_at``, ``end_at``, ``duration_minutes``, ``attendees``, ``status``.
+
+        Example:
+        | ${result}= | Generate Space Booking |
+        """
         room = room or self.generate_room()
         start = self._now() + timedelta(days=random.randint(0, 14), hours=random.randint(0, 6))
         duration = random.choice([30, 60, 90, 120, 180, 480])
@@ -125,7 +192,20 @@ class FacilityDataGenerator:
 
     @keyword("Generate Maintenance Ticket")
     def generate_maintenance_ticket(self, building=None, room=None, category=None, priority=None):
-        """Generates a facility maintenance ticket."""
+        """Generates a facility maintenance ticket.
+
+        Arguments:
+        - ``building`` (default ``None``): Optional building value; the default or a generated value is used when omitted.
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``ticket_id``, ``building_id``, ``room_id``, ``category``, ``priority``, ``description``, ``reported_by``, ``assigned_to``, ``status``, ``created_at``, ``due_at``, ``cost``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Maintenance Ticket |
+        """
         building = building or self.generate_building()
         room = room or self.generate_room(building=building)
         category = category or random.choice(self.TICKET_CATEGORIES)
@@ -152,7 +232,17 @@ class FacilityDataGenerator:
 
     @keyword("Generate Facility Inspection")
     def generate_facility_inspection(self, building=None):
-        """Generates a facility inspection with checklist score."""
+        """Generates a facility inspection with checklist score.
+
+        Arguments:
+        - ``building`` (default ``None``): Optional building value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``building_id``, ``inspector``, ``inspection_date``, ``items``, ``score``, ``result``, ``next_inspection_date``.
+
+        Example:
+        | ${result}= | Generate Facility Inspection |
+        """
         building = building or self.generate_building()
         checklist = ["Fire safety", "Emergency exits", "HVAC operation", "Electrical panels", "Cleanliness", "Accessibility", "Security systems"]
         passed = random.randint(3, len(checklist))

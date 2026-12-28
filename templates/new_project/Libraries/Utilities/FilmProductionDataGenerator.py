@@ -54,17 +54,51 @@ class FilmProductionDataGenerator:
 
     @keyword("Get Film Genres")
     def get_film_genres(self):
-        """Returns supported film genres."""
+        """Returns supported film genres.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Film Genres |
+        """
         return list(self.GENRES)
 
     @keyword("Get Film Crew Roles")
     def get_film_crew_roles(self):
-        """Returns supported film crew roles."""
+        """Returns supported film crew roles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Film Crew Roles |
+        """
         return list(self.CREW_ROLES)
 
     @keyword("Generate Film Project")
     def generate_film_project(self, title=None, genre=None, director=None, budget=None, status=None):
-        """Generates a film project with genre, budget, dates, locations and script stats."""
+        """Generates a film project with genre, budget, dates, locations and script stats.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``genre`` (default ``None``): Optional movie genre override.
+        - ``director`` (default ``None``): Optional director value; the default or a generated value is used when omitted.
+        - ``budget`` (default ``None``): Optional budget value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``production_id``, ``project_code``, ``title``, ``genre``, ``logline``, ``director``, ``producer``, ``studio``, ``distributor``, ``budget``, ``currency``, ``funding_secured``, ``start_date``, ``end_date``, ``shooting_start_date``, ``shooting_end_date``, ``shoot_days``, ``prep_weeks``, ``post_weeks``, ``script_pages``, ``script_draft``, ``scenes_count``, ``cast_count``, ``crew_count``, ``locations``, ``primary_location``, ``target_runtime_minutes``, ``rating_target``, ``language``, ``subtitles_languages``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Film Project |
+        """
         genre = genre or random.choice(self.GENRES)
         if genre not in self.GENRES:
             raise ValueError(f"Unsupported genre '{genre}'")
@@ -110,7 +144,22 @@ class FilmProductionDataGenerator:
 
     @keyword("Generate Film Scene")
     def generate_film_scene(self, project=None, scene_number=None, location=None, int_ext=None, time_of_day=None, status=None):
-        """Generates a film scene with location, time, pages, cast, props and duration."""
+        """Generates a film scene with location, time, pages, cast, props and duration.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``scene_number`` (default ``None``): Optional scene number value; the default or a generated value is used when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``int_ext`` (default ``None``): Optional int ext value; the default or a generated value is used when omitted.
+        - ``time_of_day`` (default ``None``): Optional time of day value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``scene_id``, ``production_id``, ``project_title``, ``scene_number``, ``scene_heading``, ``int_ext``, ``location``, ``set_description``, ``time_of_day``, ``synopsis``, ``script_pages``, ``estimated_shoot_minutes``, ``cast_required``, ``background_extras``, ``stunts_required``, ``vfx_required``, ``props``, ``costumes``, ``shoot_date``, ``call_time``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Film Scene |
+        """
         project = project or self.generate_film_project()
         number = int(scene_number) if scene_number is not None else random.randint(1, int(project.get("scenes_count", 80)))
         location = location or project.get("primary_location") or random.choice(self.SHOOT_LOCATIONS)
@@ -145,7 +194,20 @@ class FilmProductionDataGenerator:
 
     @keyword("Generate Film Cast Member")
     def generate_film_cast_member(self, project=None, role_type=None, actor_name=None, character_name=None):
-        """Generates a cast member with role, character, agent, fee and availability."""
+        """Generates a cast member with role, character, agent, fee and availability.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``role_type`` (default ``None``): Optional role type override; a realistic value is chosen when omitted.
+        - ``actor_name`` (default ``None``): Optional actor name override; a realistic value is chosen when omitted.
+        - ``character_name`` (default ``None``): Optional character name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cast_id``, ``production_id``, ``project_title``, ``actor_name``, ``stage_name``, ``role_type``, ``character_name``, ``age_range``, ``gender``, ``nationality``, ``agent``, ``agent_phone``, ``fee``, ``currency``, ``contract_status``, ``shoot_start_date``, ``shoot_days_required``, ``scenes_count``, ``dialogue_days``, ``availability_confirmed``, ``travel_required``, ``accommodation_required``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Film Cast Member |
+        """
         project = project or self.generate_film_project()
         role_type = role_type or random.choice(self.CAST_ROLES)
         actor = actor_name or self._person()
@@ -181,7 +243,21 @@ class FilmProductionDataGenerator:
 
     @keyword("Generate Shooting Schedule")
     def generate_shooting_schedule(self, project=None, scenes=None, shoot_date=None, location=None, status=None):
-        """Generates a daily shooting schedule with call times, scenes, crew and weather."""
+        """Generates a daily shooting schedule with call times, scenes, crew and weather.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``scenes`` (default ``None``): Optional scenes value; the default or a generated value is used when omitted.
+        - ``shoot_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``schedule_id``, ``schedule_number``, ``production_id``, ``project_title``, ``shoot_date``, ``day_number``, ``location``, ``city``, ``call_time``, ``crew_call_time``, ``shooting_start_time``, ``estimated_wrap_time``, ``lunch_start``, ``lunch_minutes``, ``scenes``, ``scenes_count``, ``total_pages``, ``cast_called``, ``extras_called``, ``crew_size``, ``sunrise``, ``sunset``, ``weather_forecast``, ``temperature_c``, ``equipment_required``, ``permit_required``, ``status``, ``notes``, ``scene_id``, ``scene_number``, ``heading``, ``pages``.
+
+        Example:
+        | ${result}= | Generate Shooting Schedule |
+        """
         project = project or self.generate_film_project()
         if scenes:
             scene_list = list(scenes)
@@ -226,7 +302,20 @@ class FilmProductionDataGenerator:
 
     @keyword("Generate Location Permit")
     def generate_location_permit(self, project=None, location=None, authority=None, status=None):
-        """Generates a filming location permit with dates, fees, requirements and status."""
+        """Generates a filming location permit with dates, fees, requirements and status.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``authority`` (default ``None``): Optional permit authority override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``permit_id``, ``permit_number``, ``production_id``, ``project_title``, ``authority``, ``location``, ``city``, ``permit_type``, ``start_date``, ``end_date``, ``days``, ``application_date``, ``fee``, ``currency``, ``insurance_required``, ``insurance_amount``, ``requirements``, ``conditions``, ``submitted_by``, ``status``, ``approval_date``.
+
+        Example:
+        | ${result}= | Generate Location Permit |
+        """
         project = project or self.generate_film_project()
         location = location or project.get("primary_location") or random.choice(self.SHOOT_LOCATIONS)
         authority = authority or random.choice(["Film Commission", "Municipality", "Heritage Authority", "National Park Authority", "Ministry of Interior", "Royal Commission for AlUla", "Port Authority"])
@@ -259,7 +348,20 @@ class FilmProductionDataGenerator:
 
     @keyword("Generate Production Equipment Order")
     def generate_production_equipment_order(self, project=None, supplier=None, rental_days=None, items=None):
-        """Generates an equipment rental order with itemized prices, deposit and total."""
+        """Generates an equipment rental order with itemized prices, deposit and total.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+        - ``rental_days`` (default ``None``): Optional day offset/value for rental days; derived from today when omitted.
+        - ``items`` (default ``None``): List of item texts/values to process.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``production_id``, ``project_title``, ``supplier``, ``supplier_contact``, ``items``, ``items_count``, ``rental_start_date``, ``rental_end_date``, ``rental_days``, ``delivery_date``, ``pickup_date``, ``delivery_address``, ``subtotal``, ``deposit``, ``vat``, ``total``, ``balance_due``, ``currency``, ``insurance_included``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Production Equipment Order |
+        """
         project = project or self.generate_film_project()
         supplier = supplier or random.choice(["Gulf Cameras", "Cine Rental KSA", "Desert Light & Grip", "Pro Sound Arabia", "Media House Rentals", "AlUla Film Services"])
         days = int(rental_days) if rental_days is not None else random.randint(1, int(project.get("shoot_days", 40)))
@@ -317,7 +419,20 @@ class FilmProductionDataGenerator:
 
     @keyword("Generate Post Production Task")
     def generate_post_production_task(self, project=None, stage=None, title=None, status=None):
-        """Generates a post-production task with deliverable, deadline, vendor and progress."""
+        """Generates a post-production task with deliverable, deadline, vendor and progress.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``stage`` (default ``None``): Optional stage value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``task_id``, ``task_number``, ``production_id``, ``project_title``, ``stage``, ``title``, ``deliverable``, ``assigned_to``, ``start_date``, ``deadline``, ``days_remaining``, ``estimated_hours``, ``hours_spent``, ``progress_percent``, ``priority``, ``review_rounds``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Post Production Task |
+        """
         project = project or self.generate_film_project()
         stage = stage or random.choice(self.STAGES)
         if stage not in self.STAGES:
@@ -347,7 +462,21 @@ class FilmProductionDataGenerator:
 
     @keyword("Generate Film Release")
     def generate_film_release(self, project=None, release_date=None, platforms=None, territory=None, status=None):
-        """Generates a film release plan with date, platforms, countries, rating and box office."""
+        """Generates a film release plan with date, platforms, countries, rating and box office.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``release_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``platforms`` (default ``None``): Optional platforms value; the default or a generated value is used when omitted.
+        - ``territory`` (default ``None``): Optional territory value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``release_id``, ``release_code``, ``production_id``, ``film_title``, ``genre``, ``release_date``, ``days_until_release``, ``release_type``, ``platforms``, ``territories``, ``primary_territory``, ``rating``, ``marketing_budget``, ``marketing_channels``, ``box_office``, ``currency``, ``opening_weekend``, ``awards_submitted``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Film Release |
+        """
         project = project or self.generate_film_project()
         if release_date:
             day = date.fromisoformat(str(release_date)[:10])

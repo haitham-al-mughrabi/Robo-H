@@ -50,17 +50,51 @@ class PodcastDataGenerator:
 
     @keyword("Get Podcast Categories")
     def get_podcast_categories(self):
-        """Returns supported podcast categories."""
+        """Returns supported podcast categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Podcast Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Podcast Platforms")
     def get_podcast_platforms(self):
-        """Returns supported podcast distribution platforms."""
+        """Returns supported podcast distribution platforms.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Podcast Platforms |
+        """
         return list(self.PLATFORMS)
 
     @keyword("Generate Podcast Show")
     def generate_podcast_show(self, name=None, category=None, language=None, host_name=None, status=None):
-        """Generates a podcast show with category, hosts, schedule, audience and status."""
+        """Generates a podcast show with category, hosts, schedule, audience and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``language`` (default ``None``): Optional movie language override.
+        - ``host_name`` (default ``None``): Optional host name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``show_id``, ``show_code``, ``name``, ``category``, ``sub_category``, ``language``, ``host_name``, ``co_host_name``, ``network``, ``description``, ``explicit``, ``format``, ``average_episode_minutes``, ``publish_day``, ``publish_time``, ``frequency``, ``launch_date``, ``episodes_published``, ``average_listeners``, ``subscribers``, ``rating``, ``reviews_count``, ``cover_art_url``, ``rss_feed``, ``website``, ``platforms``, ``monetized``, ``patreon_members``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Podcast Show |
+        """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -102,7 +136,21 @@ class PodcastDataGenerator:
 
     @keyword("Generate Podcast Episode")
     def generate_podcast_episode(self, show=None, title=None, episode_number=None, status=None, publish_days_from_now=None):
-        """Generates a podcast episode with number, duration, guests, audio details and status."""
+        """Generates a podcast episode with number, duration, guests, audio details and status.
+
+        Arguments:
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title override.
+        - ``episode_number`` (default ``None``): Optional episode number value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``publish_days_from_now`` (default ``None``): Optional day offset/value for publish days from now; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``episode_id``, ``show_id``, ``show_name``, ``episode_number``, ``season_number``, ``title``, ``description``, ``format``, ``language``, ``host_name``, ``guests``, ``guests_count``, ``recorded_date``, ``publish_date``, ``publish_time``, ``duration_seconds``, ``duration_formatted``, ``audio_file``, ``file_size_mb``, ``bitrate_kbps``, ``transcript_available``, ``chapters``, ``explicit``, ``sponsors``, ``cover_art_url``, ``downloads``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Podcast Episode |
+        """
         show = show or self.generate_podcast_show()
         number = int(episode_number) if episode_number is not None else int(show.get("episodes_published", 0)) + random.randint(1, 5)
         title = title or random.choice(self.EPISODE_TITLES)
@@ -145,7 +193,20 @@ class PodcastDataGenerator:
 
     @keyword("Generate Podcast Guest")
     def generate_podcast_guest(self, show=None, episode=None, name=None, expertise=None):
-        """Generates a podcast guest with bio, expertise, contact, availability and fee."""
+        """Generates a podcast guest with bio, expertise, contact, availability and fee.
+
+        Arguments:
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``episode`` (default ``None``): Optional episode value; the default or a generated value is used when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``expertise`` (default ``None``): Optional expertise value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``guest_id``, ``name``, ``title``, ``company_or_affiliation``, ``expertise``, ``bio``, ``city``, ``email``, ``phone``, ``linkedin``, ``website``, ``show_id``, ``episode_id``, ``books_published``, ``speaking_fee``, ``currency``, ``remote_recording``, ``available_dates``, ``media_kit_available``, ``preferred_language``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Podcast Guest |
+        """
         guest = name or self._person()
         expertise = expertise or random.choice(["Artificial Intelligence", "Entrepreneurship", "History", "Health", "Finance", "Culture", "Education", "Marketing", "Leadership", "Technology", "Sports", "Literature"])
         return {
@@ -175,7 +236,21 @@ class PodcastDataGenerator:
 
     @keyword("Generate Podcast Sponsor")
     def generate_podcast_sponsor(self, show=None, sponsor_name=None, category=None, amount=None, status=None):
-        """Generates a podcast sponsorship deal with tier, fee, deliverables and dates."""
+        """Generates a podcast sponsorship deal with tier, fee, deliverables and dates.
+
+        Arguments:
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``sponsor_name`` (default ``None``): Optional sponsor name override; a realistic value is chosen when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``sponsorship_id``, ``contract_number``, ``show_id``, ``show_name``, ``sponsor_name``, ``category``, ``tier``, ``total_value``, ``payment_terms``, ``episodes_count``, ``ad_reads_per_episode``, ``ad_read_length_seconds``, ``host_read``, ``deliverables``, ``promo_code``, ``discount_percent``, ``start_date``, ``end_date``, ``days_remaining``, ``exclusive``, ``payment_status``, ``performance_impressions``, ``performance_clicks``, ``performance_conversions``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Podcast Sponsor |
+        """
         show = show or self.generate_podcast_show()
         category = category or random.choice(self.SPONSOR_CATEGORIES)
         sponsor_name = sponsor_name or f"{random.choice(['Nova', 'Oasis', 'Pulse', 'Falcon', 'Desert', 'Halo', 'Vista'])} {category}"
@@ -215,7 +290,20 @@ class PodcastDataGenerator:
 
     @keyword("Generate Podcast Analytics")
     def generate_podcast_analytics(self, episode=None, show=None, period_days=None, report_date=None):
-        """Generates podcast analytics with downloads, listeners, completion and platform mix."""
+        """Generates podcast analytics with downloads, listeners, completion and platform mix.
+
+        Arguments:
+        - ``episode`` (default ``None``): Optional episode value; the default or a generated value is used when omitted.
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``period_days`` (default ``None``): Optional number of days covered by the report.
+        - ``report_date`` (default ``None``): Optional report date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``analytics_id``, ``report_number``, ``show_id``, ``show_name``, ``episode_id``, ``episode_title``, ``episode_number``, ``period_start``, ``period_end``, ``period_days``, ``downloads``, ``unique_listeners``, ``plays_started``, ``average_completion_percent``, ``average_listen_minutes``, ``subscribers_gained``, ``subscribers_lost``, ``net_subscriber_change``, ``platform_downloads``, ``top_countries``, ``top_cities``, ``age_groups``, ``gender_split``, ``shares``, ``comments``, ``website_clicks``, ``skip_rate_first_60s``, ``compared_to_previous_percent``, ``currency``, ``cpm``, ``ad_revenue``, ``status``, ``male``, ``female``.
+
+        Example:
+        | ${result}= | Generate Podcast Analytics |
+        """
         episode = episode or self.generate_podcast_episode(show=show)
         show = show or {"show_id": episode.get("show_id"), "name": episode.get("show_name")}
         days = int(period_days) if period_days is not None else random.choice([7, 30, 90])
@@ -265,7 +353,20 @@ class PodcastDataGenerator:
 
     @keyword("Generate Podcast Review")
     def generate_podcast_review(self, show=None, episode=None, reviewer_name=None, rating=None):
-        """Generates a listener review with rating, comment, platform and helpful count."""
+        """Generates a listener review with rating, comment, platform and helpful count.
+
+        Arguments:
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``episode`` (default ``None``): Optional episode value; the default or a generated value is used when omitted.
+        - ``reviewer_name`` (default ``None``): Optional reviewer name override; a realistic value is chosen when omitted.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``show_id``, ``show_name``, ``episode_id``, ``episode_title``, ``reviewer_name``, ``rating``, ``content_rating``, ``audio_rating``, ``host_rating``, ``headline``, ``comment``, ``platform``, ``recommended``, ``verified_listener``, ``helpful_count``, ``created_at``, ``response_from_show``, ``status``.
+
+        Example:
+        | ${result}= | Generate Podcast Review |
+        """
         show = show or self.generate_podcast_show()
         rating = int(rating) if rating is not None else random.choice([2, 3, 4, 4, 5, 5, 5])
         comments = {
@@ -299,7 +400,20 @@ class PodcastDataGenerator:
 
     @keyword("Generate Podcast Publishing Schedule")
     def generate_podcast_publishing_schedule(self, show=None, episodes_count=None, start_days_from_now=None, status=None):
-        """Generates a podcast publishing calendar with upcoming episodes and tasks."""
+        """Generates a podcast publishing calendar with upcoming episodes and tasks.
+
+        Arguments:
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``episodes_count`` (default ``None``): Optional number of episodes items; randomized when omitted.
+        - ``start_days_from_now`` (default ``None``): Optional day offset/value for start days from now; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``schedule_id``, ``schedule_number``, ``show_id``, ``show_name``, ``frequency``, ``interval_days``, ``episodes_planned``, ``first_publish_date``, ``last_publish_date``, ``slots``, ``hosting_confirmed``, ``newsletter_ready``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Podcast Publishing Schedule |
+        """
         show = show or self.generate_podcast_show()
         count = int(episodes_count) if episodes_count is not None else random.randint(2, 6)
         start = date.today() + timedelta(days=int(start_days_from_now) if start_days_from_now is not None else random.choice([1, 2, 3, 7]))

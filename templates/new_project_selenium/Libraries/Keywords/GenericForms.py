@@ -18,7 +18,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Fill Form")
     def generic_fill_form(self, values, form_locator=None):
-        """Fills form fields from a dictionary keyed by name/id/placeholder/label."""
+        """Fills form fields from a dictionary keyed by name/id/placeholder/label.
+
+        Arguments:
+        - ``values`` (required): List of values to process or select.
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Fill Form | ${VALUES} |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -49,6 +60,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Submit Form")
     def generic_submit_form(self, form_locator=None):
+        """Performs the submit form keyword.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Submit Form |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -61,6 +83,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Reset Form")
     def generic_reset_form(self, form_locator=None):
+        """Performs the reset form keyword.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Reset Form |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -72,7 +105,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Validate Form")
     def generic_validate_form(self, form_locator=None):
-        """Validates a form using HTML5 constraint validation."""
+        """Validates a form using HTML5 constraint validation.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        Dictionary with keys: ``valid``, ``invalid_fields``.
+
+        Example:
+        | ${result}= | Generic Validate Form |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -86,6 +129,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Assert Form Valid")
     def generic_assert_form_valid(self, form_locator=None, fail_on_error=True):
+        """Asserts form valid.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Form Valid |
+        """
         result = self.generic_validate_form(form_locator)
         if not result.get("valid") and self._bool(fail_on_error):
             details = "; ".join(
@@ -99,7 +154,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Field Labels")
     def generic_capture_form_field_labels(self, form_locator=None):
-        """Returns name/label/type/required metadata for every field in a form."""
+        """Returns name/label/type/required metadata for every field in a form.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Labels |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -116,12 +181,33 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Invalid Form Fields")
     def generic_capture_invalid_form_fields(self, form_locator=None):
-        """Returns list of invalid fields with their validation messages."""
+        """Returns list of invalid fields with their validation messages.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Invalid Form Fields |
+        """
         result = self.generic_validate_form(form_locator)
         return list(result.get("invalid_fields", []))
 
     @keyword("Generic Capture Form Field Count")
     def generic_capture_form_field_count(self, form_locator=None):
+        """Captures form field count.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Count |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -131,7 +217,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Assert Form Invalid")
     def generic_assert_form_invalid(self, form_locator=None, fail_on_error=True):
-        """Asserts that HTML5 validation reports at least one invalid field."""
+        """Asserts that HTML5 validation reports at least one invalid field.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Form Invalid |
+        """
         result = self.generic_validate_form(form_locator)
         is_invalid = not bool(result.get("valid"))
         if not is_invalid and self._bool(fail_on_error):
@@ -142,7 +239,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Focus First Invalid Field")
     def generic_focus_first_invalid_field(self, form_locator=None):
-        """Scrolls to and focuses the first HTML5-invalid field; returns its info or None."""
+        """Scrolls to and focuses the first HTML5-invalid field; returns its info or None.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Focus First Invalid Field |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -156,7 +263,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Values By Label")
     def generic_capture_form_values_by_label(self, form_locator=None):
-        """Returns a dictionary of field label -> current value."""
+        """Returns a dictionary of field label -> current value.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Values By Label |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -175,7 +292,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Required Form Fields")
     def generic_capture_required_form_fields(self, form_locator=None):
-        """Returns metadata for all required fields in a form."""
+        """Returns metadata for all required fields in a form.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Required Form Fields |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -190,7 +317,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Action")
     def generic_capture_form_action(self, form_locator=None):
-        """Returns the action URL of a form (empty string when not set)."""
+        """Returns the action URL of a form (empty string when not set).
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Form Action |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -200,7 +337,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Method")
     def generic_capture_form_method(self, form_locator=None):
-        """Returns the HTTP method of a form (lower-cased, default get)."""
+        """Returns the HTTP method of a form (lower-cased, default get).
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Form Method |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -210,7 +357,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Input Types")
     def generic_capture_form_input_types(self, form_locator=None):
-        """Returns the field types of all inputs/selects/textareas in a form."""
+        """Returns the field types of all inputs/selects/textareas in a form.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Input Types |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -222,7 +379,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Clear Form Field By Name")
     def generic_clear_form_field_by_name(self, form_locator, field_name):
-        """Clears a form field matched by name or id and fires input/change events."""
+        """Clears a form field matched by name or id and fires input/change events.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Clear Form Field By Name | //form | email |
+        """
         locator = self._strip_locator(form_locator)
         script = (
             self._RESOLVE_FORM
@@ -242,7 +410,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Summary")
     def generic_capture_form_summary(self, form_locator=None):
-        """Returns a form summary with action, method, field counts and validity."""
+        """Returns a form summary with action, method, field counts and validity.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Summary |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -261,7 +439,19 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Assert Form Has Field")
     def generic_assert_form_has_field(self, field_name, form_locator=None, fail_on_error=True):
-        """Asserts a form contains a field matched by name or id."""
+        """Asserts a form contains a field matched by name or id.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Form Has Field | email |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -275,7 +465,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Field Names")
     def generic_capture_form_field_names(self, form_locator=None):
-        """Returns field names/ids and types for a form."""
+        """Returns field names/ids and types for a form.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Names |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -290,7 +490,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Submit Buttons")
     def generic_capture_form_submit_buttons(self, form_locator=None):
-        """Returns submit buttons/inputs in a form with labels and enabled state."""
+        """Returns submit buttons/inputs in a form with labels and enabled state.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Submit Buttons |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -305,7 +515,19 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Assert Form Field Enabled")
     def generic_assert_form_field_enabled(self, field_name, form_locator=None, fail_on_error=True):
-        """Asserts a form field exists and is enabled/editable."""
+        """Asserts a form field exists and is enabled/editable.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Form Field Enabled | email |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -321,7 +543,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Values By Name")
     def generic_capture_form_values_by_name(self, form_locator=None):
-        """Returns a dictionary of form field values keyed by field name."""
+        """Returns a dictionary of form field values keyed by field name.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Values By Name |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -337,7 +569,19 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Assert Form Field Disabled")
     def generic_assert_form_field_disabled(self, field_name, form_locator=None, fail_on_error=True):
-        """Asserts a form field exists and is disabled/read-only."""
+        """Asserts a form field exists and is disabled/read-only.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Form Field Disabled | email |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -353,7 +597,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Validation Messages")
     def generic_capture_form_validation_messages(self, form_locator=None):
-        """Returns HTML5 validation error messages for invalid form fields."""
+        """Returns HTML5 validation error messages for invalid form fields.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Validation Messages |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -370,7 +624,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Focus Form Field By Name")
     def generic_focus_form_field_by_name(self, form_locator, field_name):
-        """Focuses a form field matched by name or id."""
+        """Focuses a form field matched by name or id.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Focus Form Field By Name | //form | email |
+        """
         locator = self._strip_locator(form_locator)
         script = (
             self._RESOLVE_FORM
@@ -386,7 +651,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Dirty Fields")
     def generic_capture_form_dirty_fields(self, form_locator=None):
-        """Returns form fields whose current value differs from their default value."""
+        """Returns form fields whose current value differs from their default value.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Dirty Fields |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -403,7 +678,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Reset Form Field By Name")
     def generic_reset_form_field_by_name(self, form_locator, field_name):
-        """Resets a single form field matched by name or id to its default value."""
+        """Resets a single form field matched by name or id to its default value.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Reset Form Field By Name | //form | email |
+        """
         locator = self._strip_locator(form_locator)
         script = (
             self._RESOLVE_FORM
@@ -422,7 +708,17 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Field Info")
     def generic_capture_form_field_info(self, form_locator=None):
-        """Returns detailed metadata for every field in a form."""
+        """Returns detailed metadata for every field in a form.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Info |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -442,7 +738,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Clear Form Fields By Name")
     def generic_clear_form_fields_by_name(self, form_locator, field_names):
-        """Clears one or more form fields matched by name or id."""
+        """Clears one or more form fields matched by name or id.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_names`` (required): List of form field names to process.
+
+        Returns:
+        Result of the cleanup action.
+
+        Example:
+        | ${result}= | Generic Clear Form Fields By Name | //form | email |
+        """
         if isinstance(field_names, str):
             names = [part for part in field_names.replace(",", " ").split() if part]
         elif isinstance(field_names, (list, tuple)):
@@ -468,7 +775,19 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Submit Form By Button Text")
     def generic_submit_form_by_button_text(self, button_text, form_locator=None, exact=True):
-        """Clicks the submit button matching button_text inside a form."""
+        """Clicks the submit button matching button_text inside a form.
+
+        Arguments:
+        - ``button_text`` (required): Visible text of the button to locate.
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Submit Form By Button Text | Submit |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -485,7 +804,19 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Assert Form Field Required")
     def generic_assert_form_field_required(self, field_name, form_locator=None, fail_on_error=True):
-        """Asserts a form field exists and is marked required."""
+        """Asserts a form field exists and is marked required.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Form Field Required | email |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -501,7 +832,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Enable Form Field By Name")
     def generic_enable_form_field_by_name(self, form_locator, field_name):
-        """Enables a form field matched by name or id."""
+        """Enables a form field matched by name or id.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Enable Form Field By Name | //form | email |
+        """
         locator = self._strip_locator(form_locator)
         script = (
             self._RESOLVE_FORM
@@ -516,7 +858,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Disable Form Field By Name")
     def generic_disable_form_field_by_name(self, form_locator, field_name):
-        """Disables a form field matched by name or id."""
+        """Disables a form field matched by name or id.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Disable Form Field By Name | //form | email |
+        """
         locator = self._strip_locator(form_locator)
         script = (
             self._RESOLVE_FORM
@@ -532,7 +885,19 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Set Form Field Value By Name")
     def generic_set_form_field_value_by_name(self, form_locator, field_name, value):
-        """Sets a form field's value directly by name/id and fires input/change events."""
+        """Sets a form field's value directly by name/id and fires input/change events.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``value`` (required): Value to use or validate.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Set Form Field Value By Name | //form | email | 42 |
+        """
         locator = self._strip_locator(form_locator)
         script = (
             self._RESOLVE_FORM
@@ -550,7 +915,19 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Set Checkbox In Form By Name")
     def generic_set_checkbox_in_form_by_name(self, form_locator, field_name, checked=True):
-        """Sets a checkbox's checked state by field name/id within a form."""
+        """Sets a checkbox's checked state by field name/id within a form.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``checked`` (default ``True``): Desired checked state (``True`` or ``False``).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Set Checkbox In Form By Name | //form | email |
+        """
         locator = self._strip_locator(form_locator)
         script = (
             self._RESOLVE_FORM
@@ -567,7 +944,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Capture Form Field Value By Name")
     def generic_capture_form_field_value_by_name(self, form_locator, field_name):
-        """Returns the value of a form field matched by name or id."""
+        """Returns the value of a form field matched by name or id.
+
+        Arguments:
+        - ``form_locator`` (required): Optional form locator; defaults to the first form or page-level lookup.
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+
+        Returns:
+        Current field value (string, boolean for checkboxes, or ``None`` when the field is not found).
+
+        Example:
+        | ${result}= | Generic Capture Form Field Value By Name | ${FORM_LOCATOR} | email |
+        """
         locator = self._strip_locator(form_locator)
         script = (
             self._RESOLVE_FORM
@@ -585,7 +973,19 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Assert Form Field Empty")
     def generic_assert_form_field_empty(self, field_name, form_locator=None, fail_on_error=True):
-        """Asserts a form field exists and is empty/unchecked."""
+        """Asserts a form field exists and is empty/unchecked.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and is empty or unchecked.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Empty | email |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM
@@ -608,7 +1008,18 @@ class GenericForms(GenericSupport):
 
     @keyword("Generic Assert Form Has Submit Button")
     def generic_assert_form_has_submit_button(self, form_locator=None, fail_on_error=True):
-        """Asserts a form contains a submit button."""
+        """Asserts a form contains a submit button.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the form contains a submit button.
+
+        Example:
+        | ${result}= | Generic Assert Form Has Submit Button |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             self._RESOLVE_FORM

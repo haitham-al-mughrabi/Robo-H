@@ -38,12 +38,32 @@ class CyberIncidentDataGenerator:
 
     @keyword("Get Incident Types")
     def get_incident_types(self):
-        """Returns supported security incident types."""
+        """Returns supported security incident types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Incident Types |
+        """
         return list(self.INCIDENT_TYPES)
 
     @keyword("Get Vulnerability Severities")
     def get_vulnerability_severities(self):
-        """Returns supported vulnerability severities."""
+        """Returns supported vulnerability severities.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Vulnerability Severities |
+        """
         return list(self.VULN_SEVERITIES)
 
     @keyword("Generate Security Incident")
@@ -54,7 +74,20 @@ class CyberIncidentDataGenerator:
         status=None,
         environment=None,
     ):
-        """Generates a security incident case with timeline and affected assets."""
+        """Generates a security incident case with timeline and affected assets.
+
+        Arguments:
+        - ``incident_type`` (default ``None``): Optional incident type override; a realistic value is chosen when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``title``, ``incident_type``, ``severity``, ``status``, ``environment``, ``attack_vector``, ``affected_assets``, ``detected_at``, ``contained_at``, ``resolved_at``, ``reported_by``, ``assigned_to``, ``affected_records``, ``root_cause``, ``containment_actions``.
+
+        Example:
+        | ${result}= | Generate Security Incident |
+        """
         incident_type = incident_type or random.choice(self.INCIDENT_TYPES)
         if incident_type not in self.INCIDENT_TYPES:
             raise ValueError(f"Unsupported incident_type '{incident_type}'")
@@ -83,7 +116,18 @@ class CyberIncidentDataGenerator:
 
     @keyword("Generate Security Alert")
     def generate_security_alert(self, category=None, severity=None):
-        """Generates a SIEM/EDR alert."""
+        """Generates a SIEM/EDR alert.
+
+        Arguments:
+        - ``category`` (default ``None``): Category value override.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``alert_id``, ``category``, ``severity``, ``title``, ``source``, ``source_ip``, ``destination_ip``, ``asset``, ``user``, ``created_at``, ``status``, ``mitre_tactic``, ``false_positive``.
+
+        Example:
+        | ${result}= | Generate Security Alert |
+        """
         return {
             "alert_id": f"alr_{secrets.token_hex(6)}",
             "category": category or random.choice(self.CATEGORIES),
@@ -102,7 +146,19 @@ class CyberIncidentDataGenerator:
 
     @keyword("Generate Vulnerability")
     def generate_vulnerability(self, severity=None, status=None, cve_year=None):
-        """Generates a vulnerability finding with CVSS and affected components."""
+        """Generates a vulnerability finding with CVSS and affected components.
+
+        Arguments:
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``cve_year`` (default ``None``): Optional cve year value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``vulnerability_id``, ``cve_id``, ``title``, ``severity``, ``cvss_score``, ``status``, ``affected_asset``, ``component``, ``port``, ``exploit_available``, ``discovered_at``, ``due_date``, ``assignee``, ``critical``, ``high``, ``medium``, ``low``.
+
+        Example:
+        | ${result}= | Generate Vulnerability |
+        """
         severity = severity or random.choice(self.VULN_SEVERITIES)
         if severity not in self.VULN_SEVERITIES:
             raise ValueError(f"Unsupported severity '{severity}'")
@@ -128,7 +184,18 @@ class CyberIncidentDataGenerator:
 
     @keyword("Generate Patch Record")
     def generate_patch_record(self, vulnerability=None, status=None):
-        """Generates a vulnerability remediation/patch record."""
+        """Generates a vulnerability remediation/patch record.
+
+        Arguments:
+        - ``vulnerability`` (default ``None``): Optional vulnerability value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``patch_id``, ``vulnerability_id``, ``cve_id``, ``asset``, ``patch_name``, ``vendor``, ``status``, ``scheduled_at``, ``applied_at``, ``requires_reboot``, ``change_ticket``.
+
+        Example:
+        | ${result}= | Generate Patch Record |
+        """
         vulnerability = vulnerability or self.generate_vulnerability()
         return {
             "patch_id": f"ptc_{secrets.token_hex(5)}",
@@ -146,7 +213,17 @@ class CyberIncidentDataGenerator:
 
     @keyword("Generate Threat Indicator")
     def generate_threat_indicator(self, indicator_type=None):
-        """Generates a threat-intelligence indicator (IOC)."""
+        """Generates a threat-intelligence indicator (IOC).
+
+        Arguments:
+        - ``indicator_type`` (default ``None``): Optional indicator type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``indicator_id``, ``type``, ``value``, ``confidence``, ``severity``, ``source``, ``first_seen``, ``last_seen``, ``tags``, ``active``.
+
+        Example:
+        | ${result}= | Generate Threat Indicator |
+        """
         kind = indicator_type or random.choice(["ip", "domain", "url", "sha256", "email"])
         if kind == "ip":
             value = f"{random.randint(1, 223)}.{random.randint(0, 255)}.{random.randint(0, 255)}.{random.randint(1, 254)}"
@@ -173,7 +250,18 @@ class CyberIncidentDataGenerator:
 
     @keyword("Generate SOAR Playbook Run")
     def generate_soar_playbook_run(self, incident=None, playbook_name=None):
-        """Generates an automated security playbook execution record."""
+        """Generates an automated security playbook execution record.
+
+        Arguments:
+        - ``incident`` (default ``None``): Optional incident value; the default or a generated value is used when omitted.
+        - ``playbook_name`` (default ``None``): Optional playbook name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``run_id``, ``playbook_name``, ``incident_id``, ``triggered_by``, ``status``, ``started_at``, ``duration_seconds``, ``steps_executed``, ``failed_step``.
+
+        Example:
+        | ${result}= | Generate SOAR Playbook Run |
+        """
         incident = incident or self.generate_security_incident()
         steps = ["Enrich alert", "Block indicator", "Isolate endpoint", "Notify analyst", "Create ticket"]
         executed = random.sample(steps, k=random.randint(2, len(steps)))

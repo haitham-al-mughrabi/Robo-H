@@ -48,8 +48,10 @@ class EducationDataGenerator:
 
     @keyword("Generate University")
     def generate_university(self) -> str:
-        """
-        Generates a random Saudi university name.
+        """Generates a random Saudi university name.
+
+        Arguments:
+        No arguments.
 
         Returns:
             University name string.
@@ -61,10 +63,9 @@ class EducationDataGenerator:
 
     @keyword("Generate Degree")
     def generate_degree(self, level: str = None) -> str:
-        """
-        Generates a random degree level.
+        """Generates a random degree level.
 
-        Args:
+        Arguments:
             level: Force a level (Diploma, Bachelor, Master, PhD) or omit for random.
 
         Returns:
@@ -84,8 +85,10 @@ class EducationDataGenerator:
 
     @keyword("Generate Major")
     def generate_major(self) -> str:
-        """
-        Generates a random field of study.
+        """Generates a random field of study.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Major string.
@@ -97,10 +100,9 @@ class EducationDataGenerator:
 
     @keyword("Generate GPA")
     def generate_gpa(self, scale: float = 5.0, min_gpa: float = None) -> float:
-        """
-        Generates a random GPA (Saudi 5.0 scale by default).
+        """Generates a random GPA (Saudi 5.0 scale by default).
 
-        Args:
+        Arguments:
             scale: GPA scale (5.0 or 4.0).
             min_gpa: Lower bound (defaults to 60% of the scale).
 
@@ -121,11 +123,10 @@ class EducationDataGenerator:
     @keyword("Convert GPA")
     def convert_gpa(self, gpa: float, from_scale: float = 5.0,
                     to_scale: float = 4.0) -> dict:
-        """
-        Converts a GPA between 5.0 and 4.0 scales (proportional:
+        """Converts a GPA between 5.0 and 4.0 scales (proportional:
         4.5/5.0 becomes 3.6/4.0, i.e. 90%).
 
-        Args:
+        Arguments:
             gpa: GPA value on the source scale.
             from_scale: Source scale (5.0 or 4.0).
             to_scale: Target scale (5.0 or 4.0).
@@ -153,12 +154,11 @@ class EducationDataGenerator:
 
     @keyword("Classify Saudi Grade")
     def classify_saudi_grade(self, percent) -> dict:
-        """
-        Maps a percentage to the Saudi university letter grade
+        """Maps a percentage to the Saudi university letter grade
         (A+ from 95, A 90, B+ 85, B 80, C+ 75, C 70, D+ 65,
         D 60, F below 60).
 
-        Args:
+        Arguments:
             percent: Score 0-100.
 
         Returns:
@@ -177,10 +177,9 @@ class EducationDataGenerator:
 
     @keyword("Generate Graduation Year")
     def generate_graduation_year(self, years_back: int = 15) -> int:
-        """
-        Generates a random graduation year up to this year.
+        """Generates a random graduation year up to this year.
 
-        Args:
+        Arguments:
             years_back: How far back the range extends.
 
         Returns:
@@ -194,10 +193,9 @@ class EducationDataGenerator:
 
     @keyword("Generate Student ID")
     def generate_student_id(self, prefix: str = "STD") -> str:
-        """
-        Generates a student ID (prefix + admission year + serial).
+        """Generates a student ID (prefix + admission year + serial).
 
-        Args:
+        Arguments:
             prefix: ID prefix.
 
         Returns:
@@ -212,10 +210,9 @@ class EducationDataGenerator:
 
     @keyword("Generate Education Record")
     def generate_education_record(self, gpa_scale: float = 5.0) -> dict:
-        """
-        Generates a complete education record dictionary.
+        """Generates a complete education record dictionary.
 
-        Args:
+        Arguments:
             gpa_scale: GPA scale (5.0 or 4.0).
 
         Returns:
@@ -239,10 +236,9 @@ class EducationDataGenerator:
 
     @keyword("Generate Multiple Majors")
     def generate_multiple_majors(self, count=3) -> List[str]:
-        """
-        Generates multiple distinct majors.
+        """Generates multiple distinct majors.
 
-        Args:
+        Arguments:
             count: How many majors to generate.
 
         Returns:
@@ -256,12 +252,11 @@ class EducationDataGenerator:
 
     @keyword("Generate Transcript")
     def generate_transcript(self, course_count: int = 6) -> dict:
-        """
-        Generates a transcript with courses and a consistent cumulative GPA
+        """Generates a transcript with courses and a consistent cumulative GPA
         (Saudi 5.0 scale: A+ 5.0, A 4.75, B+ 4.5, B 4.0, C+ 3.5, C 3.0,
         D+ 2.5, D 2.0, F 1.0).
 
-        Args:
+        Arguments:
             course_count: Number of courses.
 
         Returns:
@@ -296,9 +291,11 @@ class EducationDataGenerator:
 
     @keyword("Generate IELTS Score")
     def generate_ielts_score(self) -> dict:
-        """
-        Generates an IELTS result with the official rounding rule
+        """Generates an IELTS result with the official rounding rule
         (mean ending .25 rounds up to the half band, .75 to the whole band).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with listening, reading, writing, speaking
@@ -320,8 +317,10 @@ class EducationDataGenerator:
 
     @keyword("Generate TOEFL Score")
     def generate_toefl_score(self) -> dict:
-        """
-        Generates a TOEFL iBT result (4 sections 0-30, total = sum).
+        """Generates a TOEFL iBT result (4 sections 0-30, total = sum).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with reading, listening, speaking, writing

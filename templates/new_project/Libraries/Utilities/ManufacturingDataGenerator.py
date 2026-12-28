@@ -37,17 +37,50 @@ class ManufacturingDataGenerator:
 
     @keyword("Get Plants")
     def get_plants(self):
-        """Returns sample manufacturing plant names."""
+        """Returns sample manufacturing plant names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Plants |
+        """
         return list(self.PLANTS)
 
     @keyword("Get Work Centers")
     def get_work_centers(self):
-        """Returns sample work center names."""
+        """Returns sample work center names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Work Centers |
+        """
         return list(self.WORK_CENTERS)
 
     @keyword("Generate Production Order")
     def generate_production_order(self, product=None, plan_quantity=None, status=None, plant=None):
-        """Generates a production/manufacturing order with schedule and progress."""
+        """Generates a production/manufacturing order with schedule and progress.
+
+        Arguments:
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``plan_quantity`` (default ``None``): Optional plan quantity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``plant`` (default ``None``): Optional plant value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``production_order_id``, ``order_number``, ``product``, ``sku``, ``plant``, ``work_center``, ``planned_quantity``, ``produced_quantity``, ``scrap_quantity``, ``yield_percent``, ``unit``, ``status``, ``priority``, ``start_date``, ``due_date``, ``shift``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Production Order |
+        """
         product = product or random.choice(self.PRODUCTS)
         status = status or random.choice(self.ORDER_STATUSES)
         plan = int(plan_quantity) if plan_quantity is not None else random.randint(50, 50000)
@@ -76,7 +109,18 @@ class ManufacturingDataGenerator:
 
     @keyword("Generate Work Center")
     def generate_work_center(self, name=None, plant=None):
-        """Generates a work center/capacity record."""
+        """Generates a work center/capacity record.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``plant`` (default ``None``): Optional plant value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``work_center_id``, ``name``, ``plant``, ``capacity_units_per_hour``, ``current_load_percent``, ``machines``, ``operators_per_shift``, ``shifts``, ``oee_percent``, ``status``.
+
+        Example:
+        | ${result}= | Generate Work Center |
+        """
         return {
             "work_center_id": f"wc_{secrets.token_hex(4)}",
             "name": name or random.choice(self.WORK_CENTERS),
@@ -92,7 +136,18 @@ class ManufacturingDataGenerator:
 
     @keyword("Generate Bill Of Materials")
     def generate_bill_of_materials(self, product=None, component_count=None):
-        """Generates a bill of materials (BOM) with components and cost roll-up."""
+        """Generates a bill of materials (BOM) with components and cost roll-up.
+
+        Arguments:
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``component_count`` (default ``None``): Optional number of component items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``bom_id``, ``product``, ``version``, ``components``, ``component_count``, ``material_cost``, ``labor_cost``, ``overhead_cost``, ``total_unit_cost``, ``currency``, ``effective_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Bill Of Materials |
+        """
         product = product or random.choice(self.PRODUCTS)
         count = int(component_count) if component_count is not None else random.randint(2, 8)
         components = []
@@ -130,7 +185,19 @@ class ManufacturingDataGenerator:
 
     @keyword("Generate Quality Inspection")
     def generate_quality_inspection(self, order=None, inspection_type=None, result=None):
-        """Generates a quality inspection with sample size and defects."""
+        """Generates a quality inspection with sample size and defects.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``inspection_type`` (default ``None``): Optional inspection type override; a realistic value is chosen when omitted.
+        - ``result`` (default ``None``): Optional result value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``order_id``, ``product``, ``inspection_type``, ``result``, ``sample_size``, ``defects_found``, ``defect_rate_percent``, ``defect_types``, ``inspector``, ``inspected_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Quality Inspection |
+        """
         order = order or self.generate_production_order()
         inspection_type = inspection_type or random.choice(self.INSPECTION_TYPES)
         result = result or random.choice(self.INSPECTION_RESULTS)
@@ -153,7 +220,18 @@ class ManufacturingDataGenerator:
 
     @keyword("Generate Machine Downtime")
     def generate_machine_downtime(self, work_center=None, reason=None):
-        """Generates a machine downtime event with duration and impact."""
+        """Generates a machine downtime event with duration and impact.
+
+        Arguments:
+        - ``work_center`` (default ``None``): Optional work center value; the default or a generated value is used when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``downtime_id``, ``work_center``, ``machine_id``, ``reason``, ``started_at``, ``ended_at``, ``duration_minutes``, ``planned``, ``units_lost``, ``root_cause``, ``corrective_action``, ``status``.
+
+        Example:
+        | ${result}= | Generate Machine Downtime |
+        """
         work_center = work_center or random.choice(self.WORK_CENTERS)
         reason = reason or random.choice(self.DOWNTIME_REASONS)
         started = self._now() - timedelta(hours=random.randint(1, 72))
@@ -175,7 +253,17 @@ class ManufacturingDataGenerator:
 
     @keyword("Generate Batch Record")
     def generate_batch_record(self, order=None):
-        """Generates a batch/lot record with traceability data."""
+        """Generates a batch/lot record with traceability data.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``order_id``, ``product``, ``lot_number``, ``quantity``, ``unit``, ``manufactured_date``, ``expiry_date``, ``plant``, ``quality_status``, ``storage_location``, ``traceability``, ``raw_batch_ids``, ``operator_id``.
+
+        Example:
+        | ${result}= | Generate Batch Record |
+        """
         order = order or self.generate_production_order()
         quantity = int(order.get("produced_quantity", 100)) or 100
         manufactured = date.today() - timedelta(days=random.randint(0, 10))

@@ -26,47 +26,139 @@ class WeatherDataGenerator:
 
     @keyword("Get Weather Conditions")
     def get_weather_conditions(self):
-        """Returns the supported weather condition names."""
+        """Returns the supported weather condition names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Weather Conditions |
+        """
         return list(self.CONDITIONS)
 
     @keyword("Get Saudi Cities")
     def get_saudi_cities(self):
-        """Returns a list of Saudi cities used by the weather generator."""
+        """Returns a list of Saudi cities used by the weather generator.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Saudi Cities |
+        """
         return list(self.SAUDI_CITIES)
 
     @keyword("Generate Weather Condition")
     def generate_weather_condition(self):
-        """Returns a random weather condition."""
+        """Returns a random weather condition.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Weather Condition |
+        """
         return random.choice(self.CONDITIONS)
 
     @keyword("Generate Temperature C")
     def generate_temperature_c(self, min_c=-5, max_c=50):
-        """Generates a random temperature in Celsius."""
+        """Generates a random temperature in Celsius.
+
+        Arguments:
+        - ``min_c`` (default ``-5``): Minimum allowed value for min c.
+        - ``max_c`` (default ``50``): Maximum allowed value for max c.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Temperature C |
+        """
         return round(random.uniform(float(min_c), float(max_c)), 1)
 
     @keyword("Generate Humidity Percent")
     def generate_humidity_percent(self, min_percent=5, max_percent=100):
-        """Generates a random relative humidity percentage."""
+        """Generates a random relative humidity percentage.
+
+        Arguments:
+        - ``min_percent`` (default ``5``): Minimum allowed value for min percent.
+        - ``max_percent`` (default ``100``): Maximum allowed value for max percent.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Humidity Percent |
+        """
         return round(random.uniform(float(min_percent), float(max_percent)), 1)
 
     @keyword("Generate Wind Speed Kmh")
     def generate_wind_speed_kmh(self, max_kmh=80):
-        """Generates a random wind speed in km/h."""
+        """Generates a random wind speed in km/h.
+
+        Arguments:
+        - ``max_kmh`` (default ``80``): Maximum allowed value for max kmh.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Wind Speed Kmh |
+        """
         return round(random.uniform(0, float(max_kmh)), 1)
 
     @keyword("Generate Wind Direction")
     def generate_wind_direction(self):
-        """Returns a random compass wind direction."""
+        """Returns a random compass wind direction.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Wind Direction |
+        """
         return random.choice(self.WIND_DIRECTIONS)
 
     @keyword("Generate Air Quality Index")
     def generate_air_quality_index(self, max_aqi=300):
-        """Generates a random AQI value (0-500)."""
+        """Generates a random AQI value (0-500).
+
+        Arguments:
+        - ``max_aqi`` (default ``300``): Maximum allowed value for max aqi.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Air Quality Index |
+        """
         return random.randint(0, min(500, int(max_aqi)))
 
     @keyword("Get AQI Category")
     def get_aqi_category(self, aqi):
-        """Maps an AQI value to its category label."""
+        """Maps an AQI value to its category label.
+
+        Arguments:
+        - ``aqi`` (required): Aqi value.
+
+        Returns:
+        Supported value(s) returned by the keyword.
+
+        Example:
+        | ${values}= | Get AQI Category | ${AQI} |
+        """
         value = int(aqi)
         if value <= 50:
             return "Good"
@@ -82,12 +174,21 @@ class WeatherDataGenerator:
 
     @keyword("Generate Weather Observation")
     def generate_weather_observation(self, city=None, country="Saudi Arabia"):
-        """
-        Generates a current weather observation dictionary.
+        """Generates a current weather observation dictionary.
 
         Returns keys: city, country, timestamp, temperature_c, feels_like_c,
         condition, humidity_percent, wind_speed_kmh, wind_direction,
         pressure_hpa, visibility_km, precipitation_mm, aqi, aqi_category.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``country`` (default ``'Saudi Arabia'``): Country name override.
+
+        Returns:
+        Dictionary with keys: ``city``, ``country``, ``timestamp``, ``temperature_c``, ``feels_like_c``, ``condition``, ``humidity_percent``, ``wind_speed_kmh``, ``wind_direction``, ``pressure_hpa``, ``visibility_km``, ``precipitation_mm``, ``aqi``, ``aqi_category``.
+
+        Example:
+        | ${result}= | Generate Weather Observation |
         """
         city = city or random.choice(self.SAUDI_CITIES)
         temp = self.generate_temperature_c(8, 46)
@@ -117,11 +218,20 @@ class WeatherDataGenerator:
 
     @keyword("Generate Weather Forecast")
     def generate_weather_forecast(self, days=5, city=None):
-        """
-        Generates a daily forecast list for the given number of days.
+        """Generates a daily forecast list for the given number of days.
 
         Each item contains date, city, high_c, low_c, condition,
         humidity_percent, wind_speed_kmh, precipitation_mm.
+
+        Arguments:
+        - ``days`` (default ``5``): Optional days value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Weather Forecast |
         """
         city = city or random.choice(self.SAUDI_CITIES)
         start = date.today()
@@ -148,7 +258,18 @@ class WeatherDataGenerator:
 
     @keyword("Generate Weather Alert")
     def generate_weather_alert(self, city=None, severity=None):
-        """Generates a weather alert payload for heavy weather conditions."""
+        """Generates a weather alert payload for heavy weather conditions.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``alert_id``, ``city``, ``condition``, ``severity``, ``issued_at``, ``headline``, ``description``.
+
+        Example:
+        | ${result}= | Generate Weather Alert |
+        """
         city = city or random.choice(self.SAUDI_CITIES)
         condition = random.choice(["Thunderstorm", "Sandstorm", "Heavy Rain", "Extreme Heat", "Dense Fog"])
         return {

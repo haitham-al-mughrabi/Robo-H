@@ -36,17 +36,47 @@ class PayrollDataGenerator:
 
     @keyword("Get Departments")
     def get_payroll_departments(self):
-        """Returns sample departments."""
+        """Returns sample departments.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Departments |
+        """
         return list(self.DEPARTMENTS)
 
     @keyword("Get Run Statuses")
     def get_run_statuses(self):
-        """Returns supported payroll run statuses."""
+        """Returns supported payroll run statuses.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Run Statuses |
+        """
         return list(self.RUN_STATUSES)
 
     @keyword("Generate Payroll Period")
     def generate_payroll_period(self, period=None):
-        """Generates a monthly payroll period with cut-off and pay dates."""
+        """Generates a monthly payroll period with cut-off and pay dates.
+
+        Arguments:
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``period_id``, ``period``, ``start_date``, ``end_date``, ``cutoff_date``, ``pay_date``, ``working_days``, ``status``.
+
+        Example:
+        | ${result}= | Generate Payroll Period |
+        """
         today = date.today()
         year, month = today.year, today.month
         if period:
@@ -66,7 +96,18 @@ class PayrollDataGenerator:
 
     @keyword("Generate Salary Structure")
     def generate_salary_structure(self, employee_id=None, gross_salary=None):
-        """Generates an employee salary structure with allowances and deductions."""
+        """Generates an employee salary structure with allowances and deductions.
+
+        Arguments:
+        - ``employee_id`` (default ``None``): Optional employee identifier; generated when omitted.
+        - ``gross_salary`` (default ``None``): Optional gross salary value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``salary_structure_id``, ``employee_id``, ``department``, ``employment_type``, ``currency``, ``basic_salary``, ``housing_allowance``, ``transport_allowance``, ``other_allowances``, ``gross_salary``, ``employee_gosi``, ``employer_gosi``, ``bank``, ``iban``, ``effective_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Salary Structure |
+        """
         gross = round(float(gross_salary), 2) if gross_salary is not None else round(random.uniform(4000, 60000), 2)
         basic = round(gross * random.uniform(0.55, 0.75), 2)
         housing = round(basic * random.choice([0.15, 0.20, 0.25]), 2)
@@ -94,7 +135,19 @@ class PayrollDataGenerator:
 
     @keyword("Generate Payroll Run")
     def generate_payroll_run(self, period=None, employee_count=None, status=None):
-        """Generates a payroll run with employee and total amount."""
+        """Generates a payroll run with employee and total amount.
+
+        Arguments:
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+        - ``employee_count`` (default ``None``): Optional number of employee items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``payroll_run_id``, ``run_number``, ``period_id``, ``period``, ``employee_count``, ``gross_total``, ``deductions_total``, ``net_total``, ``currency``, ``status``, ``payment_method``, ``processed_by``, ``created_at``, ``paid_at``.
+
+        Example:
+        | ${result}= | Generate Payroll Run |
+        """
         period = period or self.generate_payroll_period()
         count = int(employee_count) if employee_count is not None else random.randint(5, 500)
         gross_total = round(random.uniform(50000, 5000000), 2)
@@ -119,7 +172,19 @@ class PayrollDataGenerator:
 
     @keyword("Generate Payslip Line")
     def generate_payslip_line(self, employee_id=None, period=None, gross_salary=None):
-        """Generates a single employee payslip with reconciled net pay."""
+        """Generates a single employee payslip with reconciled net pay.
+
+        Arguments:
+        - ``employee_id`` (default ``None``): Optional employee identifier; generated when omitted.
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+        - ``gross_salary`` (default ``None``): Optional gross salary value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``payslip_id``, ``employee_id``, ``period``, ``currency``, ``basic_salary``, ``allowances``, ``overtime_pay``, ``gross_pay``, ``deductions``, ``net_pay``, ``bank_iban``, ``issued_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Payslip Line |
+        """
         period = period or random.choice(["2026-01", "2026-02", "2026-03", "2026-04"])
         gross = round(float(gross_salary), 2) if gross_salary is not None else round(random.uniform(4000, 60000), 2)
         allowances = round(gross * random.uniform(0.0, 0.15), 2)
@@ -144,7 +209,19 @@ class PayrollDataGenerator:
 
     @keyword("Generate Overtime Record")
     def generate_overtime_record(self, employee_id=None, overtime_type=None, hours=None):
-        """Generates an overtime claim with computed amount."""
+        """Generates an overtime claim with computed amount.
+
+        Arguments:
+        - ``employee_id`` (default ``None``): Optional employee identifier; generated when omitted.
+        - ``overtime_type`` (default ``None``): Optional overtime type override; a realistic value is chosen when omitted.
+        - ``hours`` (default ``None``): Optional hours value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``overtime_id``, ``employee_id``, ``date``, ``overtime_type``, ``hours``, ``hourly_rate``, ``multiplier``, ``amount``, ``currency``, ``approved``, ``approved_by``.
+
+        Example:
+        | ${result}= | Generate Overtime Record |
+        """
         hours = round(float(hours), 2) if hours is not None else round(random.uniform(1, 40), 2)
         overtime_type = overtime_type or random.choice(self.OVERTIME_TYPES)
         hourly = round(random.uniform(25, 250), 2)
@@ -165,7 +242,18 @@ class PayrollDataGenerator:
 
     @keyword("Generate Final Settlement")
     def generate_final_settlement(self, employee_id=None, reason=None):
-        """Generates an end-of-service final settlement with reconciled total."""
+        """Generates an end-of-service final settlement with reconciled total.
+
+        Arguments:
+        - ``employee_id`` (default ``None``): Optional employee identifier; generated when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``settlement_id``, ``employee_id``, ``reason``, ``last_working_day``, ``last_salary``, ``accrued_leave_days``, ``leave_payout``, ``end_of_service_benefit``, ``notice_period_pay``, ``deductions``, ``gross_settlement``, ``net_settlement``, ``currency``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Final Settlement |
+        """
         reason = reason or random.choice(self.SETTLEMENT_REASONS)
         last_salary = round(random.uniform(5000, 50000), 2)
         accrued_leave_days = random.randint(0, 45)

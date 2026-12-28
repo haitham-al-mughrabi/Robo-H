@@ -33,8 +33,10 @@ class HealthDataGenerator:
 
     @keyword("Generate Blood Group")
     def generate_blood_group(self) -> str:
-        """
-        Generates a random blood group (weighted toward common groups).
+        """Generates a random blood group (weighted toward common groups).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Blood group string (e.g. ``O+``).
@@ -46,10 +48,9 @@ class HealthDataGenerator:
 
     @keyword("Generate Height Cm")
     def generate_height_cm(self, min_cm: int = 150, max_cm: int = 200) -> int:
-        """
-        Generates a random height in centimeters.
+        """Generates a random height in centimeters.
 
-        Args:
+        Arguments:
             min_cm: Lower bound.
             max_cm: Upper bound.
 
@@ -63,10 +64,9 @@ class HealthDataGenerator:
 
     @keyword("Generate Weight Kg")
     def generate_weight_kg(self, min_kg: int = 45, max_kg: int = 120) -> int:
-        """
-        Generates a random weight in kilograms.
+        """Generates a random weight in kilograms.
 
-        Args:
+        Arguments:
             min_kg: Lower bound.
             max_kg: Upper bound.
 
@@ -80,10 +80,9 @@ class HealthDataGenerator:
 
     @keyword("Calculate BMI")
     def calculate_bmi(self, height_cm, weight_kg) -> float:
-        """
-        Calculates BMI from height and weight.
+        """Calculates BMI from height and weight.
 
-        Args:
+        Arguments:
             height_cm: Height in centimeters.
             weight_kg: Weight in kilograms.
 
@@ -100,9 +99,11 @@ class HealthDataGenerator:
 
     @keyword("Generate Health Profile")
     def generate_health_profile(self) -> dict:
-        """
-        Generates a complete health profile dictionary with a
+        """Generates a complete health profile dictionary with a
         consistent height/weight/BMI triple.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with blood_group, height_cm, weight_kg, bmi,
@@ -127,10 +128,9 @@ class HealthDataGenerator:
 
     @keyword("Get BMI Category")
     def get_bmi_category(self, bmi) -> str:
-        """
-        Returns the WHO BMI category for a BMI value.
+        """Returns the WHO BMI category for a BMI value.
 
-        Args:
+        Arguments:
             bmi: BMI number.
 
         Returns:
@@ -150,8 +150,10 @@ class HealthDataGenerator:
 
     @keyword("Generate Vaccination Record")
     def generate_vaccination_record(self) -> dict:
-        """
-        Generates a vaccination record (vaccine, dose, date, center, batch).
+        """Generates a vaccination record (vaccine, dose, date, center, batch).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with vaccine, brand, dose_number, date,
@@ -178,9 +180,11 @@ class HealthDataGenerator:
 
     @keyword("Generate Prescription")
     def generate_prescription(self) -> dict:
-        """
-        Generates an e-prescription dictionary (Wasfaty-style) with
+        """Generates an e-prescription dictionary (Wasfaty-style) with
         standard strengths and frequencies.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with medication, strength, frequency, duration_days,
@@ -215,9 +219,11 @@ class HealthDataGenerator:
 
     @keyword("Generate Lab Result")
     def generate_lab_result(self) -> dict:
-        """
-        Generates a lab panel with values flagged against simplified
+        """Generates a lab panel with values flagged against simplified
         adult reference ranges (documented in each test entry).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with tests (name, unit, value, low, high, flag)
@@ -249,8 +255,10 @@ class HealthDataGenerator:
 
     @keyword("Generate Vision Result")
     def generate_vision_result(self) -> dict:
-        """
-        Generates a Snellen vision test result for each eye.
+        """Generates a Snellen vision test result for each eye.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with left and right values (6/6 .. 6/60 scale).
@@ -267,11 +275,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate Due Date")
     def calculate_due_date(self, lmp_date: str, format: str = 'yyyy-mm-dd') -> str:
-        """
-        Calculates the estimated delivery date with Naegele's rule
+        """Calculates the estimated delivery date with Naegele's rule
         (LMP + 7 days - 3 months + 1 year).
 
-        Args:
+        Arguments:
             lmp_date: Last menstrual period date (YYYY-MM-DD).
             format: Output format.
 
@@ -297,9 +304,11 @@ class HealthDataGenerator:
 
     @keyword("Generate Vitals")
     def generate_vitals(self) -> dict:
-        """
-        Generates a vital-signs panel flagged against standard adult
+        """Generates a vital-signs panel flagged against standard adult
         ranges (AHA blood pressure categories).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with systolic, diastolic, bp_category, heart_rate,
@@ -335,9 +344,11 @@ class HealthDataGenerator:
 
     @keyword("Generate Pain Score")
     def generate_pain_score(self) -> dict:
-        """
-        Generates a 0-10 pain score with the standard category bands
+        """Generates a 0-10 pain score with the standard category bands
         (0 None, 1-3 Mild, 4-6 Moderate, 7-10 Severe).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with score and category keys.
@@ -358,12 +369,11 @@ class HealthDataGenerator:
 
     @keyword("Calculate QSOFA")
     def calculate_qsofa(self, respiratory_rate, gcs: int, systolic_bp) -> dict:
-        """
-        Calculates the quick-SOFA sepsis screening score (1 point each for
+        """Calculates the quick-SOFA sepsis screening score (1 point each for
         respiratory rate >= 22/min, GCS < 15, systolic BP <= 100 mmHg;
         score >= 2 flags high risk).
 
-        Args:
+        Arguments:
             respiratory_rate: Breaths per minute.
             gcs: Glasgow Coma Scale total (3-15).
             systolic_bp: Systolic blood pressure in mmHg.
@@ -385,12 +395,11 @@ class HealthDataGenerator:
 
     @keyword("Categorize Blood Pressure")
     def categorize_blood_pressure(self, systolic, diastolic) -> dict:
-        """
-        Categorizes blood pressure per AHA 2017 bands (Normal <120 and <80;
+        """Categorizes blood pressure per AHA 2017 bands (Normal <120 and <80;
         Elevated 120-129 and <80; Stage 1 130-139 or 80-89;
         Stage 2 >=140 or >=90; Crisis >180 or >120).
 
-        Args:
+        Arguments:
             systolic: Systolic pressure in mmHg.
             diastolic: Diastolic pressure in mmHg.
 
@@ -416,11 +425,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate BSA")
     def calculate_bsa(self, height_cm, weight_kg, method: str = "mosteller") -> dict:
-        """
-        Calculates body surface area: Mosteller (sqrt(height_cm x
+        """Calculates body surface area: Mosteller (sqrt(height_cm x
         weight_kg / 3600)) or DuBois (0.007184 x W^0.425 x H^0.725).
 
-        Args:
+        Arguments:
             height_cm: Height in centimetres.
             weight_kg: Weight in kilograms.
             method: ``mosteller`` (default) or ``dubois``.
@@ -446,12 +454,11 @@ class HealthDataGenerator:
 
     @keyword("Calculate Ideal Weight")
     def calculate_ideal_weight(self, height_cm, sex: str = "male") -> dict:
-        """
-        Calculates ideal body weight with the Devine formula
+        """Calculates ideal body weight with the Devine formula
         (male 50 + 2.3/in over 5ft; female 45.5 + 2.3/in over 5ft;
         heights under 5ft return the base weight).
 
-        Args:
+        Arguments:
             height_cm: Height in centimetres.
             sex: ``male`` (default) or ``female``.
 
@@ -474,11 +481,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate APGAR")
     def calculate_apgar(self, appearance, pulse, grimace, activity, respiration) -> dict:
-        """
-        Scores the newborn APGAR assessment (5 criteria, 0-2 points each):
+        """Scores the newborn APGAR assessment (5 criteria, 0-2 points each):
         7-10 normal, 4-6 fairly low, 0-3 critically low.
 
-        Args:
+        Arguments:
             appearance: Skin color score 0-2.
             pulse: Heart rate score 0-2.
             grimace: Reflex irritability score 0-2.
@@ -505,11 +511,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate GCS")
     def calculate_gcs(self, eye, verbal, motor) -> dict:
-        """
-        Totals the Glasgow Coma Scale (eye 1-4, verbal 1-5, motor 1-6):
+        """Totals the Glasgow Coma Scale (eye 1-4, verbal 1-5, motor 1-6):
         13-15 mild, 9-12 moderate, 3-8 severe brain injury.
 
-        Args:
+        Arguments:
             eye: Eye response 1-4.
             verbal: Verbal response 1-5.
             motor: Motor response 1-6.
@@ -539,11 +544,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate BMR")
     def calculate_bmr(self, weight_kg, height_cm, age, sex: str = "male") -> dict:
-        """
-        Basal metabolic rate via Mifflin-St Jeor (men 10w + 6.25h
+        """Basal metabolic rate via Mifflin-St Jeor (men 10w + 6.25h
         - 5a + 5; women 10w + 6.25h - 5a - 161).
 
-        Args:
+        Arguments:
             weight_kg: Weight in kilograms.
             height_cm: Height in centimetres.
             age: Age in years.
@@ -570,11 +574,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate Drug Remaining")
     def calculate_drug_remaining(self, initial_dose, half_life_hours, elapsed_hours) -> dict:
-        """
-        Remaining drug after exponential decay (half-life kinetics:
+        """Remaining drug after exponential decay (half-life kinetics:
         remaining = initial x 0.5^(elapsed / half-life)).
 
-        Args:
+        Arguments:
             initial_dose: Starting dose (mg).
             half_life_hours: Elimination half-life in hours.
             elapsed_hours: Elapsed time in hours.
@@ -596,11 +599,10 @@ class HealthDataGenerator:
 
     @keyword("Get Pregnancy Trimester")
     def get_pregnancy_trimester(self, week: int) -> dict:
-        """
-        Maps a gestational week to its trimester (1-13 first,
+        """Maps a gestational week to its trimester (1-13 first,
         14-27 second, 28-42 third).
 
-        Args:
+        Arguments:
             week: Gestational week 1-42.
 
         Returns:
@@ -641,11 +643,10 @@ class HealthDataGenerator:
 
     @keyword("Get Blood Compatibility")
     def get_blood_compatibility(self, blood_group: str) -> dict:
-        """
-        Red-cell transfusion compatibility (O- universal donor,
+        """Red-cell transfusion compatibility (O- universal donor,
         AB+ universal recipient).
 
-        Args:
+        Arguments:
             blood_group: ABO/Rh group (e.g. ``A+``).
 
         Returns:
@@ -665,11 +666,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate Heart Rate Zones")
     def calculate_heart_rate_zones(self, age, resting_hr, intensity: float = 0.7) -> dict:
-        """
-        Karvonen target heart rate ((220 - age - resting) x intensity
+        """Karvonen target heart rate ((220 - age - resting) x intensity
         + resting; zones reported for 50/60/70/80/85% intensities).
 
-        Args:
+        Arguments:
             age: Age in years.
             resting_hr: Resting heart rate in bpm.
             intensity: Target intensity 0.1-1.0 (default 0.7).
@@ -696,11 +696,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate Macro Calories")
     def calculate_macro_calories(self, protein_g, carbs_g, fat_g) -> dict:
-        """
-        Food energy via Atwater factors (protein 4, carbs 4,
+        """Food energy via Atwater factors (protein 4, carbs 4,
         fat 9 kcal/g).
 
-        Args:
+        Arguments:
             protein_g: Protein grams.
             carbs_g: Carbohydrate grams.
             fat_g: Fat grams.
@@ -722,11 +721,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate MAP")
     def calculate_map(self, systolic, diastolic) -> dict:
-        """
-        Mean arterial pressure ((systolic + 2 x diastolic) / 3):
+        """Mean arterial pressure ((systolic + 2 x diastolic) / 3):
         below 70 low, 70-100 normal, above 100 high.
 
-        Args:
+        Arguments:
             systolic: Systolic pressure in mmHg.
             diastolic: Diastolic pressure in mmHg.
 
@@ -751,11 +749,10 @@ class HealthDataGenerator:
 
     @keyword("Calculate Shock Index")
     def calculate_shock_index(self, heart_rate, systolic_bp) -> dict:
-        """
-        Shock index (heart rate / systolic BP); >= 0.9 flags
+        """Shock index (heart rate / systolic BP); >= 0.9 flags
         concern per the common emergency threshold.
 
-        Args:
+        Arguments:
             heart_rate: Heart rate in bpm.
             systolic_bp: Systolic pressure in mmHg.
 
@@ -775,11 +772,10 @@ class HealthDataGenerator:
 
     @keyword("Categorize Fasting Glucose")
     def categorize_fasting_glucose(self, glucose_mg_dl) -> dict:
-        """
-        Fasting glucose per ADA cutoffs (mg/dL): below 100 normal,
+        """Fasting glucose per ADA cutoffs (mg/dL): below 100 normal,
         100-125 prediabetes, 126+ diabetes.
 
-        Args:
+        Arguments:
             glucose_mg_dl: Fasting glucose value.
 
         Returns:
@@ -801,12 +797,11 @@ class HealthDataGenerator:
 
     @keyword("Categorize LDL")
     def categorize_ldl(self, ldl_mg_dl) -> dict:
-        """
-        LDL cholesterol per ATP III bands (mg/dL): <100 optimal,
+        """LDL cholesterol per ATP III bands (mg/dL): <100 optimal,
         100-129 near optimal, 130-159 borderline high,
         160-189 high, 190+ very high.
 
-        Args:
+        Arguments:
             ldl_mg_dl: LDL cholesterol value.
 
         Returns:
@@ -833,11 +828,10 @@ class HealthDataGenerator:
     @keyword("Calculate Creatinine Clearance")
     def calculate_creatinine_clearance(self, age, weight_kg,
                                        serum_creatinine, sex: str = "male") -> dict:
-        """
-        Creatinine clearance via Cockcroft-Gault
+        """Creatinine clearance via Cockcroft-Gault
         (((140 - age) x weight [x 0.85 if female]) / (72 x Scr)).
 
-        Args:
+        Arguments:
             age: Age in years.
             weight_kg: Weight in kilograms.
             serum_creatinine: Serum creatinine in mg/dL.
@@ -870,12 +864,11 @@ class HealthDataGenerator:
 
     @keyword("Calculate Burn Area")
     def calculate_burn_area(self, areas) -> dict:
-        """
-        Burn extent via the Wallace rule of nines (head/neck 9,
+        """Burn extent via the Wallace rule of nines (head/neck 9,
         each arm 9, each leg 18, torso front/back 18 each,
         perineum 1; sums to 100).
 
-        Args:
+        Arguments:
             areas: List of burned regions (e.g. ``["head", "left_arm"]``).
 
         Returns:

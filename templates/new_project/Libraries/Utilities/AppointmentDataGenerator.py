@@ -40,11 +40,10 @@ class AppointmentDataGenerator:
 
     @keyword("Generate Appointment")
     def generate_appointment(self, city: str = None, language: str = "en") -> dict:
-        """
-        Generates a complete appointment on a future weekday with a
+        """Generates a complete appointment on a future weekday with a
         09:00-16:30 time slot.
 
-        Args:
+        Arguments:
             city: City name recorded on the appointment.
             language: ``en`` or ``ar`` specialty/doctor language.
 
@@ -80,10 +79,9 @@ class AppointmentDataGenerator:
 
     @keyword("Get Specialties")
     def get_specialties(self, language: str = "en") -> list:
-        """
-        Returns the supported specialty names.
+        """Returns the supported specialty names.
 
-        Args:
+        Arguments:
             language: ``en`` or ``ar``.
 
         Returns:
@@ -101,11 +99,10 @@ class AppointmentDataGenerator:
 
     @keyword("Generate ICS Invite")
     def generate_ics_invite(self, language: str = "en") -> dict:
-        """
-        Generates an iCalendar (ICS) VEVENT invite for a random appointment
+        """Generates an iCalendar (ICS) VEVENT invite for a random appointment
         (30-minute slot).
 
-        Args:
+        Arguments:
             language: ``en`` or ``ar`` appointment language.
 
         Returns:

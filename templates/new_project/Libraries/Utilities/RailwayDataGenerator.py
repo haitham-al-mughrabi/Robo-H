@@ -44,17 +44,49 @@ class RailwayDataGenerator:
 
     @keyword("Get Railway Stations")
     def get_railway_stations(self):
-        """Returns supported railway stations with Arabic and English names."""
+        """Returns supported railway stations with Arabic and English names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name_ar``, ``name_en``, ``code``.
+
+        Example:
+        | ${values}= | Get Railway Stations |
+        """
         return [{"name_ar": a, "name_en": b, "code": c} for a, b, c in self.STATIONS]
 
     @keyword("Get Train Types")
     def get_train_types(self):
-        """Returns supported train types."""
+        """Returns supported train types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name_ar``, ``name_en``.
+
+        Example:
+        | ${values}= | Get Train Types |
+        """
         return [{"name_ar": a, "name_en": b} for a, b in self.TRAIN_TYPES]
 
     @keyword("Generate Railway Station")
     def generate_railway_station(self, city=None, station_type=None, status=None):
-        """Generates a railway station record with platforms and coordinates."""
+        """Generates a railway station record with platforms and coordinates.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``station_type`` (default ``None``): Optional station type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``station_id``, ``code``, ``name_ar``, ``name_en``, ``city``, ``city_en``, ``station_type``, ``platform_count``, ``track_count``, ``lines_served``, ``has_ticket_office``, ``has_parking``, ``has_lounge``, ``latitude``, ``longitude``, ``status``, ``opened_year``.
+
+        Example:
+        | ${result}= | Generate Railway Station |
+        """
         if city:
             match = next((s for s in self.STATIONS if city in (s[0], s[1], s[2])), None)
             station = match or (city, city, str(city)[:3].upper())
@@ -82,7 +114,20 @@ class RailwayDataGenerator:
 
     @keyword("Generate Train Route")
     def generate_train_route(self, origin=None, destination=None, stops_count=None, train_type=None):
-        """Generates a train route with ordered station stops, distances and timings."""
+        """Generates a train route with ordered station stops, distances and timings.
+
+        Arguments:
+        - ``origin`` (default ``None``): Optional origin value; the default or a generated value is used when omitted.
+        - ``destination`` (default ``None``): Optional destination value; the default or a generated value is used when omitted.
+        - ``stops_count`` (default ``None``): Optional number of stops items; randomized when omitted.
+        - ``train_type`` (default ``None``): Optional train type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``route_id``, ``route_code``, ``origin``, ``origin_en``, ``destination``, ``destination_en``, ``stops``, ``stops_count``, ``distance_km``, ``duration_minutes``, ``train_type``, ``train_type_en``, ``status``.
+
+        Example:
+        | ${result}= | Generate Train Route |
+        """
         if origin:
             origin_station = next((s for s in self.STATIONS if origin in (s[0], s[1], s[2])), None) or (origin, origin, str(origin)[:3].upper())
         else:
@@ -142,7 +187,19 @@ class RailwayDataGenerator:
 
     @keyword("Generate Train Service")
     def generate_train_service(self, route=None, train_type=None, status=None):
-        """Generates a scheduled train service with departure, arrival and fares."""
+        """Generates a scheduled train service with departure, arrival and fares.
+
+        Arguments:
+        - ``route`` (default ``None``): Optional route value; the default or a generated value is used when omitted.
+        - ``train_type`` (default ``None``): Optional train type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``service_id``, ``train_number``, ``route_id``, ``route_code``, ``origin``, ``origin_en``, ``destination``, ``destination_en``, ``train_type``, ``train_type_en``, ``departure_at``, ``arrival_at``, ``duration_minutes``, ``days_of_operation``, ``coaches``, ``capacity``, ``base_price``, ``currency``, ``status``, ``delay_minutes``.
+
+        Example:
+        | ${result}= | Generate Train Service |
+        """
         route = route or self.generate_train_route()
         if train_type:
             found = next((t for t in self.TRAIN_TYPES if train_type in t), None)
@@ -178,7 +235,20 @@ class RailwayDataGenerator:
 
     @keyword("Generate Rail Ticket")
     def generate_rail_ticket(self, service=None, passenger=None, class_type=None, status=None):
-        """Generates a rail e-ticket with coach/seat, fare and QR reference."""
+        """Generates a rail e-ticket with coach/seat, fare and QR reference.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``passenger`` (default ``None``): Optional passenger value; the default or a generated value is used when omitted.
+        - ``class_type`` (default ``None``): Optional class type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``ticket_id``, ``pnr``, ``qr_reference``, ``service_id``, ``train_number``, ``origin``, ``destination``, ``departure_at``, ``arrival_at``, ``passenger``, ``class``, ``class_en``, ``coach``, ``seat``, ``fare``, ``tax``, ``total``, ``currency``, ``status``, ``booked_at``, ``luggage_allowance_kg``, ``seat_class``.
+
+        Example:
+        | ${result}= | Generate Rail Ticket |
+        """
         service = service or self.generate_train_service()
         class_ar, class_en = random.choice(self.CLASSES)
         if class_type:
@@ -219,7 +289,19 @@ class RailwayDataGenerator:
 
     @keyword("Generate Train Delay Report")
     def generate_train_delay_report(self, service=None, delay_minutes=None, reason=None):
-        """Generates a train delay report with reason and revised arrival time."""
+        """Generates a train delay report with reason and revised arrival time.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``delay_minutes`` (default ``None``): Optional duration/value for delay minutes; generated when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``delay_id``, ``service_id``, ``train_number``, ``route``, ``delay_minutes``, ``reason``, ``reported_at``, ``revised_arrival_at``, ``station_reported``, ``status``, ``compensation_eligible``, ``compensation_amount``, ``currency``, ``reported_by``.
+
+        Example:
+        | ${result}= | Generate Train Delay Report |
+        """
         service = service or self.generate_train_service()
         minutes = int(delay_minutes) if delay_minutes is not None else random.choice([5, 10, 15, 25, 40, 75, 120])
         reason = reason or random.choice(self.DELAY_REASONS)
@@ -243,7 +325,19 @@ class RailwayDataGenerator:
 
     @keyword("Generate Train Maintenance Work Order")
     def generate_train_maintenance_work_order(self, train_number=None, work_type=None, priority=None):
-        """Generates a depot maintenance work order with schedule and parts."""
+        """Generates a depot maintenance work order with schedule and parts.
+
+        Arguments:
+        - ``train_number`` (default ``None``): Optional train number value; the default or a generated value is used when omitted.
+        - ``work_type`` (default ``None``): Optional work type override; a realistic value is chosen when omitted.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``work_order_id``, ``order_number``, ``train_number``, ``work_type``, ``description``, ``priority``, ``assignee``, ``team``, ``scheduled_start``, ``scheduled_end``, ``estimated_hours``, ``parts``, ``parts_cost``, ``labor_cost``, ``currency``, ``status``, ``created_at``, ``safety_permit_required``.
+
+        Example:
+        | ${result}= | Generate Train Maintenance Work Order |
+        """
         start = self._now() + timedelta(days=random.randint(0, 7), hours=random.randint(1, 12))
         duration = random.randint(60, 480)
         work_type = work_type or random.choice(self.WORK_TYPES)

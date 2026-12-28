@@ -43,34 +43,46 @@ class SaudiAddressGenerator:
 
     @keyword('Get Administrative Areas')
     def get_administrative_areas(self):
-        """
-        Get the list of available administrative areas in Saudi Arabia.
+        """Get the list of available administrative areas in Saudi Arabia.
+
+        Arguments:
+        No arguments.
 
         Returns:
             list: List of Saudi administrative areas
+
+        Example:
+        | ${values}= | Get Administrative Areas |
         """
         return list(self.administrative_areas.keys())
 
     @keyword('Select Random Administrative Area')
     def select_random_administrative_area(self):
-        """
-        Select a random administrative area.
+        """Select a random administrative area.
+
+        Arguments:
+        No arguments.
 
         Returns:
             str: An administrative area name in Arabic
+
+        Example:
+        | ${result}= | Select Random Administrative Area |
         """
         return random.choice(list(self.administrative_areas.keys()))
 
     @keyword('Get Cities In Area')
     def get_cities_in_area(self, area = None):
-        """
-        Get cities in a specific administrative area.
+        """Get cities in a specific administrative area.
 
-        Args:
+        Arguments:
             area (str, optional): The administrative area name in Arabic
 
         Returns:
             list: List of cities in the specified area
+
+        Example:
+        | ${values}= | Get Cities In Area |
         """
         if area is None:
             area = self.select_random_administrative_area()
@@ -79,14 +91,16 @@ class SaudiAddressGenerator:
 
     @keyword('Select Random City')
     def select_random_city(self, area = None):
-        """
-        Select a random city from an administrative area, or from all cities if area is None.
+        """Select a random city from an administrative area, or from all cities if area is None.
 
-        Args:
+        Arguments:
             area (str, optional): The administrative area name in Arabic
 
         Returns:
             str: A city name in Arabic
+
+        Example:
+        | ${result}= | Select Random City |
         """
         if area is None:
             area = self.select_random_administrative_area()
@@ -100,15 +114,17 @@ class SaudiAddressGenerator:
 
     @keyword('Generate Street Name')
     def generate_street_name(self, city = None, area = None):
-        """
-        Generate a random street name for a given city, or a random city if none specified.
+        """Generate a random street name for a given city, or a random city if none specified.
 
-        Args:
+        Arguments:
             city (str, optional): The city in Arabic to generate a street name for
             area (str, optional): The administrative area in Arabic (used if city is None)
 
         Returns:
             str: A street name in Arabic
+
+        Example:
+        | ${result}= | Generate Street Name |
         """
         if city is None:
             city = self.select_random_city(area)
@@ -121,15 +137,17 @@ class SaudiAddressGenerator:
 
     @keyword('Generate Neighborhood Name')
     def generate_neighborhood_name(self, city = None, area = None):
-        """
-        Generate a random neighborhood name for a given city, or a random city if none specified.
+        """Generate a random neighborhood name for a given city, or a random city if none specified.
 
-        Args:
+        Arguments:
             city (str, optional): The city in Arabic to generate a neighborhood name for
             area (str, optional): The administrative area in Arabic (used if city is None)
 
         Returns:
             str: A neighborhood name in Arabic
+
+        Example:
+        | ${result}= | Generate Neighborhood Name |
         """
         if city is None:
             city = self.select_random_city(area)
@@ -142,11 +160,16 @@ class SaudiAddressGenerator:
 
     @keyword('Generate Building Number')
     def generate_building_number(self):
-        """
-        Generate a realistic building number in Arabic format.
+        """Generate a realistic building number in Arabic format.
+
+        Arguments:
+        No arguments.
 
         Returns:
             str: A building number in Arabic format
+
+        Example:
+        | ${result}= | Generate Building Number |
         """
         number = random.randint(1, 9999)
 
@@ -164,15 +187,17 @@ class SaudiAddressGenerator:
 
     @keyword('Generate Short Address')
     def generate_short_address(self, building_number=None):
-        """
-        Generate a short address in Saudi format: 4 letters (Region/Branch/Division codes) + actual building number.
+        """Generate a short address in Saudi format: 4 letters (Region/Branch/Division codes) + actual building number.
         Example: RRRD2929
 
-        Args:
+        Arguments:
             building_number (str, optional): The building number to use. Extracts digits from it.
 
         Returns:
             str: 8-character short address (4 letters + 4 digits)
+
+        Example:
+        | ${result}= | Generate Short Address |
         """
         import re
 
@@ -200,14 +225,16 @@ class SaudiAddressGenerator:
 
     @keyword('Generate Postal Code')
     def generate_postal_code(self, area = None):
-        """
-        Generate a realistic postal code for a given administrative area, or a random area if none specified.
+        """Generate a realistic postal code for a given administrative area, or a random area if none specified.
 
-        Args:
+        Arguments:
             area (str, optional): The administrative area in Arabic to generate a postal code for
 
         Returns:
             str: A 5-digit postal code
+
+        Example:
+        | ${result}= | Generate Postal Code |
         """
         if area is None:
             area = self.select_random_administrative_area()
@@ -221,14 +248,16 @@ class SaudiAddressGenerator:
 
     @keyword('Get Area For City')
     def get_area_for_city(self, city):
-        """
-        Find which administrative area a city belongs to.
+        """Find which administrative area a city belongs to.
 
-        Args:
+        Arguments:
             city (str): City name in Arabic
 
         Returns:
             str: Administrative area name in Arabic, or None if not found
+
+        Example:
+        | ${values}= | Get Area For City | ${CITY} |
         """
         for area, cities in self.cities_by_area.items():
             if city in cities:
@@ -237,15 +266,17 @@ class SaudiAddressGenerator:
 
     @keyword('Generate Complete Address')
     def generate_complete_address(self, city = None, area = None):
-        """
-        Generate a complete address in Saudi Arabia.
+        """Generate a complete address in Saudi Arabia.
 
-        Args:
+        Arguments:
             city (str, optional): The city for the address in Arabic
             area (str, optional): The administrative area in Arabic (used if city is None)
 
         Returns:
             dict: A dictionary containing all address components in Arabic
+
+        Example:
+        | ${result}= | Generate Complete Address |
         """
         if area is None and city is not None:
             area = self.get_area_for_city(city)
@@ -273,16 +304,18 @@ class SaudiAddressGenerator:
 
     @keyword('Format Address')
     def format_address(self, address_dict = None, city = None, area = None):
-        """
-        Format an address dictionary as a readable string in Arabic.
+        """Format an address dictionary as a readable string in Arabic.
 
-        Args:
+        Arguments:
             address_dict (dict, optional): Address dictionary. If None, generates a new address.
             city (str, optional): City for the new address (in Arabic) if address_dict is None
             area (str, optional): Administrative area (in Arabic) if address_dict is None
 
         Returns:
             str: Formatted address string in Arabic
+
+        Example:
+        | ${result}= | Format Address |
         """
         if address_dict is None:
             address_dict = self.generate_complete_address(city, area)
@@ -300,16 +333,18 @@ class SaudiAddressGenerator:
 
     @keyword('Generate Addresses')
     def generate_addresses(self, count = 1, city = None, area = None):
-        """
-        Generate multiple addresses.
+        """Generate multiple addresses.
 
-        Args:
+        Arguments:
             count (int): Number of addresses to generate
             city (str, optional): City for all addresses in Arabic, or random if None
             area (str, optional): Administrative area in Arabic, or random if None
 
         Returns:
             list: List of formatted address strings in Arabic
+
+        Example:
+        | ${result}= | Generate Addresses |
         """
         addresses = [ ]
         for _ in range(count):
@@ -321,8 +356,10 @@ class SaudiAddressGenerator:
 
     @keyword('Get Random Area With Details')
     def get_random_area_with_details(self):
-        """
-        Generate information about a random neighborhood area with all associated details.
+        """Generate information about a random neighborhood area with all associated details.
+
+        Arguments:
+        No arguments.
 
         Returns:
             dict: A dictionary containing all details about a random neighborhood area including:
@@ -335,6 +372,9 @@ class SaudiAddressGenerator:
                 - sample_building: A sample building number in the area
                 - short_address: The short address format (4 letters + building number)
                 - sample_address: A complete formatted address
+
+        Example:
+        | ${values}= | Get Random Area With Details |
         """
         # Select a random administrative area
         admin_area = self.select_random_administrative_area()
@@ -386,11 +426,10 @@ class SaudiAddressGenerator:
 
     @keyword('Generate National Address')
     def generate_national_address(self, city = None, area = None):
-        """
-        Generate a Saudi National Address (Wasl) style dictionary:
+        """Generate a Saudi National Address (Wasl) style dictionary:
         full address plus secondary (4-digit) and unit numbers.
 
-        Args:
+        Arguments:
             city (str, optional): City in Arabic, or random if None
             area (str, optional): Administrative area in Arabic, or random if None
 
@@ -398,6 +437,9 @@ class SaudiAddressGenerator:
             dict: National address with building_number, street_name,
             neighborhood_name, city, postal_code, secondary_number,
             unit_number and short_address
+
+        Example:
+        | ${result}= | Generate National Address |
         """
         address = self.generate_complete_address(city, area)
         return {

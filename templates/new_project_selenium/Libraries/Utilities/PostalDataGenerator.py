@@ -52,8 +52,10 @@ class PostalDataGenerator:
 
     @keyword("Generate UK Postcode")
     def generate_uk_postcode(self) -> str:
-        """
-        Generates a format-valid UK postcode (e.g. ``SW1A 1AA``).
+        """Generates a format-valid UK postcode (e.g. ``SW1A 1AA``).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Postcode string.
@@ -66,10 +68,9 @@ class PostalDataGenerator:
 
     @keyword("Validate UK Postcode")
     def validate_uk_postcode(self, postcode) -> bool:
-        """
-        Validates UK postcode structure.
+        """Validates UK postcode structure.
 
-        Args:
+        Arguments:
             postcode: Postcode string to validate.
 
         Returns:
@@ -82,10 +83,9 @@ class PostalDataGenerator:
 
     @keyword("Generate US ZIP Code")
     def generate_us_zip_code(self, extended: bool = False) -> str:
-        """
-        Generates a US ZIP code, optionally ZIP+4.
+        """Generates a US ZIP code, optionally ZIP+4.
 
-        Args:
+        Arguments:
             extended: Append the 4-digit extension (``12345-6789``).
 
         Returns:
@@ -101,10 +101,9 @@ class PostalDataGenerator:
 
     @keyword("Validate US ZIP Code")
     def validate_us_zip_code(self, zip_code) -> bool:
-        """
-        Validates US ZIP / ZIP+4 format.
+        """Validates US ZIP / ZIP+4 format.
 
-        Args:
+        Arguments:
             zip_code: ZIP string to validate.
 
         Returns:
@@ -117,8 +116,10 @@ class PostalDataGenerator:
 
     @keyword("Generate Canadian Postal Code")
     def generate_canadian_postal_code(self) -> str:
-        """
-        Generates a format-valid Canadian postal code (``K1A 0B1`` style).
+        """Generates a format-valid Canadian postal code (``K1A 0B1`` style).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Postal code string.
@@ -133,10 +134,9 @@ class PostalDataGenerator:
 
     @keyword("Validate Canadian Postal Code")
     def validate_canadian_postal_code(self, postal_code) -> bool:
-        """
-        Validates Canadian postal code format (letter/digit alternating).
+        """Validates Canadian postal code format (letter/digit alternating).
 
-        Args:
+        Arguments:
             postal_code: Code string to validate.
 
         Returns:
@@ -149,10 +149,9 @@ class PostalDataGenerator:
 
     @keyword("Generate International Postal Code")
     def generate_postal_code(self, country: str = "SA") -> str:
-        """
-        Generates a postal code for a supported country.
+        """Generates a postal code for a supported country.
 
-        Args:
+        Arguments:
             country: ``UK``, ``US``, ``CA``, ``SA`` (5 digits), ``AU``
                 (4 digits), ``DE``/``FR`` (5 digits), ``NL``, ``JP``.
 
@@ -186,10 +185,9 @@ class PostalDataGenerator:
 
     @keyword("Validate Postal Code")
     def validate_postal_code(self, code, country: str = "SA") -> bool:
-        """
-        Validates a postal code for a supported country.
+        """Validates a postal code for a supported country.
 
-        Args:
+        Arguments:
             code: Code string to validate.
             country: ``UK``, ``US``, ``CA``, ``SA``, ``AU``, ``DE``, ``FR``,
                 ``NL`` or ``JP``.
@@ -223,8 +221,10 @@ class PostalDataGenerator:
 
     @keyword("Get Supported Postal Countries")
     def get_supported_postal_countries(self) -> List[str]:
-        """
-        Returns the country keys supported by this library.
+        """Returns the country keys supported by this library.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of country keys.
@@ -236,11 +236,10 @@ class PostalDataGenerator:
 
     @keyword("Generate PO Box")
     def generate_po_box(self, city: str = "Dubai") -> str:
-        """
-        Generates a Gulf-style PO box (the UAE has no postcode system;
+        """Generates a Gulf-style PO box (the UAE has no postcode system;
         PO boxes like ``P.O. Box 12345, Dubai`` are the mailing address).
 
-        Args:
+        Arguments:
             city: City name on the box.
 
         Returns:

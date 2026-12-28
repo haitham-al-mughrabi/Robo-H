@@ -46,17 +46,52 @@ class Printing3DDataGenerator:
 
     @keyword("Get 3D Printing Technologies")
     def get_3d_printing_technologies(self):
-        """Returns supported additive manufacturing technologies."""
+        """Returns supported additive manufacturing technologies.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get 3D Printing Technologies |
+        """
         return list(self.TECHNOLOGIES)
 
     @keyword("Get Filament Types")
     def get_filament_types(self):
-        """Returns supported 3D printing filament materials."""
+        """Returns supported 3D printing filament materials.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Filament Types |
+        """
         return list(self.FILAMENT_TYPES)
 
     @keyword("Generate 3D Printer")
     def generate_3d_printer(self, name=None, technology=None, brand=None, model=None, build_volume=None, status=None):
-        """Generates a 3D printer with build volume, nozzle, materials, firmware and status."""
+        """Generates a 3D printer with build volume, nozzle, materials, firmware and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``technology`` (default ``None``): Optional solar panel technology override.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``model`` (default ``None``): Optional model override.
+        - ``build_volume`` (default ``None``): Optional build volume value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``printer_id``, ``printer_code``, ``name``, ``technology``, ``brand``, ``model``, ``serial_number``, ``build_volume``, ``layer_height_min_micron``, ``layer_height_typical_micron``, ``nozzle_diameter_mm``, ``nozzle_count``, ``nozzle_material``, ``heated_bed``, ``bed_max_temp_c``, ``max_extruder_temp_c``, ``enclosure``, ``light_source``, ``xy_resolution_micron``, ``laser_power_w``, ``heated_chamber``, ``chamber_max_temp_c``, ``supported_materials``, ``firmware``, ``firmware_version``, ``connectivity``, ``camera_monitoring``, ``auto_leveling``, ``power_consumption_w``, ``location``, ``purchase_date``, ``total_print_hours``, ``total_jobs``, ``last_maintenance_date``, ``next_maintenance_due``, ``nozzle_wear_percent``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate 3D Printer |
+        """
         technology = technology or random.choice(self.TECHNOLOGIES)
         if technology not in self.TECHNOLOGIES:
             raise ValueError(f"Unsupported technology '{technology}'")
@@ -108,7 +143,21 @@ class Printing3DDataGenerator:
 
     @keyword("Generate Filament Spool")
     def generate_filament_spool(self, material=None, color=None, weight_kg=None, brand=None, status=None):
-        """Generates a filament/material spool with weight, remaining stock, drying and status."""
+        """Generates a filament/material spool with weight, remaining stock, drying and status.
+
+        Arguments:
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``color`` (default ``None``): Optional color value; the default or a generated value is used when omitted.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``spool_id``, ``spool_number``, ``brand``, ``material``, ``color``, ``color_code``, ``diameter_mm``, ``net_weight_kg``, ``remaining_weight_kg``, ``remaining_percent``, ``batch_number``, ``purchase_price``, ``cost_per_kg``, ``currency``, ``nozzle_temp_min_c``, ``nozzle_temp_max_c``, ``bed_temp_c``, ``enclosure_recommended``, ``hygroscopic``, ``dried``, ``last_dried_date``, ``storage``, ``spool_type``, ``vacuum_sealed``, ``status``, ``notes``, ``PLA``, ``PETG``, ``ABS``, ``ASA``, ``TPU``, ``Nylon``, ``PC``, ``PLA-CF``, ``PETG-CF``, ``PVA``, ``HIPS``, ``Wood Fill``, ``Metal Fill``, ``Glow in the Dark``.
+
+        Example:
+        | ${result}= | Generate Filament Spool |
+        """
         material = material or random.choice(self.FILAMENT_TYPES)
         if material not in self.FILAMENT_TYPES:
             material = "PLA"
@@ -147,7 +196,21 @@ class Printing3DDataGenerator:
 
     @keyword("Generate 3D Model")
     def generate_3d_model(self, name=None, category=None, file_format=None, dimensions_mm=None, price=None):
-        """Generates a 3D model with category, format, dimensions, supports, print time and price."""
+        """Generates a 3D model with category, format, dimensions, supports, print time and price.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``file_format`` (default ``None``): Optional file format value; the default or a generated value is used when omitted.
+        - ``dimensions_mm`` (default ``None``): Optional dimensions mm value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``model_id``, ``model_code``, ``name``, ``category``, ``file_format``, ``file_size_mb``, ``dimensions_mm``, ``volume_cm3``, ``triangle_count``, ``watertight``, ``manifold``, ``needs_supports``, ``support_volume_percent``, ``recommended_material``, ``recommended_technology``, ``recommended_layer_height_micron``, ``infill_percent``, ``wall_count``, ``estimated_print_time_minutes``, ``estimated_material_g``, ``resolution_quality``, ``designer``, ``client``, ``license``, ``version``, ``price``, ``currency``, ``tags``, ``preview_image``, ``downloadable``, ``status``.
+
+        Example:
+        | ${result}= | Generate 3D Model |
+        """
         category = category or random.choice(self.MODEL_CATEGORIES)
         if category not in self.MODEL_CATEGORIES:
             category = random.choice(self.MODEL_CATEGORIES)
@@ -195,7 +258,21 @@ class Printing3DDataGenerator:
 
     @keyword("Generate Print Job")
     def generate_print_job(self, printer=None, model=None, material=None, quantity=None, status=None):
-        """Generates a 3D print job with slicer settings, estimated/actual time, material and result."""
+        """Generates a 3D print job with slicer settings, estimated/actual time, material and result.
+
+        Arguments:
+        - ``printer`` (default ``None``): Optional printer value; the default or a generated value is used when omitted.
+        - ``model`` (default ``None``): Optional model override.
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``job_id``, ``job_number``, ``printer_id``, ``printer_name``, ``technology``, ``model_id``, ``model_name``, ``category``, ``material``, ``color``, ``quantity``, ``layer_height_micron``, ``infill_percent``, ``supports``, ``support_material``, ``raft``, ``brim_mm``, ``nozzle_temp_c``, ``bed_temp_c``, ``print_speed_mm_s``, ``slicer``, ``slicer_profile``, ``status``, ``priority``, ``queued_at``, ``started_at``, ``completed_at``, ``estimated_time_minutes``, ``actual_time_minutes``, ``estimated_material_g``, ``actual_material_g``, ``material_cost``, ``machine_cost``, ``labor_cost``, ``total_cost``, ``currency``, ``failure_reason``, ``post_processing``, ``quality_check``, ``operator``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Print Job |
+        """
         printer = printer or self.generate_3d_printer()
         model = model or self.generate_3d_model(recommended_technology=printer.get("technology"))
         technology = printer.get("technology", "FDM")
@@ -259,7 +336,20 @@ class Printing3DDataGenerator:
 
     @keyword("Generate 3D Print Order")
     def generate_3d_print_order(self, customer_name=None, items_count=None, city=None, status=None):
-        """Generates a 3D printing service order with items, quote, discount, VAT, shipping and total."""
+        """Generates a 3D printing service order with items, quote, discount, VAT, shipping and total.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``company``, ``city``, ``delivery_address``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``discount``, ``shipping_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``rush_order``, ``rush_fee``, ``file_review_required``, ``files_approved``, ``delivery_method``, ``expected_delivery_date``, ``status``, ``sales_rep``, ``notes``.
+
+        Example:
+        | ${result}= | Generate 3D Print Order |
+        """
         customer_name = customer_name or self._person()
         count = int(items_count) if items_count is not None else random.randint(1, 4)
         lines = []
@@ -310,7 +400,20 @@ class Printing3DDataGenerator:
 
     @keyword("Generate Printer Maintenance")
     def generate_printer_maintenance(self, printer=None, maintenance_type=None, technician_name=None, status=None):
-        """Generates a 3D printer maintenance record with tasks, parts, downtime and cost."""
+        """Generates a 3D printer maintenance record with tasks, parts, downtime and cost.
+
+        Arguments:
+        - ``printer`` (default ``None``): Optional printer value; the default or a generated value is used when omitted.
+        - ``maintenance_type`` (default ``None``): Optional maintenance type override.
+        - ``technician_name`` (default ``None``): Optional technician name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``maintenance_id``, ``maintenance_number``, ``printer_id``, ``printer_code``, ``printer_name``, ``technology``, ``maintenance_type``, ``maintenance_date``, ``technician_name``, ``duration_minutes``, ``tasks``, ``parts_replaced``, ``firmware_before``, ``firmware_after``, ``labor_cost``, ``parts_cost``, ``total_cost``, ``currency``, ``downtime_hours``, ``calibration_print_done``, ``test_print_passed``, ``lint_dust_check_passed``, ``status``, ``next_maintenance_due``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Printer Maintenance |
+        """
         printer = printer or self.generate_3d_printer()
         maintenance_type = maintenance_type or random.choice(["Nozzle Cleaning", "Nozzle Replacement", "Bed Leveling", "Belt Tensioning", "Lubrication", "Fan Cleaning", "Hotend Replacement", "LCD Screen Replacement", "FEP Film Replacement", "Resin Vat Cleaning", "Firmware Update", "Full Preventive Service", "Heater Replacement"])
         day = date.today() - timedelta(days=random.randint(0, 30))
@@ -347,7 +450,22 @@ class Printing3DDataGenerator:
 
     @keyword("Generate 3D Print Quote")
     def generate_3d_print_quote(self, customer_name=None, model=None, technology=None, material=None, quantity=None, status=None):
-        """Generates a 3D printing quotation with material, machine time, labor, VAT and validity."""
+        """Generates a 3D printing quotation with material, machine time, labor, VAT and validity.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``model`` (default ``None``): Optional model override.
+        - ``technology`` (default ``None``): Optional solar panel technology override.
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``quote_number``, ``customer_name``, ``model_name``, ``category``, ``technology``, ``material``, ``color``, ``quantity``, ``layer_height_micron``, ``infill_percent``, ``supports_included``, ``material_cost``, ``machine_cost``, ``setup_cost``, ``post_processing_cost``, ``subtotal``, ``discount``, ``vat``, ``total``, ``unit_price``, ``currency``, ``lead_time_days``, ``rush_available``, ``rush_fee_percent``, ``file_review_included``, ``post_processing``, ``issue_date``, ``valid_until``, ``validity_days``, ``status``, ``prepared_by``, ``notes``.
+
+        Example:
+        | ${result}= | Generate 3D Print Quote |
+        """
         customer_name = customer_name or self._person()
         technology = technology or random.choice(["FDM", "FDM", "SLA", "SLS"])
         model = model or self.generate_3d_model(recommended_technology=technology)

@@ -35,17 +35,48 @@ class QaTestDataGenerator:
 
     @keyword("Get Test Types")
     def get_test_types(self):
-        """Returns supported test types."""
+        """Returns supported test types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Test Types |
+        """
         return list(self.TEST_TYPES)
 
     @keyword("Get Execution Statuses")
     def get_execution_statuses(self):
-        """Returns supported execution statuses."""
+        """Returns supported execution statuses.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Execution Statuses |
+        """
         return list(self.EXECUTION_STATUSES)
 
     @keyword("Generate Test Plan")
     def generate_test_plan(self, name=None, environments=None):
-        """Generates a test plan with scope, environments and entry criteria."""
+        """Generates a test plan with scope, environments and entry criteria.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``environments`` (default ``None``): Optional environments value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``test_plan_id``, ``plan_key``, ``name``, ``release``, ``owner``, ``status``, ``environments``, ``scope_modules``, ``test_types``, ``start_date``, ``end_date``, ``entry_criteria``, ``exit_criteria``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Test Plan |
+        """
         start = date.today() - timedelta(days=random.randint(0, 30))
         end = start + timedelta(days=random.randint(7, 60))
         return {
@@ -67,7 +98,20 @@ class QaTestDataGenerator:
 
     @keyword("Generate Test Case")
     def generate_test_case(self, plan=None, module=None, test_type=None, priority=None):
-        """Generates a test case with steps and expected result."""
+        """Generates a test case with steps and expected result.
+
+        Arguments:
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``module`` (default ``None``): Optional module value; the default or a generated value is used when omitted.
+        - ``test_type`` (default ``None``): Optional driving test type override.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``test_case_id``, ``case_key``, ``plan_id``, ``title``, ``module``, ``test_type``, ``priority``, ``automation``, ``preconditions``, ``steps``, ``step_count``, ``estimated_minutes``, ``owner``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Test Case |
+        """
         plan = plan or self.generate_test_plan()
         module = module or random.choice(self.MODULES)
         test_type = test_type or random.choice(self.TEST_TYPES)
@@ -102,7 +146,19 @@ class QaTestDataGenerator:
 
     @keyword("Generate Test Cycle")
     def generate_test_cycle(self, plan=None, environment=None, status=None):
-        """Generates a test cycle/execution batch."""
+        """Generates a test cycle/execution batch.
+
+        Arguments:
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cycle_id``, ``cycle_name``, ``plan_id``, ``environment``, ``build_version``, ``status``, ``started_at``, ``ended_at``, ``total_cases``, ``executed``, ``owner``.
+
+        Example:
+        | ${result}= | Generate Test Cycle |
+        """
         plan = plan or self.generate_test_plan()
         start = self._now() - timedelta(days=random.randint(0, 10))
         end = start + timedelta(days=random.randint(1, 10))
@@ -122,7 +178,19 @@ class QaTestDataGenerator:
 
     @keyword("Generate Test Execution")
     def generate_test_execution(self, test_case=None, cycle=None, status=None):
-        """Generates one test execution result for a test case."""
+        """Generates one test execution result for a test case.
+
+        Arguments:
+        - ``test_case`` (default ``None``): Optional test case value; the default or a generated value is used when omitted.
+        - ``cycle`` (default ``None``): Optional cycle value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``execution_id``, ``case_key``, ``test_case_id``, ``cycle_id``, ``environment``, ``build_version``, ``status``, ``started_at``, ``duration_seconds``, ``step_failed``, ``error_message``, ``screenshot_url``, ``executed_by``, ``is_automated``.
+
+        Example:
+        | ${result}= | Generate Test Execution |
+        """
         test_case = test_case or self.generate_test_case()
         cycle = cycle or self.generate_test_cycle()
         status = status or random.choice(self.EXECUTION_STATUSES)
@@ -147,7 +215,18 @@ class QaTestDataGenerator:
 
     @keyword("Generate Test Coverage Summary")
     def generate_test_coverage_summary(self, plan=None, execution_count=None):
-        """Generates a coverage/pass-rate summary across test types and modules."""
+        """Generates a coverage/pass-rate summary across test types and modules.
+
+        Arguments:
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``execution_count`` (default ``None``): Optional number of execution items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``summary_id``, ``plan_id``, ``generated_at``, ``total_cases``, ``passed``, ``failed``, ``blocked``, ``skipped``, ``pass_rate_percent``, ``requirement_coverage_percent``, ``automation_coverage_percent``, ``defects_open``, ``defects_critical``, ``by_test_type``, ``by_module``, ``sign_off_ready``.
+
+        Example:
+        | ${result}= | Generate Test Coverage Summary |
+        """
         plan = plan or self.generate_test_plan()
         count = int(execution_count) if execution_count is not None else random.randint(20, 200)
         passed = int(count * random.uniform(0.7, 0.98))

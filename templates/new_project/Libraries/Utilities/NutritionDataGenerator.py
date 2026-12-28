@@ -32,22 +32,63 @@ class NutritionDataGenerator:
 
     @keyword("Get Food Categories")
     def get_food_categories(self):
-        """Returns supported food categories."""
+        """Returns supported food categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Food Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Allergens")
     def get_allergens(self):
-        """Returns supported allergen names."""
+        """Returns supported allergen names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Allergens |
+        """
         return list(self.ALLERGENS)
 
     @keyword("Get Dietary Preferences")
     def get_dietary_preferences(self):
-        """Returns supported dietary preference labels."""
+        """Returns supported dietary preference labels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Dietary Preferences |
+        """
         return list(self.DIETARY_PREFERENCES)
 
     @keyword("Generate Food Item")
     def generate_food_item(self, name=None, category=None):
-        """Generates a food catalog item with serving information."""
+        """Generates a food catalog item with serving information.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+
+        Returns:
+        Dictionary with keys: ``food_id``, ``name``, ``category``, ``serving_size``, ``serving_unit``, ``calories_per_serving``, ``allergens``, ``dietary_tags``, ``barcode``, ``brand``, ``is_processed``.
+
+        Example:
+        | ${result}= | Generate Food Item |
+        """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -67,7 +108,17 @@ class NutritionDataGenerator:
 
     @keyword("Generate Nutrition Facts")
     def generate_nutrition_facts(self, food=None):
-        """Generates nutrition facts with macros reconciled to calories."""
+        """Generates nutrition facts with macros reconciled to calories.
+
+        Arguments:
+        - ``food`` (default ``None``): Optional food value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``nutrition_id``, ``food_id``, ``food_name``, ``serving_size``, ``serving_unit``, ``calories``, ``protein_g``, ``carbohydrates_g``, ``sugars_g``, ``fiber_g``, ``fat_g``, ``saturated_fat_g``, ``trans_fat_g``, ``cholesterol_mg``, ``sodium_mg``, ``potassium_mg``, ``calcium_mg``, ``iron_mg``, ``allergens``, ``dietary_tags``, ``health_score``.
+
+        Example:
+        | ${result}= | Generate Nutrition Facts |
+        """
         food = food or self.generate_food_item()
         protein_g = round(random.uniform(0, 35), 1)
         carbs_g = round(random.uniform(0, 75), 1)
@@ -104,7 +155,19 @@ class NutritionDataGenerator:
 
     @keyword("Generate Meal Plan")
     def generate_meal_plan(self, plan_name=None, days=7, calorie_target=None):
-        """Generates a multi-day meal plan with daily calorie totals."""
+        """Generates a multi-day meal plan with daily calorie totals.
+
+        Arguments:
+        - ``plan_name`` (default ``None``): Optional plan name override; a realistic value is chosen when omitted.
+        - ``days`` (default ``7``): Optional days value; the default or a generated value is used when omitted.
+        - ``calorie_target`` (default ``None``): Optional calorie target value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``meal_plan_id``, ``name``, ``days``, ``calorie_target``, ``plan_days``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Meal Plan |
+        """
         target = int(calorie_target) if calorie_target is not None else random.choice([1600, 1800, 2000, 2200, 2500, 3000])
         plan_days = []
         for day_index in range(int(days)):
@@ -146,7 +209,18 @@ class NutritionDataGenerator:
 
     @keyword("Generate Dietary Profile")
     def generate_dietary_profile(self, customer_id=None, preference=None):
-        """Generates a user dietary/allergy profile."""
+        """Generates a user dietary/allergy profile.
+
+        Arguments:
+        - ``customer_id`` (default ``None``): Optional customer identifier; generated when omitted.
+        - ``preference`` (default ``None``): Optional preference value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``profile_id``, ``customer_id``, ``name``, ``preference``, ``allergies``, ``disliked_foods``, ``daily_calorie_goal``, ``activity_level``, ``goal``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Dietary Profile |
+        """
         preference = preference or random.choice(self.DIETARY_PREFERENCES)
         if preference not in self.DIETARY_PREFERENCES:
             raise ValueError(f"Unsupported preference '{preference}'")
@@ -165,7 +239,18 @@ class NutritionDataGenerator:
 
     @keyword("Generate Allergen Declaration")
     def generate_allergen_declaration(self, food=None, contains=None):
-        """Generates an allergen declaration with contains/may-contain lists."""
+        """Generates an allergen declaration with contains/may-contain lists.
+
+        Arguments:
+        - ``food`` (default ``None``): Optional food value; the default or a generated value is used when omitted.
+        - ``contains`` (default ``None``): Optional contains value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``declaration_id``, ``food_id``, ``food_name``, ``contains``, ``may_contain``, ``free_from``, ``declaration_date``, ``label_statement``.
+
+        Example:
+        | ${result}= | Generate Allergen Declaration |
+        """
         food = food or self.generate_food_item()
         if contains is not None:
             allergens = list(contains)

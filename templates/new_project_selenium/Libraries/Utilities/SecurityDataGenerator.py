@@ -58,19 +58,50 @@ class SecurityDataGenerator:
 
     @keyword("Generate OAuth State")
     def generate_oauth_state(self, length=32):
-        """Generates a URL-safe OAuth state value with at least the requested length."""
+        """Generates a URL-safe OAuth state value with at least the requested length.
+
+        Arguments:
+        - ``length`` (default ``32``): Optional length value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate OAuth State |
+        """
         length = max(8, int(length))
         return secrets.token_urlsafe(length)[:length]
 
     @keyword("Generate PKCE Code Verifier")
     def generate_pkce_code_verifier(self, length=64):
-        """Generates an RFC 7636 PKCE code verifier (43-128 characters)."""
+        """Generates an RFC 7636 PKCE code verifier (43-128 characters).
+
+        Arguments:
+        - ``length`` (default ``64``): Optional length value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate PKCE Code Verifier |
+        """
         length = max(43, min(128, int(length)))
         return self._b64url(secrets.token_bytes(length))[:length]
 
     @keyword("Generate PKCE Code Challenge")
     def generate_pkce_code_challenge(self, code_verifier, method="S256"):
-        """Generates a PKCE code challenge from a verifier (S256 or plain)."""
+        """Generates a PKCE code challenge from a verifier (S256 or plain).
+
+        Arguments:
+        - ``code_verifier`` (required): Code verifier value.
+        - ``method`` (default ``'S256'``): Optional method value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate PKCE Code Challenge | ${CODE_VERIFIER} |
+        """
         if str(method).upper() == "PLAIN":
             return str(code_verifier)
         digest = hashlib.sha256(str(code_verifier).encode("utf-8")).digest()
@@ -78,62 +109,170 @@ class SecurityDataGenerator:
 
     @keyword("Generate CSRF Token")
     def generate_csrf_token(self, length=32):
-        """Generates a random CSRF token."""
+        """Generates a random CSRF token.
+
+        Arguments:
+        - ``length`` (default ``32``): Optional length value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate CSRF Token |
+        """
         length = max(8, int(length))
         return secrets.token_urlsafe(length)[:length]
 
     @keyword("Generate Nonce")
     def generate_nonce(self, length=16):
-        """Generates a random hex nonce."""
+        """Generates a random hex nonce.
+
+        Arguments:
+        - ``length`` (default ``16``): Optional length value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Nonce |
+        """
         return secrets.token_hex(max(8, int(length)) // 2)
 
     @keyword("Generate Idempotency Key")
     def generate_idempotency_key(self, prefix="idem"):
-        """Generates an idempotency key suitable for API retry tests."""
+        """Generates an idempotency key suitable for API retry tests.
+
+        Arguments:
+        - ``prefix`` (default ``'idem'``): Optional prefix for the generated value.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Idempotency Key |
+        """
         return f"{prefix}_{uuid.uuid4().hex}"
 
     @keyword("Generate Webhook Secret")
     def generate_webhook_secret(self, prefix="whsec"):
-        """Generates a webhook signing secret."""
+        """Generates a webhook signing secret.
+
+        Arguments:
+        - ``prefix`` (default ``'whsec'``): Optional prefix for the generated value.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Webhook Secret |
+        """
         return f"{prefix}_{secrets.token_urlsafe(24)}"
 
     @keyword("Generate Signing Secret")
     def generate_signing_secret(self, length=32):
-        """Generates a random secret for HMAC/JWT signing tests."""
+        """Generates a random secret for HMAC/JWT signing tests.
+
+        Arguments:
+        - ``length`` (default ``32``): Optional length value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Signing Secret |
+        """
         length = max(16, int(length))
         return secrets.token_urlsafe(length)[:length]
 
     @keyword("Generate Weak Password")
     def generate_weak_password(self):
-        """Returns a weak password from a negative-testing corpus."""
+        """Returns a weak password from a negative-testing corpus.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Weak Password |
+        """
         return random.choice(self.WEAK_PASSWORDS)
 
     @keyword("Get XSS Payloads")
     def get_xss_payloads(self):
-        """Returns the built-in XSS payload corpus."""
+        """Returns the built-in XSS payload corpus.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get XSS Payloads |
+        """
         return list(self.XSS_PAYLOADS)
 
     @keyword("Get SQL Injection Payloads")
     def get_sql_injection_payloads(self):
-        """Returns the built-in SQL-injection payload corpus."""
+        """Returns the built-in SQL-injection payload corpus.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get SQL Injection Payloads |
+        """
         return list(self.SQL_INJECTION_PAYLOADS)
 
     @keyword("Get Path Traversal Payloads")
     def get_path_traversal_payloads(self):
-        """Returns the built-in path-traversal payload corpus."""
+        """Returns the built-in path-traversal payload corpus.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Path Traversal Payloads |
+        """
         return list(self.PATH_TRAVERSAL_PAYLOADS)
 
     @keyword("Get NoSQL Injection Payloads")
     def get_nosql_injection_payloads(self):
-        """Returns the built-in NoSQL-injection payload corpus."""
+        """Returns the built-in NoSQL-injection payload corpus.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get NoSQL Injection Payloads |
+        """
         return list(self.NOSQL_PAYLOADS)
 
     @keyword("Generate Malicious Input")
     def generate_malicious_input(self, attack_type="xss"):
-        """
-        Returns a random malicious-input string by attack type.
+        """Returns a random malicious-input string by attack type.
 
         Supported types: xss, sql, path_traversal, nosql.
+
+        Arguments:
+        - ``attack_type`` (default ``'xss'``): Optional attack type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Malicious Input |
         """
         kind = str(attack_type).strip().lower()
         corpora = {
@@ -150,7 +289,17 @@ class SecurityDataGenerator:
 
     @keyword("Generate Security Headers")
     def generate_security_headers(self, nonce=None):
-        """Generates a dictionary of common HTTP security headers for header-check tests."""
+        """Generates a dictionary of common HTTP security headers for header-check tests.
+
+        Arguments:
+        - ``nonce`` (default ``None``): Optional nonce value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``Content-Security-Policy``, ``X-Content-Type-Options``, ``X-Frame-Options``, ``Referrer-Policy``, ``Strict-Transport-Security``, ``Permissions-Policy``.
+
+        Example:
+        | ${result}= | Generate Security Headers |
+        """
         nonce = nonce or self.generate_nonce()
         return {
             "Content-Security-Policy": f"default-src 'self'; script-src 'self' 'nonce-{nonce}'",

@@ -44,17 +44,51 @@ class FurnitureDataGenerator:
 
     @keyword("Get Furniture Categories")
     def get_furniture_categories(self):
-        """Returns supported furniture categories."""
+        """Returns supported furniture categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Furniture Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Wood Types")
     def get_wood_types(self):
-        """Returns supported wood/material types."""
+        """Returns supported wood/material types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Wood Types |
+        """
         return list(self.WOOD_TYPES)
 
     @keyword("Generate Furniture Product")
     def generate_furniture_product(self, name=None, category=None, style=None, price=None, stock_quantity=None):
-        """Generates a furniture product with dimensions, materials, pricing and stock."""
+        """Generates a furniture product with dimensions, materials, pricing and stock.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``product_id``, ``sku``, ``name``, ``category``, ``style``, ``material``, ``wood_type``, ``color``, ``finish``, ``dimensions_cm``, ``weight_kg``, ``seats``, ``assembly_required``, ``assembly_minutes``, ``cost``, ``price``, ``currency``, ``stock_quantity``, ``reserved_quantity``, ``reorder_level``, ``warranty_months``, ``country_of_origin``, ``status``, ``created_at``, ``width``, ``depth``, ``height``.
+
+        Example:
+        | ${result}= | Generate Furniture Product |
+        """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -97,7 +131,21 @@ class FurnitureDataGenerator:
 
     @keyword("Generate Furniture Custom Order")
     def generate_furniture_custom_order(self, customer_name=None, product=None, city=None, quantity=None, status=None):
-        """Generates a custom/special-order furniture order with deposit and delivery date."""
+        """Generates a custom/special-order furniture order with deposit and delivery date.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``city``, ``delivery_address``, ``product_id``, ``product_name``, ``quantity``, ``unit_price``, ``customization``, ``customization_fee``, ``fabric``, ``color``, ``finish``, ``custom_dimensions_cm``, ``subtotal``, ``delivery_fee``, ``vat``, ``total``, ``currency``, ``deposit_paid``, ``balance_due``, ``payment_status``, ``order_date``, ``production_start_date``, ``expected_delivery_date``, ``production_days``, ``status``, ``sales_rep``, ``notes``, ``created_at``, ``width``, ``depth``, ``height``.
+
+        Example:
+        | ${result}= | Generate Furniture Custom Order |
+        """
         product = product or self.generate_furniture_product()
         qty = int(quantity) if quantity is not None else random.randint(1, 3)
         city = self._city(city)
@@ -148,7 +196,19 @@ class FurnitureDataGenerator:
 
     @keyword("Generate Room Set")
     def generate_room_set(self, room_type=None, style=None, pieces_count=None):
-        """Generates a furniture room set with piece list and package pricing."""
+        """Generates a furniture room set with piece list and package pricing.
+
+        Arguments:
+        - ``room_type`` (default ``None``): Optional room type override; a realistic value is chosen when omitted.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``pieces_count`` (default ``None``): Optional number of pieces items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``set_id``, ``name``, ``room_type``, ``style``, ``pieces``, ``pieces_count``, ``total_pieces``, ``subtotal``, ``discount``, ``price_before_vat``, ``vat``, ``total``, ``currency``, ``available``, ``lead_time_days``, ``warranty_months``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Room Set |
+        """
         room_type = room_type or random.choice(self.ROOM_TYPES)
         if room_type not in self.ROOM_TYPES:
             room_type = random.choice(self.ROOM_TYPES)
@@ -192,7 +252,19 @@ class FurnitureDataGenerator:
 
     @keyword("Generate Furniture Delivery Schedule")
     def generate_furniture_delivery_schedule(self, order=None, city=None, status=None):
-        """Generates a furniture delivery schedule with crew, vehicle and time window."""
+        """Generates a furniture delivery schedule with crew, vehicle and time window.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``delivery_id``, ``delivery_number``, ``order_id``, ``order_number``, ``customer_name``, ``contact_phone``, ``city``, ``delivery_address``, ``delivery_date``, ``window_start``, ``window_end``, ``window_hours``, ``crew_size``, ``crew_lead``, ``vehicle``, ``assembly_included``, ``floor``, ``elevator_available``, ``items_count``, ``status``, ``delivery_fee``, ``currency``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Furniture Delivery Schedule |
+        """
         order = order or self.generate_furniture_custom_order()
         city = self._city(city or order.get("city"))
         delivery_day = date.today() + timedelta(days=random.randint(0, 20))
@@ -227,7 +299,19 @@ class FurnitureDataGenerator:
 
     @keyword("Generate Furniture Assembly Task")
     def generate_furniture_assembly_task(self, order=None, delivery=None, technician=None):
-        """Generates a furniture assembly task with schedule, duration and missing parts."""
+        """Generates a furniture assembly task with schedule, duration and missing parts.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``delivery`` (default ``None``): Optional delivery value; the default or a generated value is used when omitted.
+        - ``technician`` (default ``None``): Optional pest technician dictionary used to link fields.
+
+        Returns:
+        Dictionary with keys: ``task_id``, ``task_number``, ``order_id``, ``delivery_id``, ``customer_name``, ``items``, ``items_count``, ``technician``, ``scheduled_at``, ``estimated_minutes``, ``started_at``, ``completed_at``, ``tools_required``, ``missing_parts``, ``completion_percent``, ``quality_check_passed``, ``customer_signature``, ``status``, ``currency``, ``service_fee``.
+
+        Example:
+        | ${result}= | Generate Furniture Assembly Task |
+        """
         order = order or self.generate_furniture_custom_order()
         delivery = delivery or self.generate_furniture_delivery_schedule(order)
         scheduled = self._now() + timedelta(hours=random.randint(1, 48))
@@ -258,7 +342,20 @@ class FurnitureDataGenerator:
 
     @keyword("Generate Furniture Warranty Claim")
     def generate_furniture_warranty_claim(self, order=None, product=None, issue=None, status=None):
-        """Generates a furniture warranty claim with coverage, resolution and dates."""
+        """Generates a furniture warranty claim with coverage, resolution and dates.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``issue`` (default ``None``): Optional issue description override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``claim_id``, ``claim_number``, ``order_id``, ``order_number``, ``product_id``, ``product_name``, ``customer_name``, ``issue``, ``description``, ``purchase_date``, ``warranty_months``, ``warranty_expiry_date``, ``in_warranty``, ``coverage``, ``resolution``, ``repair_cost``, ``customer_charge``, ``currency``, ``status``, ``filed_at``, ``resolved_at``, ``technician``.
+
+        Example:
+        | ${result}= | Generate Furniture Warranty Claim |
+        """
         product = product or self.generate_furniture_product()
         order = order or self.generate_furniture_custom_order(product=product)
         issue = issue or random.choice(self.ISSUES)
@@ -294,7 +391,19 @@ class FurnitureDataGenerator:
 
     @keyword("Generate Furniture Stock Record")
     def generate_furniture_stock_record(self, product=None, warehouse=None, city=None):
-        """Generates a warehouse stock record with locations, quantities and reorder status."""
+        """Generates a warehouse stock record with locations, quantities and reorder status.
+
+        Arguments:
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``warehouse`` (default ``None``): Optional warehouse value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``stock_id``, ``product_id``, ``sku``, ``product_name``, ``warehouse``, ``city``, ``zone``, ``aisle``, ``bin``, ``quantity``, ``reserved_quantity``, ``available_quantity``, ``damaged_quantity``, ``reorder_level``, ``reorder_needed``, ``last_counted_at``, ``status``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Furniture Stock Record |
+        """
         product = product or self.generate_furniture_product()
         city = self._city(city)
         quantity = int(product.get("stock_quantity", random.randint(0, 100)))

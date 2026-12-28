@@ -48,17 +48,52 @@ class RoboticsDataGenerator:
 
     @keyword("Get Robot Types")
     def get_robot_types(self):
-        """Returns supported robot types."""
+        """Returns supported robot types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Robot Types |
+        """
         return list(self.ROBOT_TYPES)
 
     @keyword("Get Sensor Types")
     def get_sensor_types(self):
-        """Returns supported robot sensor types."""
+        """Returns supported robot sensor types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Sensor Types |
+        """
         return list(self.SENSORS)
 
     @keyword("Generate Robot")
     def generate_robot(self, name=None, robot_type=None, manufacturer=None, model=None, site=None, status=None):
-        """Generates a robot asset with type, payload, sensors, firmware, location and status."""
+        """Generates a robot asset with type, payload, sensors, firmware, location and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``robot_type`` (default ``None``): Optional robot type override; a realistic value is chosen when omitted.
+        - ``manufacturer`` (default ``None``): Optional manufacturer value; the default or a generated value is used when omitted.
+        - ``model`` (default ``None``): Optional model override.
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``robot_id``, ``robot_code``, ``name``, ``serial_number``, ``robot_type``, ``manufacturer``, ``model``, ``payload_kg``, ``reach_mm``, ``axes``, ``max_speed_ms``, ``repeatability_mm``, ``weight_kg``, ``sensors``, ``camera_count``, ``battery_capacity_wh``, ``battery_percent``, ``charging_time_minutes``, ``runtime_hours``, ``power_source``, ``operating_voltage_v``, ``firmware_version``, ``software_version``, ``os``, ``ip_address``, ``site``, ``zone``, ``purchase_date``, ``warranty_expiry``, ``hourly_operating_cost``, ``total_operating_hours``, ``maintenance_interval_hours``, ``last_maintenance_date``, ``next_maintenance_date``, ``safety_rating``, ``collaborative``, ``status``.
+
+        Example:
+        | ${result}= | Generate Robot |
+        """
         robot_type = robot_type or random.choice(self.ROBOT_TYPES)
         if robot_type not in self.ROBOT_TYPES:
             raise ValueError(f"Unsupported robot_type '{robot_type}'")
@@ -108,7 +143,20 @@ class RoboticsDataGenerator:
 
     @keyword("Generate Robotics Task")
     def generate_robotics_task(self, robot=None, task_type=None, priority=None, status=None):
-        """Generates a robot task with type, location, timing, progress, items and errors."""
+        """Generates a robot task with type, location, timing, progress, items and errors.
+
+        Arguments:
+        - ``robot`` (default ``None``): Optional robot value; the default or a generated value is used when omitted.
+        - ``task_type`` (default ``None``): Optional task type override; a realistic value is chosen when omitted.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``task_id``, ``task_code``, ``robot_id``, ``robot_code``, ``robot_name``, ``robot_type``, ``site``, ``zone``, ``task_type``, ``priority``, ``description``, ``status``, ``progress_percent``, ``created_at``, ``started_at``, ``completed_at``, ``duration_minutes``, ``items_planned``, ``items_processed``, ``items_failed``, ``cycle_time_seconds``, ``path_length_m``, ``battery_used_percent``, ``speed_mode``, ``operator``, ``error_code``, ``retry_count``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Robotics Task |
+        """
         robot = robot or self.generate_robot()
         if task_type or random.random() < 0.7:
             task_type = task_type or random.choice(self.TASK_TYPES)
@@ -155,7 +203,20 @@ class RoboticsDataGenerator:
 
     @keyword("Generate Fleet Deployment")
     def generate_fleet_deployment(self, site=None, robots_count=None, city=None, status=None):
-        """Generates a robot fleet deployment with robots, zones, metrics and incidents."""
+        """Generates a robot fleet deployment with robots, zones, metrics and incidents.
+
+        Arguments:
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``robots_count`` (default ``None``): Optional number of robots items; randomized when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``deployment_id``, ``deployment_code``, ``name``, ``site``, ``city``, ``robots_count``, ``active_robots``, ``robots``, ``fleet_manager``, ``supervisor``, ``deployed_date``, ``operating_hours_per_day``, ``uptime_percent``, ``tasks_completed_total``, ``tasks_completed_today``, ``throughput_per_hour``, ``avg_battery_swap_minutes``, ``zone_map``, ``charging_stations``, ``incidents_last_30_days``, ``safety_zones_configured``, ``fleet_management_software``, ``api_integration``, ``currency``, ``monthly_operating_cost``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Fleet Deployment |
+        """
         site = site or random.choice(self.SITES)
         city = city or random.choice(self.CITIES)
         count = int(robots_count) if robots_count is not None else random.randint(1, 60)
@@ -197,7 +258,20 @@ class RoboticsDataGenerator:
 
     @keyword("Generate Sensor Calibration")
     def generate_sensor_calibration(self, robot=None, sensor_type=None, technician_name=None, status=None):
-        """Generates a robot sensor calibration record with tolerances, result and next due."""
+        """Generates a robot sensor calibration record with tolerances, result and next due.
+
+        Arguments:
+        - ``robot`` (default ``None``): Optional robot value; the default or a generated value is used when omitted.
+        - ``sensor_type`` (default ``None``): Optional sensor type override; a realistic value is chosen when omitted.
+        - ``technician_name`` (default ``None``): Optional technician name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``calibration_id``, ``calibration_number``, ``robot_id``, ``robot_code``, ``robot_name``, ``sensor_type``, ``sensor_serial``, ``calibration_date``, ``calibration_type``, ``technician_name``, ``method``, ``offset_x``, ``offset_y``, ``offset_z``, ``tolerance``, ``max_error``, ``passed``, ``result``, ``corrective_action``, ``certificate_number``, ``next_calibration_due``, ``days_until_due``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Sensor Calibration |
+        """
         robot = robot or self.generate_robot()
         sensor_type = sensor_type or random.choice(robot.get("sensors", self.SENSORS))
         if sensor_type not in self.SENSORS:
@@ -234,7 +308,21 @@ class RoboticsDataGenerator:
 
     @keyword("Generate Maintenance Work Order")
     def generate_maintenance_work_order(self, robot=None, maintenance_type=None, priority=None, status=None, technician_name=None):
-        """Generates a robotics maintenance order with schedule, parts, downtime and cost."""
+        """Generates a robotics maintenance order with schedule, parts, downtime and cost.
+
+        Arguments:
+        - ``robot`` (default ``None``): Optional robot value; the default or a generated value is used when omitted.
+        - ``maintenance_type`` (default ``None``): Optional maintenance type override.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``technician_name`` (default ``None``): Optional technician name override.
+
+        Returns:
+        Dictionary with keys: ``work_order_id``, ``order_number``, ``robot_id``, ``robot_code``, ``robot_name``, ``robot_type``, ``site``, ``maintenance_type``, ``priority``, ``description``, ``reported_at``, ``scheduled_at``, ``estimated_duration_hours``, ``completed_at``, ``downtime_hours``, ``technician_name``, ``parts_replaced``, ``firmware_before``, ``firmware_after``, ``labor_cost``, ``parts_cost``, ``total_cost``, ``currency``, ``warranty_claim``, ``safety_check_passed``, ``production_impact``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Maintenance Work Order |
+        """
         robot = robot or self.generate_robot()
         maintenance_type = maintenance_type or random.choice(self.MAINTENANCE_TYPES)
         if maintenance_type not in self.MAINTENANCE_TYPES:
@@ -280,7 +368,20 @@ class RoboticsDataGenerator:
 
     @keyword("Generate Safety Incident")
     def generate_safety_incident(self, robot=None, severity=None, incident_type=None, status=None):
-        """Generates a robot safety incident with severity, root cause, actions and reporting."""
+        """Generates a robot safety incident with severity, root cause, actions and reporting.
+
+        Arguments:
+        - ``robot`` (default ``None``): Optional robot value; the default or a generated value is used when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``incident_type`` (default ``None``): Optional incident type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``incident_number``, ``robot_id``, ``robot_code``, ``robot_name``, ``robot_type``, ``site``, ``zone``, ``incident_type``, ``severity``, ``description``, ``occurred_at``, ``detected_by``, ``resolved_at``, ``human_injury``, ``injury_description``, ``property_damage``, ``damage_cost``, ``emergency_stop_triggered``, ``robot_stopped``, ``root_cause``, ``corrective_actions``, ``investigation_status``, ``reported_to_authority``, ``report_reference``, ``lost_work_hours``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Safety Incident |
+        """
         robot = robot or self.generate_robot()
         severity = severity or random.choice(["near_miss", "minor", "minor", "moderate", "major", "critical"])
         incident_type = incident_type or random.choice(self.INCIDENT_TYPES)
@@ -322,7 +423,20 @@ class RoboticsDataGenerator:
 
     @keyword("Generate Software Deployment")
     def generate_software_deployment(self, robot=None, fleet=None, version=None, status=None):
-        """Generates a robot software/firmware deployment with rollout, changelog and rollback."""
+        """Generates a robot software/firmware deployment with rollout, changelog and rollback.
+
+        Arguments:
+        - ``robot`` (default ``None``): Optional robot value; the default or a generated value is used when omitted.
+        - ``fleet`` (default ``None``): Optional fleet value; the default or a generated value is used when omitted.
+        - ``version`` (default ``None``): Optional version value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``deployment_id``, ``deployment_code``, ``robot_id``, ``robot_name``, ``fleet_id``, ``fleet_name``, ``target_robots``, ``version``, ``previous_version``, ``update_type``, ``rollout_percent``, ``rollout_batch``, ``scheduled_at``, ``started_at``, ``completed_at``, ``succeeded_robots``, ``failed_robots``, ``changelog``, ``validation_tests_passed``, ``rollback_available``, ``rollback_at``, ``approved_by``, ``deployed_by``, ``downtime_minutes``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Software Deployment |
+        """
         robot = robot or (None if fleet else self.generate_robot())
         target_count = int((fleet or {}).get("robots_count", 1))
         rollout = int(random.choice([10, 25, 50, 75, 100]))
@@ -360,7 +474,19 @@ class RoboticsDataGenerator:
 
     @keyword("Generate Robot Energy Report")
     def generate_robot_energy_report(self, robot=None, period_days=None, report_date=None):
-        """Generates a robot energy/utilization report with charging, kWh, cost and idle time."""
+        """Generates a robot energy/utilization report with charging, kWh, cost and idle time.
+
+        Arguments:
+        - ``robot`` (default ``None``): Optional robot value; the default or a generated value is used when omitted.
+        - ``period_days`` (default ``None``): Optional number of days covered by the report.
+        - ``report_date`` (default ``None``): Optional report date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``report_number``, ``robot_id``, ``robot_code``, ``robot_name``, ``robot_type``, ``site``, ``period_start``, ``period_end``, ``period_days``, ``operating_hours``, ``idle_hours``, ``charging_hours``, ``downtime_hours``, ``utilization_percent``, ``tasks_completed``, ``distance_traveled_km``, ``charging_cycles``, ``battery_health_percent``, ``energy_consumed_kwh``, ``energy_per_task_kwh``, ``energy_cost``, ``price_per_kwh``, ``currency``, ``co2_kg``, ``peak_power_kw``, ``compared_to_previous_period_percent``, ``efficiency_rating``, ``maintenance_recommended``, ``status``.
+
+        Example:
+        | ${result}= | Generate Robot Energy Report |
+        """
         robot = robot or self.generate_robot()
         days = int(period_days) if period_days is not None else random.choice([1, 7, 30, 90])
         end = date.fromisoformat(str(report_date)[:10]) if report_date else date.today()

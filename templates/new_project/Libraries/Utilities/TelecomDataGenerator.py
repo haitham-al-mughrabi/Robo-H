@@ -38,17 +38,48 @@ class TelecomDataGenerator:
 
     @keyword("Get Telecom Carriers")
     def get_telecom_carriers(self):
-        """Returns the supported carrier names."""
+        """Returns the supported carrier names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Telecom Carriers |
+        """
         return list(self.CARRIERS)
 
     @keyword("Get Call Types")
     def get_call_types(self):
-        """Returns the supported call detail record types."""
+        """Returns the supported call detail record types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Call Types |
+        """
         return list(self.CALL_TYPES)
 
     @keyword("Generate MSISDN")
     def generate_msisdn(self, country_code="966", prefix="5"):
-        """Generates an E.164 mobile number (default Saudi format)."""
+        """Generates an E.164 mobile number (default Saudi format).
+
+        Arguments:
+        - ``country_code`` (default ``'966'``): Optional country code value; the default or a generated value is used when omitted.
+        - ``prefix`` (default ``'5'``): Optional prefix for the generated value.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate MSISDN |
+        """
         cc = str(country_code).lstrip("+")
         digits = "".join(random.choices("0123456789", k=8))
         return f"+{cc}{prefix}{digits}"
@@ -61,12 +92,23 @@ class TelecomDataGenerator:
         duration_seconds=None,
         start_time=None,
     ):
-        """
-        Generates a call detail record (CDR).
+        """Generates a call detail record (CDR).
 
         Returns keys: cdr_id, msisdn, other_party, call_type, start_time,
         duration_seconds, data_mb, network_type, cell_id, carrier, roaming,
         charge_amount, currency.
+
+        Arguments:
+        - ``msisdn`` (default ``None``): Optional msisdn value; the default or a generated value is used when omitted.
+        - ``call_type`` (default ``None``): Optional call type override; a realistic value is chosen when omitted.
+        - ``duration_seconds`` (default ``None``): Optional duration seconds value; the default or a generated value is used when omitted.
+        - ``start_time`` (default ``None``): Optional start time override (``HH:MM``).
+
+        Returns:
+        Dictionary with keys: ``cdr_id``, ``msisdn``, ``other_party``, ``call_type``, ``start_time``, ``duration_seconds``, ``data_mb``, ``network_type``, ``cell_id``, ``carrier``, ``roaming``, ``charge_amount``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Call Detail Record |
         """
         kind = call_type or random.choice(self.CALL_TYPES)
         if kind not in self.CALL_TYPES:
@@ -102,7 +144,19 @@ class TelecomDataGenerator:
 
     @keyword("Generate SMS Record")
     def generate_sms_record(self, msisdn=None, direction="outbound", body=None):
-        """Generates an SMS message record."""
+        """Generates an SMS message record.
+
+        Arguments:
+        - ``msisdn`` (default ``None``): Optional msisdn value; the default or a generated value is used when omitted.
+        - ``direction`` (default ``'outbound'``): Optional direction value; the default or a generated value is used when omitted.
+        - ``body`` (default ``None``): Optional body value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``sms_id``, ``direction``, ``from_number``, ``to_number``, ``body``, ``sent_at``, ``status``, ``carrier``, ``segments``.
+
+        Example:
+        | ${result}= | Generate SMS Record |
+        """
         direction = str(direction).lower()
         sender = self._msisdn() if direction == "inbound" else (msisdn or self._msisdn())
         recipient = self._msisdn() if direction == "outbound" else (msisdn or self._msisdn())
@@ -124,7 +178,19 @@ class TelecomDataGenerator:
 
     @keyword("Generate Data Usage Record")
     def generate_data_usage_record(self, msisdn=None, usage_mb=None, duration_seconds=None):
-        """Generates a mobile data usage record."""
+        """Generates a mobile data usage record.
+
+        Arguments:
+        - ``msisdn`` (default ``None``): Optional msisdn value; the default or a generated value is used when omitted.
+        - ``usage_mb`` (default ``None``): Optional usage mb value; the default or a generated value is used when omitted.
+        - ``duration_seconds`` (default ``None``): Optional duration seconds value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``usage_id``, ``msisdn``, ``usage_mb``, ``duration_seconds``, ``network_type``, ``apn``, ``started_at``, ``ended_at``, ``carrier``, ``roaming``.
+
+        Example:
+        | ${result}= | Generate Data Usage Record |
+        """
         start = self._now() - timedelta(minutes=random.randint(5, 300))
         duration = int(duration_seconds) if duration_seconds is not None else random.randint(60, 7200)
         end = start + timedelta(seconds=duration)
@@ -144,7 +210,18 @@ class TelecomDataGenerator:
 
     @keyword("Generate Roaming Record")
     def generate_roaming_record(self, msisdn=None, visited_country=None):
-        """Generates a roaming usage summary record."""
+        """Generates a roaming usage summary record.
+
+        Arguments:
+        - ``msisdn`` (default ``None``): Optional msisdn value; the default or a generated value is used when omitted.
+        - ``visited_country`` (default ``None``): Optional visited country value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``roaming_id``, ``msisdn``, ``home_carrier``, ``visited_country``, ``visited_network``, ``start_date``, ``end_date``, ``data_mb``, ``voice_minutes``, ``charges``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Roaming Record |
+        """
         country = visited_country or random.choice([c for c in self.COUNTRIES if c != "Saudi Arabia"])
         start = self._now() - timedelta(days=random.randint(1, 5))
         end = start + timedelta(days=random.randint(1, 4))
@@ -167,7 +244,19 @@ class TelecomDataGenerator:
 
     @keyword("Generate Recharge Transaction")
     def generate_recharge_transaction(self, msisdn=None, amount=None, channel=None):
-        """Generates a prepaid recharge/top-up transaction."""
+        """Generates a prepaid recharge/top-up transaction.
+
+        Arguments:
+        - ``msisdn`` (default ``None``): Optional msisdn value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``channel`` (default ``None``): Optional channel value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``recharge_id``, ``msisdn``, ``amount``, ``currency``, ``channel``, ``status``, ``carrier``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Recharge Transaction |
+        """
         amount = float(amount) if amount is not None else float(random.choice([10, 20, 30, 50, 100, 200]))
         return {
             "recharge_id": f"RCH-{secrets.token_hex(5).upper()}",
@@ -182,7 +271,18 @@ class TelecomDataGenerator:
 
     @keyword("Generate CDR Batch")
     def generate_cdr_batch(self, count=3, msisdn=None):
-        """Generates multiple CDRs for one subscriber with increasing timestamps."""
+        """Generates multiple CDRs for one subscriber with increasing timestamps.
+
+        Arguments:
+        - ``count`` (default ``3``): Number of items to generate or process.
+        - ``msisdn`` (default ``None``): Optional msisdn value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate CDR Batch |
+        """
         base = self._now() - timedelta(hours=2)
         batch = []
         for index in range(int(count)):

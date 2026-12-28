@@ -34,10 +34,9 @@ class RegistrationDataGenerator:
 
     @keyword("Generate Login Credentials")
     def generate_login_credentials(self, prefix: str = "user") -> dict:
-        """
-        Generates a username + strong password pair.
+        """Generates a username + strong password pair.
 
-        Args:
+        Arguments:
             prefix: Username prefix.
 
         Returns:
@@ -54,11 +53,10 @@ class RegistrationDataGenerator:
     @keyword("Generate Registration Data")
     def generate_registration_data(self, id_type: str = "national_id",
                                    prefix: str = "user") -> dict:
-        """
-        Generates a complete registration payload with a matching
+        """Generates a complete registration payload with a matching
         username/email pair.
 
-        Args:
+        Arguments:
             id_type: ``national_id`` or ``iqama``.
             prefix: Username prefix.
 
@@ -87,10 +85,9 @@ class RegistrationDataGenerator:
 
     @keyword("Generate Referral Code")
     def generate_referral_code(self, prefix: str = "REF") -> str:
-        """
-        Generates a user referral code (REF-XXXXXX) for growth testing.
+        """Generates a user referral code (REF-XXXXXX) for growth testing.
 
-        Args:
+        Arguments:
             prefix: Code prefix.
 
         Returns:

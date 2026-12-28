@@ -49,17 +49,49 @@ class ResearchDataGenerator:
 
     @keyword("Get Research Fields")
     def get_research_fields(self):
-        """Returns supported research fields."""
+        """Returns supported research fields.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Research Fields |
+        """
         return list(self.FIELDS)
 
     @keyword("Get Study Types")
     def get_study_types(self):
-        """Returns supported study designs."""
+        """Returns supported study designs.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Study Types |
+        """
         return list(self.STUDY_TYPES)
 
     @keyword("Generate Research Project")
     def generate_research_project(self, title=None, field=None, status=None):
-        """Generates a research project with funding and team details."""
+        """Generates a research project with funding and team details.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``field`` (default ``None``): Optional field value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``project_id``, ``grant_number``, ``title``, ``field``, ``principal_investigator``, ``institution``, ``co_investigators``, ``status``, ``funding_amount``, ``currency``, ``funding_agency``, ``start_date``, ``end_date``, ``ethics_approved``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Research Project |
+        """
         field = field or random.choice(self.FIELDS)
         if field not in self.FIELDS:
             raise ValueError(f"Unsupported field '{field}'")
@@ -84,7 +116,19 @@ class ResearchDataGenerator:
 
     @keyword("Generate Study")
     def generate_study(self, project=None, study_type=None, status=None):
-        """Generates a study/protocol linked to a research project."""
+        """Generates a study/protocol linked to a research project.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``study_type`` (default ``None``): Optional study type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``study_id``, ``project_id``, ``title``, ``study_type``, ``status``, ``protocol_version``, ``sample_size``, ``enrolled``, ``control_group``, ``duration_months``, ``start_date``, ``registration_number``, ``primary_outcome``.
+
+        Example:
+        | ${result}= | Generate Study |
+        """
         project = project or self.generate_research_project()
         study_type = study_type or random.choice(self.STUDY_TYPES)
         if study_type not in self.STUDY_TYPES:
@@ -107,7 +151,20 @@ class ResearchDataGenerator:
 
     @keyword("Generate Dataset")
     def generate_dataset(self, project=None, study=None, file_format=None, access_level=None):
-        """Generates a research dataset metadata record."""
+        """Generates a research dataset metadata record.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``study`` (default ``None``): Optional study value; the default or a generated value is used when omitted.
+        - ``file_format`` (default ``None``): Optional file format value; the default or a generated value is used when omitted.
+        - ``access_level`` (default ``None``): Optional access level value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``dataset_id``, ``project_id``, ``study_id``, ``title``, ``format``, ``size_gb``, ``record_count``, ``version``, ``access_level``, ``license``, ``doi``, ``repository``, ``checksum_sha256``, ``published_at``.
+
+        Example:
+        | ${result}= | Generate Dataset |
+        """
         project = project or self.generate_research_project()
         study = study or self.generate_study(project=project)
         file_format = file_format or random.choice(self.DATASET_FORMATS)
@@ -132,7 +189,19 @@ class ResearchDataGenerator:
 
     @keyword("Generate Citation")
     def generate_citation(self, project=None, study=None, citation_style=None):
-        """Generates a citation record in a selected style."""
+        """Generates a citation record in a selected style.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``study`` (default ``None``): Optional study value; the default or a generated value is used when omitted.
+        - ``citation_style`` (default ``None``): Optional citation style value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``citation_id``, ``project_id``, ``study_id``, ``style``, ``formatted``, ``doi``, ``journal``, ``year``, ``volume``, ``issue``, ``pages``, ``citations_count``, ``url``.
+
+        Example:
+        | ${result}= | Generate Citation |
+        """
         project = project or self.generate_research_project()
         study = study or self.generate_study(project=project)
         authors = [project.get("principal_investigator", self._author_name())] + list(project.get("co_investigators", []))
@@ -160,7 +229,18 @@ class ResearchDataGenerator:
 
     @keyword("Generate Peer Review")
     def generate_peer_review(self, manuscript_title=None, recommendation=None):
-        """Generates a peer-review report summary."""
+        """Generates a peer-review report summary.
+
+        Arguments:
+        - ``manuscript_title`` (default ``None``): Optional manuscript title override; generated when omitted.
+        - ``recommendation`` (default ``None``): Optional recommendation value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``manuscript_id``, ``manuscript_title``, ``reviewer``, ``reviewer_type``, ``recommendation``, ``score_methodology``, ``score_novelty``, ``score_clarity``, ``score_impact``, ``confidence``, ``comments``, ``submitted_at``.
+
+        Example:
+        | ${result}= | Generate Peer Review |
+        """
         recommendation = recommendation or random.choice(self.REVIEW_RECOMMENDATIONS)
         if recommendation not in self.REVIEW_RECOMMENDATIONS:
             raise ValueError(f"Unsupported recommendation '{recommendation}'")

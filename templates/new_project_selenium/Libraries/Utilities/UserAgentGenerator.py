@@ -37,10 +37,9 @@ class UserAgentGenerator:
 
     @keyword("Generate User Agent")
     def generate_user_agent(self, browser: str = "any", device: str = "any") -> str:
-        """
-        Generates a random user-agent string.
+        """Generates a random user-agent string.
 
-        Args:
+        Arguments:
             browser: ``chrome``, ``edge``, ``firefox``, ``safari`` or ``any``.
             device: ``desktop``, ``mobile`` or ``any`` (safari desktop only pairs
                 with desktop; mobile forces a mobile browser).
@@ -83,10 +82,9 @@ class UserAgentGenerator:
 
     @keyword("Generate Desktop User Agent")
     def generate_desktop_user_agent(self, browser: str = "any") -> str:
-        """
-        Generates a random desktop user-agent string.
+        """Generates a random desktop user-agent string.
 
-        Args:
+        Arguments:
             browser: ``chrome``, ``edge``, ``firefox``, ``safari`` or ``any``.
 
         Returns:
@@ -99,10 +97,9 @@ class UserAgentGenerator:
 
     @keyword("Generate Mobile User Agent")
     def generate_mobile_user_agent(self, browser: str = "any") -> str:
-        """
-        Generates a random mobile (iOS/Android) user-agent string.
+        """Generates a random mobile (iOS/Android) user-agent string.
 
-        Args:
+        Arguments:
             browser: ``chrome``, ``safari`` or ``any``.
 
         Returns:
@@ -128,8 +125,10 @@ class UserAgentGenerator:
 
     @keyword("Get Supported Browsers")
     def get_supported_browsers(self) -> list:
-        """
-        Returns the browser names supported by this library.
+        """Returns the browser names supported by this library.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of browser names.
@@ -141,8 +140,10 @@ class UserAgentGenerator:
 
     @keyword("Generate Tablet User Agent")
     def generate_tablet_user_agent(self) -> str:
-        """
-        Generates a random iPad tablet user-agent string.
+        """Generates a random iPad tablet user-agent string.
+
+        Arguments:
+        No arguments.
 
         Returns:
             User-agent string.
@@ -158,10 +159,9 @@ class UserAgentGenerator:
 
     @keyword("Generate Bot User Agent")
     def generate_bot_user_agent(self, bot: str = "googlebot") -> str:
-        """
-        Generates a crawler user-agent string for bot-detection testing.
+        """Generates a crawler user-agent string for bot-detection testing.
 
-        Args:
+        Arguments:
             bot: ``googlebot`` or ``bingbot``.
 
         Returns:
@@ -181,10 +181,9 @@ class UserAgentGenerator:
 
     @keyword("Is Bot User Agent")
     def is_bot_user_agent(self, user_agent: str) -> bool:
-        """
-        Heuristic bot check (bot/crawl/spider/slurp and known crawler names).
+        """Heuristic bot check (bot/crawl/spider/slurp and known crawler names).
 
-        Args:
+        Arguments:
             user_agent: User-agent string to inspect.
 
         Returns:

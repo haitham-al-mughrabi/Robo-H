@@ -39,17 +39,51 @@ class BeekeepingDataGenerator:
 
     @keyword("Get Honey Types")
     def get_honey_types(self):
-        """Returns supported honey varieties."""
+        """Returns supported honey varieties.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Honey Types |
+        """
         return list(self.HONEY_TYPES)
 
     @keyword("Get Bee Races")
     def get_bee_races(self):
-        """Returns supported honeybee races."""
+        """Returns supported honeybee races.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Bee Races |
+        """
         return list(self.BEE_RACES)
 
     @keyword("Generate Apiary")
     def generate_apiary(self, name=None, region=None, city=None, owner_name=None, status=None):
-        """Generates an apiary site with location, colony count and registration."""
+        """Generates an apiary site with location, colony count and registration.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``owner_name`` (default ``None``): Optional owner name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``apiary_id``, ``apiary_name``, ``registration_number``, ``owner_name``, ``owner_phone``, ``region``, ``city``, ``latitude``, ``longitude``, ``altitude_m``, ``area_hectares``, ``hive_count``, ``active_colonies``, ``queen_rearing``, ``main_flow_months``, ``flora_sources``, ``status``, ``established_date``, ``certified_organic``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Apiary |
+        """
         region = region or random.choice(self.REGIONS)
         city = city or random.choice(self.CITIES)
         hive_count = random.randint(5, 250)
@@ -78,7 +112,20 @@ class BeekeepingDataGenerator:
 
     @keyword("Generate Beehive")
     def generate_beehive(self, apiary=None, hive_type=None, bee_race=None, status=None):
-        """Generates a beehive record with queen, frames, weight and health data."""
+        """Generates a beehive record with queen, frames, weight and health data.
+
+        Arguments:
+        - ``apiary`` (default ``None``): Optional apiary value; the default or a generated value is used when omitted.
+        - ``hive_type`` (default ``None``): Optional hive type override; a realistic value is chosen when omitted.
+        - ``bee_race`` (default ``None``): Optional bee race value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``hive_id``, ``hive_number``, ``apiary_id``, ``apiary_name``, ``region``, ``hive_type``, ``bee_race``, ``temperament``, ``installed_date``, ``has_queen``, ``queen_year``, ``queen_marked``, ``queen_color``, ``frames_total``, ``brood_frames``, ``honey_frames``, ``pollen_frames``, ``bee_population_estimate``, ``hive_weight_kg``, ``honey_super_present``, ``varroa_count``, ``varroa_threshold``, ``disease``, ``health_status``, ``status``, ``last_inspection_date``, ``next_inspection_due``, ``treatment_needed``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Beehive |
+        """
         apiary = apiary or self.generate_apiary()
         hive_type = hive_type or random.choice(self.HIVE_TYPES)
         bee_race = bee_race or random.choice(self.BEE_RACES)
@@ -121,7 +168,20 @@ class BeekeepingDataGenerator:
 
     @keyword("Generate Hive Inspection")
     def generate_hive_inspection(self, hive=None, inspector_name=None, purpose=None, days_ago=None):
-        """Generates a hive inspection record with observations, scores and actions."""
+        """Generates a hive inspection record with observations, scores and actions.
+
+        Arguments:
+        - ``hive`` (default ``None``): Optional hive value; the default or a generated value is used when omitted.
+        - ``inspector_name`` (default ``None``): Optional inspector name override.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+        - ``days_ago`` (default ``None``): Optional days ago value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``hive_id``, ``hive_number``, ``apiary_id``, ``apiary_name``, ``inspected_at``, ``inspection_date``, ``inspector_name``, ``purpose``, ``weather``, ``temperature_c``, ``queen_seen``, ``queen_cells_present``, ``queen_cells_count``, ``eggs_seen``, ``larvae_seen``, ``brood_pattern``, ``temperament_observed``, ``varroa_count``, ``varroa_treatment_needed``, ``stores_honey_frames``, ``stores_pollen_frames``, ``pests_seen``, ``disease_suspected``, ``action_taken``, ``hive_score``, ``next_inspection_date``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Hive Inspection |
+        """
         hive = hive or self.generate_beehive()
         purpose = purpose or random.choice(self.INSPECTION_PURPOSES)
         inspected = date.today() - timedelta(days=int(days_ago) if days_ago is not None else random.randint(0, 30))
@@ -162,7 +222,21 @@ class BeekeepingDataGenerator:
 
     @keyword("Generate Honey Harvest")
     def generate_honey_harvest(self, hive=None, apiary=None, honey_type=None, season=None, harvested_days_ago=None):
-        """Generates a honey harvest record with weight, moisture, price and jars."""
+        """Generates a honey harvest record with weight, moisture, price and jars.
+
+        Arguments:
+        - ``hive`` (default ``None``): Optional hive value; the default or a generated value is used when omitted.
+        - ``apiary`` (default ``None``): Optional apiary value; the default or a generated value is used when omitted.
+        - ``honey_type`` (default ``None``): Optional honey type override; a realistic value is chosen when omitted.
+        - ``season`` (default ``None``): Optional season value; the default or a generated value is used when omitted.
+        - ``harvested_days_ago`` (default ``None``): Optional day offset/value for harvested days ago; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``harvest_id``, ``batch_number``, ``hive_id``, ``hive_number``, ``apiary_id``, ``apiary_name``, ``region``, ``honey_type``, ``season``, ``harvest_date``, ``harvest_days_ago``, ``honey_weight_kg``, ``extracted_honey_kg``, ``moisture_percent``, ``brix``, ``jar_size_g``, ``jars_count``, ``price_per_kg``, ``total_value``, ``currency``, ``color``, ``crystallization``, ``organic``, ``lab_tested``, ``pollen_test``, ``quality_grade``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Honey Harvest |
+        """
         hive = hive or self.generate_beehive()
         apiary = apiary or {"apiary_id": hive.get("apiary_id"), "apiary_name": hive.get("apiary_name"), "region": hive.get("region")}
         honey_type = honey_type or random.choice(self.HONEY_TYPES)
@@ -207,7 +281,20 @@ class BeekeepingDataGenerator:
 
     @keyword("Generate Queen Bee Record")
     def generate_queen_bee_record(self, apiary=None, hive=None, race=None, status=None):
-        """Generates a queen bee record with lineage, marking, mating and performance."""
+        """Generates a queen bee record with lineage, marking, mating and performance.
+
+        Arguments:
+        - ``apiary`` (default ``None``): Optional apiary value; the default or a generated value is used when omitted.
+        - ``hive`` (default ``None``): Optional hive value; the default or a generated value is used when omitted.
+        - ``race`` (default ``None``): Optional race value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``queen_id``, ``tag_number``, ``hive_id``, ``hive_number``, ``apiary_id``, ``apiary_name``, ``race``, ``birth_date``, ``introduced_date``, ``age_days``, ``age_years``, ``marked``, ``mark_color``, ``wing_clipped``, ``mated``, ``mating_location``, ``mother_queen_id``, ``temperament``, ``laying_pattern``, ``brood_viability_percent``, ``hygienic_behavior_percent``, ``varroa_resistance``, ``swarm_tendency``, ``honey_production_kg``, ``progeny_hives``, ``status``, ``replaced_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Queen Bee Record |
+        """
         apiary = apiary or self.generate_apiary()
         hive = hive or self.generate_beehive(apiary)
         race = race or random.choice(self.BEE_RACES)
@@ -246,7 +333,19 @@ class BeekeepingDataGenerator:
 
     @keyword("Generate Varroa Treatment Record")
     def generate_varroa_treatment_record(self, hive=None, treatment=None, dosage=None):
-        """Generates a varroa/pest treatment record with dosage, method and follow-up."""
+        """Generates a varroa/pest treatment record with dosage, method and follow-up.
+
+        Arguments:
+        - ``hive`` (default ``None``): Optional hive value; the default or a generated value is used when omitted.
+        - ``treatment`` (default ``None``): Optional treatment dictionary used to link follow-up or invoice fields.
+        - ``dosage`` (default ``None``): Optional dosage value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``treatment_id``, ``hive_id``, ``hive_number``, ``apiary_id``, ``apiary_name``, ``treatment_type``, ``target_pest``, ``dosage``, ``application_method``, ``applied_date``, ``duration_days``, ``withdrawal_period_days``, ``honey_supers_removed``, ``temperature_c``, ``varroa_count_before``, ``varroa_count_after``, ``efficacy_percent``, ``operator``, ``status``, ``follow_up_date``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Varroa Treatment Record |
+        """
         hive = hive or self.generate_beehive()
         treatment = treatment or random.choice(self.TREATMENTS)
         if treatment not in self.TREATMENTS:
@@ -281,7 +380,20 @@ class BeekeepingDataGenerator:
 
     @keyword("Generate Honey Sale Order")
     def generate_honey_sale_order(self, customer_name=None, honey_type=None, quantity_kg=None, city=None):
-        """Generates a honey sales order with pricing, VAT and delivery details."""
+        """Generates a honey sales order with pricing, VAT and delivery details.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``honey_type`` (default ``None``): Optional honey type override; a realistic value is chosen when omitted.
+        - ``quantity_kg`` (default ``None``): Optional quantity kg value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``city``, ``delivery_address``, ``honey_type``, ``quantity_kg``, ``jar_size_g``, ``unit_price_per_kg``, ``subtotal``, ``delivery_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``delivery_date``, ``status``, ``gift_wrap``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Honey Sale Order |
+        """
         honey_type = honey_type or random.choice(self.HONEY_TYPES)
         weight = round(float(quantity_kg), 2) if quantity_kg is not None else round(random.uniform(0.5, 20), 2)
         price_map = {"Sidr": 650, "Black Seed": 420, "Mountain Honey": 320, "Acacia": 180, "Wildflower": 140, "Clover": 120, "Citrus": 130, "Eucalyptus": 110, "Lavender": 160}

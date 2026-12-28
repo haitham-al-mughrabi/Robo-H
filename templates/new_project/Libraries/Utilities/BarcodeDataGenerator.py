@@ -30,10 +30,9 @@ class BarcodeDataGenerator:
 
     @keyword("Generate EAN13")
     def generate_ean13(self, prefix: str = None) -> str:
-        """
-        Generates a 13-digit EAN with a valid check digit.
+        """Generates a 13-digit EAN with a valid check digit.
 
-        Args:
+        Arguments:
             prefix: Optional leading digits (e.g. country code ``628`` for Saudi).
 
         Returns:
@@ -50,8 +49,10 @@ class BarcodeDataGenerator:
 
     @keyword("Generate UPCA")
     def generate_upca(self) -> str:
-        """
-        Generates a 12-digit UPC-A code with a valid check digit.
+        """Generates a 12-digit UPC-A code with a valid check digit.
+
+        Arguments:
+        No arguments.
 
         Returns:
             12-digit UPC-A string.
@@ -64,10 +65,9 @@ class BarcodeDataGenerator:
 
     @keyword("Generate ISBN13")
     def generate_isbn13(self, prefix: str = "978") -> str:
-        """
-        Generates a 13-digit ISBN with a valid check digit.
+        """Generates a 13-digit ISBN with a valid check digit.
 
-        Args:
+        Arguments:
             prefix: Bookland prefix (``978`` or ``979``).
 
         Returns:
@@ -83,10 +83,9 @@ class BarcodeDataGenerator:
 
     @keyword("Validate Barcode")
     def validate_barcode(self, code) -> bool:
-        """
-        Validates EAN-13/UPC-A/ISBN-13 structure and check digit.
+        """Validates EAN-13/UPC-A/ISBN-13 structure and check digit.
 
-        Args:
+        Arguments:
             code: Barcode string to validate.
 
         Returns:
@@ -109,10 +108,9 @@ class BarcodeDataGenerator:
     @keyword("Generate SKU")
     def generate_sku(self, category: str = "GEN", separator: str = "-",
                      digits: int = 6) -> str:
-        """
-        Generates a stock-keeping-unit code (CATEGORY-XXXXXX).
+        """Generates a stock-keeping-unit code (CATEGORY-XXXXXX).
 
-        Args:
+        Arguments:
             category: Category prefix (uppercased, non-alphanumeric stripped).
             separator: Separator between parts.
             digits: Random digit count.
@@ -129,10 +127,9 @@ class BarcodeDataGenerator:
 
     @keyword("Generate Multiple EAN13 Codes")
     def generate_multiple_ean13_codes(self, count=5, prefix: str = None) -> List[str]:
-        """
-        Generates multiple unique EAN-13 codes.
+        """Generates multiple unique EAN-13 codes.
 
-        Args:
+        Arguments:
             count: How many codes to generate.
             prefix: Optional leading digits.
 
@@ -154,9 +151,11 @@ class BarcodeDataGenerator:
 
     @keyword("Generate ISBN10")
     def generate_isbn10(self) -> str:
-        """
-        Generates a 10-digit ISBN with a valid mod-11 check digit
+        """Generates a 10-digit ISBN with a valid mod-11 check digit
         (``X`` when the check value is 10).
+
+        Arguments:
+        No arguments.
 
         Returns:
             10-character ISBN string.
@@ -171,10 +170,9 @@ class BarcodeDataGenerator:
 
     @keyword("Validate ISBN10")
     def validate_isbn10(self, isbn) -> bool:
-        """
-        Validates ISBN-10 structure and mod-11 check digit.
+        """Validates ISBN-10 structure and mod-11 check digit.
 
-        Args:
+        Arguments:
             isbn: ISBN string to validate (hyphens allowed).
 
         Returns:
@@ -191,8 +189,10 @@ class BarcodeDataGenerator:
 
     @keyword("Generate GTIN8")
     def generate_gtin8(self) -> str:
-        """
-        Generates an 8-digit GTIN with a valid GS1 check digit.
+        """Generates an 8-digit GTIN with a valid GS1 check digit.
+
+        Arguments:
+        No arguments.
 
         Returns:
             8-digit GTIN string.
@@ -205,11 +205,10 @@ class BarcodeDataGenerator:
 
     @keyword("Generate GTIN14")
     def generate_gtin14(self, indicator: int = None) -> str:
-        """
-        Generates a 14-digit GTIN (shipping container) with a valid
+        """Generates a 14-digit GTIN (shipping container) with a valid
         GS1 check digit. Indicator digit 1-8 denotes packaging level.
 
-        Args:
+        Arguments:
             indicator: Leading digit 1-8 (random when omitted).
 
         Returns:
@@ -233,9 +232,11 @@ class BarcodeDataGenerator:
 
     @keyword("Generate ISSN")
     def generate_issn(self) -> str:
-        """
-        Generates an ISSN (ISO 3297, 8 chars, mod-11 check digit),
+        """Generates an ISSN (ISO 3297, 8 chars, mod-11 check digit),
         e.g. ``0317-8471``.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Hyphenated ISSN string (format-valid test value,
@@ -249,11 +250,10 @@ class BarcodeDataGenerator:
 
     @keyword("Validate ISSN")
     def validate_issn(self, issn) -> bool:
-        """
-        Validates ISSN structure and ISO 3297 mod-11 check digit
+        """Validates ISSN structure and ISO 3297 mod-11 check digit
         (hyphens and spaces allowed).
 
-        Args:
+        Arguments:
             issn: ISSN string to validate.
 
         Returns:
@@ -283,12 +283,11 @@ class BarcodeDataGenerator:
 
     @keyword("Generate UPCE")
     def generate_upce(self, number_system: int = 0) -> str:
-        """
-        Generates an 8-digit UPC-E (number system + 6-digit body +
+        """Generates an 8-digit UPC-E (number system + 6-digit body +
         check digit of the expanded 12-digit UPC-A, GS1 rules),
         e.g. ``06543217`` expands to ``065100004327``.
 
-        Args:
+        Arguments:
             number_system: 0 or 1 (only systems compressible to UPC-E).
 
         Returns:
@@ -314,10 +313,9 @@ class BarcodeDataGenerator:
 
     @keyword("Expand UPCE")
     def expand_upce(self, upce: str) -> str:
-        """
-        Expands an 8-digit UPC-E to its equivalent 12-digit UPC-A.
+        """Expands an 8-digit UPC-E to its equivalent 12-digit UPC-A.
 
-        Args:
+        Arguments:
             upce: 8-digit UPC-E string.
 
         Returns:
@@ -335,11 +333,10 @@ class BarcodeDataGenerator:
 
     @keyword("Validate UPCE")
     def validate_upce(self, upce) -> bool:
-        """
-        Validates an 8-digit UPC-E (number system 0/1 plus the check
+        """Validates an 8-digit UPC-E (number system 0/1 plus the check
         digit of the expanded UPC-A).
 
-        Args:
+        Arguments:
             upce: UPC-E string to validate.
 
         Returns:

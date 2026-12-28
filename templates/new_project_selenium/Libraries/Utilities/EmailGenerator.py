@@ -38,16 +38,15 @@ class EmailGenerator:
     @keyword("Generate Random Email")
     def generate_random_email(self, domain: Optional[str] = None, 
                              length: int = 10) -> str:
-        """
-        Generates a random email address with alphanumeric characters.
-        
-        Args:
+        """Generates a random email address with alphanumeric characters.
+
+        Arguments:
             domain: Email domain (uses default if not specified)
             length: Length of the local part (default: 10)
-            
+
         Returns:
             Valid email address string
-            
+
         Example:
         | ${email} = | Generate Random Email | domain=test.com | length=8 |
         """
@@ -63,16 +62,15 @@ class EmailGenerator:
     @keyword("Generate Email With Domain")
     def generate_email_with_domain(self, domain: str, 
                                    username: Optional[str] = None) -> str:
-        """
-        Generates an email with specified domain and optional username.
-        
-        Args:
+        """Generates an email with specified domain and optional username.
+
+        Arguments:
             domain: Email domain
             username: Optional username (generates random if not provided)
-            
+
         Returns:
             Valid email address string
-            
+
         Example:
         | ${email} = | Generate Email With Domain | mycompany.com | john.doe |
         """
@@ -85,16 +83,15 @@ class EmailGenerator:
     @keyword("Generate Sequential Email")
     def generate_sequential_email(self, prefix: str = "user", 
                                   domain: Optional[str] = None) -> str:
-        """
-        Generates sequential email addresses with incrementing counter.
-        
-        Args:
+        """Generates sequential email addresses with incrementing counter.
+
+        Arguments:
             prefix: Prefix for the email local part
             domain: Email domain (uses default if not specified)
-            
+
         Returns:
             Sequential email address string
-            
+
         Example:
         | ${email1} = | Generate Sequential Email | tester |
         | ${email2} = | Generate Sequential Email | tester |
@@ -109,18 +106,17 @@ class EmailGenerator:
     def generate_email_with_pattern(self, first_name: str, last_name: str,
                                    pattern: str = "first.last",
                                    domain: Optional[str] = None) -> str:
-        """
-        Generates email based on naming pattern.
-        
-        Args:
+        """Generates email based on naming pattern.
+
+        Arguments:
             first_name: First name
             last_name: Last name
             pattern: Pattern to use (first.last, firstlast, first_last, flast, first)
             domain: Email domain (uses default if not specified)
-            
+
         Returns:
             Email address following the specified pattern
-            
+
         Example:
         | ${email} = | Generate Email With Pattern | John | Doe | first.last | company.com |
         """
@@ -146,16 +142,15 @@ class EmailGenerator:
     @keyword("Generate Timestamped Email")
     def generate_timestamped_email(self, prefix: str = "test",
                                   domain: Optional[str] = None) -> str:
-        """
-        Generates email with timestamp for uniqueness.
-        
-        Args:
+        """Generates email with timestamp for uniqueness.
+
+        Arguments:
             prefix: Prefix for the email
             domain: Email domain (uses default if not specified)
-            
+
         Returns:
             Timestamped email address
-            
+
         Example:
         | ${email} = | Generate Timestamped Email | automation |
         """
@@ -169,17 +164,16 @@ class EmailGenerator:
     def generate_multiple_emails(self, count: int = 5,
                                 domain: Optional[str] = None,
                                 prefix: str = "user") -> List[str]:
-        """
-        Generates multiple unique email addresses.
-        
-        Args:
+        """Generates multiple unique email addresses.
+
+        Arguments:
             count: Number of emails to generate
             domain: Email domain (uses default if not specified)
             prefix: Prefix for email addresses
-            
+
         Returns:
             List of email addresses
-            
+
         Example:
         | @{emails} = | Generate Multiple Emails | count=10 | domain=test.com | prefix=tester |
         """
@@ -195,17 +189,16 @@ class EmailGenerator:
     def generate_email_with_subdomain(self, username: Optional[str] = None,
                                      subdomain: str = "mail",
                                      domain: str = "example.com") -> str:
-        """
-        Generates email with subdomain support.
-        
-        Args:
+        """Generates email with subdomain support.
+
+        Arguments:
             username: Username for email (generates random if not provided)
             subdomain: Subdomain to include
             domain: Base domain
-            
+
         Returns:
             Email with subdomain
-            
+
         Example:
         | ${email} = | Generate Email With Subdomain | john | corp | company.com |
         """
@@ -218,12 +211,14 @@ class EmailGenerator:
     
     @keyword("Get All Generated Emails")
     def get_all_generated_emails(self) -> List[str]:
-        """
-        Returns all emails generated in the current session.
-        
+        """Returns all emails generated in the current session.
+
+        Arguments:
+        No arguments.
+
         Returns:
             List of all generated email addresses
-            
+
         Example:
         | @{all_emails} = | Get All Generated Emails |
         """
@@ -231,9 +226,14 @@ class EmailGenerator:
     
     @keyword("Clear Generated Emails")
     def clear_generated_emails(self) -> None:
-        """
-        Clears the list of generated emails and resets counter.
-        
+        """Clears the list of generated emails and resets counter.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        None. Performs the action and returns no value.
+
         Example:
         | Clear Generated Emails |
         """
@@ -242,15 +242,14 @@ class EmailGenerator:
     
     @keyword("Validate Email Format")
     def validate_email_format(self, email: str) -> bool:
-        """
-        Validates basic email format.
-        
-        Args:
+        """Validates basic email format.
+
+        Arguments:
             email: Email address to validate
-            
+
         Returns:
             True if email format is valid, False otherwise
-            
+
         Example:
         | ${is_valid} = | Validate Email Format | test@example.com |
         """
@@ -260,12 +259,14 @@ class EmailGenerator:
     
     @keyword("Set Default Domain")
     def set_default_domain(self, domain: str) -> None:
-        """
-        Sets the default domain for email generation.
-        
-        Args:
+        """Sets the default domain for email generation.
+
+        Arguments:
             domain: New default domain
-            
+
+        Returns:
+        None. Performs the action and returns no value.
+
         Example:
         | Set Default Domain | newcompany.com |
         """
@@ -275,11 +276,10 @@ class EmailGenerator:
     def generate_plus_addressed_email(self, username: Optional[str] = None,
                                       tag: Optional[str] = None,
                                       domain: Optional[str] = None) -> str:
-        """
-        Generates a plus-addressed email (user+tag@domain) for testing
+        """Generates a plus-addressed email (user+tag@domain) for testing
         inbox filtering and per-test address isolation.
 
-        Args:
+        Arguments:
             username: Base username (random if omitted).
             tag: Plus tag (random 6-char tag if omitted).
             domain: Email domain (uses default if not specified).
@@ -302,10 +302,9 @@ class EmailGenerator:
     @keyword("Generate Role Email")
     def generate_role_email(self, role: str = "info",
                             domain: Optional[str] = None) -> str:
-        """
-        Generates a role-based email address (info@, support@, admin@...).
+        """Generates a role-based email address (info@, support@, admin@...).
 
-        Args:
+        Arguments:
             role: Local part role name (info, support, sales, admin, no-reply).
             domain: Email domain (uses default if not specified).
 
@@ -322,10 +321,9 @@ class EmailGenerator:
 
     @keyword("Generate Email Subject")
     def generate_email_subject(self, template: str = None) -> str:
-        """
-        Generates a transactional email subject line.
+        """Generates a transactional email subject line.
 
-        Args:
+        Arguments:
             template: Force a template (shipped, reset, verify, payment,
                 appointment) or omit for random.
 
@@ -350,10 +348,9 @@ class EmailGenerator:
 
     @keyword("Generate Message ID")
     def generate_message_id(self, domain: str = "example.com") -> str:
-        """
-        Generates an RFC 5322-style Message-ID (``<hex@domain>``).
+        """Generates an RFC 5322-style Message-ID (``<hex@domain>``).
 
-        Args:
+        Arguments:
             domain: Domain part of the ID.
 
         Returns:
@@ -367,11 +364,10 @@ class EmailGenerator:
 
     @keyword("Generate Gravatar URL")
     def generate_gravatar_url(self, email: str, size: int = 80, default: str = "identicon") -> str:
-        """
-        Builds a Gravatar avatar URL (MD5 of the trimmed lowercased
+        """Builds a Gravatar avatar URL (MD5 of the trimmed lowercased
         address, per gravatar.com image-request docs).
 
-        Args:
+        Arguments:
             email: Account email address.
             size: Pixel size 1-2048 (default 80).
             default: Fallback image (mp, identicon, monsterid, wavatar,
@@ -398,11 +394,10 @@ class EmailGenerator:
 
     @keyword("Extract Emails")
     def extract_emails(self, text: str) -> list:
-        """
-        Extracts email addresses from free text (deduplicated,
+        """Extracts email addresses from free text (deduplicated,
         order-preserving).
 
-        Args:
+        Arguments:
             text: Text to scan.
 
         Returns:

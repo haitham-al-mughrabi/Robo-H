@@ -27,10 +27,9 @@ class NetworkDataGenerator:
 
     @keyword("Generate Random IPv4 Address")
     def generate_random_ipv4_address(self, private: bool = False) -> str:
-        """
-        Generates a random IPv4 address.
+        """Generates a random IPv4 address.
 
-        Args:
+        Arguments:
             private: If True, generate a private-network address
                 (10.x.x.x, 172.16.x.x or 192.168.x.x).
 
@@ -52,8 +51,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate Random IPv6 Address")
     def generate_random_ipv6_address(self) -> str:
-        """
-        Generates a random full (non-compressed) IPv6 address.
+        """Generates a random full (non-compressed) IPv6 address.
+
+        Arguments:
+        No arguments.
 
         Returns:
             IPv6 address string.
@@ -65,10 +66,9 @@ class NetworkDataGenerator:
 
     @keyword("Generate Random MAC Address")
     def generate_random_mac_address(self, separator: str = ":") -> str:
-        """
-        Generates a random unicast MAC address (locally administered bit set).
+        """Generates a random unicast MAC address (locally administered bit set).
 
-        Args:
+        Arguments:
             separator: Separator between octets (``:`` or ``-``).
 
         Returns:
@@ -85,10 +85,9 @@ class NetworkDataGenerator:
     @keyword("Generate Random Domain Name")
     def generate_random_domain_name(self, tld: Optional[str] = None,
                                     prefix: str = "test") -> str:
-        """
-        Generates a random domain name.
+        """Generates a random domain name.
 
-        Args:
+        Arguments:
             tld: Top-level domain (random one is picked if omitted).
             prefix: Label prefix.
 
@@ -106,10 +105,9 @@ class NetworkDataGenerator:
     def generate_random_url(self, protocol: str = "https",
                             domain: Optional[str] = None,
                             path_segments: int = 2) -> str:
-        """
-        Generates a random URL with optional path segments and query string.
+        """Generates a random URL with optional path segments and query string.
 
-        Args:
+        Arguments:
             protocol: ``http`` or ``https``.
             domain: Custom domain (a random one is generated if omitted).
             path_segments: Number of random path segments.
@@ -131,10 +129,9 @@ class NetworkDataGenerator:
 
     @keyword("Generate Random Port Number")
     def generate_random_port_number(self, registered_only: bool = True) -> int:
-        """
-        Generates a random port number.
+        """Generates a random port number.
 
-        Args:
+        Arguments:
             registered_only: If True, use 1024-49151; otherwise 1-65535.
 
         Returns:
@@ -149,10 +146,9 @@ class NetworkDataGenerator:
 
     @keyword("Validate IP Address")
     def validate_ip_address(self, ip_address, version: int = 4) -> bool:
-        """
-        Validates an IPv4 or IPv6 address format (no DNS lookups).
+        """Validates an IPv4 or IPv6 address format (no DNS lookups).
 
-        Args:
+        Arguments:
             ip_address: Address string to validate.
             version: ``4`` or ``6``.
 
@@ -171,10 +167,9 @@ class NetworkDataGenerator:
 
     @keyword("Generate Multiple IPv4 Addresses")
     def generate_multiple_ipv4_addresses(self, count=5, private: bool = False) -> List[str]:
-        """
-        Generates multiple unique IPv4 addresses.
+        """Generates multiple unique IPv4 addresses.
 
-        Args:
+        Arguments:
             count: How many addresses to generate.
             private: Generate private-network addresses only.
 
@@ -196,10 +191,9 @@ class NetworkDataGenerator:
 
     @keyword("Generate Subnet")
     def generate_subnet(self, private: bool = True) -> str:
-        """
-        Generates a random CIDR subnet.
+        """Generates a random CIDR subnet.
 
-        Args:
+        Arguments:
             private: Restrict to private ranges (10/172.16/192.168).
 
         Returns:
@@ -221,10 +215,9 @@ class NetworkDataGenerator:
 
     @keyword("Get Subnet Info")
     def get_subnet_info(self, cidr: str) -> dict:
-        """
-        Calculates subnet details with the stdlib ipaddress module.
+        """Calculates subnet details with the stdlib ipaddress module.
 
-        Args:
+        Arguments:
             cidr: CIDR string (e.g. ``192.168.1.0/24``).
 
         Returns:
@@ -259,10 +252,9 @@ class NetworkDataGenerator:
 
     @keyword("Generate QR Content")
     def generate_qr_content(self, content_type: str = "url", **kwargs) -> str:
-        """
-        Generates QR-encodable payload strings (no image rendering).
+        """Generates QR-encodable payload strings (no image rendering).
 
-        Args:
+        Arguments:
             content_type: ``wifi`` (WIFI:..), ``url``, ``sms`` (SMSTO:..)
                 or ``text``.
             **kwargs: wifi ssid/password, url, sms phone/message, text value.
@@ -290,9 +282,11 @@ class NetworkDataGenerator:
 
     @keyword("Generate HTTP Status")
     def generate_http_status(self) -> dict:
-        """
-        Generates a weighted HTTP status (mostly 2xx, some 4xx/5xx)
+        """Generates a weighted HTTP status (mostly 2xx, some 4xx/5xx)
         for API negative-testing.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with code and reason keys.
@@ -310,8 +304,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate Content Type Header")
     def generate_content_type_header(self) -> str:
-        """
-        Generates a random HTTP Content-Type header value.
+        """Generates a random HTTP Content-Type header value.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Header value string.
@@ -333,8 +329,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate Service Port")
     def generate_service_port(self) -> dict:
-        """
-        Generates a well-known service port (IANA assignments).
+        """Generates a well-known service port (IANA assignments).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with port and service keys.
@@ -352,10 +350,9 @@ class NetworkDataGenerator:
 
     @keyword("Generate WiFi Credentials")
     def generate_wifi_credentials(self, prefix: str = "Home") -> dict:
-        """
-        Generates WiFi credentials for device-setup testing.
+        """Generates WiFi credentials for device-setup testing.
 
-        Args:
+        Arguments:
             prefix: SSID prefix.
 
         Returns:
@@ -374,10 +371,9 @@ class NetworkDataGenerator:
 
     @keyword("Is Private IP")
     def is_private_ip(self, ip_address) -> bool:
-        """
-        Checks RFC 1918 private ranges (10/8, 172.16/12, 192.168/16).
+        """Checks RFC 1918 private ranges (10/8, 172.16/12, 192.168/16).
 
-        Args:
+        Arguments:
             ip_address: IPv4 string to check.
 
         Returns:
@@ -401,10 +397,9 @@ class NetworkDataGenerator:
 
     @keyword("Is IP In Subnet")
     def is_ip_in_subnet(self, ip_address, cidr: str) -> bool:
-        """
-        Checks subnet membership with the stdlib ipaddress module.
+        """Checks subnet membership with the stdlib ipaddress module.
 
-        Args:
+        Arguments:
             ip_address: IP string to test.
             cidr: CIDR string (e.g. ``192.168.1.0/24``).
 
@@ -423,11 +418,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate IPs In Subnet")
     def generate_ips_in_subnet(self, cidr: str, count: int = 5) -> list:
-        """
-        Generates the first N usable host addresses of a subnet
+        """Generates the first N usable host addresses of a subnet
         (DHCP-pool style testing).
 
-        Args:
+        Arguments:
             cidr: CIDR string (e.g. ``192.168.1.0/24``).
             count: How many addresses (capped by usable hosts).
 
@@ -449,8 +443,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate VLAN ID")
     def generate_vlan_id(self) -> int:
-        """
-        Generates a VLAN ID (1-4094; 0 and 4095 are reserved).
+        """Generates a VLAN ID (1-4094; 0 and 4095 are reserved).
+
+        Arguments:
+        No arguments.
 
         Returns:
             VLAN ID integer.
@@ -462,10 +458,9 @@ class NetworkDataGenerator:
 
     @keyword("To Punycode")
     def to_punycode(self, domain: str) -> str:
-        """
-        Encodes an internationalized domain to Punycode (IDNA).
+        """Encodes an internationalized domain to Punycode (IDNA).
 
-        Args:
+        Arguments:
             domain: Unicode domain (e.g. ``münchen.de``).
 
         Returns:
@@ -481,10 +476,9 @@ class NetworkDataGenerator:
 
     @keyword("From Punycode")
     def from_punycode(self, domain: str) -> str:
-        """
-        Decodes a Punycode domain back to Unicode.
+        """Decodes a Punycode domain back to Unicode.
 
-        Args:
+        Arguments:
             domain: ASCII Punycode string.
 
         Returns:
@@ -500,10 +494,9 @@ class NetworkDataGenerator:
 
     @keyword("Build Query String")
     def build_query_string(self, params: dict) -> str:
-        """
-        Builds a URL-encoded query string from a dictionary.
+        """Builds a URL-encoded query string from a dictionary.
 
-        Args:
+        Arguments:
             params: Dictionary of query parameters.
 
         Returns:
@@ -519,11 +512,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate Link Local IPv6")
     def generate_link_local_ipv6(self, mac: str = None) -> str:
-        """
-        Builds an RFC 4291 link-local address from a MAC (EUI-64:
+        """Builds an RFC 4291 link-local address from a MAC (EUI-64:
         split OUI/NIC, insert FF:FE, flip the U/L bit, fe80::/64).
 
-        Args:
+        Arguments:
             mac: MAC address (random when omitted).
 
         Returns:
@@ -545,10 +537,9 @@ class NetworkDataGenerator:
 
     @keyword("Expand IPv6")
     def expand_ipv6(self, address: str) -> str:
-        """
-        Expands a compressed IPv6 address to full 8-group form.
+        """Expands a compressed IPv6 address to full 8-group form.
 
-        Args:
+        Arguments:
             address: IPv6 string in any valid form.
 
         Returns:
@@ -565,10 +556,9 @@ class NetworkDataGenerator:
 
     @keyword("Compress IPv6")
     def compress_ipv6(self, address: str) -> str:
-        """
-        Compresses an IPv6 address to canonical short form.
+        """Compresses an IPv6 address to canonical short form.
 
-        Args:
+        Arguments:
             address: IPv6 string in any valid form.
 
         Returns:
@@ -585,10 +575,9 @@ class NetworkDataGenerator:
 
     @keyword("Generate DNS Record")
     def generate_dns_record(self, record_type: str = None, domain: str = None) -> dict:
-        """
-        Generates a DNS zone-file style record with a type-plausible value.
+        """Generates a DNS zone-file style record with a type-plausible value.
 
-        Args:
+        Arguments:
             record_type: A, AAAA, CNAME, MX, NS, TXT or SRV (random when omitted).
             domain: Owner name (random subdomain when omitted).
 
@@ -623,9 +612,11 @@ class NetworkDataGenerator:
 
     @keyword("Generate ULA Prefix")
     def generate_ula_prefix(self) -> str:
-        """
-        Generates a random IPv6 Unique Local Address /48 prefix
+        """Generates a random IPv6 Unique Local Address /48 prefix
         (RFC 4193: fd + 40 random bits; L bit set by construction).
+
+        Arguments:
+        No arguments.
 
         Returns:
             ULA prefix string (e.g. ``fd12:3456:789a::/48``).
@@ -641,11 +632,10 @@ class NetworkDataGenerator:
 
     @keyword("Validate MAC Address")
     def validate_mac_address(self, mac) -> bool:
-        """
-        Validates a MAC address (6 hex octets, ``:`` or ``-`` separated
+        """Validates a MAC address (6 hex octets, ``:`` or ``-`` separated
         with a consistent separator).
 
-        Args:
+        Arguments:
             mac: MAC address to validate.
 
         Returns:
@@ -661,12 +651,11 @@ class NetworkDataGenerator:
 
     @keyword("Validate Domain Name")
     def validate_domain_name(self, domain) -> bool:
-        """
-        Validates a DNS domain/host name (RFC 1035 labels: alphanumerics
+        """Validates a DNS domain/host name (RFC 1035 labels: alphanumerics
         and hyphens, no leading/trailing hyphen, total <= 253 chars,
         non-numeric TLD; single labels like ``localhost`` pass).
 
-        Args:
+        Arguments:
             domain: Domain name to validate (Unicode OK, checked via IDNA).
 
         Returns:
@@ -693,11 +682,10 @@ class NetworkDataGenerator:
 
     @keyword("Validate URL")
     def validate_url(self, url, schemes: str = "http,https") -> bool:
-        """
-        Validates a URL (allowed scheme, reachable-looking host:
+        """Validates a URL (allowed scheme, reachable-looking host:
         valid domain, ``localhost`` or IP address; no whitespace).
 
-        Args:
+        Arguments:
             url: URL string to validate.
             schemes: Comma-separated allowed schemes (default http,https).
 
@@ -729,12 +717,11 @@ class NetworkDataGenerator:
 
     @keyword("Generate PTR Record")
     def generate_ptr_record(self, ip_address: str) -> str:
-        """
-        Builds the reverse-DNS (PTR) name for an IP: IPv4 octets
+        """Builds the reverse-DNS (PTR) name for an IP: IPv4 octets
         reversed under ``in-addr.arpa``, IPv6 nibbles reversed
         under ``ip6.arpa`` (e.g. 8.8.8.8 -> ``8.8.8.8.in-addr.arpa``).
 
-        Args:
+        Arguments:
             ip_address: IPv4 or IPv6 address.
 
         Returns:
@@ -755,11 +742,10 @@ class NetworkDataGenerator:
 
     @keyword("Validate PTR Record")
     def validate_ptr_record(self, ptr) -> bool:
-        """
-        Validates a reverse-DNS name (4 reversed IPv4 octets +
+        """Validates a reverse-DNS name (4 reversed IPv4 octets +
         ``in-addr.arpa``, or 32 hex nibbles + ``ip6.arpa``).
 
-        Args:
+        Arguments:
             ptr: PTR domain string to validate.
 
         Returns:
@@ -782,11 +768,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate Solicited Node Multicast")
     def generate_solicited_node_multicast(self, ipv6_address: str) -> str:
-        """
-        Derives the RFC 4291 solicited-node multicast address
+        """Derives the RFC 4291 solicited-node multicast address
         (FF02::1:FF00:0000 + low 24 bits, shown as FF02::1:FFxx:xxxx).
 
-        Args:
+        Arguments:
             ipv6_address: Unicast IPv6 address.
 
         Returns:
@@ -805,11 +790,10 @@ class NetworkDataGenerator:
 
     @keyword("Classify IP Address")
     def classify_ip_address(self, ip_address: str) -> dict:
-        """
-        Classifies an IP address via stdlib properties (version and
+        """Classifies an IP address via stdlib properties (version and
         private/loopback/multicast/reserved/global/link-local flags).
 
-        Args:
+        Arguments:
             ip_address: IPv4 or IPv6 address.
 
         Returns:
@@ -830,10 +814,9 @@ class NetworkDataGenerator:
 
     @keyword("Parse URL")
     def parse_url(self, url: str) -> dict:
-        """
-        Splits a URL into scheme, host, port, path, query and fragment.
+        """Splits a URL into scheme, host, port, path, query and fragment.
 
-        Args:
+        Arguments:
             url: URL string to parse.
 
         Returns:
@@ -862,11 +845,10 @@ class NetworkDataGenerator:
     @keyword("Generate WIFI QR String")
     def generate_wifi_qr_string(self, ssid: str, password: str = None,
                                auth: str = "WPA", hidden: bool = False) -> str:
-        """
-        Builds a ZXing WiFi QR string (``WIFI:T:...;S:...;P:...;H:...;;``),
+        """Builds a ZXing WiFi QR string (``WIFI:T:...;S:...;P:...;H:...;;``),
         e.g. ``WIFI:T:WPA;S:Home;P:secret123;;``.
 
-        Args:
+        Arguments:
             ssid: Network name.
             password: Password (omit for open networks with auth ``nopass``).
             auth: ``WPA``, ``WEP`` or ``nopass``.
@@ -898,10 +880,9 @@ class NetworkDataGenerator:
 
     @keyword("Parse WIFI QR String")
     def parse_wifi_qr_string(self, qr: str) -> dict:
-        """
-        Parses a ZXing WiFi QR string back into its fields.
+        """Parses a ZXing WiFi QR string back into its fields.
 
-        Args:
+        Arguments:
             qr: WiFi QR string to parse.
 
         Returns:
@@ -939,11 +920,10 @@ class NetworkDataGenerator:
 
     @keyword("Normalize URL")
     def normalize_url(self, url: str) -> str:
-        """
-        Normalizes a URL for comparison (lowercase scheme/host,
+        """Normalizes a URL for comparison (lowercase scheme/host,
         drop default ports, strip a trailing slash off the path).
 
-        Args:
+        Arguments:
             url: URL string to normalize.
 
         Returns:
@@ -977,11 +957,10 @@ class NetworkDataGenerator:
 
     @keyword("Is CGNAT IP")
     def is_cgnat_ip(self, ip_address: str) -> bool:
-        """
-        Checks RFC 6598 carrier-grade NAT space (100.64.0.0/10,
+        """Checks RFC 6598 carrier-grade NAT space (100.64.0.0/10,
         i.e. 100.64.0.0 through 100.127.255.255).
 
-        Args:
+        Arguments:
             ip_address: IPv4 address to check.
 
         Returns:
@@ -1000,11 +979,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate NAT64 Address")
     def generate_nat64_address(self, ipv4_address: str) -> str:
-        """
-        Embeds an IPv4 address in the RFC 6052 well-known prefix
+        """Embeds an IPv4 address in the RFC 6052 well-known prefix
         (``64:ff9b::/96``); 8.8.8.8 becomes ``64:ff9b::808:808``.
 
-        Args:
+        Arguments:
             ipv4_address: IPv4 address to embed.
 
         Returns:
@@ -1022,11 +1000,10 @@ class NetworkDataGenerator:
 
     @keyword("Generate 6to4 Address")
     def generate_6to4_address(self, ipv4_address: str) -> str:
-        """
-        Builds an RFC 3056 6to4 address (``2002:V4ADDR::/48``);
+        """Builds an RFC 3056 6to4 address (``2002:V4ADDR::/48``);
         8.8.8.8 becomes ``2002:808:808::``.
 
-        Args:
+        Arguments:
             ipv4_address: IPv4 address to embed.
 
         Returns:
@@ -1044,11 +1021,10 @@ class NetworkDataGenerator:
 
     @keyword("Extract URLs")
     def extract_urls(self, text: str, schemes: str = "http,https") -> list:
-        """
-        Extracts URLs from free text (deduplicated, order-preserving;
+        """Extracts URLs from free text (deduplicated, order-preserving;
         trailing punctuation stripped).
 
-        Args:
+        Arguments:
             text: Text to scan.
             schemes: Comma-separated schemes to accept (default http,https).
 

@@ -153,7 +153,17 @@ class SaudiGovernmentDataGenerator:
 
     @keyword("Get Saudi Government Entities")
     def get_saudi_government_entities(self):
-        """Returns Saudi government entities/platforms with Arabic and English names."""
+        """Returns Saudi government entities/platforms with Arabic and English names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Saudi Government Entities |
+        """
         return [dict(entity) for entity in self.ENTITIES]
 
     @keyword("Generate Absher Transaction")
@@ -166,7 +176,22 @@ class SaudiGovernmentDataGenerator:
         city=None,
         days_ago=None,
     ):
-        """Generates an Absher transaction with Arabic service name, fee and dynamic SLA."""
+        """Generates an Absher transaction with Arabic service name, fee and dynamic SLA.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``applicant`` (default ``None``): Optional applicant value; the default or a generated value is used when omitted.
+        - ``fees`` (default ``None``): Optional fees value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``days_ago`` (default ``None``): Optional days ago value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``transaction_id``, ``reference_number``, ``platform``, ``platform_en``, ``entity``, ``entity_en``, ``service_name``, ``service_name_en``, ``status``, ``status_en``, ``applicant``, ``city``, ``fees``, ``currency``, ``fees_formatted``, ``created_at``, ``sla_due_at``, ``completed_at``, ``payment_status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Absher Transaction |
+        """
         services = self.ABSHER_SERVICES
         if service:
             found = next((s for s in services if service in s), None)
@@ -224,7 +249,24 @@ class SaudiGovernmentDataGenerator:
         status=None,
         city=None,
     ):
-        """Generates a Muqeem residency transaction (renewal, exit/re-entry, transfer)."""
+        """Generates a Muqeem residency transaction (renewal, exit/re-entry, transfer).
+
+        Arguments:
+        - ``transaction_type`` (default ``None``): Optional transaction type override; a realistic value is chosen when omitted.
+        - ``iqama`` (default ``None``): Optional iqama value; the default or a generated value is used when omitted.
+        - ``sponsor`` (default ``None``): Optional sponsor value; the default or a generated value is used when omitted.
+        - ``resident`` (default ``None``): Optional resident value; the default or a generated value is used when omitted.
+        - ``fee`` (default ``None``): Optional fee value; the default or a generated value is used when omitted.
+        - ``duration_days`` (default ``None``): Optional trip or billing duration in days.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``transaction_id``, ``reference_number``, ``platform``, ``platform_en``, ``transaction_type``, ``transaction_type_en``, ``iqama_number``, ``border_number``, ``resident_name``, ``nationality``, ``sponsor_name``, ``sponsor_cr``, ``city``, ``duration_days``, ``issue_date``, ``issue_date_hijri``, ``expiry_date``, ``expiry_date_hijri``, ``fees``, ``currency``, ``fees_formatted``, ``status``, ``status_en``, ``created_at``, ``completed_at``, ``payment_reference``.
+
+        Example:
+        | ${result}= | Generate Muqeem Transaction |
+        """
         types = self.MUQEEM_TYPES
         if transaction_type:
             found = next((t for t in types if transaction_type in t), None)
@@ -289,7 +331,21 @@ class SaudiGovernmentDataGenerator:
         month=None,
         employer_name=None,
     ):
-        """Generates a monthly GOSI contribution with Saudi/non-Saudi rates."""
+        """Generates a monthly GOSI contribution with Saudi/non-Saudi rates.
+
+        Arguments:
+        - ``basic_salary`` (default ``None``): Optional basic salary value; the default or a generated value is used when omitted.
+        - ``housing_allowance`` (default ``None``): Optional housing allowance value; the default or a generated value is used when omitted.
+        - ``nationality`` (default ``'سعودي'``): Optional nationality value; the default or a generated value is used when omitted.
+        - ``month`` (default ``None``): Optional month value; the default or a generated value is used when omitted.
+        - ``employer_name`` (default ``None``): Optional employer name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``contribution_id``, ``month``, ``employee_name``, ``national_id_or_iqama``, ``nationality``, ``nationality_en``, ``employer_name``, ``employer_cr``, ``basic_salary``, ``housing_allowance``, ``contributory_wage``, ``employee_rate``, ``employer_rate``, ``employee_contribution``, ``employer_contribution``, ``total_contribution``, ``currency``, ``status``, ``status_en``, ``due_date``, ``generated_at``.
+
+        Example:
+        | ${result}= | Generate GOSI Contribution |
+        """
         basic = round(float(basic_salary), 2) if basic_salary is not None else round(random.uniform(3000, 40000), 2)
         housing = round(float(housing_allowance), 2) if housing_allowance is not None else round(basic * 0.25, 2)
         subject = min(round(basic + housing, 2), 45000.0)
@@ -338,7 +394,22 @@ class SaudiGovernmentDataGenerator:
         days_ago=None,
         paid=None,
     ):
-        """Generates a Saudi traffic violation with discount window and due date."""
+        """Generates a Saudi traffic violation with discount window and due date.
+
+        Arguments:
+        - ``violation`` (default ``None``): Optional violation value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``vehicle_plate`` (default ``None``): Optional vehicle plate value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``days_ago`` (default ``None``): Optional days ago value; the default or a generated value is used when omitted.
+        - ``paid`` (default ``None``): Optional paid value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``violation_id``, ``reference_number``, ``violation_name``, ``violation_name_en``, ``amount``, ``discount_amount``, ``currency``, ``amount_formatted``, ``plate_number``, ``plate_type``, ``vehicle_make``, ``owner_name``, ``national_id``, ``city``, ``location``, ``issued_date``, ``issued_date_hijri``, ``payment_deadline``, ``discount_eligible``, ``discount_expires_in_days``, ``paid``, ``status``, ``status_en``, ``generated_at``.
+
+        Example:
+        | ${result}= | Generate Traffic Violation |
+        """
         if violation:
             found = next((v for v in self.VIOLATIONS if violation in v), None)
             name_ar, name_en, (low, high) = found if found else (violation, violation, (100, 900))
@@ -387,7 +458,22 @@ class SaudiGovernmentDataGenerator:
         closing_days=None,
         city=None,
     ):
-        """Generates an Etimad government tender with Arabic title, bond and deadlines."""
+        """Generates an Etimad government tender with Arabic title, bond and deadlines.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``entity`` (default ``None``): Optional entity value; the default or a generated value is used when omitted.
+        - ``tender_type`` (default ``None``): Optional tender type override; a realistic value is chosen when omitted.
+        - ``value`` (default ``None``): Value to use or validate.
+        - ``closing_days`` (default ``None``): Optional day offset/value for closing days; derived from today when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``tender_id``, ``tender_reference``, ``title``, ``title_en``, ``entity_name``, ``tender_type``, ``tender_type_en``, ``city``, ``estimated_value``, ``currency``, ``estimated_value_formatted``, ``initial_bond_percent``, ``initial_bond_amount``, ``published_at``, ``closing_date``, ``closing_date_hijri``, ``closing_at``, ``opening_date``, ``days_until_closing``, ``status``, ``status_en``, ``published``, ``documents_fee``.
+
+        Example:
+        | ${result}= | Generate Etimad Tender |
+        """
         entities = [
             "وزارة الصحة", "وزارة التعليم", "وزارة النقل والخدمات اللوجستية",
             "أمانة منطقة الرياض", "الهيئة الملكية للجبيل وينبع", "شركة المياه الوطنية",
@@ -445,7 +531,20 @@ class SaudiGovernmentDataGenerator:
         expiry_days=None,
         permit_number=None,
     ):
-        """Generates a Qiwa work permit with Arabic profession and expiry dates."""
+        """Generates a Qiwa work permit with Arabic profession and expiry dates.
+
+        Arguments:
+        - ``profession`` (default ``None``): Optional profession value; the default or a generated value is used when omitted.
+        - ``establishment`` (default ``None``): Optional establishment value; the default or a generated value is used when omitted.
+        - ``expiry_days`` (default ``None``): Optional day offset/value for expiry days; derived from today when omitted.
+        - ``permit_number`` (default ``None``): Optional permit number value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``permit_id``, ``permit_number``, ``establishment_name``, ``establishment_cr``, ``employee_name``, ``iqama_number``, ``profession``, ``profession_en``, ``issue_date``, ``expiry_date``, ``expiry_date_hijri``, ``days_until_expiry``, ``fees``, ``currency``, ``status``, ``status_en``, ``qiwa_score``, ``generated_at``.
+
+        Example:
+        | ${result}= | Generate Qiwa Work Permit |
+        """
         professions = [
             ("مهندس مدني", "Civil Engineer"), ("محاسب", "Accountant"), ("فني كهرباء", "Electrical Technician"),
             ("طبيب عام", "General Practitioner"), ("ممرض", "Nurse"), ("سائق", "Driver"),
@@ -491,7 +590,21 @@ class SaudiGovernmentDataGenerator:
         days_from_today=None,
         appointment_time=None,
     ):
-        """Generates a ministry/service appointment with Arabic branch, queue number and dynamic date."""
+        """Generates a ministry/service appointment with Arabic branch, queue number and dynamic date.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``entity`` (default ``None``): Optional entity value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``days_from_today`` (default ``None``): Optional days from today value; the default or a generated value is used when omitted.
+        - ``appointment_time`` (default ``None``): Optional time override (``HH:MM``); derived when omitted.
+
+        Returns:
+        Dictionary with keys: ``appointment_id``, ``booking_reference``, ``service_name``, ``service_name_en``, ``entity_name``, ``entity_name_en``, ``branch_name``, ``city``, ``address``, ``appointment_date``, ``appointment_date_hijri``, ``appointment_time``, ``queue_number``, ``duration_minutes``, ``status``, ``status_en``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Saudi Government Appointment |
+        """
         services = self.APPOINTMENT_SERVICES
         if service:
             found = next((s for s in services if service in s), None)
@@ -528,7 +641,20 @@ class SaudiGovernmentDataGenerator:
 
     @keyword("Generate Saudi Government Fee Receipt")
     def generate_saudi_government_fee_receipt(self, service=None, amount=None, entity=None, paid=None):
-        """Generates an Arabic government fee receipt with SADAD reference and dates."""
+        """Generates an Arabic government fee receipt with SADAD reference and dates.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``entity`` (default ``None``): Optional entity value; the default or a generated value is used when omitted.
+        - ``paid`` (default ``None``): Optional paid value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``receipt_id``, ``receipt_number``, ``service_name``, ``entity_name``, ``entity_name_en``, ``payer_name``, ``payer_id_number``, ``amount``, ``currency``, ``amount_arabic``, ``sadad_code``, ``sadad_reference``, ``issue_date``, ``issue_date_hijri``, ``paid_at``, ``paid``, ``status``, ``status_en``, ``channel``.
+
+        Example:
+        | ${result}= | Generate Saudi Government Fee Receipt |
+        """
         service = service or random.choice(["تجديد إقامة", "إصدار جواز سفر", "نقل ملكية مركبة", "تجديد رخصة تجارية", "رسوم بلدية", "غرامة تأخير"])
         entity_record = self._entity(entity)
         fee = round(float(amount), 2) if amount is not None else round(random.uniform(20, 5000), 2)

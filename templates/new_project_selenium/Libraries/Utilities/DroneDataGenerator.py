@@ -36,17 +36,49 @@ class DroneDataGenerator:
 
     @keyword("Get Drone Models")
     def get_drone_models(self):
-        """Returns sample drone models."""
+        """Returns sample drone models.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Drone Models |
+        """
         return list(self.DRONE_MODELS)
 
     @keyword("Get Flight Modes")
     def get_flight_modes(self):
-        """Returns supported flight modes."""
+        """Returns supported flight modes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Flight Modes |
+        """
         return list(self.FLIGHT_MODES)
 
     @keyword("Generate Drone")
     def generate_drone(self, model=None, drone_type=None, status=None):
-        """Generates a drone/UAV asset record."""
+        """Generates a drone/UAV asset record.
+
+        Arguments:
+        - ``model`` (default ``None``): Optional model override.
+        - ``drone_type`` (default ``None``): Optional drone type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``drone_id``, ``registration``, ``model``, ``drone_type``, ``serial_number``, ``operator``, ``firmware``, ``max_flight_minutes``, ``max_payload_kg``, ``max_speed_ms``, ``status``, ``last_maintenance_date``, ``total_flight_hours``.
+
+        Example:
+        | ${result}= | Generate Drone |
+        """
         model = model or random.choice(self.DRONE_MODELS)
         drone_type = drone_type or random.choice(self.DRONE_TYPES)
         if drone_type not in self.DRONE_TYPES:
@@ -69,7 +101,18 @@ class DroneDataGenerator:
 
     @keyword("Generate Drone Pilot")
     def generate_drone_pilot(self, name=None, city=None):
-        """Generates a licensed drone pilot profile."""
+        """Generates a licensed drone pilot profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``pilot_id``, ``license_number``, ``name``, ``license_class``, ``license_expiry``, ``city``, ``email``, ``phone``, ``flight_hours``, ``status``.
+
+        Example:
+        | ${result}= | Generate Drone Pilot |
+        """
         return {
             "pilot_id": f"plt_{secrets.token_hex(4)}",
             "license_number": f"UAV-{random.randint(100000, 999999)}",
@@ -85,7 +128,19 @@ class DroneDataGenerator:
 
     @keyword("Generate Flight Plan")
     def generate_flight_plan(self, drone=None, pilot=None, waypoint_count=None):
-        """Generates a flight plan with waypoints and geofence status."""
+        """Generates a flight plan with waypoints and geofence status.
+
+        Arguments:
+        - ``drone`` (default ``None``): Optional drone value; the default or a generated value is used when omitted.
+        - ``pilot`` (default ``None``): Optional pilot value; the default or a generated value is used when omitted.
+        - ``waypoint_count`` (default ``None``): Optional number of waypoint items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``flight_plan_id``, ``drone_id``, ``pilot_id``, ``name``, ``purpose``, ``city``, ``waypoints``, ``waypoint_count``, ``flight_mode``, ``planned_start``, ``estimated_duration_minutes``, ``max_altitude_m``, ``geofence_checked``, ``status``.
+
+        Example:
+        | ${result}= | Generate Flight Plan |
+        """
         drone = drone or self.generate_drone()
         pilot = pilot or self.generate_drone_pilot()
         count = int(waypoint_count) if waypoint_count is not None else random.randint(2, 10)
@@ -121,7 +176,20 @@ class DroneDataGenerator:
 
     @keyword("Generate Flight Log")
     def generate_flight_log(self, drone=None, pilot=None, flight_plan=None, status=None):
-        """Generates a completed/attempted flight log with telemetry summary."""
+        """Generates a completed/attempted flight log with telemetry summary.
+
+        Arguments:
+        - ``drone`` (default ``None``): Optional drone value; the default or a generated value is used when omitted.
+        - ``pilot`` (default ``None``): Optional pilot value; the default or a generated value is used when omitted.
+        - ``flight_plan`` (default ``None``): Optional flight plan value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``flight_log_id``, ``drone_id``, ``pilot_id``, ``flight_plan_id``, ``started_at``, ``ended_at``, ``duration_minutes``, ``distance_km``, ``max_altitude_m``, ``max_speed_ms``, ``battery_start_percent``, ``battery_end_percent``, ``flight_mode``, ``status``, ``signal_lost_events``, ``payload_dropped``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Flight Log |
+        """
         drone = drone or self.generate_drone()
         pilot = pilot or self.generate_drone_pilot()
         flight_plan = flight_plan or self.generate_flight_plan(drone, pilot)
@@ -151,7 +219,18 @@ class DroneDataGenerator:
 
     @keyword("Generate Drone Battery")
     def generate_drone_battery(self, drone=None, status=None):
-        """Generates a drone battery health record."""
+        """Generates a drone battery health record.
+
+        Arguments:
+        - ``drone`` (default ``None``): Optional drone value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``battery_id``, ``serial_number``, ``drone_model``, ``capacity_mah``, ``cell_count``, ``cycle_count``, ``health_percent``, ``voltage_full``, ``status``, ``last_charged_at``, ``storage_percent``.
+
+        Example:
+        | ${result}= | Generate Drone Battery |
+        """
         drone = drone or self.generate_drone()
         cycles = random.randint(5, 400)
         capacity = random.choice([4000, 5000, 6000, 8000, 10000])
@@ -172,7 +251,19 @@ class DroneDataGenerator:
 
     @keyword("Generate Geofence Zone")
     def generate_geofence_zone(self, name=None, zone_type=None, city=None):
-        """Generates a geofence/airspace restriction zone."""
+        """Generates a geofence/airspace restriction zone.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``zone_type`` (default ``None``): Optional zone type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``zone_id``, ``name``, ``zone_type``, ``city``, ``radius_m``, ``center``, ``max_altitude_m``, ``active_from``, ``active_until``, ``authority``, ``status``, ``lat``, ``lon``.
+
+        Example:
+        | ${result}= | Generate Geofence Zone |
+        """
         zone_type = zone_type or random.choice(self.ZONE_TYPES)
         city = city or random.choice(self.CITIES)
         center_lat = round(random.uniform(24.5, 25.0), 5)

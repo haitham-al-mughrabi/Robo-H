@@ -65,7 +65,17 @@ class TranslationDataGenerator:
 
     @keyword("Get Supported Languages")
     def get_supported_languages(self):
-        """Returns supported languages with code, English/Arabic names and direction."""
+        """Returns supported languages with code, English/Arabic names and direction.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``code``, ``name_en``, ``name_native``, ``direction``.
+
+        Example:
+        | ${values}= | Get Supported Languages |
+        """
         return [
             {"code": code, "name_en": en, "name_native": native, "direction": direction}
             for code, en, native, direction in self.LANGUAGES
@@ -73,7 +83,17 @@ class TranslationDataGenerator:
 
     @keyword("Get Translation Content Types")
     def get_translation_content_types(self):
-        """Returns supported translation content types."""
+        """Returns supported translation content types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Translation Content Types |
+        """
         return list(self.CONTENT_TYPES)
 
     @keyword("Generate Translation Project")
@@ -86,7 +106,22 @@ class TranslationDataGenerator:
         domain=None,
         status=None,
     ):
-        """Generates a translation project with language pair, budget, deadline and team."""
+        """Generates a translation project with language pair, budget, deadline and team.
+
+        Arguments:
+        - ``client_name`` (default ``None``): Optional client name override; a realistic value is chosen when omitted.
+        - ``source_language`` (default ``None``): Optional source language value; the default or a generated value is used when omitted.
+        - ``target_language`` (default ``None``): Optional target language value; the default or a generated value is used when omitted.
+        - ``word_count`` (default ``None``): Optional number of word items; randomized when omitted.
+        - ``domain`` (default ``None``): Optional domain value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``project_id``, ``project_number``, ``name``, ``client_name``, ``source_language``, ``source_language_name``, ``target_language``, ``target_language_name``, ``direction``, ``domain``, ``content_type``, ``word_count``, ``rate_per_word``, ``total_cost``, ``currency``, ``rush``, ``machine_translation_allowed``, ``start_date``, ``deadline``, ``days_remaining``, ``progress_percent``, ``project_manager``, ``translator_count``, ``reviewer_count``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Translation Project |
+        """
         source = self._language(source_language)
         target = self._language(target_language)
         if target[0] == source[0]:
@@ -128,7 +163,21 @@ class TranslationDataGenerator:
 
     @keyword("Generate Translation Job")
     def generate_translation_job(self, project=None, source_text=None, target_text=None, target_language=None, status=None):
-        """Generates a translation job/segment with source and target text."""
+        """Generates a translation job/segment with source and target text.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``source_text`` (default ``None``): Optional source text override; generated when omitted.
+        - ``target_text`` (default ``None``): Optional target text override; generated when omitted.
+        - ``target_language`` (default ``None``): Optional target language value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``job_id``, ``job_number``, ``project_id``, ``project_number``, ``segment_id``, ``source_language``, ``target_language``, ``source_text``, ``target_text``, ``word_count``, ``character_count``, ``content_type``, ``domain``, ``translator``, ``reviewer``, ``match_percent``, ``status``, ``qa_score``, ``created_at``, ``due_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Translation Job |
+        """
         project = project or self.generate_translation_project()
         source = project.get("source_language", "en")
         target = target_language or project.get("target_language", "ar")
@@ -180,7 +229,21 @@ class TranslationDataGenerator:
 
     @keyword("Generate Localization String")
     def generate_localization_string(self, locale="ar-SA", key=None, source_text=None, translated_text=None, status=None):
-        """Generates a localization key/string record with plural/context metadata."""
+        """Generates a localization key/string record with plural/context metadata.
+
+        Arguments:
+        - ``locale`` (default ``'ar-SA'``): Optional locale value; the default or a generated value is used when omitted.
+        - ``key`` (default ``None``): Key or identifier value.
+        - ``source_text`` (default ``None``): Optional source text override; generated when omitted.
+        - ``translated_text`` (default ``None``): Optional translated text override; generated when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``string_id``, ``key``, ``locale``, ``source_text``, ``translated_text``, ``context``, ``max_length``, ``plural_form``, ``placeholder_tokens``, ``is_rtl``, ``status``, ``updated_by``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Localization String |
+        """
         locale = locale or random.choice(["ar-SA", "en-US", "fr-FR", "es-ES", "de-DE", "tr-TR"])
         source = source_text or random.choice(self.SAMPLE_TEXTS)[0]
         if translated_text:
@@ -210,7 +273,21 @@ class TranslationDataGenerator:
 
     @keyword("Generate Glossary Term")
     def generate_glossary_term(self, source_term=None, target_term=None, source_language="en", target_language="ar", domain=None):
-        """Generates a bilingual glossary term with definition, usage and approval."""
+        """Generates a bilingual glossary term with definition, usage and approval.
+
+        Arguments:
+        - ``source_term`` (default ``None``): Optional source term value; the default or a generated value is used when omitted.
+        - ``target_term`` (default ``None``): Optional target term value; the default or a generated value is used when omitted.
+        - ``source_language`` (default ``'en'``): Optional source language value; the default or a generated value is used when omitted.
+        - ``target_language`` (default ``'ar'``): Optional target language value; the default or a generated value is used when omitted.
+        - ``domain`` (default ``None``): Optional domain value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``term_id``, ``source_term``, ``target_term``, ``source_language``, ``target_language``, ``domain``, ``definition``, ``part_of_speech``, ``do_not_translate``, ``case_sensitive``, ``usage_note``, ``approved``, ``approved_by``, ``created_at``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Glossary Term |
+        """
         source_term = source_term or random.choice(["Dashboard", "Invoice", "Order", "Customer", "Subscription", "Refund", "Account", "Payment", "Warranty", "Delivery"])
         target_term = target_term or {
             "ar": "لوحة التحكم" if source_term == "Dashboard" else "فاتورة" if source_term == "Invoice" else f"مصطلح {source_term}",
@@ -236,7 +313,20 @@ class TranslationDataGenerator:
 
     @keyword("Generate Translator Profile")
     def generate_translator_profile(self, name=None, source_language=None, target_language=None, specialization=None):
-        """Generates a freelance translator profile with language pairs, rate and rating."""
+        """Generates a freelance translator profile with language pairs, rate and rating.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``source_language`` (default ``None``): Optional source language value; the default or a generated value is used when omitted.
+        - ``target_language`` (default ``None``): Optional target language value; the default or a generated value is used when omitted.
+        - ``specialization`` (default ``None``): Optional specialization value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``translator_id``, ``name``, ``email``, ``phone``, ``country``, ``source_languages``, ``target_languages``, ``language_pairs``, ``specialization``, ``rate_per_word``, ``currency``, ``years_experience``, ``rating``, ``completed_projects``, ``on_time_delivery_percent``, ``certifications``, ``software``, ``availability``, ``native_language``, ``profile_created_at``.
+
+        Example:
+        | ${result}= | Generate Translator Profile |
+        """
         source = self._language(source_language)
         target = self._language(target_language)
         if target[0] == source[0]:
@@ -268,7 +358,20 @@ class TranslationDataGenerator:
 
     @keyword("Generate Translation QA Review")
     def generate_translation_qa_review(self, job=None, project=None, reviewer=None, status=None):
-        """Generates a translation QA review with accuracy/style/terminology scores and errors."""
+        """Generates a translation QA review with accuracy/style/terminology scores and errors.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``reviewer`` (default ``None``): Optional reviewer value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``review_number``, ``project_id``, ``job_id``, ``segment_id``, ``source_text``, ``target_text``, ``reviewer``, ``accuracy_score``, ``terminology_score``, ``style_score``, ``overall_score``, ``errors``, ``errors_count``, ``critical_errors``, ``passed``, ``status``, ``reviewed_at``, ``duration_minutes``.
+
+        Example:
+        | ${result}= | Generate Translation QA Review |
+        """
         project = project or self.generate_translation_project()
         job = job or self.generate_translation_job(project=project)
         error_categories = ["Accuracy", "Terminology", "Grammar", "Spelling", "Style", "Formatting", "Omission", "Addition", "Locale"]
@@ -308,7 +411,20 @@ class TranslationDataGenerator:
 
     @keyword("Generate Translation Memory Match")
     def generate_translation_memory_match(self, source_text=None, source_language="en", target_language="ar", match_percent=None):
-        """Generates a translation memory match pair with similarity score and usage metadata."""
+        """Generates a translation memory match pair with similarity score and usage metadata.
+
+        Arguments:
+        - ``source_text`` (default ``None``): Optional source text override; generated when omitted.
+        - ``source_language`` (default ``'en'``): Optional source language value; the default or a generated value is used when omitted.
+        - ``target_language`` (default ``'ar'``): Optional target language value; the default or a generated value is used when omitted.
+        - ``match_percent`` (default ``None``): Optional match percent value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``match_id``, ``source_language``, ``target_language``, ``source_text``, ``target_text``, ``match_percent``, ``leverage_type``, ``segment_id``, ``origin_project``, ``created_by``, ``last_used_at``, ``usage_count``, ``domain``, ``approved``, ``quality_score``, ``penalty_points``.
+
+        Example:
+        | ${result}= | Generate Translation Memory Match |
+        """
         if not source_text:
             sample = random.choice(self.SAMPLE_TEXTS)
             source_text = sample[0]

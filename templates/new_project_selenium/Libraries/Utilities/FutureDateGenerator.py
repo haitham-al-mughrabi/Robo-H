@@ -17,10 +17,20 @@ class FutureDateGenerator:
     
     @keyword("Generate Future Date")
     def generate_future_date(self, unit="days", amount=30, as_dict=False):
-        """
-        Generate future date by days/months/years.
-        
+        """Generate future date by days/months/years.
+
         | unit: days/months/years | amount: number | as_dict: True/False |
+
+        Arguments:
+        - ``unit`` (default ``'days'``): Optional storage unit dictionary used to link fields.
+        - ``amount`` (default ``30``): Optional claimed or transaction amount (SAR).
+        - ``as_dict`` (default ``False``): Optional as dict value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Future Date |
         """
         amount = int(amount)
         date_obj = self._calculate_future_date(unit, amount)
@@ -28,14 +38,37 @@ class FutureDateGenerator:
     
     @keyword("Parse And Add Days")
     def parse_and_add_days(self, input_date, days=30, as_dict=False):
-        """Parse any date format + add days. Dict optional."""
+        """Parse any date format + add days. Dict optional.
+
+        Arguments:
+        - ``input_date`` (required): Date value for input date (ISO ``YYYY-MM-DD``).
+        - ``days`` (default ``30``): Optional days value; the default or a generated value is used when omitted.
+        - ``as_dict`` (default ``False``): Optional as dict value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Parse And Add Days | 2026-01-15 |
+        """
         base_date = parser.parse(input_date)
         future_date = base_date + timedelta(days=int(days))
         return self._return_date(future_date, as_dict)
     
     @keyword("Random Future Date")
     def random_future_date(self, max_days=365, as_dict=False):
-        """Random future date (1-max_days). Dict optional."""
+        """Random future date (1-max_days). Dict optional.
+
+        Arguments:
+        - ``max_days`` (default ``365``): Optional day offset/value for max days; derived from today when omitted.
+        - ``as_dict`` (default ``False``): Optional as dict value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Random Future Date |
+        """
         days = random.randint(1, int(max_days))
         future_date = self.today + timedelta(days=days)
         return self._return_date(future_date, as_dict)

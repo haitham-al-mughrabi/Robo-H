@@ -37,17 +37,50 @@ class FashionDataGenerator:
 
     @keyword("Get Fashion Categories")
     def get_fashion_categories(self):
-        """Returns supported fashion categories."""
+        """Returns supported fashion categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Fashion Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Sizes")
     def get_sizes(self):
-        """Returns supported garment sizes."""
+        """Returns supported garment sizes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Sizes |
+        """
         return list(self.SIZES)
 
     @keyword("Generate Garment")
     def generate_garment(self, name=None, category=None, gender=None, season=None):
-        """Generates a garment/product record with material and pricing."""
+        """Generates a garment/product record with material and pricing.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``season`` (default ``None``): Optional season value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``garment_id``, ``sku``, ``name``, ``brand``, ``category``, ``garment_type``, ``gender``, ``season``, ``collection``, ``color``, ``pattern``, ``material``, ``material_composition``, ``care_instructions``, ``cost``, ``price``, ``currency``, ``is_new``, ``status``, ``created_at``, ``percent``.
+
+        Example:
+        | ${result}= | Generate Garment |
+        """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -82,7 +115,18 @@ class FashionDataGenerator:
 
     @keyword("Generate Size Chart")
     def generate_size_chart(self, garment=None, size_count=None):
-        """Generates a garment size chart with body measurements."""
+        """Generates a garment size chart with body measurements.
+
+        Arguments:
+        - ``garment`` (default ``None``): Optional garment value; the default or a generated value is used when omitted.
+        - ``size_count`` (default ``None``): Optional number of size items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``size_chart_id``, ``garment_id``, ``garment_name``, ``gender``, ``sizes``, ``size_count``, ``fit``, ``measurement_unit``.
+
+        Example:
+        | ${result}= | Generate Size Chart |
+        """
         garment = garment or self.generate_garment()
         count = int(size_count) if size_count is not None else random.randint(4, 7)
         sizes = random.sample(self.SIZES, k=min(count, len(self.SIZES)))
@@ -112,7 +156,18 @@ class FashionDataGenerator:
 
     @keyword("Generate Colorway")
     def generate_colorway(self, garment=None, color=None):
-        """Generates a garment colorway/color variant."""
+        """Generates a garment colorway/color variant.
+
+        Arguments:
+        - ``garment`` (default ``None``): Optional garment value; the default or a generated value is used when omitted.
+        - ``color`` (default ``None``): Optional color value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``colorway_id``, ``garment_id``, ``color``, ``hex_code``, ``sku_suffix``, ``available_sizes``, ``stock_quantity``, ``images``, ``status``.
+
+        Example:
+        | ${result}= | Generate Colorway |
+        """
         garment = garment or self.generate_garment()
         color = color or random.choice(self.COLORS)
         return {
@@ -129,7 +184,17 @@ class FashionDataGenerator:
 
     @keyword("Generate Fabric Composition")
     def generate_fabric_composition(self, material=None):
-        """Generates a fabric/material composition breakdown summing to 100%."""
+        """Generates a fabric/material composition breakdown summing to 100%.
+
+        Arguments:
+        - ``material`` (default ``None``): Optional recyclable material override.
+
+        Returns:
+        Dictionary with keys: ``material``, ``percent``.
+
+        Example:
+        | ${result}= | Generate Fabric Composition |
+        """
         primary = material or random.choice(self.MATERIALS)
         others = [m for m in self.MATERIALS if m != primary]
         if random.random() < 0.5:
@@ -145,7 +210,19 @@ class FashionDataGenerator:
 
     @keyword("Generate Collection")
     def generate_collection(self, name=None, season=None, garment_count=None):
-        """Generates a fashion collection with products and launch dates."""
+        """Generates a fashion collection with products and launch dates.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``season`` (default ``None``): Optional season value; the default or a generated value is used when omitted.
+        - ``garment_count`` (default ``None``): Optional number of garment items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``collection_id``, ``name``, ``season``, ``brand``, ``garment_count``, ``launch_date``, ``end_date``, ``status``, ``theme``, ``lookbook_url``.
+
+        Example:
+        | ${result}= | Generate Collection |
+        """
         season = season or random.choice(self.SEASONS)
         count = int(garment_count) if garment_count is not None else random.randint(5, 30)
         launch = date.today() + timedelta(days=random.randint(-60, 90))
@@ -164,7 +241,18 @@ class FashionDataGenerator:
 
     @keyword("Generate Lookbook")
     def generate_lookbook(self, collection=None, look_count=None):
-        """Generates a lookbook with styling looks."""
+        """Generates a lookbook with styling looks.
+
+        Arguments:
+        - ``collection`` (default ``None``): Optional collection value; the default or a generated value is used when omitted.
+        - ``look_count`` (default ``None``): Optional number of look items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``lookbook_id``, ``collection_id``, ``collection_name``, ``looks``, ``look_count``, ``published_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Lookbook |
+        """
         collection = collection or self.generate_collection()
         count = int(look_count) if look_count is not None else random.randint(3, 10)
         looks = []
@@ -191,7 +279,19 @@ class FashionDataGenerator:
 
     @keyword("Generate Fashion Order")
     def generate_fashion_order(self, garment=None, size=None, quantity=None):
-        """Generates a garment order line with price and tax."""
+        """Generates a garment order line with price and tax.
+
+        Arguments:
+        - ``garment`` (default ``None``): Optional garment value; the default or a generated value is used when omitted.
+        - ``size`` (default ``None``): Optional size override or crew size depending on the keyword.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``order_line_id``, ``garment_id``, ``garment_name``, ``size``, ``color``, ``quantity``, ``unit_price``, ``subtotal``, ``vat_amount``, ``total``, ``currency``, ``fulfillment``, ``status``, ``ordered_at``.
+
+        Example:
+        | ${result}= | Generate Fashion Order |
+        """
         garment = garment or self.generate_garment()
         size = size or random.choice(self.SIZES)
         quantity = int(quantity) if quantity is not None else random.randint(1, 4)

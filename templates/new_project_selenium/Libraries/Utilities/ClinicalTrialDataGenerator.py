@@ -41,17 +41,50 @@ class ClinicalTrialDataGenerator:
 
     @keyword("Get Trial Phases")
     def get_trial_phases(self):
-        """Returns supported clinical trial phases."""
+        """Returns supported clinical trial phases.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Trial Phases |
+        """
         return list(self.PHASES)
 
     @keyword("Get Trial Conditions")
     def get_trial_conditions(self):
-        """Returns sample trial medical conditions."""
+        """Returns sample trial medical conditions.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Trial Conditions |
+        """
         return list(self.CONDITIONS)
 
     @keyword("Generate Clinical Trial")
     def generate_clinical_trial(self, title=None, phase=None, condition=None, status=None):
-        """Generates a clinical trial protocol record."""
+        """Generates a clinical trial protocol record.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``phase`` (default ``None``): Optional phase value; the default or a generated value is used when omitted.
+        - ``condition`` (default ``None``): Optional condition value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``trial_id``, ``registry_id``, ``title``, ``phase``, ``condition``, ``sponsor``, ``status``, ``target_enrollment``, ``enrolled``, ``enrollment_percent``, ``arms``, ``duration_months``, ``start_date``, ``estimated_end_date``, ``primary_endpoint``, ``randomized``, ``blinding``.
+
+        Example:
+        | ${result}= | Generate Clinical Trial |
+        """
         phase = phase or random.choice(self.PHASES)
         if phase not in self.PHASES:
             raise ValueError(f"Unsupported phase '{phase}'")
@@ -81,7 +114,19 @@ class ClinicalTrialDataGenerator:
 
     @keyword("Generate Trial Site")
     def generate_trial_site(self, trial=None, city=None, site_type=None):
-        """Generates a participating clinical trial site."""
+        """Generates a participating clinical trial site.
+
+        Arguments:
+        - ``trial`` (default ``None``): Optional trial value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``site_type`` (default ``None``): Optional site type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``site_id``, ``site_number``, ``trial_id``, ``name``, ``city``, ``principal_investigator``, ``ethics_approval_date``, ``status``, ``target_participants``, ``enrolled``, ``facilities``.
+
+        Example:
+        | ${result}= | Generate Trial Site |
+        """
         trial = trial or self.generate_clinical_trial()
         city = city or random.choice(self.CITIES)
         return {
@@ -100,7 +145,19 @@ class ClinicalTrialDataGenerator:
 
     @keyword("Generate Trial Participant")
     def generate_trial_participant(self, trial=None, site=None, status=None):
-        """Generates a trial participant with demographics and enrollment status."""
+        """Generates a trial participant with demographics and enrollment status.
+
+        Arguments:
+        - ``trial`` (default ``None``): Optional trial value; the default or a generated value is used when omitted.
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``participant_id``, ``screening_number``, ``trial_id``, ``site_id``, ``age``, ``birth_year``, ``gender``, ``country``, ``status``, ``informed_consent``, ``enrolled_at``, ``arm``, ``withdrawal_reason``.
+
+        Example:
+        | ${result}= | Generate Trial Participant |
+        """
         trial = trial or self.generate_clinical_trial()
         site = site or self.generate_trial_site(trial)
         status = status or random.choice(self.PARTICIPANT_STATUSES)
@@ -123,7 +180,18 @@ class ClinicalTrialDataGenerator:
 
     @keyword("Generate Randomization")
     def generate_randomization(self, participant=None, arm=None):
-        """Generates a randomization/allocation record for a participant."""
+        """Generates a randomization/allocation record for a participant.
+
+        Arguments:
+        - ``participant`` (default ``None``): Optional participant value; the default or a generated value is used when omitted.
+        - ``arm`` (default ``None``): Optional arm value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``randomization_id``, ``participant_id``, ``trial_id``, ``arm``, ``allocation_number``, ``randomization_date``, ``stratum``, ``blinded``, ``kit_number``.
+
+        Example:
+        | ${result}= | Generate Randomization |
+        """
         participant = participant or self.generate_trial_participant()
         arm = arm or random.choice(self.ARMS)
         if arm not in self.ARMS:
@@ -142,7 +210,19 @@ class ClinicalTrialDataGenerator:
 
     @keyword("Generate Trial Visit")
     def generate_trial_visit(self, participant=None, visit_type=None, status=None):
-        """Generates a scheduled/completed trial visit with procedures."""
+        """Generates a scheduled/completed trial visit with procedures.
+
+        Arguments:
+        - ``participant`` (default ``None``): Optional participant value; the default or a generated value is used when omitted.
+        - ``visit_type`` (default ``None``): Optional visit type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``visit_id``, ``participant_id``, ``trial_id``, ``visit_type``, ``scheduled_at``, ``actual_at``, ``status``, ``procedures``, ``investigator``, ``deviations``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Trial Visit |
+        """
         participant = participant or self.generate_trial_participant()
         visit_type = visit_type or random.choice(self.VISIT_TYPES)
         status = status or random.choice(self.VISIT_STATUSES)
@@ -163,7 +243,19 @@ class ClinicalTrialDataGenerator:
 
     @keyword("Generate Adverse Event")
     def generate_adverse_event(self, participant=None, severity=None, relationship=None):
-        """Generates an adverse event/serious adverse event report."""
+        """Generates an adverse event/serious adverse event report.
+
+        Arguments:
+        - ``participant`` (default ``None``): Optional participant value; the default or a generated value is used when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``relationship`` (default ``None``): Optional relationship value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``adverse_event_id``, ``participant_id``, ``trial_id``, ``term``, ``severity``, ``serious``, ``relationship``, ``outcome``, ``onset_date``, ``resolved_date``, ``action_taken``, ``reported_by``, ``reported_at``.
+
+        Example:
+        | ${result}= | Generate Adverse Event |
+        """
         participant = participant or self.generate_trial_participant()
         severity = severity or random.choice(self.AE_SEVERITIES)
         if severity not in self.AE_SEVERITIES:

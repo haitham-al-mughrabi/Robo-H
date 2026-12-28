@@ -38,10 +38,9 @@ class FinancialDataGenerator:
 
     @keyword("Generate Amount")
     def generate_amount(self, min_value=1, max_value=10000, decimals: int = 2) -> float:
-        """
-        Generates a random monetary amount.
+        """Generates a random monetary amount.
 
-        Args:
+        Arguments:
             min_value: Lower bound (inclusive).
             max_value: Upper bound (inclusive).
             decimals: Decimal places.
@@ -60,10 +59,9 @@ class FinancialDataGenerator:
     @keyword("Generate Price")
     def generate_price(self, min_value=10, max_value=1000, decimals: int = 2,
                        psychological: bool = False) -> float:
-        """
-        Generates a random product price.
+        """Generates a random product price.
 
-        Args:
+        Arguments:
             min_value: Lower bound.
             max_value: Upper bound.
             decimals: Decimal places.
@@ -86,10 +84,9 @@ class FinancialDataGenerator:
     @keyword("Generate Salary")
     def generate_salary(self, min_value=5000, max_value=40000,
                         monthly: bool = True) -> int:
-        """
-        Generates a random salary figure (whole number, no halalas).
+        """Generates a random salary figure (whole number, no halalas).
 
-        Args:
+        Arguments:
             min_value: Lower bound.
             max_value: Upper bound.
             monthly: Monthly salary (False gives an annual figure
@@ -106,10 +103,9 @@ class FinancialDataGenerator:
 
     @keyword("Generate Currency Code")
     def generate_currency_code(self, gulf_only: bool = False) -> str:
-        """
-        Generates a random ISO currency code.
+        """Generates a random ISO currency code.
 
-        Args:
+        Arguments:
             gulf_only: Restrict to Gulf currencies (SAR/AED/KWD/BHD/QAR/OMR).
 
         Returns:
@@ -124,10 +120,9 @@ class FinancialDataGenerator:
 
     @keyword("Generate Discount Percentage")
     def generate_discount_percentage(self, min_value=5, max_value=50) -> int:
-        """
-        Generates a random discount percentage.
+        """Generates a random discount percentage.
 
-        Args:
+        Arguments:
             min_value: Lower bound.
             max_value: Upper bound.
 
@@ -142,10 +137,9 @@ class FinancialDataGenerator:
     @keyword("Format Amount")
     def format_amount(self, amount, currency: str = "SAR",
                       symbol: bool = False) -> str:
-        """
-        Formats an amount with thousands separators and currency.
+        """Formats an amount with thousands separators and currency.
 
-        Args:
+        Arguments:
             amount: Numeric amount.
             currency: Currency code appended to the result.
             symbol: Use the currency symbol instead of the code
@@ -164,10 +158,9 @@ class FinancialDataGenerator:
     @keyword("Generate Invoice Totals")
     def generate_invoice_totals(self, min_value=100, max_value=10000,
                                 vat_rate: float = 15.0) -> dict:
-        """
-        Generates a consistent subtotal/VAT/total triple for invoice testing.
+        """Generates a consistent subtotal/VAT/total triple for invoice testing.
 
-        Args:
+        Arguments:
             min_value: Subtotal lower bound.
             max_value: Subtotal upper bound.
             vat_rate: VAT percent applied.
@@ -191,10 +184,9 @@ class FinancialDataGenerator:
     @keyword("Generate Multiple Amounts")
     def generate_multiple_amounts(self, count=5, min_value=1,
                                   max_value=10000) -> List[float]:
-        """
-        Generates multiple random amounts.
+        """Generates multiple random amounts.
 
-        Args:
+        Arguments:
             count: How many amounts to generate.
             min_value: Lower bound.
             max_value: Upper bound.
@@ -209,11 +201,10 @@ class FinancialDataGenerator:
 
     @keyword("Generate Installment Plan")
     def generate_installment_plan(self, total, payments: int = 4) -> dict:
-        """
-        Splits a total into equal installments (Tabby/Tamara style),
+        """Splits a total into equal installments (Tabby/Tamara style),
         fixing rounding on the last payment.
 
-        Args:
+        Arguments:
             total: Total amount to split.
             payments: Number of installments.
 
@@ -240,10 +231,9 @@ class FinancialDataGenerator:
 
     @keyword("Generate Coupon Code")
     def generate_coupon_code(self, prefix: str = "SAVE", coupon_type: str = "percent") -> dict:
-        """
-        Generates a coupon/promo code dictionary.
+        """Generates a coupon/promo code dictionary.
 
-        Args:
+        Arguments:
             prefix: Code prefix.
             coupon_type: ``percent`` (5-50%) or ``fixed`` (10-500 SAR off).
 
@@ -270,10 +260,9 @@ class FinancialDataGenerator:
 
     @keyword("Generate Invoice Number")
     def generate_invoice_number(self, kind: str = "invoice") -> str:
-        """
-        Generates an invoice/credit-note number (INV-YYYY-XXXXXX).
+        """Generates an invoice/credit-note number (INV-YYYY-XXXXXX).
 
-        Args:
+        Arguments:
             kind: ``invoice`` or ``credit`` (CN- prefix).
 
         Returns:
@@ -296,11 +285,10 @@ class FinancialDataGenerator:
     @keyword("Generate Loan Offer")
     def generate_loan_offer(self, amount=None, annual_rate: float = None,
                             years: int = None) -> dict:
-        """
-        Generates a loan offer with amortized monthly payment
+        """Generates a loan offer with amortized monthly payment
         (M = P*r / (1 - (1+r)^-n)).
 
-        Args:
+        Arguments:
             amount: Principal (random 50k-1M SAR when omitted).
             annual_rate: Annual rate percent (random 3-9% when omitted).
             years: Term in years (random 1-7 for personal, 15-25 mortgage-style
@@ -337,11 +325,10 @@ class FinancialDataGenerator:
 
     @keyword("Generate Loan Schedule")
     def generate_loan_schedule(self, amount, annual_rate: float, years: int) -> dict:
-        """
-        Builds the month-by-month amortization schedule for a loan
+        """Builds the month-by-month amortization schedule for a loan
         (payment split into principal/interest, balances reconcile).
 
-        Args:
+        Arguments:
             amount: Principal.
             annual_rate: Annual rate percent.
             years: Term in years.
@@ -375,12 +362,11 @@ class FinancialDataGenerator:
 
     @keyword("Generate Gift Card")
     def generate_gift_card(self, balance=None) -> dict:
-        """
-        Generates a gift-card dictionary (16-digit number + 4-digit PIN).
+        """Generates a gift-card dictionary (16-digit number + 4-digit PIN).
 
         Numbers are format-plausible test values, not issued cards.
 
-        Args:
+        Arguments:
             balance: Card balance (random 25-1000 SAR when omitted).
 
         Returns:
@@ -398,10 +384,9 @@ class FinancialDataGenerator:
 
     @keyword("Calculate Zakat")
     def calculate_zakat(self, zakatable_wealth) -> float:
-        """
-        Calculates Zakat at the standard 2.5% rate.
+        """Calculates Zakat at the standard 2.5% rate.
 
-        Args:
+        Arguments:
             zakatable_wealth: Zakatable amount.
 
         Returns:
@@ -417,10 +402,9 @@ class FinancialDataGenerator:
 
     @keyword("Generate Budget")
     def generate_budget(self, monthly_income=None) -> dict:
-        """
-        Splits monthly income by the 50/30/20 rule (needs/wants/savings).
+        """Splits monthly income by the 50/30/20 rule (needs/wants/savings).
 
-        Args:
+        Arguments:
             monthly_income: Income figure (random 8000-40000 when omitted).
 
         Returns:
@@ -439,10 +423,9 @@ class FinancialDataGenerator:
 
     @keyword("Split Bill")
     def split_bill(self, total, people: int = 2) -> dict:
-        """
-        Splits a bill evenly with rounding fixed on the last share.
+        """Splits a bill evenly with rounding fixed on the last share.
 
-        Args:
+        Arguments:
             total: Bill total.
             people: Number of shares.
 
@@ -463,10 +446,9 @@ class FinancialDataGenerator:
 
     @keyword("Break Into Cash")
     def break_into_cash(self, amount) -> dict:
-        """
-        Breaks an amount into Saudi bills and coins (greedy, exact in halalas).
+        """Breaks an amount into Saudi bills and coins (greedy, exact in halalas).
 
-        Args:
+        Arguments:
             amount: Amount in SAR.
 
         Returns:
@@ -491,10 +473,9 @@ class FinancialDataGenerator:
 
     @keyword("Calculate Down Payment")
     def calculate_down_payment(self, price, percent: float = 10.0) -> dict:
-        """
-        Splits a price into down payment and financed remainder.
+        """Splits a price into down payment and financed remainder.
 
-        Args:
+        Arguments:
             price: Total price.
             percent: Down-payment percent.
 
@@ -514,11 +495,10 @@ class FinancialDataGenerator:
 
     @keyword("Calculate Excise Tax")
     def calculate_excise_tax(self, price, category: str) -> dict:
-        """
-        Calculates Saudi excise tax (ZATCA headline schedule:
+        """Calculates Saudi excise tax (ZATCA headline schedule:
         tobacco/energy drinks 100%, sweetened drinks 50%).
 
-        Args:
+        Arguments:
             price: Pre-tax price.
             category: ``tobacco``, ``energy_drink`` or ``sweetened_drink``.
 
@@ -539,10 +519,9 @@ class FinancialDataGenerator:
 
     @keyword("Calculate Markup")
     def calculate_markup(self, cost, percent: float) -> dict:
-        """
-        Applies a markup on cost (price = cost x (1 + percent/100)).
+        """Applies a markup on cost (price = cost x (1 + percent/100)).
 
-        Args:
+        Arguments:
             cost: Cost amount.
             percent: Markup percent.
 
@@ -559,10 +538,9 @@ class FinancialDataGenerator:
 
     @keyword("Calculate Margin")
     def calculate_margin(self, price, cost) -> dict:
-        """
-        Calculates margin on price ((price - cost) / price).
+        """Calculates margin on price ((price - cost) / price).
 
-        Args:
+        Arguments:
             price: Selling price.
             cost: Cost amount.
 
@@ -582,10 +560,9 @@ class FinancialDataGenerator:
 
     @keyword("Extract VAT")
     def extract_vat(self, gross, rate: float = 15.0) -> dict:
-        """
-        Backs VAT out of a VAT-inclusive total (receipt testing).
+        """Backs VAT out of a VAT-inclusive total (receipt testing).
 
-        Args:
+        Arguments:
             gross: VAT-inclusive total.
             rate: VAT percent.
 
@@ -613,12 +590,11 @@ class FinancialDataGenerator:
     def generate_zatca_qr_payload(self, seller_name: str, vat_number,
                                   timestamp: str, total_with_vat,
                                   vat_total) -> str:
-        """
-        Builds a ZATCA e-invoice QR payload: TLV fields
+        """Builds a ZATCA e-invoice QR payload: TLV fields
         (1 seller, 2 VAT number, 3 timestamp, 4 total, 5 VAT total),
         concatenated and base64-encoded per the published spec.
 
-        Args:
+        Arguments:
             seller_name: Seller name.
             vat_number: 15-digit VAT registration number.
             timestamp: ISO-8601 timestamp string.
@@ -646,10 +622,9 @@ class FinancialDataGenerator:
 
     @keyword("Decode ZATCA QR Payload")
     def decode_zatca_qr_payload(self, payload: str) -> dict:
-        """
-        Decodes a ZATCA e-invoice QR payload back into its TLV fields.
+        """Decodes a ZATCA e-invoice QR payload back into its TLV fields.
 
-        Args:
+        Arguments:
             payload: Base64 QR payload string.
 
         Returns:
@@ -688,10 +663,9 @@ class FinancialDataGenerator:
 
     @keyword("Get Currency Decimals")
     def get_currency_decimals(self, currency: str) -> int:
-        """
-        Returns the ISO 4217 minor-unit digits for a currency.
+        """Returns the ISO 4217 minor-unit digits for a currency.
 
-        Args:
+        Arguments:
             currency: ISO currency code (e.g. SAR, KWD, JPY).
 
         Returns:
@@ -713,11 +687,10 @@ class FinancialDataGenerator:
 
     @keyword("Get Currency Numeric Code")
     def get_currency_numeric_code(self, currency: str) -> int:
-        """
-        Returns the ISO 4217 numeric code for a currency
+        """Returns the ISO 4217 numeric code for a currency
         (e.g. SAR 682, USD 840, KWD 414).
 
-        Args:
+        Arguments:
             currency: ISO currency code.
 
         Returns:
@@ -735,13 +708,12 @@ class FinancialDataGenerator:
     def generate_epc_qr_payload(self, beneficiary: str, iban: str, amount,
                                 bic: str = "", purpose: str = "",
                                 reference: str = "", message: str = "") -> str:
-        """
-        Builds a European Payments Council QR payload (EPC069-12:
+        """Builds a European Payments Council QR payload (EPC069-12:
         BCD/002/1/SCT + BIC + beneficiary + IBAN + EUR amount +
         purpose/reference/message lines). Supply a valid IBAN
         (see ``Validate IBAN``); only structure is checked here.
 
-        Args:
+        Arguments:
             beneficiary: Beneficiary name (1-70 chars).
             iban: IBAN without spaces (15-34 alphanumerics).
             amount: Amount 0.01-999999999.99 (rendered EUR with 2 decimals).
@@ -783,11 +755,10 @@ class FinancialDataGenerator:
 
     @keyword("Parse EPC QR Payload")
     def parse_epc_qr_payload(self, payload: str) -> dict:
-        """
-        Parses a European Payments Council QR payload into its fields,
+        """Parses a European Payments Council QR payload into its fields,
         checking the header (BCD/002/1/SCT) and amount format.
 
-        Args:
+        Arguments:
             payload: EPC payload string to parse.
 
         Returns:
@@ -843,10 +814,9 @@ class FinancialDataGenerator:
 
     @keyword("Amount In Words")
     def amount_in_words(self, amount, currency: str = "SAR") -> str:
-        """
-        Spells out an amount check-style (``X and NN/100 CUR``).
+        """Spells out an amount check-style (``X and NN/100 CUR``).
 
-        Args:
+        Arguments:
             amount: Non-negative numeric amount.
             currency: Currency code appended to the text.
 
@@ -867,11 +837,10 @@ class FinancialDataGenerator:
 
     @keyword("Generate Micro Deposits")
     def generate_micro_deposits(self, count: int = 2) -> list:
-        """
-        Generates Plaid-style micro-deposit amounts for bank-account
+        """Generates Plaid-style micro-deposit amounts for bank-account
         verification (each 0.01-0.99 SAR).
 
-        Args:
+        Arguments:
             count: Number of deposits (default 2).
 
         Returns:
@@ -884,11 +853,10 @@ class FinancialDataGenerator:
 
     @keyword("Validate Micro Deposits")
     def validate_micro_deposits(self, expected, provided) -> bool:
-        """
-        Compares expected vs user-entered micro-deposit amounts
+        """Compares expected vs user-entered micro-deposit amounts
         (order-insensitive exact cent match).
 
-        Args:
+        Arguments:
             expected: List of expected amounts.
             provided: List of entered amounts.
 
@@ -907,11 +875,10 @@ class FinancialDataGenerator:
 
     @keyword("Calculate VAT")
     def calculate_vat(self, net, rate: float = 15.0) -> dict:
-        """
-        Adds VAT to a net amount (forward direction; pairs with
+        """Adds VAT to a net amount (forward direction; pairs with
         ``Extract VAT`` which backs VAT out of a gross total).
 
-        Args:
+        Arguments:
             net: Net amount before VAT.
             rate: VAT percent (default 15.0).
 
@@ -933,10 +900,9 @@ class FinancialDataGenerator:
     @keyword("Calculate Compound Interest")
     def calculate_compound_interest(self, principal, annual_rate_percent,
                                     years, compounds_per_year: int = 12) -> dict:
-        """
-        Compounds a principal (A = P x (1 + r/n)^(n x t)).
+        """Compounds a principal (A = P x (1 + r/n)^(n x t)).
 
-        Args:
+        Arguments:
             principal: Starting amount.
             annual_rate_percent: Nominal annual rate percent.
             years: Number of years.
@@ -962,10 +928,9 @@ class FinancialDataGenerator:
 
     @keyword("Generate Credit Score")
     def generate_credit_score(self, min_score: int = 300, max_score: int = 850) -> dict:
-        """
-        Generates a FICO-range credit score (300-850) with its band.
+        """Generates a FICO-range credit score (300-850) with its band.
 
-        Args:
+        Arguments:
             min_score: Score floor (default 300).
             max_score: Score ceiling (default 850).
 
@@ -983,11 +948,10 @@ class FinancialDataGenerator:
 
     @keyword("Get Credit Band")
     def get_credit_band(self, score) -> dict:
-        """
-        Bands a FICO credit score (Poor <580, Fair 580-669,
+        """Bands a FICO credit score (Poor <580, Fair 580-669,
         Good 670-739, Very Good 740-799, Exceptional 800+).
 
-        Args:
+        Arguments:
             score: Credit score 300-850.
 
         Returns:
@@ -1013,11 +977,10 @@ class FinancialDataGenerator:
 
     @keyword("Calculate Depreciation")
     def calculate_depreciation(self, cost, salvage, life_years, method: str = "straight-line") -> dict:
-        """
-        Depreciates an asset: straight-line (equal annual charge) or
+        """Depreciates an asset: straight-line (equal annual charge) or
         double-declining-balance schedule ending at salvage value.
 
-        Args:
+        Arguments:
             cost: Initial asset cost.
             salvage: Residual value at end of life.
             life_years: Useful life in whole years (>= 1).
@@ -1055,11 +1018,10 @@ class FinancialDataGenerator:
 
     @keyword("Calculate Zakat On Gold")
     def calculate_zakat_on_gold(self, grams, price_per_gram) -> dict:
-        """
-        Zakat on gold (nisab 85 g: below nisab no zakat is due,
+        """Zakat on gold (nisab 85 g: below nisab no zakat is due,
         otherwise 2.5% of market value).
 
-        Args:
+        Arguments:
             grams: Gold weight in grams.
             price_per_gram: Market price per gram.
 
@@ -1084,11 +1046,10 @@ class FinancialDataGenerator:
     @keyword("Calculate Break Even")
     def calculate_break_even(self, fixed_costs, price_per_unit,
                              variable_cost_per_unit) -> dict:
-        """
-        Break-even units (fixed costs / (price - variable cost));
+        """Break-even units (fixed costs / (price - variable cost));
         unit margin must be positive.
 
-        Args:
+        Arguments:
             fixed_costs: Total fixed costs.
             price_per_unit: Selling price per unit.
             variable_cost_per_unit: Variable cost per unit.
@@ -1117,11 +1078,10 @@ class FinancialDataGenerator:
 
     @keyword("Calculate NPV")
     def calculate_npv(self, initial_cost, cash_flows, discount_rate_percent) -> dict:
-        """
-        Net present value (discounted cash flows minus initial cost;
+        """Net present value (discounted cash flows minus initial cost;
         positive means the project earns above the discount rate).
 
-        Args:
+        Arguments:
             initial_cost: Upfront cost C0.
             cash_flows: List of per-period inflows.
             discount_rate_percent: Discount rate per period.

@@ -43,17 +43,49 @@ class PestControlDataGenerator:
 
     @keyword("Get Pest Types")
     def get_pest_types(self):
-        """Returns supported pest types."""
+        """Returns supported pest types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Pest Types |
+        """
         return list(self.PEST_TYPES)
 
     @keyword("Get Pest Treatment Types")
     def get_pest_treatment_types(self):
-        """Returns supported pest treatment types."""
+        """Returns supported pest treatment types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Pest Treatment Types |
+        """
         return list(self.TREATMENT_TYPES)
 
     @keyword("Generate Pest Profile")
     def generate_pest_profile(self, pest_type=None, infestation_level=None, habitat=None):
-        """Generates a pest profile with description, signs, risks, breeding and recommended treatments."""
+        """Generates a pest profile with description, signs, risks, breeding and recommended treatments.
+
+        Arguments:
+        - ``pest_type`` (default ``None``): Optional pest type override; must be one of ``Get Pest Types``.
+        - ``infestation_level`` (default ``None``): Optional infestation level override (``low``, ``moderate``, ``high`` or ``severe``).
+        - ``habitat`` (default ``None``): Optional pest habitat override.
+
+        Returns:
+        Dictionary with keys: ``pest_id``, ``pest_name``, ``scientific_group``, ``category``, ``habitation``, ``common_signs``, ``active_hours``, ``breeding_rate``, ``health_risks``, ``structural_damage``, ``infestation_level``, ``estimated_population``, ``recommended_treatments``, ``treatment_duration_days``, ``requires_vacating``, ``safe_for_pets``, ``safe_for_children``, ``seasonal_peak``, ``prevention_tips``.
+
+        Example:
+        | ${result}= | Generate Pest Profile |
+        """
         pest_type = pest_type or random.choice(self.PEST_TYPES)
         if pest_type not in self.PEST_TYPES:
             raise ValueError(f"Unsupported pest_type '{pest_type}'")
@@ -84,7 +116,21 @@ class PestControlDataGenerator:
 
     @keyword("Generate Pest Technician")
     def generate_pest_technician(self, name=None, specialty=None, experience_years=None, city=None, status=None):
-        """Generates a pest-control technician with licenses, certifications, specialties and availability."""
+        """Generates a pest-control technician with licenses, certifications, specialties and availability.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``specialty`` (default ``None``): Optional technician/artist specialty override.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``technician_id``, ``employee_number``, ``name``, ``specialty``, ``pest_types_certified``, ``experience_years``, ``licenses``, ``license_expiry``, ``certifications``, ``city``, ``branch``, ``phone``, ``email``, ``service_vehicle``, ``equipment_skills``, ``languages``, ``rating``, ``reviews_count``, ``services_completed``, ``availability``, ``shift``, ``hourly_rate``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Pest Technician |
+        """
         specialty = specialty or random.choice(self.PEST_TYPES)
         years = int(experience_years) if experience_years is not None else random.randint(1, 20)
         name = name or self._person()
@@ -117,7 +163,20 @@ class PestControlDataGenerator:
 
     @keyword("Generate Pest Client")
     def generate_pest_client(self, name=None, property_type=None, city=None, status=None):
-        """Generates a pest-control client with property, contact, service plan and preferences."""
+        """Generates a pest-control client with property, contact, service plan and preferences.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``property_type`` (default ``None``): Optional property type override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``client_id``, ``client_number``, ``name``, ``company_name``, ``property_type``, ``city``, ``district``, ``address``, ``property_size_sqm``, ``floors``, ``phone``, ``email``, ``contact_person``, ``service_plan``, ``plan_start_date``, ``plan_end_date``, ``preferred_visit_day``, ``preferred_time``, ``has_pets``, ``has_children``, ``pregnant_occupant``, ``allergies``, ``previous_provider``, ``contract_signed``, ``billing_cycle``, ``payment_method``, ``loyalty_years``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Pest Client |
+        """
         property_type = property_type or random.choice(self.PROPERTY_TYPES)
         if property_type not in self.PROPERTY_TYPES:
             property_type = "Villa"
@@ -158,7 +217,20 @@ class PestControlDataGenerator:
 
     @keyword("Generate Pest Inspection")
     def generate_pest_inspection(self, client=None, technician=None, inspection_date_days_from_now=None, status=None):
-        """Generates a pest inspection with findings, affected areas, severity and recommended actions."""
+        """Generates a pest inspection with findings, affected areas, severity and recommended actions.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``technician`` (default ``None``): Optional pest technician dictionary used to link fields.
+        - ``inspection_date_days_from_now`` (default ``None``): Optional day offset from today for the inspection date.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``inspection_number``, ``client_id``, ``client_name``, ``company_name``, ``property_type``, ``city``, ``address``, ``inspection_date``, ``inspection_time``, ``duration_minutes``, ``technician_id``, ``technician_name``, ``inspection_type``, ``areas_inspected``, ``pests_found``, ``pests_count``, ``severity``, ``evidence_photos``, ``sanitation_rating``, ``structural_issues``, ``recommended_treatments``, ``recommended_service_plan``, ``estimate_amount``, ``estimate_valid_until``, ``follow_up_required``, ``follow_up_in_days``, ``client_present``, ``client_signature``, ``report_given``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pest Inspection |
+        """
         client = client or self.generate_pest_client()
         technician = technician or self.generate_pest_technician()
         day = date.today() + timedelta(days=int(inspection_date_days_from_now) if inspection_date_days_from_now is not None else random.choice([-7, 0, 1, 2, 3, 5, 7]))
@@ -200,7 +272,23 @@ class PestControlDataGenerator:
 
     @keyword("Generate Pest Treatment")
     def generate_pest_treatment(self, client=None, technician=None, inspection=None, pest=None, treatment_type=None, treatment_days_from_now=None, status=None):
-        """Generates a pest treatment with chemicals, areas, safety instructions, cost and status."""
+        """Generates a pest treatment with chemicals, areas, safety instructions, cost and status.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``technician`` (default ``None``): Optional pest technician dictionary used to link fields.
+        - ``inspection`` (default ``None``): Optional inspection dictionary used to link findings.
+        - ``pest`` (default ``None``): Optional pest profile dictionary used to link pest data.
+        - ``treatment_type`` (default ``None``): Optional treatment type override.
+        - ``treatment_days_from_now`` (default ``None``): Optional day offset from today for the treatment date.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``treatment_id``, ``treatment_number``, ``client_id``, ``client_name``, ``company_name``, ``property_type``, ``city``, ``address``, ``inspection_id``, ``pest_name``, ``infestation_level``, ``treatment_type``, ``treatment_date``, ``start_time``, ``duration_minutes``, ``technician_id``, ``technician_name``, ``areas_treated``, ``chemicals``, ``application_method``, ``dosage``, ``volume_used_liters``, ``equipment_used``, ``odour_level``, ``safety_instructions``, ``children_safe_after_hours``, ``pets_safe_after_hours``, ``treatment_cost``, ``service_plan_covered``, ``payment_status``, ``currency``, ``warranty_days``, ``follow_up_required``, ``follow_up_date``, ``certificate_issued``, ``certificate_number``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pest Treatment |
+        """
         client = client or self.generate_pest_client()
         technician = technician or self.generate_pest_technician()
         inspection = inspection or self.generate_pest_inspection(client=client, technician=technician)
@@ -254,7 +342,20 @@ class PestControlDataGenerator:
 
     @keyword("Generate Pest Service Plan")
     def generate_pest_service_plan(self, client=None, plan=None, start_days_ago=None, status=None):
-        """Generates a pest-control service contract with plan, visits, pricing, warranty and status."""
+        """Generates a pest-control service contract with plan, visits, pricing, warranty and status.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``plan_id``, ``plan_number``, ``client_id``, ``client_name``, ``property_type``, ``city``, ``plan``, ``visits_included``, ``visits_completed``, ``visits_remaining``, ``price``, ``currency``, ``billing_frequency``, ``start_date``, ``end_date``, ``days_until_expiry``, ``warranty_months``, ``renewal_reminder_days``, ``auto_renew``, ``payment_method``, ``payment_status``, ``discount_percent``, ``signed_contract``, ``emergency_callouts_included``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pest Service Plan |
+        """
         client = client or self.generate_pest_client()
         plan = plan or client.get("service_plan", random.choice(list(self.SERVICE_PLANS.keys())))
         if plan not in self.SERVICE_PLANS:
@@ -296,7 +397,20 @@ class PestControlDataGenerator:
 
     @keyword("Generate Treatment Follow-Up")
     def generate_treatment_followup(self, treatment=None, client=None, days_after_treatment=None, status=None):
-        """Generates a treatment follow-up with effectiveness, pest activity and retreatment decision."""
+        """Generates a treatment follow-up with effectiveness, pest activity and retreatment decision.
+
+        Arguments:
+        - ``treatment`` (default ``None``): Optional treatment dictionary used to link follow-up or invoice fields.
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``days_after_treatment`` (default ``None``): Optional number of days after treatment for the follow-up.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``followup_id``, ``followup_number``, ``treatment_id``, ``treatment_number``, ``client_id``, ``client_name``, ``city``, ``pest_name``, ``treatment_date``, ``followup_date``, ``days_after_treatment``, ``technician_name``, ``visit_type``, ``pest_activity_found``, ``live_pests_seen``, ``new_pests_seen``, ``treatment_effective``, ``client_satisfaction_rating``, ``retreatment_required``, ``retreatment_scheduled_date``, ``warranty_claim``, ``additional_charges``, ``currency``, ``client_feedback``, ``status``.
+
+        Example:
+        | ${result}= | Generate Treatment Follow-Up |
+        """
         treatment = treatment or self.generate_pest_treatment()
         day = date.today() + timedelta(days=int(days_after_treatment) if days_after_treatment is not None else random.choice([1, 3, 7, 14, 30]))
         pest_activity = random.choice(["none", "none", "none", "low", "moderate", "high"])
@@ -331,7 +445,21 @@ class PestControlDataGenerator:
 
     @keyword("Generate Pest Control Invoice")
     def generate_pest_control_invoice(self, client=None, treatment=None, plan=None, discount_percent=None, status=None):
-        """Generates a pest-control invoice with service lines, discount, VAT and payment."""
+        """Generates a pest-control invoice with service lines, discount, VAT and payment.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``treatment`` (default ``None``): Optional treatment dictionary used to link follow-up or invoice fields.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``client_id``, ``client_name``, ``company_name``, ``city``, ``lines``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``total``, ``amount_paid``, ``balance_due``, ``currency``, ``issue_date``, ``due_date``, ``payment_method``, ``payment_status``, ``service_date``, ``technician_name``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pest Control Invoice |
+        """
         client = client or self.generate_pest_client()
         lines = []
         if plan:

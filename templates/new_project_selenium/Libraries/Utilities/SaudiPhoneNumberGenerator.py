@@ -95,9 +95,8 @@ class SaudiPhoneNumberGenerator:
     
     @keyword("Generate Saudi Mobile Number")
     def generate_mobile_number(self, carrier='random', number_format='+966'):
-        """
-        Generates a Saudi Arabian mobile phone number.
-        
+        """Generates a Saudi Arabian mobile phone number.
+
         Arguments:
             - carrier: Mobile carrier name (stc, mobily, zain, virgin, redbull, lebara, salam, random)
             - number_format: Format type:
@@ -105,11 +104,11 @@ class SaudiPhoneNumberGenerator:
                 * '5' - Without leading 0 (50 123 4567)
                 * '+966' - International with + prefix (+966 50 123 4567)
                 * '00966' - International with 00 prefix (00966 50 123 4567)
-        
+
         Returns:
             Generated mobile phone number
-            
-        Examples:
+
+        Example:
             | ${mobile} = | Generate Saudi Mobile Number | stc | +966 |
             | ${mobile} = | Generate Saudi Mobile Number | random | 0 |
             | ${mobile} = | Generate Saudi Mobile Number | mobily | 00966 |
@@ -139,9 +138,8 @@ class SaudiPhoneNumberGenerator:
     
     @keyword("Generate Saudi Landline Number")
     def generate_landline_number(self, region='random', number_format='+966'):
-        """
-        Generates a Saudi Arabian landline phone number.
-        
+        """Generates a Saudi Arabian landline phone number.
+
         Arguments:
             - region: Region/city name (riyadh, jeddah, mecca, eastern, qassim, hail, madinah, tabuk, random)
             - number_format: Format type:
@@ -149,11 +147,11 @@ class SaudiPhoneNumberGenerator:
                 * '5' - Without leading 0 (11 123 4567)
                 * '+966' - International with + prefix (+966 11 123 4567)
                 * '00966' - International with 00 prefix (00966 11 123 4567)
-        
+
         Returns:
             Generated landline phone number
-            
-        Examples:
+
+        Example:
             | ${landline} = | Generate Saudi Landline Number | riyadh | +966 |
             | ${landline} = | Generate Saudi Landline Number | random | 0 |
             | ${landline} = | Generate Saudi Landline Number | jeddah | 00966 |
@@ -180,17 +178,16 @@ class SaudiPhoneNumberGenerator:
     
     @keyword("Generate Saudi Phone Number")
     def generate_phone_number(self, phone_type='mobile', **kwargs):
-        """
-        Generates a Saudi Arabian phone number (mobile or landline).
-        
+        """Generates a Saudi Arabian phone number (mobile or landline).
+
         Arguments:
             - phone_type: Type of phone number ('mobile' or 'landline')
             - **kwargs: Additional arguments passed to specific generators
-        
+
         Returns:
             Generated phone number
-            
-        Examples:
+
+        Example:
             | ${phone} = | Generate Saudi Phone Number | mobile | carrier=stc | number_format=0 |
             | ${phone} = | Generate Saudi Phone Number | landline | region=riyadh | number_format=00966 |
         """
@@ -205,52 +202,49 @@ class SaudiPhoneNumberGenerator:
     
     @keyword("Generate Multiple Saudi Mobile Numbers")
     def generate_multiple_mobile_numbers(self, count=5, carrier='random', number_format='+966'):
-        """
-        Generates multiple Saudi Arabian mobile phone numbers.
-        
+        """Generates multiple Saudi Arabian mobile phone numbers.
+
         Arguments:
             - count: Number of phone numbers to generate
             - carrier: Mobile carrier name
             - number_format: Format type ('0', '5', '+966', '00966')
-        
+
         Returns:
             List of generated mobile phone numbers
-            
-        Examples:
+
+        Example:
             | @{mobiles} = | Generate Multiple Saudi Mobile Numbers | 10 | random | 0 |
         """
         return [self.generate_mobile_number(carrier, number_format) for _ in range(int(count))]
     
     @keyword("Generate Multiple Saudi Landline Numbers")
     def generate_multiple_landline_numbers(self, count=5, region='random', number_format='+966'):
-        """
-        Generates multiple Saudi Arabian landline phone numbers.
-        
+        """Generates multiple Saudi Arabian landline phone numbers.
+
         Arguments:
             - count: Number of phone numbers to generate
             - region: Region/city name
             - number_format: Format type ('0', '5', '+966', '00966')
-        
+
         Returns:
             List of generated landline phone numbers
-            
-        Examples:
+
+        Example:
             | @{landlines} = | Generate Multiple Saudi Landline Numbers | 10 | riyadh | 00966 |
         """
         return [self.generate_landline_number(region, number_format) for _ in range(int(count))]
     
     @keyword("Validate Saudi Mobile Number Format")
     def validate_mobile_format(self, phone_number):
-        """
-        Validates if a phone number matches Saudi mobile number format.
-        
+        """Validates if a phone number matches Saudi mobile number format.
+
         Arguments:
             - phone_number: Phone number to validate
-        
+
         Returns:
             True if valid, False otherwise
-            
-        Examples:
+
+        Example:
             | ${is_valid} = | Validate Saudi Mobile Number Format | +966 50 123 4567 |
         """
         clean_number = phone_number.replace(' ', '').replace('-', '')
@@ -272,16 +266,15 @@ class SaudiPhoneNumberGenerator:
     
     @keyword("Validate Saudi Landline Number Format")
     def validate_landline_format(self, phone_number):
-        """
-        Validates if a phone number matches Saudi landline number format.
-        
+        """Validates if a phone number matches Saudi landline number format.
+
         Arguments:
             - phone_number: Phone number to validate
-        
+
         Returns:
             True if valid, False otherwise
-            
-        Examples:
+
+        Example:
             | ${is_valid} = | Validate Saudi Landline Number Format | +966 11 123 4567 |
         """
         clean_number = phone_number.replace(' ', '').replace('-', '')
@@ -303,9 +296,8 @@ class SaudiPhoneNumberGenerator:
     
     @keyword("Format Saudi Phone Number")
     def format_saudi_phone_number(self, phone_number, number_format='+966', spacing_pattern='default'):
-        """
-        Formats a Saudi phone number to various standardized formats with proper spacing.
-        
+        """Formats a Saudi phone number to various standardized formats with proper spacing.
+
         Arguments:
             - phone_number: The phone number to format (can be in any format)
             - number_format: Format type:
@@ -317,11 +309,11 @@ class SaudiPhoneNumberGenerator:
                 * 'default' - Standard spacing (XX XXX XXXX for mobile, XXX XXX XXXX for 4-digit prefix)
                 * 'compact' - No spacing (XXXXXXXXXX)
                 * 'custom' - Custom spacing based on the format provided
-        
+
         Returns:
             Formatted phone number
-            
-        Examples:
+
+        Example:
             | ${formatted} = | Format Saudi Phone Number | 0599434456 | +966 |
             | # Result: +966 59 943 4456
             
@@ -398,8 +390,7 @@ class SaudiPhoneNumberGenerator:
 
     @keyword("Detect Saudi Carrier")
     def detect_saudi_carrier(self, phone_number):
-        """
-        Detects the carrier (mobile) or region (landline) of a Saudi number
+        """Detects the carrier (mobile) or region (landline) of a Saudi number
         from its prefix.
 
         Arguments:
@@ -409,7 +400,7 @@ class SaudiPhoneNumberGenerator:
             Dictionary with type (mobile/landline) and carrier or region
             (Unknown when the prefix is not recognized).
 
-        Examples:
+        Example:
             | ${info} = | Detect Saudi Carrier | +966 50 123 4567 |
         """
         clean = str(phone_number).replace(' ', '').replace('-', '').replace('(', '').replace(')', '')
@@ -439,8 +430,7 @@ class SaudiPhoneNumberGenerator:
 
     @keyword("Generate Toll Free Number")
     def generate_toll_free_number(self, number_format: str = '0') -> str:
-        """
-        Generates a Saudi toll-free number (800 + 7 digits).
+        """Generates a Saudi toll-free number (800 + 7 digits).
 
         Arguments:
             - number_format: '0' (0800...), '+966' or '00966' prefix style.
@@ -448,7 +438,7 @@ class SaudiPhoneNumberGenerator:
         Returns:
             Toll-free number string.
 
-        Examples:
+        Example:
             | ${free} = | Generate Toll Free Number |
         """
         subscriber = ''.join([str(random.randint(0, 9)) for _ in range(7)])
@@ -456,8 +446,7 @@ class SaudiPhoneNumberGenerator:
 
     @keyword("Generate Universal Number")
     def generate_universal_number(self, number_format: str = '0') -> str:
-        """
-        Generates a Saudi universal access number (920 + 6 digits).
+        """Generates a Saudi universal access number (920 + 6 digits).
 
         Arguments:
             - number_format: '0' (0920...), '+966' or '00966' prefix style.
@@ -465,7 +454,7 @@ class SaudiPhoneNumberGenerator:
         Returns:
             Universal number string.
 
-        Examples:
+        Example:
             | ${uni} = | Generate Universal Number |
         """
         subscriber = ''.join([str(random.randint(0, 9)) for _ in range(6)])

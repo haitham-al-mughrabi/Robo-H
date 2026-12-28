@@ -52,10 +52,9 @@ class CorporateBankingDataGenerator:
     @keyword("Generate Standing Order Schedule")
     def generate_standing_order_schedule(self, frequency: str = "Monthly",
                                          occurrences: int = 6, amount=None) -> dict:
-        """
-        Generates standing-order executions (weekly/monthly/quarterly).
+        """Generates standing-order executions (weekly/monthly/quarterly).
 
-        Args:
+        Arguments:
             frequency: Weekly, Monthly or Quarterly.
             occurrences: Number of executions.
             amount: Amount per execution (random 100-5000 when omitted).
@@ -96,10 +95,9 @@ class CorporateBankingDataGenerator:
 
     @keyword("Generate Salary Batch")
     def generate_salary_batch(self, employee_count: int = 10) -> dict:
-        """
-        Generates a simplified WPS-style salary batch with reconciled totals.
+        """Generates a simplified WPS-style salary batch with reconciled totals.
 
-        Args:
+        Arguments:
             employee_count: Number of employees.
 
         Returns:
@@ -133,11 +131,10 @@ class CorporateBankingDataGenerator:
     def post_ledger_entries(self, amount, debit_account: str = "Cash",
                             credit_account: str = "Revenue",
                             currency: str = "SAR") -> dict:
-        """
-        Posts a balanced double-entry (debits equal credits) with a SAR
+        """Posts a balanced double-entry (debits equal credits) with a SAR
         equivalent at the sample FX table.
 
-        Args:
+        Arguments:
             amount: Transaction amount in the given currency.
             debit_account: Account debited.
             credit_account: Account credited.
@@ -168,11 +165,10 @@ class CorporateBankingDataGenerator:
 
     @keyword("Assess KYC Risk")
     def assess_kyc_risk(self, score=None) -> dict:
-        """
-        Maps a risk score to a tier with review cadence
+        """Maps a risk score to a tier with review cadence
         (sample model: Low <40 / Medium <70 / High).
 
-        Args:
+        Arguments:
             score: Risk score 0-100 (random when omitted).
 
         Returns:
@@ -197,11 +193,10 @@ class CorporateBankingDataGenerator:
     @keyword("Reschedule Loan")
     def reschedule_loan(self, remaining, annual_rate: float, current_payment,
                         new_years: int) -> dict:
-        """
-        Reschedules a loan balance over a new term (new payment via the
+        """Reschedules a loan balance over a new term (new payment via the
         standard amortization formula).
 
-        Args:
+        Arguments:
             remaining: Outstanding principal.
             annual_rate: Annual rate percent.
             current_payment: Current monthly payment (for comparison).

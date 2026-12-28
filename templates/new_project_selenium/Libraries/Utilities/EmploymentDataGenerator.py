@@ -50,10 +50,9 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Job Title")
     def generate_job_title(self, language: str = "en") -> str:
-        """
-        Generates a random job title.
+        """Generates a random job title.
 
-        Args:
+        Arguments:
             language: ``en`` for English, ``ar`` for Arabic.
 
         Returns:
@@ -71,8 +70,10 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Department")
     def generate_department(self) -> str:
-        """
-        Generates a random department name.
+        """Generates a random department name.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Department string.
@@ -84,8 +85,10 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Employment Type")
     def generate_employment_type(self) -> str:
-        """
-        Generates a random employment type.
+        """Generates a random employment type.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Employment type string.
@@ -97,10 +100,9 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Employee ID")
     def generate_employee_id(self, prefix: str = "EMP") -> str:
-        """
-        Generates an employee ID (prefix + 6 digits).
+        """Generates an employee ID (prefix + 6 digits).
 
-        Args:
+        Arguments:
             prefix: ID prefix.
 
         Returns:
@@ -113,10 +115,9 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Years Of Experience")
     def generate_years_of_experience(self, min_years: int = 0, max_years: int = 20) -> int:
-        """
-        Generates random years of experience.
+        """Generates random years of experience.
 
-        Args:
+        Arguments:
             min_years: Lower bound.
             max_years: Upper bound.
 
@@ -130,10 +131,9 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Employee Record")
     def generate_employee_record(self, language: str = "en") -> dict:
-        """
-        Generates a complete employee record dictionary.
+        """Generates a complete employee record dictionary.
 
-        Args:
+        Arguments:
             language: ``en`` or ``ar`` job title language.
 
         Returns:
@@ -158,10 +158,9 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Multiple Job Titles")
     def generate_multiple_job_titles(self, count=5, language: str = "en") -> List[str]:
-        """
-        Generates multiple job titles (duplicates allowed).
+        """Generates multiple job titles (duplicates allowed).
 
-        Args:
+        Arguments:
             count: How many titles to generate.
             language: ``en`` or ``ar``.
 
@@ -175,11 +174,10 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Payslip")
     def generate_payslip(self, basic_salary=None) -> dict:
-        """
-        Generates a consistent monthly payslip (housing 25% + transport 10%
+        """Generates a consistent monthly payslip (housing 25% + transport 10%
         of basic, deductions at the given rate, net = gross - deductions).
 
-        Args:
+        Arguments:
             basic_salary: Basic salary (random 5000-40000 when omitted).
 
         Returns:
@@ -206,10 +204,9 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Offer Letter")
     def generate_offer_letter(self, language: str = "en") -> dict:
-        """
-        Generates a job offer letter dictionary with a future start date.
+        """Generates a job offer letter dictionary with a future start date.
 
-        Args:
+        Arguments:
             language: ``en`` or ``ar`` job title language.
 
         Returns:
@@ -236,11 +233,10 @@ class EmploymentDataGenerator:
 
     @keyword("Generate Attendance Record")
     def generate_attendance_record(self, employee_id: str = None) -> dict:
-        """
-        Generates an attendance record (past weekday, check-in/out,
+        """Generates an attendance record (past weekday, check-in/out,
         late flag with minutes).
 
-        Args:
+        Arguments:
             employee_id: Employee ID (random EMP-XXXXXX when omitted).
 
         Returns:
@@ -281,12 +277,11 @@ class EmploymentDataGenerator:
 
     @keyword("Calculate End Of Service")
     def calculate_end_of_service(self, monthly_salary, years_of_service) -> float:
-        """
-        Calculates Saudi end-of-service award (Labor Law Article 84):
+        """Calculates Saudi end-of-service award (Labor Law Article 84):
         half a month's wage per year for the first 5 years plus
         a full month per additional year.
 
-        Args:
+        Arguments:
             monthly_salary: Monthly salary.
             years_of_service: Years of service (fractions allowed).
 
@@ -306,11 +301,10 @@ class EmploymentDataGenerator:
 
     @keyword("Calculate Annual Leave")
     def calculate_annual_leave(self, years_of_service) -> int:
-        """
-        Returns the Saudi statutory annual leave balance (Labor Law
+        """Returns the Saudi statutory annual leave balance (Labor Law
         Article 109): 21 days, or 30 days after 5 years of service.
 
-        Args:
+        Arguments:
             years_of_service: Years of service.
 
         Returns:
@@ -323,11 +317,10 @@ class EmploymentDataGenerator:
 
     @keyword("Calculate Notice Period")
     def calculate_notice_period(self, paid_monthly: bool = True) -> int:
-        """
-        Returns the Saudi statutory notice period (Labor Law Article 75):
+        """Returns the Saudi statutory notice period (Labor Law Article 75):
         60 days for monthly-paid workers, 30 days otherwise.
 
-        Args:
+        Arguments:
             paid_monthly: Whether the worker is paid monthly.
 
         Returns:
@@ -340,10 +333,9 @@ class EmploymentDataGenerator:
 
     @keyword("Calculate Overtime Pay")
     def calculate_overtime_pay(self, hourly_rate, overtime_hours, multiplier: float = 1.5) -> dict:
-        """
-        Prices overtime hours (Saudi Labor Law: overtime at 150%).
+        """Prices overtime hours (Saudi Labor Law: overtime at 150%).
 
-        Args:
+        Arguments:
             hourly_rate: Normal hourly rate.
             overtime_hours: Overtime hours worked.
             multiplier: Overtime multiplier (default 1.5).

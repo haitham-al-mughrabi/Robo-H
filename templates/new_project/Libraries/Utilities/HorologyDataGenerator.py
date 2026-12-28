@@ -50,17 +50,52 @@ class HorologyDataGenerator:
 
     @keyword("Get Watch Brands")
     def get_watch_brands(self):
-        """Returns supported watch brands."""
+        """Returns supported watch brands.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Watch Brands |
+        """
         return list(self.BRANDS)
 
     @keyword("Get Watch Service Types")
     def get_watch_service_types(self):
-        """Returns supported watch service types."""
+        """Returns supported watch service types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Watch Service Types |
+        """
         return list(self.SERVICE_TYPES)
 
     @keyword("Generate Luxury Watch")
     def generate_luxury_watch(self, brand=None, model=None, watch_type=None, reference=None, price=None, stock_quantity=None):
-        """Generates a watch model with reference, movement, case, dial, condition and price."""
+        """Generates a watch model with reference, movement, case, dial, condition and price.
+
+        Arguments:
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``model`` (default ``None``): Optional model override.
+        - ``watch_type`` (default ``None``): Optional watch type override; a realistic value is chosen when omitted.
+        - ``reference`` (default ``None``): Optional reference value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``watch_id``, ``sku``, ``brand``, ``model``, ``reference_number``, ``watch_type``, ``collection``, ``movement_type``, ``caliber``, ``power_reserve_hours``, ``jewels``, ``frequency_vph``, ``case_material``, ``case_diameter_mm``, ``case_thickness_mm``, ``water_resistance_m``, ``crystal``, ``dial_color``, ``bezel``, ``strap_material``, ``clasp_type``, ``weight_g``, ``year_produced``, ``condition``, ``has_box``, ``has_papers``, ``has_warranty_card``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``limited_edition``, ``edition_size``, ``warranty_years``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Luxury Watch |
+        """
         brand = brand or random.choice(self.BRANDS)
         if brand not in self.BRANDS:
             brand = random.choice(self.BRANDS)
@@ -112,7 +147,20 @@ class HorologyDataGenerator:
 
     @keyword("Generate Watch Movement")
     def generate_watch_movement(self, movement_type=None, caliber=None, brand=None, status=None):
-        """Generates a watch movement record with accuracy, amplitude, beat error and service data."""
+        """Generates a watch movement record with accuracy, amplitude, beat error and service data.
+
+        Arguments:
+        - ``movement_type`` (default ``None``): Optional movement type override; a realistic value is chosen when omitted.
+        - ``caliber`` (default ``None``): Optional caliber value; the default or a generated value is used when omitted.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``movement_id``, ``movement_code``, ``brand``, ``caliber``, ``movement_type``, ``automatic``, ``manual_wind``, ``jewels``, ``beat_rate_vph``, ``power_reserve_hours``, ``accuracy_sec_per_day``, ``amplitude_degrees``, ``beat_error_ms``, ``hand_count``, ``date_complication``, ``chronograph``, ``gmt``, ``moonphase``, ``status``, ``last_service_date``, ``next_service_due``, ``service_interval_years``, ``magnetized``, ``water_damaged``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Watch Movement |
+        """
         movement_type = movement_type or random.choice(self.MOVEMENT_TYPES)
         if movement_type not in self.MOVEMENT_TYPES:
             movement_type = "Automatic"
@@ -148,7 +196,21 @@ class HorologyDataGenerator:
 
     @keyword("Generate Watch Service Order")
     def generate_watch_service_order(self, customer_name=None, watch=None, service_type=None, days_from_now=None, status=None):
-        """Generates a watch service order with diagnosis, parts, labor, quote and ready date."""
+        """Generates a watch service order with diagnosis, parts, labor, quote and ready date.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``watch`` (default ``None``): Optional watch value; the default or a generated value is used when omitted.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``service_order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``watch_id``, ``brand``, ``model``, ``reference_number``, ``serial_number``, ``service_type``, ``reported_issue``, ``diagnosis``, ``received_date``, ``quote_date``, ``quote_approved``, ``estimated_ready_date``, ``days_required``, ``completed_date``, ``lines``, ``parts_cost``, ``labor_cost``, ``subtotal``, ``discount``, ``vat``, ``total``, ``deposit_paid``, ``currency``, ``payment_method``, ``payment_status``, ``watchmaker``, ``under_warranty``, ``water_resistance_test_passed``, ``timegrapher_result``, ``status``, ``notes``, ``created_at``, ``rate_sec_day``, ``amplitude``, ``beat_error_ms``.
+
+        Example:
+        | ${result}= | Generate Watch Service Order |
+        """
         watch = watch or self.generate_luxury_watch()
         service_type = service_type or random.choice(self.SERVICE_TYPES)
         if service_type not in self.SERVICE_TYPES:
@@ -206,7 +268,21 @@ class HorologyDataGenerator:
 
     @keyword("Generate Watch Spare Part")
     def generate_watch_spare_part(self, part_name=None, brand=None, caliber=None, quantity=None, status=None):
-        """Generates a watch spare part inventory record with SKU, compatibility, stock and price."""
+        """Generates a watch spare part inventory record with SKU, compatibility, stock and price.
+
+        Arguments:
+        - ``part_name`` (default ``None``): Optional part name override; a realistic value is chosen when omitted.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``caliber`` (default ``None``): Optional caliber value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``part_id``, ``part_number``, ``part_name``, ``brand``, ``caliber_compatibility``, ``compatible_models``, ``category``, ``quantity``, ``reorder_level``, ``reorder_needed``, ``unit_cost``, ``price``, ``currency``, ``location``, ``supplier``, ``condition``, ``authenticity_verified``, ``received_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Watch Spare Part |
+        """
         part_name = part_name or random.choice(self.PARTS)[0]
         found = next((p for p in self.PARTS if part_name.lower() in p[0].lower()), None)
         base_price = found[1] if found else random.uniform(25, 600)
@@ -236,7 +312,21 @@ class HorologyDataGenerator:
 
     @keyword("Generate Watch Warranty Certificate")
     def generate_watch_warranty_certificate(self, customer_name=None, watch=None, purchase_date=None, warranty_years=None, status=None):
-        """Generates a warranty certificate with serial, purchase date, validity and coverage."""
+        """Generates a warranty certificate with serial, purchase date, validity and coverage.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``watch`` (default ``None``): Optional watch value; the default or a generated value is used when omitted.
+        - ``purchase_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``warranty_years`` (default ``None``): Optional duration/value for warranty years; generated when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``certificate_id``, ``certificate_number``, ``customer_name``, ``customer_phone``, ``watch_id``, ``brand``, ``model``, ``reference_number``, ``serial_number``, ``purchase_date``, ``purchase_price``, ``currency``, ``warranty_years``, ``expiry_date``, ``days_until_expiry``, ``in_warranty``, ``coverage``, ``exclusions``, ``authorized_dealer``, ``international_card``, ``registered_online``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Watch Warranty Certificate |
+        """
         watch = watch or self.generate_luxury_watch()
         purchase = date.fromisoformat(str(purchase_date)[:10]) if purchase_date else date.today() - timedelta(days=random.randint(0, 1200))
         years = int(warranty_years) if warranty_years is not None else int(watch.get("warranty_years", 2)) or 2
@@ -270,7 +360,19 @@ class HorologyDataGenerator:
 
     @keyword("Generate Watch Appraisal")
     def generate_watch_appraisal(self, watch=None, purpose=None, appraiser_name=None):
-        """Generates a watch appraisal with market, replacement and liquidation values."""
+        """Generates a watch appraisal with market, replacement and liquidation values.
+
+        Arguments:
+        - ``watch`` (default ``None``): Optional watch value; the default or a generated value is used when omitted.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+        - ``appraiser_name`` (default ``None``): Optional appraiser name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``appraisal_id``, ``appraisal_number``, ``purpose``, ``watch_id``, ``brand``, ``model``, ``reference_number``, ``serial_number``, ``year_produced``, ``condition_grade``, ``costs_at_appraisal``, ``market_value``, ``replacement_value``, ``liquidation_value``, ``currency``, ``originality_verified``, ``box_present``, ``papers_present``, ``appraiser_name``, ``appraiser_certification``, ``appraisal_date``, ``valid_until``, ``remarks``, ``status``, ``case``, ``movement``, ``dial``, ``strap``.
+
+        Example:
+        | ${result}= | Generate Watch Appraisal |
+        """
         watch = watch or self.generate_luxury_watch()
         purpose = purpose or random.choice(["Insurance", "Resale", "Estate", "Purchase", "Authentication"])
         market = round(float(watch.get("price", 10000)) * random.uniform(0.9, 1.25), 2)
@@ -304,7 +406,21 @@ class HorologyDataGenerator:
 
     @keyword("Generate Watch Boutique Sale")
     def generate_watch_boutique_sale(self, customer_name=None, watch=None, city=None, payment_method=None, status=None):
-        """Generates a watch boutique sale with item, discount, VAT, payment and delivery."""
+        """Generates a watch boutique sale with item, discount, VAT, payment and delivery.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``watch`` (default ``None``): Optional watch value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``payment_method`` (default ``None``): Optional payment method value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``sale_id``, ``receipt_number``, ``customer_name``, ``customer_phone``, ``city``, ``boutique``, ``watch_id``, ``brand``, ``model``, ``reference_number``, ``serial_number``, ``items``, ``items_count``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``trade_in``, ``trade_in_value``, ``warranty_certificate_id``, ``delivery_method``, ``delivery_fee``, ``sale_date``, ``sales_consultant``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Watch Boutique Sale |
+        """
         watch = watch or self.generate_luxury_watch()
         city = city or random.choice(self.CITIES)
         price = float(watch.get("price", 15000))

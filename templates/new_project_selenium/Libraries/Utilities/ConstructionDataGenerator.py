@@ -36,17 +36,50 @@ class ConstructionDataGenerator:
 
     @keyword("Get Project Types")
     def get_project_types(self):
-        """Returns supported construction project types."""
+        """Returns supported construction project types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Project Types |
+        """
         return list(self.PROJECT_TYPES)
 
     @keyword("Get Trades")
     def get_trades(self):
-        """Returns supported construction trades."""
+        """Returns supported construction trades.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Trades |
+        """
         return list(self.TRADES)
 
     @keyword("Generate Project")
     def generate_project(self, name=None, project_type=None, city=None, budget=None):
-        """Generates a construction project with budget and progress."""
+        """Generates a construction project with budget and progress.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``project_type`` (default ``None``): Optional project type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``budget`` (default ``None``): Optional budget value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``project_id``, ``name``, ``project_type``, ``city``, ``site_address``, ``client``, ``contractor``, ``budget``, ``spent``, ``currency``, ``start_date``, ``planned_end_date``, ``completion_percent``, ``status``.
+
+        Example:
+        | ${result}= | Generate Project |
+        """
         project_type = project_type or random.choice(self.PROJECT_TYPES)
         if project_type not in self.PROJECT_TYPES:
             raise ValueError(f"Unsupported project_type '{project_type}'")
@@ -73,7 +106,19 @@ class ConstructionDataGenerator:
 
     @keyword("Generate Work Order")
     def generate_work_order(self, project=None, trade=None, status=None):
-        """Generates a construction work order."""
+        """Generates a construction work order.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``trade`` (default ``None``): Optional trade value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``work_order_id``, ``project_id``, ``trade``, ``description``, ``assigned_to``, ``priority``, ``status``, ``planned_start``, ``planned_end``, ``estimated_cost``, ``actual_cost``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Work Order |
+        """
         project = project or self.generate_project()
         trade = trade or random.choice(self.TRADES)
         if trade not in self.TRADES:
@@ -97,7 +142,18 @@ class ConstructionDataGenerator:
 
     @keyword("Generate Site Inspection")
     def generate_site_inspection(self, project=None, completed_items=None):
-        """Generates a site inspection with checklist results and score."""
+        """Generates a site inspection with checklist results and score.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``completed_items`` (default ``None``): Optional completed items value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``project_id``, ``inspector``, ``inspection_date``, ``items``, ``score``, ``result``, ``defects_found``.
+
+        Example:
+        | ${result}= | Generate Site Inspection |
+        """
         project = project or self.generate_project()
         checklist_titles = ["Safety signage", "PPE compliance", "Scaffolding condition", "Electrical wiring", "Housekeeping", "Fire extinguishers"]
         total = len(checklist_titles)
@@ -126,7 +182,19 @@ class ConstructionDataGenerator:
 
     @keyword("Generate Material Delivery")
     def generate_material_delivery(self, project=None, material_name=None, quantity=None):
-        """Generates a material delivery record with computed total cost."""
+        """Generates a material delivery record with computed total cost.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``material_name`` (default ``None``): Optional material name override; a realistic value is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``delivery_id``, ``project_id``, ``supplier``, ``material``, ``quantity``, ``unit``, ``unit_cost``, ``total``, ``currency``, ``delivery_date``, ``received_by``, ``status``.
+
+        Example:
+        | ${result}= | Generate Material Delivery |
+        """
         project = project or self.generate_project()
         if material_name:
             material = (material_name, random.choice(["bag", "ton", "m3", "piece", "meter"]))
@@ -151,7 +219,18 @@ class ConstructionDataGenerator:
 
     @keyword("Generate Safety Incident")
     def generate_safety_incident(self, project=None, severity=None):
-        """Generates a construction safety incident report."""
+        """Generates a construction safety incident report.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``project_id``, ``type``, ``severity``, ``location``, ``reported_by``, ``occurred_at``, ``lost_time_days``, ``root_cause``, ``status``.
+
+        Example:
+        | ${result}= | Generate Safety Incident |
+        """
         project = project or self.generate_project()
         occurred = self._now() - timedelta(days=random.randint(0, 20))
         return {
@@ -169,7 +248,17 @@ class ConstructionDataGenerator:
 
     @keyword("Generate Progress Report")
     def generate_progress_report(self, project=None):
-        """Generates a periodic progress report with variance calculation."""
+        """Generates a periodic progress report with variance calculation.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``project_id``, ``period_start``, ``period_end``, ``planned_percent``, ``actual_percent``, ``variance_percent``, ``weather_delay_days``, ``manpower_count``, ``notes``, ``submitted_at``.
+
+        Example:
+        | ${result}= | Generate Progress Report |
+        """
         project = project or self.generate_project()
         end = date.today()
         start = end - timedelta(days=random.choice([7, 14, 30]))

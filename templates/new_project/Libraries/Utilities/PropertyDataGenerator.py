@@ -39,10 +39,9 @@ class PropertyDataGenerator:
 
     @keyword("Generate Property Listing")
     def generate_property_listing(self, city: str = None, property_type: str = None) -> dict:
-        """
-        Generates a complete property listing with reconciled pricing.
+        """Generates a complete property listing with reconciled pricing.
 
-        Args:
+        Arguments:
             city: Riyadh or Jeddah (random when omitted).
             property_type: Apartment, Villa, Townhouse, Floor, Duplex,
                 Office or Land (random when omitted).
@@ -82,8 +81,10 @@ class PropertyDataGenerator:
 
     @keyword("Get Property Types")
     def get_property_types(self) -> List[str]:
-        """
-        Returns the supported property types.
+        """Returns the supported property types.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of type names.

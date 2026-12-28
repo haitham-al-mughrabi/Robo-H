@@ -43,10 +43,9 @@ class GeoDataGenerator:
 
     @keyword("Generate Latitude")
     def generate_latitude(self, precision: int = 6) -> float:
-        """
-        Generates a random latitude (-90 to 90).
+        """Generates a random latitude (-90 to 90).
 
-        Args:
+        Arguments:
             precision: Decimal places.
 
         Returns:
@@ -59,10 +58,9 @@ class GeoDataGenerator:
 
     @keyword("Generate Longitude")
     def generate_longitude(self, precision: int = 6) -> float:
-        """
-        Generates a random longitude (-180 to 180).
+        """Generates a random longitude (-180 to 180).
 
-        Args:
+        Arguments:
             precision: Decimal places.
 
         Returns:
@@ -75,10 +73,9 @@ class GeoDataGenerator:
 
     @keyword("Generate Coordinates")
     def generate_coordinates(self, precision: int = 6) -> dict:
-        """
-        Generates a random latitude/longitude pair.
+        """Generates a random latitude/longitude pair.
 
-        Args:
+        Arguments:
             precision: Decimal places.
 
         Returns:
@@ -95,10 +92,9 @@ class GeoDataGenerator:
     @keyword("Generate Saudi Coordinates")
     def generate_saudi_coordinates(self, city=None, radius_km: float = 25.0,
                                    precision: int = 6) -> dict:
-        """
-        Generates coordinates inside Saudi Arabia, optionally near a city.
+        """Generates coordinates inside Saudi Arabia, optionally near a city.
 
-        Args:
+        Arguments:
             city: Saudi city name (random city when omitted). Use
                 ``Get Saudi Cities With Coordinates`` for valid names.
             radius_km: Approximate spread around the city center.
@@ -128,8 +124,10 @@ class GeoDataGenerator:
 
     @keyword("Get Saudi Cities With Coordinates")
     def get_saudi_cities_with_coordinates(self) -> List[str]:
-        """
-        Returns the Saudi city names supported by Generate Saudi Coordinates.
+        """Returns the Saudi city names supported by Generate Saudi Coordinates.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of city names.
@@ -141,10 +139,9 @@ class GeoDataGenerator:
 
     @keyword("Format Coordinates")
     def format_coordinates(self, latitude, longitude, precision: int = 6) -> str:
-        """
-        Formats a coordinate pair as a ``lat,lon`` string (maps-friendly).
+        """Formats a coordinate pair as a ``lat,lon`` string (maps-friendly).
 
-        Args:
+        Arguments:
             latitude: Latitude value.
             longitude: Longitude value.
             precision: Decimal places.
@@ -159,10 +156,9 @@ class GeoDataGenerator:
 
     @keyword("Generate Multiple Coordinates")
     def generate_multiple_coordinates(self, count=5, saudi_only: bool = False) -> List[dict]:
-        """
-        Generates multiple coordinate pairs.
+        """Generates multiple coordinate pairs.
 
-        Args:
+        Arguments:
             count: How many pairs to generate.
             saudi_only: Restrict to the Saudi bounding box.
 
@@ -183,10 +179,9 @@ class GeoDataGenerator:
 
     @keyword("Coordinates Within Saudi Arabia")
     def coordinates_within_saudi_arabia(self, latitude, longitude) -> bool:
-        """
-        Checks whether coordinates fall inside the Saudi bounding box.
+        """Checks whether coordinates fall inside the Saudi bounding box.
 
-        Args:
+        Arguments:
             latitude: Latitude value.
             longitude: Longitude value.
 
@@ -214,15 +209,14 @@ class GeoDataGenerator:
 
     @keyword("Format DMS")
     def format_dms(self, latitude, longitude) -> str:
-        """
-        Formats coordinates as degrees/minutes/seconds (map display).
+        """Formats coordinates as degrees/minutes/seconds (map display).
 
-        Args:
+        Arguments:
             latitude: Latitude value.
             longitude: Longitude value.
 
         Returns:
-            String like ``24\u00b042'49.0"N, 46\u00b040'32.0"E``.
+            String like ``24°42'49.0"N, 46°40'32.0"E``.
 
         Example:
         | ${dms}= | Format DMS | 24.7136 | 46.6753 |
@@ -233,11 +227,10 @@ class GeoDataGenerator:
 
     @keyword("Encode Geohash")
     def encode_geohash(self, latitude, longitude, precision: int = 9) -> str:
-        """
-        Encodes coordinates as a geohash (interleaved longitude/latitude
+        """Encodes coordinates as a geohash (interleaved longitude/latitude
         bits in base32), e.g. (42.6, -5.6) at precision 5 is ``ezs42``.
 
-        Args:
+        Arguments:
             latitude: Latitude in -90..90.
             longitude: Longitude in -180..180.
             precision: Geohash length 1-12 (default 9).
@@ -284,10 +277,9 @@ class GeoDataGenerator:
 
     @keyword("Decode Geohash")
     def decode_geohash(self, geohash: str) -> dict:
-        """
-        Decodes a geohash to its cell center and error bounds.
+        """Decodes a geohash to its cell center and error bounds.
 
-        Args:
+        Arguments:
             geohash: Geohash string to decode.
 
         Returns:
@@ -323,11 +315,10 @@ class GeoDataGenerator:
 
     @keyword("Calculate Distance KM")
     def calculate_distance_km(self, latitude1, longitude1, latitude2, longitude2) -> float:
-        """
-        Great-circle distance via the haversine formula (mean Earth
+        """Great-circle distance via the haversine formula (mean Earth
         radius 6371.0 km; one equator degree is ~111.195 km).
 
-        Args:
+        Arguments:
             latitude1: First point latitude.
             longitude1: First point longitude.
             latitude2: Second point latitude.
@@ -367,11 +358,10 @@ class GeoDataGenerator:
     @keyword("Generate NMEA GPGGA")
     def generate_nmea_gpgga(self, latitude, longitude, utc_time: str = "120000.00",
                             fix_quality: int = 1, satellites: int = 8) -> str:
-        """
-        Builds an NMEA GPGGA fix sentence with a valid XOR checksum,
+        """Builds an NMEA GPGGA fix sentence with a valid XOR checksum,
         e.g. ``$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47``.
 
-        Args:
+        Arguments:
             latitude: Latitude in -90..90.
             longitude: Longitude in -180..180.
             utc_time: Fix time ``hhmmss.ss`` (default noon).
@@ -401,10 +391,9 @@ class GeoDataGenerator:
 
     @keyword("Parse NMEA GPGGA")
     def parse_nmea_gpgga(self, sentence: str) -> dict:
-        """
-        Parses an NMEA GPGGA sentence, verifying the XOR checksum.
+        """Parses an NMEA GPGGA sentence, verifying the XOR checksum.
 
-        Args:
+        Arguments:
             sentence: NMEA sentence (``$GPGGA,...*HH``).
 
         Returns:
@@ -440,12 +429,11 @@ class GeoDataGenerator:
 
     @keyword("Calculate Qibla Direction")
     def calculate_qibla_direction(self, latitude, longitude) -> dict:
-        """
-        Initial great-circle bearing from a point to the Kaaba
+        """Initial great-circle bearing from a point to the Kaaba
         (21.4225 N, 39.8262 E) plus the 8-wind compass label
         (due north on the meridian gives exactly 180.0/S).
 
-        Args:
+        Arguments:
             latitude: Observer latitude.
             longitude: Observer longitude.
 
@@ -470,11 +458,10 @@ class GeoDataGenerator:
 
     @keyword("Degrees To Compass")
     def degrees_to_compass(self, degrees, points: int = 8) -> dict:
-        """
-        Maps a bearing to a compass label (8-wind sectors of 45
+        """Maps a bearing to a compass label (8-wind sectors of 45
         degrees, or 16-wind sectors of 22.5 degrees).
 
-        Args:
+        Arguments:
             degrees: Bearing 0-360.
             points: 8 (default) or 16 compass points.
 
@@ -499,11 +486,10 @@ class GeoDataGenerator:
 
     @keyword("Parse DMS")
     def parse_dms(self, dms: str) -> dict:
-        """
-        Parses degrees/minutes/seconds (``24°42'49.0"N``) to decimal
+        """Parses degrees/minutes/seconds (``24°42'49.0"N``) to decimal
         degrees (round-trips with ``Format DMS``).
 
-        Args:
+        Arguments:
             dms: DMS string with N/S/E/W hemisphere suffix.
 
         Returns:
@@ -530,11 +516,10 @@ class GeoDataGenerator:
     def generate_nmea_rmc(self, latitude, longitude, speed_knots: float = 5.5,
                           course: float = 84.4, date_str: str = "230394",
                           utc_time: str = "123519") -> str:
-        """
-        Builds an NMEA RMC (recommended minimum) sentence with a valid
+        """Builds an NMEA RMC (recommended minimum) sentence with a valid
         XOR checksum (position + speed over ground + course + date).
 
-        Args:
+        Arguments:
             latitude: Latitude in -90..90.
             longitude: Longitude in -180..180.
             speed_knots: Speed over ground in knots (default 5.5).
@@ -565,10 +550,9 @@ class GeoDataGenerator:
 
     @keyword("Parse NMEA RMC")
     def parse_nmea_rmc(self, sentence: str) -> dict:
-        """
-        Parses an NMEA RMC sentence, verifying the XOR checksum.
+        """Parses an NMEA RMC sentence, verifying the XOR checksum.
 
-        Args:
+        Arguments:
             sentence: NMEA sentence (``$GPRMC,...*HH``).
 
         Returns:
@@ -605,11 +589,10 @@ class GeoDataGenerator:
 
     @keyword("Get Geohash Neighbors")
     def get_geohash_neighbors(self, geohash: str) -> dict:
-        """
-        Returns the 8 neighboring geohash cells (n, s, e, w, ne, nw,
+        """Returns the 8 neighboring geohash cells (n, s, e, w, ne, nw,
         se, sw) by decoding the cell and re-encoding shifted centers.
 
-        Args:
+        Arguments:
             geohash: Geohash string to expand.
 
         Returns:
@@ -636,11 +619,10 @@ class GeoDataGenerator:
     @keyword("Calculate Bearing")
     def calculate_bearing(self, latitude1, longitude1,
                           latitude2, longitude2) -> dict:
-        """
-        Initial great-circle bearing from point 1 to point 2
+        """Initial great-circle bearing from point 1 to point 2
         (due north gives 0.0, due east on the equator gives 90.0).
 
-        Args:
+        Arguments:
             latitude1: Start latitude.
             longitude1: Start longitude.
             latitude2: Target latitude.
@@ -669,12 +651,11 @@ class GeoDataGenerator:
     @keyword("Calculate Destination Point")
     def calculate_destination_point(self, latitude, longitude,
                                     bearing_degrees, distance_km) -> dict:
-        """
-        Destination from a start point along a great-circle bearing
+        """Destination from a start point along a great-circle bearing
         (inverse of haversine: equator eastward by a quarter meridian
         lands exactly on longitude +90).
 
-        Args:
+        Arguments:
             latitude: Start latitude.
             longitude: Start longitude.
             bearing_degrees: Initial bearing 0-360.

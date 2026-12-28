@@ -42,17 +42,51 @@ class DanceStudioDataGenerator:
 
     @keyword("Get Dance Styles")
     def get_dance_styles(self):
-        """Returns supported dance styles."""
+        """Returns supported dance styles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Dance Styles |
+        """
         return list(self.STYLES)
 
     @keyword("Get Dance Levels")
     def get_dance_levels(self):
-        """Returns supported class levels."""
+        """Returns supported class levels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Dance Levels |
+        """
         return list(self.LEVELS)
 
     @keyword("Generate Dance Instructor")
     def generate_dance_instructor(self, name=None, style=None, experience_years=None, city=None, status=None):
-        """Generates a dance instructor with styles, certifications, rates and availability."""
+        """Generates a dance instructor with styles, certifications, rates and availability.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``instructor_id``, ``employee_number``, ``name``, ``primary_style``, ``styles``, ``experience_years``, ``teaching_years``, ``certifications``, ``specialties``, ``city``, ``phone``, ``email``, ``hourly_rate``, ``private_rate``, ``currency``, ``availability``, ``languages``, ``rating``, ``students_count``, ``performance_background``, ``status``.
+
+        Example:
+        | ${result}= | Generate Dance Instructor |
+        """
         style = style or random.choice(self.STYLES)
         if style not in self.STYLES:
             style = random.choice(self.STYLES)
@@ -84,7 +118,22 @@ class DanceStudioDataGenerator:
 
     @keyword("Generate Dancer Profile")
     def generate_dancer_profile(self, name=None, age=None, style=None, level=None, city=None, status=None):
-        """Generates a dancer/student profile with age group, style, level, guardian and goals."""
+        """Generates a dancer/student profile with age group, style, level, guardian and goals.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``age`` (default ``None``): Optional age in years.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``level`` (default ``None``): Optional level value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``dancer_id``, ``student_number``, ``name``, ``age``, ``age_group``, ``gender``, ``primary_style``, ``styles``, ``level``, ``join_date``, ``months_training``, ``classes_per_week``, ``shoe_size``, ``guardian_name``, ``guardian_phone``, ``phone``, ``email``, ``city``, ``exam_taken``, ``competition_team``, ``recital_participation``, ``goals``, ``medical_notes``, ``photo_consent``, ``status``.
+
+        Example:
+        | ${result}= | Generate Dancer Profile |
+        """
         age = int(age) if age is not None else random.choice([4, 5, 6, 8, 10, 12, 14, 16, 18, 22, 28, 35, 45, 55])
         name = name or f"{random.choice(self.DANCER_NAMES)} {random.choice(self.LAST_NAMES)}"
         style = style or random.choice(self.STYLES)
@@ -124,7 +173,23 @@ class DanceStudioDataGenerator:
 
     @keyword("Generate Dance Class")
     def generate_dance_class(self, name=None, style=None, level=None, instructor=None, days_from_now=None, duration_minutes=None, status=None):
-        """Generates a dance class with style, level, instructor, schedule, capacity and fee."""
+        """Generates a dance class with style, level, instructor, schedule, capacity and fee.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``level`` (default ``None``): Optional level value; the default or a generated value is used when omitted.
+        - ``instructor`` (default ``None``): Optional instructor dictionary used to link fields.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``class_id``, ``class_code``, ``name``, ``style``, ``level``, ``instructor_id``, ``instructor_name``, ``day_of_week``, ``class_date``, ``start_time``, ``duration_minutes``, ``studio_room``, ``capacity``, ``enrolled``, ``spots_available``, ``waitlist``, ``age_group``, ``price_per_month``, ``drop_in_price``, ``currency``, ``dress_code``, ``shoes_required``, ``recital_participation``, ``term``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Dance Class |
+        """
         style = style or random.choice(self.STYLES)
         if style not in self.STYLES:
             style = random.choice(self.STYLES)
@@ -168,7 +233,20 @@ class DanceStudioDataGenerator:
 
     @keyword("Generate Dance Enrollment")
     def generate_dance_enrollment(self, dancer=None, dance_class=None, start_days_ago=None, status=None):
-        """Generates a dance enrollment with plan, start/end dates, fees, discount and attendance."""
+        """Generates a dance enrollment with plan, start/end dates, fees, discount and attendance.
+
+        Arguments:
+        - ``dancer`` (default ``None``): Optional dancer value; the default or a generated value is used when omitted.
+        - ``dance_class`` (default ``None``): Optional dance class value; the default or a generated value is used when omitted.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``enrollment_id``, ``enrollment_number``, ``dancer_id``, ``dancer_name``, ``age``, ``class_id``, ``class_name``, ``style``, ``instructor_name``, ``plan``, ``duration_months``, ``monthly_fee``, ``total_fee``, ``discount_percent``, ``discount_amount``, ``amount_paid``, ``currency``, ``payment_status``, ``start_date``, ``end_date``, ``days_until_expiry``, ``classes_attended``, ``attendance_percent``, ``recital_fee_included``, ``costume_fee_paid``, ``auto_renew``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Dance Enrollment |
+        """
         dancer = dancer or self.generate_dancer_profile()
         dance_class = dance_class or self.generate_dance_class(style=dancer.get("primary_style"), level=dancer.get("level"))
         start = date.today() - timedelta(days=int(start_days_ago) if start_days_ago is not None else random.randint(0, 120))
@@ -212,7 +290,21 @@ class DanceStudioDataGenerator:
 
     @keyword("Generate Dance Recital")
     def generate_dance_recital(self, name=None, theme=None, venue=None, days_ahead=None, status=None):
-        """Generates a dance recital with venue, dates, theme, classes, tickets and rehearsals."""
+        """Generates a dance recital with venue, dates, theme, classes, tickets and rehearsals.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``theme`` (default ``None``): Optional theme value; the default or a generated value is used when omitted.
+        - ``venue`` (default ``None``): Optional venue value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``recital_id``, ``recital_code``, ``name``, ``theme``, ``venue``, ``city``, ``recital_date``, ``show_time``, ``doors_open_time``, ``duration_minutes``, ``show_count``, ``classes_participating``, ``dancers_participating``, ``choreographers``, ``capacity``, ``tickets_sold``, ``tickets_available``, ``ticket_price_adult``, ``ticket_price_child``, ``currency``, ``dress_rehearsal_date``, ``dress_rehearsal_time``, ``costumes_count``, ``live_stream``, ``photographer``, ``program_printed``, ``award_ceremony``, ``budget``, ``sponsors``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Dance Recital |
+        """
         theme = theme or random.choice(self.RECITAL_THEMES)
         day = date.today() + timedelta(days=int(days_ahead) if days_ahead is not None else random.choice([7, 14, 30, 45, 60, 90]))
         venue = venue or random.choice(["King Fahd Cultural Center", "Riyadh Theater", "Jeddah Cultural Hall", "Dammam Arts Center", "School Auditorium", "Hotel Ballroom"])
@@ -254,7 +346,21 @@ class DanceStudioDataGenerator:
 
     @keyword("Generate Dance Competition")
     def generate_dance_competition(self, name=None, style=None, days_ahead=None, city=None, status=None):
-        """Generates a dance competition with categories, age groups, entry fees and schedule."""
+        """Generates a dance competition with categories, age groups, entry fees and schedule.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``competition_id``, ``competition_code``, ``name``, ``style``, ``venue``, ``city``, ``date_start``, ``date_end``, ``registration_deadline``, ``categories``, ``age_groups``, ``levels``, ``participants_registered``, ``participants_capacity``, ``clubs_represented``, ``entry_fee_solo``, ``entry_fee_group``, ``spectator_ticket``, ``prize_pool``, ``currency``, ``adjudicators``, ``awards``, ``music_submission_deadline``, ``backstage_rules``, ``live_stream``, ``organizer``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Dance Competition |
+        """
         style = style or random.choice(self.STYLES)
         if style not in self.STYLES:
             style = random.choice(self.STYLES)
@@ -294,7 +400,21 @@ class DanceStudioDataGenerator:
 
     @keyword("Generate Costume Order")
     def generate_costume_order(self, recital=None, dance_class=None, quantity=None, size_breakdown=None, status=None):
-        """Generates a costume order with sizes, quantity, supplier, cost and delivery."""
+        """Generates a costume order with sizes, quantity, supplier, cost and delivery.
+
+        Arguments:
+        - ``recital`` (default ``None``): Optional recital value; the default or a generated value is used when omitted.
+        - ``dance_class`` (default ``None``): Optional dance class value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``size_breakdown`` (default ``None``): Optional size breakdown value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``costume_order_id``, ``order_number``, ``recital_id``, ``recital_name``, ``class_id``, ``class_name``, ``style``, ``costume_name``, ``supplier``, ``quantity``, ``size_breakdown``, ``unit_cost``, ``subtotal``, ``shipping_fee``, ``vat``, ``total``, ``currency``, ``custom_made``, ``accessories_included``, ``order_date``, ``expected_delivery_date``, ``delivery_status``, ``fittings_required``, ``alterations_needed``, ``parent_payment_collected``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Costume Order |
+        """
         recital = recital or self.generate_dance_recital()
         dance_class = dance_class or self.generate_dance_class()
         total_qty = int(quantity) if quantity is not None else random.randint(5, 60)
@@ -345,7 +465,22 @@ class DanceStudioDataGenerator:
 
     @keyword("Generate Dance Exam")
     def generate_dance_exam(self, dancer=None, style=None, grade=None, exam_date_days_from_now=None, examiner_name=None, status=None):
-        """Generates a dance examination with style, grade, examiner, scores and result."""
+        """Generates a dance examination with style, grade, examiner, scores and result.
+
+        Arguments:
+        - ``dancer`` (default ``None``): Optional dancer value; the default or a generated value is used when omitted.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``grade`` (default ``None``): Optional grade value; the default or a generated value is used when omitted.
+        - ``exam_date_days_from_now`` (default ``None``): Optional day offset/value for exam date days from now; derived from today when omitted.
+        - ``examiner_name`` (default ``None``): Optional examiner name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``exam_id``, ``exam_number``, ``dancer_id``, ``dancer_name``, ``age``, ``style``, ``grade``, ``exam_date``, ``exam_time``, ``examiner_name``, ``examining_board``, ``scores``, ``overall_score``, ``passed``, ``distinction``, ``merit``, ``result_grade``, ``exam_fee``, ``currency``, ``fee_paid``, ``certificate_issued``, ``certificate_number``, ``retake_required``, ``retake_date``, ``examiner_notes``, ``status``.
+
+        Example:
+        | ${result}= | Generate Dance Exam |
+        """
         dancer = dancer or self.generate_dancer_profile(age=random.randint(7, 16))
         style = style or dancer.get("primary_style", random.choice(self.STYLES))
         if style not in self.STYLES:

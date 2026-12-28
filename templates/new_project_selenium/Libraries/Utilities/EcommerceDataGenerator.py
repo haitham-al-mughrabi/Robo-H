@@ -34,10 +34,9 @@ class EcommerceDataGenerator:
 
     @keyword("Generate Gift Card Payment")
     def generate_gift_card_payment(self, amount=None) -> dict:
-        """
-        Charges a gift card (partial redemption supported).
+        """Charges a gift card (partial redemption supported).
 
-        Args:
+        Arguments:
             amount: Amount to charge (random affordable amount when omitted).
 
         Returns:
@@ -60,11 +59,10 @@ class EcommerceDataGenerator:
 
     @keyword("Validate Coupon Stack")
     def validate_coupon_stack(self, coupons: list) -> dict:
-        """
-        Validates a coupon stack under the sample rule: at most one
+        """Validates a coupon stack under the sample rule: at most one
         percent coupon per order (fixed-amount coupons stack freely).
 
-        Args:
+        Arguments:
             coupons: List of coupon dicts with a ``type`` key
                 (``percent`` or ``fixed``).
 
@@ -83,8 +81,10 @@ class EcommerceDataGenerator:
 
     @keyword("Generate Loyalty Account")
     def generate_loyalty_account(self) -> dict:
-        """
-        Generates a loyalty account (sample tiers by balance).
+        """Generates a loyalty account (sample tiers by balance).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with member_id, points, tier and program rule text.
@@ -103,10 +103,9 @@ class EcommerceDataGenerator:
 
     @keyword("Earn Loyalty Points")
     def earn_loyalty_points(self, account: dict, order_total) -> dict:
-        """
-        Earns points on an order total and returns the updated account.
+        """Earns points on an order total and returns the updated account.
 
-        Args:
+        Arguments:
             account: Loyalty account dictionary.
             order_total: Order total in SAR.
 
@@ -123,10 +122,9 @@ class EcommerceDataGenerator:
 
     @keyword("Redeem Loyalty Points")
     def redeem_loyalty_points(self, account: dict, points: int) -> dict:
-        """
-        Redeems points in 100-pt blocks (5 SAR each) against the balance.
+        """Redeems points in 100-pt blocks (5 SAR each) against the balance.
 
-        Args:
+        Arguments:
             account: Loyalty account dictionary.
             points: Points requested.
 
@@ -147,10 +145,9 @@ class EcommerceDataGenerator:
 
     @keyword("Split Order Into Shipments")
     def split_order_into_shipments(self, item_count: int = 4, parcels: int = 2) -> dict:
-        """
-        Splits cart items round-robin into parcels with per-parcel tracking.
+        """Splits cart items round-robin into parcels with per-parcel tracking.
 
-        Args:
+        Arguments:
             item_count: Number of distinct cart items.
             parcels: Number of parcels.
 
@@ -179,12 +176,11 @@ class EcommerceDataGenerator:
 
     @keyword("Generate BNPL Schedule")
     def generate_bnpl_schedule(self, total=None, payments: int = 4) -> dict:
-        """
-        Generates a Tabby/Tamara-style schedule with a past start so the
+        """Generates a Tabby/Tamara-style schedule with a past start so the
         oldest due installment is paid and the next one is overdue
         (+15 SAR sample late fee).
 
-        Args:
+        Arguments:
             total: Order total (random 200-3000 when omitted).
             payments: Number of monthly installments.
 
@@ -226,10 +222,9 @@ class EcommerceDataGenerator:
 
     @keyword("Inspect Return")
     def inspect_return(self, refund_amount, condition: str = None) -> dict:
-        """
-        Inspects a returned item (full/partial refund or rejection).
+        """Inspects a returned item (full/partial refund or rejection).
 
-        Args:
+        Arguments:
             refund_amount: Requested refund.
             condition: Unopened, Opened or Damaged (random when omitted).
 

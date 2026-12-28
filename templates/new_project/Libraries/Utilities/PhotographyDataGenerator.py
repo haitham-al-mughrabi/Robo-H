@@ -45,17 +45,51 @@ class PhotographyDataGenerator:
 
     @keyword("Get Photography Services")
     def get_photography_services(self):
-        """Returns supported photography services."""
+        """Returns supported photography services.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Photography Services |
+        """
         return list(self.SERVICES)
 
     @keyword("Get Print Products")
     def get_print_products(self):
-        """Returns supported photo print products with base prices."""
+        """Returns supported photo print products with base prices.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``product``, ``price``, ``currency``.
+
+        Example:
+        | ${values}= | Get Print Products |
+        """
         return [{"product": name, "price": price, "currency": "SAR"} for name, price in self.PRINT_PRODUCTS]
 
     @keyword("Generate Photographer")
     def generate_photographer(self, name=None, specialty=None, experience_years=None, city=None, status=None):
-        """Generates a photographer profile with specialties, gear, rates and availability."""
+        """Generates a photographer profile with specialties, gear, rates and availability.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``specialty`` (default ``None``): Optional technician/artist specialty override.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``photographer_id``, ``name``, ``email``, ``phone``, ``city``, ``specialties``, ``primary_specialty``, ``experience_years``, ``level``, ``hourly_rate``, ``half_day_rate``, ``full_day_rate``, ``currency``, ``cameras``, ``lenses``, ``drone_certified``, ``has_studio``, ``portfolio_url``, ``instagram_followers``, ``rating``, ``completed_shoots``, ``availability``, ``languages``, ``status``.
+
+        Example:
+        | ${result}= | Generate Photographer |
+        """
         specialty = specialty or random.choice(self.SERVICES)
         if specialty not in self.SERVICES:
             specialty = random.choice(self.SERVICES)
@@ -91,7 +125,21 @@ class PhotographyDataGenerator:
 
     @keyword("Generate Photo Package")
     def generate_photo_package(self, name=None, service_type=None, hours=None, edited_photos=None, price=None):
-        """Generates a photography package with hours, deliverables, prints and price."""
+        """Generates a photography package with hours, deliverables, prints and price.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``hours`` (default ``None``): Optional hours value; the default or a generated value is used when omitted.
+        - ``edited_photos`` (default ``None``): Optional edited photos value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``package_id``, ``package_code``, ``name``, ``service_type``, ``hours``, ``edited_photos``, ``raw_photos_included``, ``deliverables``, ``prints_included``, ``album_included``, ``second_photographer``, ``shoot_locations``, ``outfit_changes``, ``delivery_days``, ``price``, ``cost``, ``currency``, ``deposit_required``, ``deposit_percent``, ``travel_included_km``, ``online_gallery_included``, ``active``, ``popular``, ``description``.
+
+        Example:
+        | ${result}= | Generate Photo Package |
+        """
         service_type = service_type or random.choice(self.SERVICES)
         if service_type not in self.SERVICES:
             raise ValueError(f"Unsupported service_type '{service_type}'")
@@ -127,7 +175,23 @@ class PhotographyDataGenerator:
 
     @keyword("Generate Photography Shoot")
     def generate_photography_shoot(self, client_name=None, photographer=None, package=None, service_type=None, days_ahead=None, city=None, status=None):
-        """Generates a photography shoot booking with schedule, location, package and totals."""
+        """Generates a photography shoot booking with schedule, location, package and totals.
+
+        Arguments:
+        - ``client_name`` (default ``None``): Optional client name override; a realistic value is chosen when omitted.
+        - ``photographer`` (default ``None``): Optional photographer value; the default or a generated value is used when omitted.
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``shoot_id``, ``booking_reference``, ``client_name``, ``client_phone``, ``photographer_id``, ``photographer_name``, ``service_type``, ``package_id``, ``package_name``, ``shoot_date``, ``start_time``, ``start_at``, ``end_at``, ``duration_hours``, ``location_name``, ``city``, ``address``, ``indoor``, ``shot_list``, ``props_required``, ``extras``, ``extras_total``, ``subtotal``, ``deposit_paid``, ``balance_due``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``contract_signed``, ``second_photographer``, ``drone``, ``delivery_date``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Photography Shoot |
+        """
         photographer = photographer or self.generate_photographer()
         package = package or self.generate_photo_package(service_type=service_type or photographer.get("primary_specialty"))
         service_type = package.get("service_type", random.choice(self.SERVICES))
@@ -189,7 +253,20 @@ class PhotographyDataGenerator:
 
     @keyword("Generate Client Gallery")
     def generate_client_gallery(self, shoot=None, photos_count=None, edited_count=None, status=None):
-        """Generates an online client gallery with photo counts, password, views and expiry."""
+        """Generates an online client gallery with photo counts, password, views and expiry.
+
+        Arguments:
+        - ``shoot`` (default ``None``): Optional shoot value; the default or a generated value is used when omitted.
+        - ``photos_count`` (default ``None``): Optional number of photos items; randomized when omitted.
+        - ``edited_count`` (default ``None``): Optional number of edited items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``gallery_id``, ``gallery_code``, ``shoot_id``, ``booking_reference``, ``client_name``, ``photographer_name``, ``service_type``, ``gallery_name``, ``gallery_url``, ``password``, ``photos_count``, ``edited_count``, ``favorites_count``, ``download_enabled``, ``downloads_count``, ``views_count``, ``watermark``, ``print_store_enabled``, ``password_protected``, ``client_feedback_enabled``, ``created_date``, ``expiry_date``, ``days_remaining``, ``status``.
+
+        Example:
+        | ${result}= | Generate Client Gallery |
+        """
         shoot = shoot or self.generate_photography_shoot()
         total = int(photos_count) if photos_count is not None else random.choice([50, 100, 200, 400, 800, 1500])
         edited = int(edited_count) if edited_count is not None else min(total, random.choice([10, 25, 50, 100, 200, 300]))
@@ -224,7 +301,21 @@ class PhotographyDataGenerator:
 
     @keyword("Generate Print Order")
     def generate_print_order(self, customer_name=None, gallery=None, shoot=None, items_count=None, status=None):
-        """Generates a photo print order with print products, shipping, VAT and delivery."""
+        """Generates a photo print order with print products, shipping, VAT and delivery.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``gallery`` (default ``None``): Optional gallery value; the default or a generated value is used when omitted.
+        - ``shoot`` (default ``None``): Optional shoot value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``shoot_id``, ``gallery_id``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``discount``, ``shipping_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``lab``, ``paper_finish``, ``delivery_method``, ``delivery_date``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Print Order |
+        """
         shoot = shoot or self.generate_photography_shoot()
         customer_name = customer_name or shoot.get("client_name") or self._person()
         count = int(items_count) if items_count is not None else random.randint(1, 4)
@@ -270,7 +361,21 @@ class PhotographyDataGenerator:
 
     @keyword("Generate Photo Editing Task")
     def generate_photo_editing_task(self, shoot=None, task_type=None, photos_assigned=None, editor_name=None, status=None):
-        """Generates a photo editing task with assigned photos, due date, hours and status."""
+        """Generates a photo editing task with assigned photos, due date, hours and status.
+
+        Arguments:
+        - ``shoot`` (default ``None``): Optional shoot value; the default or a generated value is used when omitted.
+        - ``task_type`` (default ``None``): Optional task type override; a realistic value is chosen when omitted.
+        - ``photos_assigned`` (default ``None``): Optional photos assigned value; the default or a generated value is used when omitted.
+        - ``editor_name`` (default ``None``): Optional editor name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``task_id``, ``task_number``, ``shoot_id``, ``booking_reference``, ``client_name``, ``task_type``, ``photos_assigned``, ``photos_completed``, ``photos_remaining``, ``progress_percent``, ``editor_name``, ``due_date``, ``days_remaining``, ``estimated_hours``, ``hours_spent``, ``preset_used``, ``retouch_level``, ``revisions``, ``priority``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Photo Editing Task |
+        """
         shoot = shoot or self.generate_photography_shoot()
         task_type = task_type or random.choice(self.EDITING_TASKS)
         if task_type not in self.EDITING_TASKS:
@@ -304,7 +409,20 @@ class PhotographyDataGenerator:
 
     @keyword("Generate Photography Invoice")
     def generate_photography_invoice(self, shoot=None, package=None, discount_percent=None, status=None):
-        """Generates a photography invoice with package, extras, discount, VAT and payment."""
+        """Generates a photography invoice with package, extras, discount, VAT and payment.
+
+        Arguments:
+        - ``shoot`` (default ``None``): Optional shoot value; the default or a generated value is used when omitted.
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``shoot_id``, ``booking_reference``, ``client_name``, ``lines``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``total``, ``amount_paid``, ``balance_due``, ``currency``, ``issue_date``, ``due_date``, ``payment_method``, ``payment_status``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Photography Invoice |
+        """
         shoot = shoot or self.generate_photography_shoot()
         package = package or {"name": shoot.get("package_name", "Photography Package"), "price": float(shoot.get("subtotal", 1000))}
         base = float(shoot.get("subtotal", package.get("price", 1000)))

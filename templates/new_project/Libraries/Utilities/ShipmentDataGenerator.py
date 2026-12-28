@@ -32,8 +32,10 @@ class ShipmentDataGenerator:
 
     @keyword("Generate Package")
     def generate_package(self) -> dict:
-        """
-        Generates a package with dimensions, actual/volumetric/chargeable weight.
+        """Generates a package with dimensions, actual/volumetric/chargeable weight.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with length_cm, width_cm, height_cm, actual_kg,
@@ -58,10 +60,9 @@ class ShipmentDataGenerator:
 
     @keyword("Generate Tracking Number")
     def generate_tracking_number(self, carrier: str = "SMSA") -> str:
-        """
-        Generates a format-plausible carrier tracking number.
+        """Generates a format-plausible carrier tracking number.
 
-        Args:
+        Arguments:
             carrier: Carrier code (SMSA, ARAMEX, DHL, FEDEX, UPS, SPL).
 
         Returns:
@@ -77,11 +78,10 @@ class ShipmentDataGenerator:
 
     @keyword("Generate Shipment")
     def generate_shipment(self, service: str = None, cod: bool = False) -> dict:
-        """
-        Generates a complete shipment with cost derived from the package
+        """Generates a complete shipment with cost derived from the package
         chargeable weight and the service rate card.
 
-        Args:
+        Arguments:
             service: Standard, Express or Same-day (random when omitted).
             cod: Include a cash-on-delivery amount.
 
@@ -115,8 +115,10 @@ class ShipmentDataGenerator:
 
     @keyword("Get Shipping Services")
     def get_shipping_services(self) -> list:
-        """
-        Returns the supported shipping service names.
+        """Returns the supported shipping service names.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of service names.
@@ -129,11 +131,10 @@ class ShipmentDataGenerator:
     @keyword("Calculate Volumetric Weight")
     def calculate_volumetric_weight(self, length_cm, width_cm, height_cm,
                                     divisor: float = 5000.0) -> dict:
-        """
-        Dimensional (volumetric) weight per IATA practice
+        """Dimensional (volumetric) weight per IATA practice
         (L x W x H / divisor, divisor 5000 for centimetres).
 
-        Args:
+        Arguments:
             length_cm: Parcel length in centimetres.
             width_cm: Parcel width in centimetres.
             height_cm: Parcel height in centimetres.
@@ -155,10 +156,9 @@ class ShipmentDataGenerator:
 
     @keyword("Calculate CIF Value")
     def calculate_cif_value(self, fob_value, freight, insurance) -> dict:
-        """
-        CIF import value (cost + insurance + freight).
+        """CIF import value (cost + insurance + freight).
 
-        Args:
+        Arguments:
             fob_value: Free-on-board goods value.
             freight: Freight charges.
             insurance: Insurance charges.

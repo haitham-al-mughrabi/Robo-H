@@ -42,17 +42,49 @@ class RetailStoreDataGenerator:
 
     @keyword("Get Store Types")
     def get_store_types(self):
-        """Returns supported retail store types."""
+        """Returns supported retail store types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Store Types |
+        """
         return list(self.STORE_TYPES)
 
     @keyword("Get Payment Tenders")
     def get_payment_tenders(self):
-        """Returns supported POS payment tenders."""
+        """Returns supported POS payment tenders.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Payment Tenders |
+        """
         return list(self.TENDERS)
 
     @keyword("Generate Store")
     def generate_store(self, name=None, city=None, store_type=None):
-        """Generates a retail store profile."""
+        """Generates a retail store profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``store_type`` (default ``None``): Optional store type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``store_id``, ``name``, ``store_type``, ``city``, ``address``, ``phone``, ``manager``, ``opening_date``, ``status``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Store |
+        """
         city = city or random.choice(self.CITIES)
         store_type = store_type or random.choice(self.STORE_TYPES)
         if store_type not in self.STORE_TYPES:
@@ -72,7 +104,17 @@ class RetailStoreDataGenerator:
 
     @keyword("Generate POS Terminal")
     def generate_pos_terminal(self, store=None):
-        """Generates a POS terminal assigned to a store."""
+        """Generates a POS terminal assigned to a store.
+
+        Arguments:
+        - ``store`` (default ``None``): Optional store value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``terminal_id``, ``store_id``, ``terminal_code``, ``status``, ``software_version``, ``last_sync_at``.
+
+        Example:
+        | ${result}= | Generate POS Terminal |
+        """
         store = store or self.generate_store()
         return {
             "terminal_id": f"pos_{secrets.token_hex(4)}",
@@ -85,7 +127,19 @@ class RetailStoreDataGenerator:
 
     @keyword("Generate Cashier Shift")
     def generate_cashier_shift(self, store=None, cashier_id=None, opened_at=None):
-        """Generates a cashier shift with reconciled cash variance."""
+        """Generates a cashier shift with reconciled cash variance.
+
+        Arguments:
+        - ``store`` (default ``None``): Optional store value; the default or a generated value is used when omitted.
+        - ``cashier_id`` (default ``None``): Optional cashier identifier; generated when omitted.
+        - ``opened_at`` (default ``None``): Optional opened at value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``shift_id``, ``store_id``, ``cashier_id``, ``terminal_id``, ``opened_at``, ``closed_at``, ``opening_float``, ``cash_sales``, ``card_sales``, ``expected_cash``, ``counted_cash``, ``variance``, ``status``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Cashier Shift |
+        """
         store = store or self.generate_store()
         opened = opened_at or self._iso(self._now() - timedelta(hours=random.randint(2, 10)))
         opening_float = round(random.choice([200.0, 300.0, 500.0]), 2)
@@ -112,7 +166,19 @@ class RetailStoreDataGenerator:
 
     @keyword("Generate Receipt")
     def generate_receipt(self, store=None, item_count=None, tender=None):
-        """Generates a POS receipt with consistent subtotal, VAT and total."""
+        """Generates a POS receipt with consistent subtotal, VAT and total.
+
+        Arguments:
+        - ``store`` (default ``None``): Optional store value; the default or a generated value is used when omitted.
+        - ``item_count`` (default ``None``): Optional number of item items; randomized when omitted.
+        - ``tender`` (default ``None``): Optional tender value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``receipt_id``, ``store_id``, ``terminal_id``, ``cashier_id``, ``items``, ``item_count``, ``subtotal``, ``vat_rate``, ``vat_amount``, ``total``, ``currency``, ``tender``, ``amount_paid``, ``change_due``, ``issued_at``.
+
+        Example:
+        | ${result}= | Generate Receipt |
+        """
         store = store or self.generate_store()
         count = int(item_count) if item_count is not None else random.randint(1, 5)
         items = []
@@ -157,7 +223,18 @@ class RetailStoreDataGenerator:
 
     @keyword("Generate Store Return")
     def generate_store_return(self, receipt=None, reason=None):
-        """Generates a return/refund request for a receipt."""
+        """Generates a return/refund request for a receipt.
+
+        Arguments:
+        - ``receipt`` (default ``None``): Optional receipt value; the default or a generated value is used when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``return_id``, ``receipt_id``, ``store_id``, ``item_name``, ``refund_amount``, ``currency``, ``reason``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Store Return |
+        """
         receipt = receipt or self.generate_receipt()
         item = random.choice(receipt.get("items", [{"name": "Item", "line_total": 100.0}]))
         refund = round(float(item.get("line_total", 100.0)), 2)

@@ -35,17 +35,49 @@ class LibraryDataGenerator:
 
     @keyword("Get Book Categories")
     def get_book_categories(self):
-        """Returns supported book categories."""
+        """Returns supported book categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Book Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Patron Types")
     def get_patron_types(self):
-        """Returns supported patron types."""
+        """Returns supported patron types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Patron Types |
+        """
         return list(self.PATRON_TYPES)
 
     @keyword("Generate Book")
     def generate_book(self, title=None, category=None, isbn=None):
-        """Generates a book/catalog record."""
+        """Generates a book/catalog record.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``category`` (default ``None``): Category value override.
+        - ``isbn`` (default ``None``): Optional isbn value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``book_id``, ``isbn``, ``title``, ``author``, ``category``, ``publisher``, ``publication_year``, ``language``, ``pages``, ``edition``, ``total_copies``, ``available_copies``, ``shelf_location``, ``tags``.
+
+        Example:
+        | ${result}= | Generate Book |
+        """
         category = category or random.choice(self.CATEGORIES)
         return {
             "book_id": f"bk_{secrets.token_hex(5)}",
@@ -66,7 +98,18 @@ class LibraryDataGenerator:
 
     @keyword("Generate Book Copy")
     def generate_book_copy(self, book=None, branch=None):
-        """Generates a physical copy/barcode record for a book."""
+        """Generates a physical copy/barcode record for a book.
+
+        Arguments:
+        - ``book`` (default ``None``): Optional book value; the default or a generated value is used when omitted.
+        - ``branch`` (default ``None``): Optional branch value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``copy_id``, ``book_id``, ``barcode``, ``branch``, ``condition``, ``status``, ``acquired_date``, ``price``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Book Copy |
+        """
         book = book or self.generate_book()
         return {
             "copy_id": f"cpy_{secrets.token_hex(5)}",
@@ -82,7 +125,19 @@ class LibraryDataGenerator:
 
     @keyword("Generate Library Patron")
     def generate_library_patron(self, name=None, patron_type=None, status=None):
-        """Generates a library patron/member profile."""
+        """Generates a library patron/member profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``patron_type`` (default ``None``): Optional patron type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``patron_id``, ``card_number``, ``name``, ``patron_type``, ``email``, ``phone``, ``status``, ``branch``, ``joined_at``, ``unpaid_fines``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Library Patron |
+        """
         return {
             "patron_id": f"pt_{secrets.token_hex(5)}",
             "card_number": f"LIB-{random.randint(100000000, 999999999)}",
@@ -99,7 +154,20 @@ class LibraryDataGenerator:
 
     @keyword("Generate Library Loan")
     def generate_library_loan(self, book=None, copy=None, patron=None, status=None):
-        """Generates a book loan with due dates and overdue calculation."""
+        """Generates a book loan with due dates and overdue calculation.
+
+        Arguments:
+        - ``book`` (default ``None``): Optional book value; the default or a generated value is used when omitted.
+        - ``copy`` (default ``None``): Optional copy value; the default or a generated value is used when omitted.
+        - ``patron`` (default ``None``): Optional patron value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``loan_id``, ``book_id``, ``copy_id``, ``patron_id``, ``branch``, ``loan_date``, ``due_date``, ``return_date``, ``status``, ``renewals``, ``overdue_days``, ``fine_amount``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Library Loan |
+        """
         book = book or self.generate_book()
         copy = copy or self.generate_book_copy(book)
         patron = patron or self.generate_library_patron()
@@ -128,7 +196,19 @@ class LibraryDataGenerator:
 
     @keyword("Generate Reservation")
     def generate_reservation(self, book=None, patron=None, status=None):
-        """Generates a book reservation/hold record."""
+        """Generates a book reservation/hold record.
+
+        Arguments:
+        - ``book`` (default ``None``): Optional book value; the default or a generated value is used when omitted.
+        - ``patron`` (default ``None``): Optional patron value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``reservation_id``, ``book_id``, ``patron_id``, ``branch``, ``status``, ``created_at``, ``expires_at``, ``queue_position``, ``notification_channel``.
+
+        Example:
+        | ${result}= | Generate Reservation |
+        """
         book = book or self.generate_book()
         patron = patron or self.generate_library_patron()
         created = self._now() - timedelta(days=random.randint(0, 10))
@@ -146,7 +226,18 @@ class LibraryDataGenerator:
 
     @keyword("Generate Library Fine")
     def generate_library_fine(self, loan=None, reason=None):
-        """Generates a library fine/payment record."""
+        """Generates a library fine/payment record.
+
+        Arguments:
+        - ``loan`` (default ``None``): Optional loan value; the default or a generated value is used when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``fine_id``, ``loan_id``, ``patron_id``, ``reason``, ``amount``, ``currency``, ``status``, ``issued_at``, ``paid_at``.
+
+        Example:
+        | ${result}= | Generate Library Fine |
+        """
         loan = loan or self.generate_library_loan(status="overdue")
         return {
             "fine_id": f"fin_{secrets.token_hex(4)}",

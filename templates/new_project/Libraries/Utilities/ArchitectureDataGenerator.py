@@ -46,17 +46,52 @@ class ArchitectureDataGenerator:
 
     @keyword("Get Architecture Project Types")
     def get_architecture_project_types(self):
-        """Returns supported architecture project types."""
+        """Returns supported architecture project types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Architecture Project Types |
+        """
         return list(self.PROJECT_TYPES)
 
     @keyword("Get Design Phases")
     def get_design_phases(self):
-        """Returns architecture design phases in order."""
+        """Returns architecture design phases in order.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Design Phases |
+        """
         return list(self.PHASES)
 
     @keyword("Generate Architecture Project")
     def generate_architecture_project(self, name=None, project_type=None, client_name=None, area_sqm=None, city=None, status=None):
-        """Generates an architecture project with area, floors, budget, phase and progress."""
+        """Generates an architecture project with area, floors, budget, phase and progress.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``project_type`` (default ``None``): Optional project type override; a realistic value is chosen when omitted.
+        - ``client_name`` (default ``None``): Optional client name override; a realistic value is chosen when omitted.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``project_id``, ``project_code``, ``name``, ``project_type``, ``client_name``, ``city``, ``site_address``, ``plot_area_sqm``, ``built_up_area_sqm``, ``floors_above_ground``, ``basement_floors``, ``building_height_m``, ``units_count``, ``capacity_people``, ``design_style``, ``lead_architect``, ``project_manager``, ``consultants``, ``contractor``, ``start_date``, ``end_date``, ``duration_days``, ``phase``, ``progress_percent``, ``budget``, ``fee_percent``, ``design_fee``, ``currency``, ``bim_level``, ``sustainability_rating``, ``sustainability_features``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Architecture Project |
+        """
         project_type = project_type or random.choice(self.PROJECT_TYPES)
         if project_type not in self.PROJECT_TYPES:
             raise ValueError(f"Unsupported project_type '{project_type}'")
@@ -106,7 +141,21 @@ class ArchitectureDataGenerator:
 
     @keyword("Generate Architectural Drawing")
     def generate_architectural_drawing(self, project=None, sheet_type=None, sheet_number=None, discipline=None, status=None):
-        """Generates an architectural drawing sheet with number, scale, revision and issue info."""
+        """Generates an architectural drawing sheet with number, scale, revision and issue info.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``sheet_type`` (default ``None``): Optional sheet type override; a realistic value is chosen when omitted.
+        - ``sheet_number`` (default ``None``): Optional sheet number value; the default or a generated value is used when omitted.
+        - ``discipline`` (default ``None``): Optional discipline value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``drawing_id``, ``drawing_number``, ``project_id``, ``project_code``, ``project_name``, ``title``, ``sheet_type``, ``discipline``, ``scale``, ``sheet_size``, ``revision``, ``revision_number``, ``status``, ``issued_for``, ``drawn_by``, ``checked_by``, ``approved_by``, ``issue_date``, ``last_modified``, ``file_name``, ``file_format``, ``model_reference``, ``cloud_marks_count``, ``comments_count``, ``transmittal_number``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Architectural Drawing |
+        """
         project = project or self.generate_architecture_project()
         sheet_type = sheet_type or random.choice(self.SHEET_TYPES)
         if sheet_type not in self.SHEET_TYPES:
@@ -148,7 +197,21 @@ class ArchitectureDataGenerator:
 
     @keyword("Generate Drawing Revision")
     def generate_drawing_revision(self, project=None, drawing=None, reason=None, days_ago=None, status=None):
-        """Generates a drawing revision record with old/new revision, reason, issue and transmittal."""
+        """Generates a drawing revision record with old/new revision, reason, issue and transmittal.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``drawing`` (default ``None``): Optional drawing value; the default or a generated value is used when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+        - ``days_ago`` (default ``None``): Optional days ago value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``revision_id``, ``revision_number``, ``project_id``, ``project_name``, ``drawing_id``, ``drawing_number``, ``drawing_title``, ``from_revision``, ``to_revision``, ``reason``, ``description``, ``changes_summary``, ``issued_date``, ``issued_by``, ``issued_to``, ``transmittal_number``, ``response_required_by``, ``cloud_count``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Drawing Revision |
+        """
         drawing = drawing or self.generate_architectural_drawing(project=project)
         project = project or {"project_id": drawing.get("project_id"), "name": drawing.get("project_name")}
         reason = reason or random.choice(["Client Change Request", "Authority Comment", "Design Development", "Coordination Clash", "Site Condition", "Value Engineering", "Quality Review", "Contractor RFI"])
@@ -182,7 +245,21 @@ class ArchitectureDataGenerator:
 
     @keyword("Generate RFI")
     def generate_rfi(self, project=None, subject=None, days_ago=None, status=None, cost_impact=None):
-        """Generates a Request for Information with question, due date, response and impacts."""
+        """Generates a Request for Information with question, due date, response and impacts.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``subject`` (default ``None``): Optional subject value; the default or a generated value is used when omitted.
+        - ``days_ago`` (default ``None``): Optional days ago value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``cost_impact`` (default ``None``): Optional cost impact value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``rfi_id``, ``rfi_number``, ``project_id``, ``project_code``, ``project_name``, ``subject``, ``question``, ``reference_drawings``, ``specification_section``, ``discipline``, ``raised_by``, ``raised_at``, ``date_raised``, ``due_date``, ``days_until_due``, ``priority``, ``status``, ``responded``, ``responded_by``, ``response_date``, ``response``, ``cost_impact``, ``schedule_impact_days``, ``currency``, ``attachments_count``, ``notes``.
+
+        Example:
+        | ${result}= | Generate RFI |
+        """
         project = project or self.generate_architecture_project()
         reason = random.choice(self.RFI_REASONS)
         raised = date.today() - timedelta(days=int(days_ago) if days_ago is not None else random.randint(0, 20))
@@ -219,7 +296,21 @@ class ArchitectureDataGenerator:
 
     @keyword("Generate Submittal")
     def generate_submittal(self, project=None, submittal_type=None, contractor_name=None, days_ago=None, status=None):
-        """Generates a contractor submittal with spec section, review action and resubmission."""
+        """Generates a contractor submittal with spec section, review action and resubmission.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``submittal_type`` (default ``None``): Optional submittal type override; a realistic value is chosen when omitted.
+        - ``contractor_name`` (default ``None``): Optional contractor name override; a realistic value is chosen when omitted.
+        - ``days_ago`` (default ``None``): Optional days ago value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``submittal_id``, ``submittal_number``, ``project_id``, ``project_name``, ``contractor_name``, ``submittal_type``, ``description``, ``spec_section``, ``discipline``, ``submitted_by``, ``submitted_date``, ``review_due_date``, ``days_until_due``, ``reviewer``, ``action``, ``reviewed_date``, ``comments``, ``resubmission_required``, ``resubmission_count``, ``copies_required``, ``attachments_count``, ``lead_time_weeks``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Submittal |
+        """
         project = project or self.generate_architecture_project()
         submittal_type = submittal_type or random.choice(self.SUBMITTAL_TYPES)
         if submittal_type not in self.SUBMITTAL_TYPES:
@@ -257,7 +348,21 @@ class ArchitectureDataGenerator:
 
     @keyword("Generate Design Change Order")
     def generate_design_change_order(self, project=None, reason=None, cost_impact=None, days_from_now=None, status=None):
-        """Generates a design change order with reason, cost/time impacts and approval."""
+        """Generates a design change order with reason, cost/time impacts and approval.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+        - ``cost_impact`` (default ``None``): Optional cost impact value; the default or a generated value is used when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``change_id``, ``change_number``, ``project_id``, ``project_code``, ``project_name``, ``title``, ``reason``, ``description``, ``requested_by``, ``request_date``, ``status``, ``cost_impact``, ``cost_impact_type``, ``schedule_impact_days``, ``design_hours_required``, ``affected_disciplines``, ``affected_drawings``, ``approved``, ``approval_date``, ``approved_by``, ``rejection_reason``, ``currency``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Design Change Order |
+        """
         project = project or self.generate_architecture_project()
         reason = reason or random.choice(self.CHANGE_REASONS)
         if reason not in self.CHANGE_REASONS:
@@ -294,7 +399,21 @@ class ArchitectureDataGenerator:
 
     @keyword("Generate Site Visit Report")
     def generate_site_visit_report(self, project=None, visit_type=None, days_offset=None, supervisor_name=None, status=None):
-        """Generates a site visit report with attendees, progress, observations and issues."""
+        """Generates a site visit report with attendees, progress, observations and issues.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``visit_type`` (default ``None``): Optional visit type override; a realistic value is chosen when omitted.
+        - ``days_offset`` (default ``None``): Optional days offset value; the default or a generated value is used when omitted.
+        - ``supervisor_name`` (default ``None``): Optional supervisor name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``report_number``, ``project_id``, ``project_code``, ``project_name``, ``visit_type``, ``visit_date``, ``visit_time``, ``duration_hours``, ``weather``, ``temperature_c``, ``supervisor_name``, ``attendees``, ``contractor_present``, ``overall_progress_percent``, ``manpower_count``, ``equipment_on_site``, ``observations``, ``issues``, ``actions_required``, ``rfis_raised``, ``non_conformance_reports``, ``photos_count``, ``next_visit_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Site Visit Report |
+        """
         project = project or self.generate_architecture_project()
         visit_type = visit_type or random.choice(self.SITE_VISIT_TYPES)
         if visit_type not in self.SITE_VISIT_TYPES:
@@ -334,7 +453,20 @@ class ArchitectureDataGenerator:
 
     @keyword("Generate Architecture Fee Invoice")
     def generate_architecture_fee_invoice(self, project=None, phase=None, issue_date=None, status=None):
-        """Generates a design fee invoice for a project phase with VAT and payment status."""
+        """Generates a design fee invoice for a project phase with VAT and payment status.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``phase`` (default ``None``): Optional phase value; the default or a generated value is used when omitted.
+        - ``issue_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``project_id``, ``project_code``, ``project_name``, ``client_name``, ``phase``, ``phase_completion_percent``, ``contract_fee``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``issue_date``, ``due_date``, ``payment_terms``, ``payment_method``, ``payment_status``, ``amount_paid``, ``retention_percent``, ``lead_architect``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Architecture Fee Invoice |
+        """
         project = project or self.generate_architecture_project()
         phase = phase or project.get("phase") or random.choice(self.PHASES)
         if phase not in self.PHASES:

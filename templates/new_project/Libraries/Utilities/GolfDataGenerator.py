@@ -42,17 +42,52 @@ class GolfDataGenerator:
 
     @keyword("Get Golf Formats")
     def get_golf_formats(self):
-        """Returns supported golf tournament formats."""
+        """Returns supported golf tournament formats.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Golf Formats |
+        """
         return list(self.FORMATS)
 
     @keyword("Get Golf Club Types")
     def get_golf_club_types(self):
-        """Returns supported golf club/equipment types."""
+        """Returns supported golf club/equipment types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Golf Club Types |
+        """
         return list(self.CLUB_TYPES)
 
     @keyword("Generate Golf Course")
     def generate_golf_course(self, name=None, course_type=None, city=None, holes=None, par=None, status=None):
-        """Generates a golf course with holes, par, length, rating and facilities."""
+        """Generates a golf course with holes, par, length, rating and facilities.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``course_type`` (default ``None``): Optional course type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``holes`` (default ``None``): Optional holes value; the default or a generated value is used when omitted.
+        - ``par`` (default ``None``): Optional par value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``course_id``, ``course_code``, ``name``, ``course_type``, ``city``, ``country``, ``holes``, ``par``, ``length_yards``, ``course_rating``, ``slope_rating``, ``designer``, ``opened_year``, ``holes_detail``, ``driving_range``, ``practice_green``, ``club_house``, ``restaurant``, ``caddies_available``, ``carts_available``, ``walking_allowed``, ``dress_code``, ``green_fee_weekday``, ``green_fee_weekend``, ``currency``, ``status``, ``phone``.
+
+        Example:
+        | ${result}= | Generate Golf Course |
+        """
         course_type = course_type or random.choice(self.COURSE_TYPES)
         city = city or random.choice(self.CITIES)
         hole_count = int(holes) if holes is not None else random.choice([9, 18, 18, 18, 27, 36])
@@ -109,7 +144,21 @@ class GolfDataGenerator:
 
     @keyword("Generate Golfer")
     def generate_golfer(self, name=None, handicap=None, category=None, city=None, status=None):
-        """Generates a golfer profile with handicap, membership, preferences and contact."""
+        """Generates a golfer profile with handicap, membership, preferences and contact.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``handicap`` (default ``None``): Optional handicap value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``golfer_id``, ``golfer_number``, ``name``, ``gender``, ``age``, ``handicap``, ``handicap_category``, ``category``, ``city``, ``home_course``, ``email``, ``phone``, ``membership_type``, ``membership_number``, ``membership_expiry``, ``preferred_tee``, ``preferred_time``, ``dominant_hand``, ``clubs_owned``, ``lifetime_rounds``, ``best_score``, ``average_score``, ``has_caddie_preference``, ``cart_preference``, ``status``.
+
+        Example:
+        | ${result}= | Generate Golfer |
+        """
         name = name or self._person()
         handicap = round(float(handicap), 1) if handicap is not None else round(random.uniform(0.0, 36.0), 1)
         category = category or random.choice(self.PLAYER_CATEGORIES)
@@ -144,7 +193,22 @@ class GolfDataGenerator:
 
     @keyword("Generate Tee Time")
     def generate_tee_time(self, course=None, golfer=None, days_ahead=None, time=None, players=None, status=None):
-        """Generates a tee-time booking with date, time, players, rate and cart."""
+        """Generates a tee-time booking with date, time, players, rate and cart.
+
+        Arguments:
+        - ``course`` (default ``None``): Optional course value; the default or a generated value is used when omitted.
+        - ``golfer`` (default ``None``): Optional golfer value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``time`` (default ``None``): Optional time value; the default or a generated value is used when omitted.
+        - ``players`` (default ``None``): Optional players value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tee_time_id``, ``booking_reference``, ``course_id``, ``course_name``, ``city``, ``tee_date``, ``day_of_week``, ``tee_time``, ``holes``, ``players_count``, ``players``, ``players_booked``, ``slots_available``, ``tee_name``, ``cart_included``, ``caddie_requested``, ``rental_clubs``, ``rate_per_player``, ``total``, ``deposit_paid``, ``currency``, ``payment_status``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Tee Time |
+        """
         course = course or self.generate_golf_course()
         golfer = golfer or self.generate_golfer()
         day = date.today() + timedelta(days=int(days_ahead) if days_ahead is not None else random.choice([0, 1, 2, 3, 5, 7, 14]))
@@ -190,7 +254,21 @@ class GolfDataGenerator:
 
     @keyword("Generate Golf Scorecard")
     def generate_golf_scorecard(self, course=None, golfer=None, tee=None, round_date=None, status=None):
-        """Generates a golf scorecard with hole-by-hole scores, stats and result."""
+        """Generates a golf scorecard with hole-by-hole scores, stats and result.
+
+        Arguments:
+        - ``course`` (default ``None``): Optional course value; the default or a generated value is used when omitted.
+        - ``golfer`` (default ``None``): Optional golfer value; the default or a generated value is used when omitted.
+        - ``tee`` (default ``None``): Optional tee value; the default or a generated value is used when omitted.
+        - ``round_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``scorecard_id``, ``course_id``, ``course_name``, ``golfer_id``, ``golfer_name``, ``handicap``, ``tee``, ``round_date``, ``holes_played``, ``holes``, ``total_strokes``, ``total_par``, ``score_to_par``, ``stableford_points``, ``fairways_hit``, ``fairways_possible``, ``greens_in_regulation``, ``greens_possible``, ``total_putts``, ``average_putts``, ``longest_drive_yards``, ``sand_saves``, ``penalty_strokes``, ``weather``, ``playing_partners``, ``status``, ``verified_by``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Golf Scorecard |
+        """
         course = course or self.generate_golf_course()
         golfer = golfer or self.generate_golfer()
         day = date.fromisoformat(str(round_date)[:10]) if round_date else date.today() - timedelta(days=random.randint(0, 60))
@@ -253,7 +331,22 @@ class GolfDataGenerator:
 
     @keyword("Generate Golf Tournament")
     def generate_golf_tournament(self, name=None, course=None, format=None, days_ahead=None, players_count=None, status=None):
-        """Generates a golf tournament with format, schedule, field, entry fee and prize."""
+        """Generates a golf tournament with format, schedule, field, entry fee and prize.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``course`` (default ``None``): Optional course value; the default or a generated value is used when omitted.
+        - ``format`` (default ``None``): Optional screening format override.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``players_count`` (default ``None``): Optional number of players items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tournament_id``, ``tournament_code``, ``name``, ``course_id``, ``course_name``, ``format``, ``tournament_type``, ``date_start``, ``date_end``, ``rounds``, ``players_registered``, ``players_capacity``, ``cut_after_round``, ``entry_fee``, ``total_entry_fees``, ``prize_pool``, ``first_prize``, ``currency``, ``handicap_limit``, ``registration_deadline``, ``tee_times_start``, ``shotgun_start``, ``caddies_included``, ``prizes``, ``sponsor``, ``organizer``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Golf Tournament |
+        """
         course = course or self.generate_golf_course()
         format = format or random.choice(self.FORMATS)
         if format not in self.FORMATS:
@@ -294,7 +387,22 @@ class GolfDataGenerator:
 
     @keyword("Generate Golf Equipment Rental")
     def generate_golf_equipment_rental(self, course=None, golfer=None, items=None, rental_date=None, days=None, status=None):
-        """Generates golf equipment rental with item lines, deposit, total and return status."""
+        """Generates golf equipment rental with item lines, deposit, total and return status.
+
+        Arguments:
+        - ``course`` (default ``None``): Optional course value; the default or a generated value is used when omitted.
+        - ``golfer`` (default ``None``): Optional golfer value; the default or a generated value is used when omitted.
+        - ``items`` (default ``None``): List of item texts/values to process.
+        - ``rental_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``days`` (default ``None``): Optional days value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``rental_id``, ``rental_number``, ``course_id``, ``course_name``, ``golfer_id``, ``golfer_name``, ``rental_date``, ``days``, ``return_date``, ``items``, ``items_count``, ``subtotal``, ``deposit``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``deposit_refunded``, ``damage_reported``, ``damage_notes``, ``status``, ``handled_by``.
+
+        Example:
+        | ${result}= | Generate Golf Equipment Rental |
+        """
         course = course or self.generate_golf_course()
         golfer = golfer or self.generate_golfer()
         rental_day = date.fromisoformat(str(rental_date)[:10]) if rental_date else date.today() + timedelta(days=random.choice([0, 1, 2, 3]))
@@ -344,7 +452,23 @@ class GolfDataGenerator:
 
     @keyword("Generate Golf Lesson")
     def generate_golf_lesson(self, course=None, golfer=None, professional=None, focus=None, days_ahead=None, duration_minutes=None, status=None):
-        """Generates a golf lesson with date, professional, focus, rate and notes."""
+        """Generates a golf lesson with date, professional, focus, rate and notes.
+
+        Arguments:
+        - ``course`` (default ``None``): Optional course value; the default or a generated value is used when omitted.
+        - ``golfer`` (default ``None``): Optional golfer value; the default or a generated value is used when omitted.
+        - ``professional`` (default ``None``): Optional professional value; the default or a generated value is used when omitted.
+        - ``focus`` (default ``None``): Optional lesson focus override.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``lesson_id``, ``lesson_number``, ``course_id``, ``course_name``, ``city``, ``golfer_id``, ``golfer_name``, ``professional_name``, ``pga_certified``, ``focus``, ``lesson_date``, ``start_time``, ``duration_minutes``, ``location``, ``rate``, ``currency``, ``payment_status``, ``swing_analysis_video``, ``launch_monitor_used``, ``handicap_before``, ``handicap_target``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Golf Lesson |
+        """
         course = course or self.generate_golf_course()
         golfer = golfer or self.generate_golfer()
         focus = focus or random.choice(self.LESSON_FOCUS)

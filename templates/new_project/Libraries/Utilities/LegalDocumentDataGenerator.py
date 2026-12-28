@@ -34,17 +34,48 @@ class LegalDocumentDataGenerator:
 
     @keyword("Get Contract Types")
     def get_contract_types(self):
-        """Returns supported contract types."""
+        """Returns supported contract types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Contract Types |
+        """
         return list(self.CONTRACT_TYPES)
 
     @keyword("Get Clause Types")
     def get_clause_types(self):
-        """Returns supported clause types."""
+        """Returns supported clause types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Clause Types |
+        """
         return list(self.CLAUSE_TYPES)
 
     @keyword("Generate Clause")
     def generate_clause(self, clause_type=None, clause_number=None):
-        """Generates a contract clause with placeholder legal text."""
+        """Generates a contract clause with placeholder legal text.
+
+        Arguments:
+        - ``clause_type`` (default ``None``): Optional clause type override; a realistic value is chosen when omitted.
+        - ``clause_number`` (default ``None``): Optional clause number value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``clause_number``, ``type``, ``title``, ``text``, ``mandatory``, ``risk_level``.
+
+        Example:
+        | ${result}= | Generate Clause |
+        """
         clause_type = clause_type or random.choice(self.CLAUSE_TYPES)
         number = clause_number or f"{random.randint(1, 15)}.{random.randint(1, 6)}"
         return {
@@ -58,7 +89,20 @@ class LegalDocumentDataGenerator:
 
     @keyword("Generate Contract")
     def generate_contract(self, contract_type=None, parties=None, clauses=None, currency="SAR"):
-        """Generates a contract with parties, clauses, value and lifecycle dates."""
+        """Generates a contract with parties, clauses, value and lifecycle dates.
+
+        Arguments:
+        - ``contract_type`` (default ``None``): Optional contract type override; a realistic value is chosen when omitted.
+        - ``parties`` (default ``None``): Optional parties value; the default or a generated value is used when omitted.
+        - ``clauses`` (default ``None``): Optional clauses value; the default or a generated value is used when omitted.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+
+        Returns:
+        Dictionary with keys: ``contract_id``, ``title``, ``contract_type``, ``status``, ``parties``, ``clauses``, ``contract_value``, ``currency``, ``start_date``, ``end_date``, ``renewal_type``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Contract |
+        """
         contract_type = contract_type or random.choice(self.CONTRACT_TYPES)
         if contract_type not in self.CONTRACT_TYPES:
             raise ValueError(f"Unsupported contract_type '{contract_type}'")
@@ -90,7 +134,19 @@ class LegalDocumentDataGenerator:
 
     @keyword("Generate Signature Request")
     def generate_signature_request(self, contract=None, signer_count=None, status=None):
-        """Generates an e-signature request with ordered signers."""
+        """Generates an e-signature request with ordered signers.
+
+        Arguments:
+        - ``contract`` (default ``None``): Optional contract value; the default or a generated value is used when omitted.
+        - ``signer_count`` (default ``None``): Optional number of signer items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``signature_request_id``, ``contract_id``, ``document_name``, ``status``, ``signers``, ``created_at``, ``expires_at``, ``reminder_enabled``.
+
+        Example:
+        | ${result}= | Generate Signature Request |
+        """
         contract = contract or self.generate_contract()
         if signer_count is not None:
             count = max(1, int(signer_count))
@@ -122,7 +178,18 @@ class LegalDocumentDataGenerator:
 
     @keyword("Generate Document Version")
     def generate_document_version(self, contract_id=None, version_number=None):
-        """Generates a document version history entry."""
+        """Generates a document version history entry.
+
+        Arguments:
+        - ``contract_id`` (default ``None``): Optional contract identifier; generated when omitted.
+        - ``version_number`` (default ``None``): Optional version number value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``version_id``, ``contract_id``, ``version_number``, ``created_by``, ``created_at``, ``change_summary``, ``file_hash``, ``file_size_bytes``, ``is_current``.
+
+        Example:
+        | ${result}= | Generate Document Version |
+        """
         return {
             "version_id": f"ver_{secrets.token_hex(5)}",
             "contract_id": contract_id or f"ctr_{secrets.token_hex(5)}",
@@ -137,7 +204,18 @@ class LegalDocumentDataGenerator:
 
     @keyword("Generate Legal Matter")
     def generate_legal_matter(self, matter_type=None, status=None):
-        """Generates a legal matter/case tracker record."""
+        """Generates a legal matter/case tracker record.
+
+        Arguments:
+        - ``matter_type`` (default ``None``): Optional matter type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``matter_id``, ``matter_type``, ``title``, ``status``, ``priority``, ``owner``, ``client``, ``opened_date``, ``due_date``, ``billable_hours``.
+
+        Example:
+        | ${result}= | Generate Legal Matter |
+        """
         return {
             "matter_id": f"mat_{secrets.token_hex(5)}",
             "matter_type": matter_type or random.choice(["Contract Review", "Dispute", "Compliance", "Intellectual Property", "Employment", "Corporate"]),

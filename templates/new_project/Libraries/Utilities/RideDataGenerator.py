@@ -43,10 +43,9 @@ class RideDataGenerator:
 
     @keyword("Generate Ride")
     def generate_ride(self, city: str = None) -> dict:
-        """
-        Generates a complete ride with distance-derived fare and ETA.
+        """Generates a complete ride with distance-derived fare and ETA.
 
-        Args:
+        Arguments:
             city: Saudi city for pickup/dropoff (random when omitted).
 
         Returns:
@@ -90,11 +89,10 @@ class RideDataGenerator:
 
     @keyword("Calculate Fare")
     def calculate_fare(self, distance_km) -> float:
-        """
-        Calculates a fare from distance using the sample rate card
+        """Calculates a fare from distance using the sample rate card
         (5 SAR base + 1.5 SAR/km).
 
-        Args:
+        Arguments:
             distance_km: Trip distance in kilometres.
 
         Returns:
@@ -108,10 +106,9 @@ class RideDataGenerator:
 
     @keyword("Generate Scheduled Ride")
     def generate_scheduled_ride(self, city: str = None) -> dict:
-        """
-        Generates a scheduled (future pickup) ride based on Generate Ride.
+        """Generates a scheduled (future pickup) ride based on Generate Ride.
 
-        Args:
+        Arguments:
             city: Saudi city for pickup/dropoff (random when omitted).
 
         Returns:

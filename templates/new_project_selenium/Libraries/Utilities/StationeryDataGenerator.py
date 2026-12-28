@@ -55,17 +55,50 @@ class StationeryDataGenerator:
 
     @keyword("Get Stationery Categories")
     def get_stationery_categories(self):
-        """Returns supported stationery categories."""
+        """Returns supported stationery categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Stationery Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Stationery Products")
     def get_stationery_products(self):
-        """Returns sample stationery products with category and unit price."""
+        """Returns sample stationery products with category and unit price.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``product``, ``category``, ``unit``, ``price``, ``currency``.
+
+        Example:
+        | ${values}= | Get Stationery Products |
+        """
         return [{"product": name, "category": category, "unit": unit, "price": price, "currency": "SAR"} for name, category, unit, price in self.PRODUCTS]
 
     @keyword("Generate Stationery Product")
     def generate_stationery_product(self, name=None, category=None, price=None, stock_quantity=None):
-        """Generates a stationery product with SKU, unit, pack size, price and stock."""
+        """Generates a stationery product with SKU, unit, pack size, price and stock.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``product_id``, ``sku``, ``name``, ``category``, ``brand``, ``unit``, ``pack_size``, ``color``, ``material``, ``size``, ``barcode``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``reorder_level``, ``reorder_needed``, ``eco_friendly``, ``recycled_content_percent``, ``shelf_life_months``, ``supplier``, ``tax_inclusive``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Stationery Product |
+        """
         if name:
             found = next((p for p in self.PRODUCTS if name.lower() in p[0].lower()), None)
             prod_name, prod_category, unit, base = found or (name, category or random.choice(self.CATEGORIES), "piece", random.uniform(5, 100))
@@ -105,7 +138,22 @@ class StationeryDataGenerator:
 
     @keyword("Generate Office Supply Order")
     def generate_office_supply_order(self, company_name=None, customer_name=None, department=None, items_count=None, city=None, status=None):
-        """Generates an office supply order with requester, items, VAT, terms and delivery."""
+        """Generates an office supply order with requester, items, VAT, terms and delivery.
+
+        Arguments:
+        - ``company_name`` (default ``None``): Optional company name override.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``department`` (default ``None``): Optional department value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``requisition_number``, ``company_name``, ``customer_name``, ``department``, ``cost_center``, ``city``, ``delivery_address``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``discount``, ``shipping_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``payment_terms``, ``delivery_date``, ``delivery_method``, ``packaging_requested``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Office Supply Order |
+        """
         customer_name = customer_name or self._person()
         department = department or random.choice(self.DEPARTMENTS)
         count = int(items_count) if items_count is not None else random.randint(2, 8)
@@ -156,7 +204,21 @@ class StationeryDataGenerator:
 
     @keyword("Generate School Supply Kit")
     def generate_school_supply_kit(self, kit_name=None, grade=None, student_count=None, school_name=None, status=None):
-        """Generates a school supply kit with items per student, quantities, cost and totals."""
+        """Generates a school supply kit with items per student, quantities, cost and totals.
+
+        Arguments:
+        - ``kit_name`` (default ``None``): Optional kit name override; a realistic value is chosen when omitted.
+        - ``grade`` (default ``None``): Optional grade value; the default or a generated value is used when omitted.
+        - ``student_count`` (default ``None``): Optional number of student items; randomized when omitted.
+        - ``school_name`` (default ``None``): Optional school name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``kit_id``, ``kit_code``, ``name``, ``grade``, ``school_name``, ``academic_year``, ``term``, ``student_count``, ``items``, ``items_count``, ``items_per_student``, ``cost_per_student``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``delivery_date``, ``delivery_location``, ``custom_branding``, ``status``, ``prepared_by``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate School Supply Kit |
+        """
         grade = grade or random.choice(["KG1", "KG2", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"])
         students = int(student_count) if student_count is not None else random.choice([20, 25, 30, 35, 40, 50])
         base_items = [
@@ -206,7 +268,20 @@ class StationeryDataGenerator:
 
     @keyword("Generate Stationery Inventory Count")
     def generate_stationery_inventory_count(self, location=None, items_count=None, counted_by=None, status=None):
-        """Generates a stationery stock count with expected/actual quantities and discrepancies."""
+        """Generates a stationery stock count with expected/actual quantities and discrepancies.
+
+        Arguments:
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``counted_by`` (default ``None``): Optional counted by value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``count_id``, ``count_number``, ``location``, ``count_date``, ``counted_by``, ``verified_by``, ``items_count``, ``lines``, ``items_with_discrepancy``, ``overage_items``, ``shortage_items``, ``total_discrepancy_value``, ``currency``, ``recount_required``, ``recount_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Stationery Inventory Count |
+        """
         location = location or random.choice(["Main Store", "Riyadh Warehouse", "Jeddah Branch", "Dammam Branch", "School Store", "Office Storage"])
         count = int(items_count) if items_count is not None else random.randint(3, 10)
         lines = []
@@ -242,7 +317,20 @@ class StationeryDataGenerator:
 
     @keyword("Generate Supplier Quote")
     def generate_supplier_quote(self, supplier_name=None, items_count=None, validity_days=None, status=None):
-        """Generates a stationery supplier quotation with lines, delivery, VAT and validity."""
+        """Generates a stationery supplier quotation with lines, delivery, VAT and validity.
+
+        Arguments:
+        - ``supplier_name`` (default ``None``): Optional supplier name override; a realistic value is chosen when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``validity_days`` (default ``None``): Optional day offset/value for validity days; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``quote_number``, ``supplier_name``, ``supplier_contact``, ``items``, ``items_count``, ``subtotal``, ``delivery_fee``, ``vat``, ``total``, ``currency``, ``payment_terms``, ``issue_date``, ``valid_until``, ``validity_days``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Supplier Quote |
+        """
         supplier_name = supplier_name or random.choice(["Saudi Paper Co.", "Gulf Office Supplies", "Al Noor Stationery", "OfficePro Trading", "EcoLine Distributors"])
         count = int(items_count) if items_count is not None else random.randint(2, 6)
         lines = []
@@ -281,7 +369,21 @@ class StationeryDataGenerator:
 
     @keyword("Generate Stationery Subscription")
     def generate_stationery_subscription(self, customer_name=None, plan=None, frequency=None, city=None, status=None):
-        """Generates a stationery box subscription with box items, price and next delivery."""
+        """Generates a stationery box subscription with box items, price and next delivery.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``frequency`` (default ``None``): Optional frequency value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``subscription_id``, ``subscription_number``, ``customer_name``, ``customer_phone``, ``city``, ``delivery_address``, ``plan``, ``frequency``, ``items_preview``, ``items_count``, ``price``, ``currency``, ``payment_method``, ``start_date``, ``next_delivery_date``, ``days_until_next_delivery``, ``preferred_day``, ``customizable``, ``auto_renew``, ``deliveries_completed``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Stationery Subscription |
+        """
         plan = plan or random.choice(["Personal Monthly Box", "Office Essentials", "Student Box", "Art & Craft Box", "Executive Desk Box", "School Term Box"])
         frequency = frequency or random.choice(["Monthly", "Bi-Weekly", "Quarterly", "Term-based"])
         price_map = {"Personal Monthly Box": 120, "Office Essentials": 350, "Student Box": 95, "Art & Craft Box": 165, "Executive Desk Box": 420, "School Term Box": 480}
@@ -316,7 +418,20 @@ class StationeryDataGenerator:
 
     @keyword("Generate Custom Stationery Order")
     def generate_custom_stationery_order(self, customer_name=None, product_type=None, quantity=None, status=None):
-        """Generates a custom printed stationery order with design, proof and pricing."""
+        """Generates a custom printed stationery order with design, proof and pricing.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``product_type`` (default ``None``): Optional product type override; a realistic value is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``company_name``, ``customer_phone``, ``product_type``, ``quantity``, ``paper_stock``, ``size``, ``color_mode``, ``finishing``, ``design_provided``, ``design_fee``, ``design_notes``, ``unit_price``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``proof_required``, ``proof_sent``, ``proof_approved``, ``order_date``, ``due_date``, ``days_until_due``, ``delivery_method``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Custom Stationery Order |
+        """
         product_type = product_type or random.choice(["Business Cards", "Letterhead", "Envelopes", "Notebooks", "Folders", "NCR Forms", "Stamps", "ID Cards", "Presentation Folders", "Stickers"])
         qty = int(quantity) if quantity is not None else random.choice([100, 250, 500, 1000, 2000, 5000])
         unit_price = round(random.uniform(0.15, 3.5) if product_type in ("Business Cards", "Stickers", "ID Cards") else random.uniform(0.5, 18.0), 2)

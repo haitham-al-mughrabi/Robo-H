@@ -35,17 +35,49 @@ class CallCenterDataGenerator:
 
     @keyword("Get Call Queues")
     def get_call_queues(self):
-        """Returns supported call-center queues."""
+        """Returns supported call-center queues.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Call Queues |
+        """
         return list(self.QUEUES)
 
     @keyword("Get Wrap Up Codes")
     def get_wrap_up_codes(self):
-        """Returns supported wrap-up codes."""
+        """Returns supported wrap-up codes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Wrap Up Codes |
+        """
         return list(self.WRAP_UP_CODES)
 
     @keyword("Generate Call Center Agent")
     def generate_call_center_agent(self, name=None, queue=None, status=None):
-        """Generates a call-center agent profile."""
+        """Generates a call-center agent profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``queue`` (default ``None``): Optional queue value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``agent_id``, ``name``, ``email``, ``extension``, ``queue``, ``skills``, ``status``, ``shift``, ``supervisor``, ``hired_at``, ``quality_score``.
+
+        Example:
+        | ${result}= | Generate Call Center Agent |
+        """
         name = name or f"{random.choice(self.AGENT_NAMES)} {random.choice(['Al-Harbi', 'Al-Qahtani', 'Al-Otaibi', 'Al-Dosari'])}"
         return {
             "agent_id": f"agt_{secrets.token_hex(4)}",
@@ -63,7 +95,20 @@ class CallCenterDataGenerator:
 
     @keyword("Generate Call Record")
     def generate_call_record(self, agent=None, queue=None, caller_number=None, status=None):
-        """Generates a voice call record with wait/handle/wrap-up durations."""
+        """Generates a voice call record with wait/handle/wrap-up durations.
+
+        Arguments:
+        - ``agent`` (default ``None``): Optional agent value; the default or a generated value is used when omitted.
+        - ``queue`` (default ``None``): Optional queue value; the default or a generated value is used when omitted.
+        - ``caller_number`` (default ``None``): Optional caller number value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``call_id``, ``queue``, ``channel``, ``caller_number``, ``agent_id``, ``status``, ``started_at``, ``ended_at``, ``wait_seconds``, ``handle_seconds``, ``wrap_seconds``, ``total_seconds``, ``first_contact_resolution``, ``sentiment``, ``wrap_up_code``, ``recording_url``.
+
+        Example:
+        | ${result}= | Generate Call Record |
+        """
         agent = agent or self.generate_call_center_agent()
         queue = queue or agent.get("queue") or random.choice(self.QUEUES)
         status = status or random.choice(self.CALL_STATUSES)
@@ -93,7 +138,18 @@ class CallCenterDataGenerator:
 
     @keyword("Generate IVR Session")
     def generate_ivr_session(self, caller_number=None, completed=True):
-        """Generates an IVR self-service session with menu path and outcome."""
+        """Generates an IVR self-service session with menu path and outcome.
+
+        Arguments:
+        - ``caller_number`` (default ``None``): Optional caller number value; the default or a generated value is used when omitted.
+        - ``completed`` (default ``True``): Optional completed value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``ivr_session_id``, ``caller_number``, ``started_at``, ``duration_seconds``, ``language``, ``menu_path``, ``outcome``, ``selected_option``, ``transferred_to_queue``.
+
+        Example:
+        | ${result}= | Generate IVR Session |
+        """
         started = self._now() - timedelta(minutes=random.randint(1, 240))
         steps = random.randint(1, 6)
         path = [str(random.randint(1, 9)) for _ in range(steps)]
@@ -112,7 +168,18 @@ class CallCenterDataGenerator:
 
     @keyword("Generate Agent Schedule")
     def generate_agent_schedule(self, agent=None, schedule_date=None):
-        """Generates an agent shift schedule with break and adherence metrics."""
+        """Generates an agent shift schedule with break and adherence metrics.
+
+        Arguments:
+        - ``agent`` (default ``None``): Optional agent value; the default or a generated value is used when omitted.
+        - ``schedule_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+
+        Returns:
+        Dictionary with keys: ``schedule_id``, ``agent_id``, ``date``, ``shift``, ``start_time``, ``end_time``, ``scheduled_minutes``, ``break_minutes``, ``adherence_percent``, ``status``.
+
+        Example:
+        | ${result}= | Generate Agent Schedule |
+        """
         agent = agent or self.generate_call_center_agent()
         shift_date = schedule_date or date.today().isoformat()
         shift = agent.get("shift", "morning")

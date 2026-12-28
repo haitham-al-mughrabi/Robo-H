@@ -38,17 +38,47 @@ class TaxDataGenerator:
 
     @keyword("Get Tax Types")
     def get_tax_types(self):
-        """Returns supported tax types."""
+        """Returns supported tax types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Tax Types |
+        """
         return list(self.TAX_TYPES)
 
     @keyword("Get VAT Rates")
     def get_vat_rates(self):
-        """Returns supported VAT rates."""
+        """Returns supported VAT rates.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get VAT Rates |
+        """
         return list(self.VAT_RATES)
 
     @keyword("Generate Tax Period")
     def generate_tax_period(self, period=None):
-        """Generates a tax filing period definition."""
+        """Generates a tax filing period definition.
+
+        Arguments:
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``period_id``, ``period``, ``start_date``, ``end_date``, ``filing_due_date``, ``payment_due_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Tax Period |
+        """
         today = date.today()
         year = today.year
         month = today.month
@@ -68,7 +98,19 @@ class TaxDataGenerator:
 
     @keyword("Generate Tax Invoice")
     def generate_tax_invoice(self, vat_rate=None, amount=None, currency="SAR"):
-        """Generates a tax/VAT invoice with reconciled totals."""
+        """Generates a tax/VAT invoice with reconciled totals.
+
+        Arguments:
+        - ``vat_rate`` (default ``None``): Optional vat rate value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+
+        Returns:
+        Dictionary with keys: ``tax_invoice_id``, ``invoice_number``, ``seller``, ``seller_vat_number``, ``buyer``, ``buyer_vat_number``, ``issue_date``, ``currency``, ``net_amount``, ``vat_rate``, ``vat_amount``, ``gross_amount``, ``description``, ``status``.
+
+        Example:
+        | ${result}= | Generate Tax Invoice |
+        """
         vat_rate = int(vat_rate) if vat_rate is not None else random.choice(self.VAT_RATES)
         if vat_rate not in self.VAT_RATES:
             raise ValueError(f"Unsupported vat_rate '{vat_rate}'")
@@ -94,7 +136,20 @@ class TaxDataGenerator:
 
     @keyword("Generate VAT Return")
     def generate_vat_return(self, period=None, sales_amount=None, purchases_amount=None, status=None):
-        """Generates a VAT return with output/input VAT and net payable."""
+        """Generates a VAT return with output/input VAT and net payable.
+
+        Arguments:
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+        - ``sales_amount`` (default ``None``): Optional sales amount override; calculated when omitted.
+        - ``purchases_amount`` (default ``None``): Optional purchases amount override; calculated when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``vat_return_id``, ``tax_number``, ``period``, ``currency``, ``total_sales``, ``total_purchases``, ``output_vat``, ``input_vat``, ``net_vat_payable``, ``is_refund``, ``refund_amount``, ``status``, ``submitted_at``, ``due_date``.
+
+        Example:
+        | ${result}= | Generate VAT Return |
+        """
         period = period or date.today().strftime("%Y-%m")
         sales = round(float(sales_amount), 2) if sales_amount is not None else round(random.uniform(50000, 2000000), 2)
         purchases = round(float(purchases_amount), 2) if purchases_amount is not None else round(random.uniform(20000, 1500000), 2)
@@ -120,7 +175,20 @@ class TaxDataGenerator:
 
     @keyword("Generate Tax Assessment")
     def generate_tax_assessment(self, tax_type=None, amount=None, currency="SAR", status=None):
-        """Generates a tax authority assessment/audit result."""
+        """Generates a tax authority assessment/audit result.
+
+        Arguments:
+        - ``tax_type`` (default ``None``): Optional tax type override; a realistic value is chosen when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``assessment_id``, ``assessment_number``, ``tax_type``, ``taxpayer``, ``period``, ``currency``, ``assessed_amount``, ``penalty_amount``, ``total_due``, ``status``, ``issued_at``, ``due_date``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Tax Assessment |
+        """
         tax_type = tax_type or random.choice(self.TAX_TYPES)
         if tax_type not in self.TAX_TYPES:
             raise ValueError(f"Unsupported tax_type '{tax_type}'")
@@ -144,7 +212,20 @@ class TaxDataGenerator:
 
     @keyword("Generate Tax Payment")
     def generate_tax_payment(self, assessment=None, amount=None, currency=None, status=None):
-        """Generates a tax payment/refund transaction."""
+        """Generates a tax payment/refund transaction.
+
+        Arguments:
+        - ``assessment`` (default ``None``): Optional assessment value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``currency`` (default ``None``): ISO currency code override (for example ``SAR``).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tax_payment_id``, ``assessment_id``, ``tax_number``, ``amount``, ``currency``, ``method``, ``reference``, ``status``, ``paid_at``, ``receipt_number``.
+
+        Example:
+        | ${result}= | Generate Tax Payment |
+        """
         assessment = assessment or self.generate_tax_assessment()
         return {
             "tax_payment_id": f"tpay_{secrets.token_hex(5)}",
@@ -161,7 +242,18 @@ class TaxDataGenerator:
 
     @keyword("Generate Tax Refund")
     def generate_tax_refund(self, vat_return=None, amount=None):
-        """Generates a tax refund request/approval record."""
+        """Generates a tax refund request/approval record.
+
+        Arguments:
+        - ``vat_return`` (default ``None``): Optional vat return value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+
+        Returns:
+        Dictionary with keys: ``refund_id``, ``vat_return_id``, ``tax_number``, ``amount``, ``currency``, ``status``, ``requested_at``, ``approved_at``, ``bank_iban``.
+
+        Example:
+        | ${result}= | Generate Tax Refund |
+        """
         vat_return = vat_return or self.generate_vat_return()
         amount = round(float(amount), 2) if amount is not None else round(float(vat_return.get("refund_amount", 0.0)), 2)
         return {

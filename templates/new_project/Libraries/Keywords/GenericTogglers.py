@@ -16,6 +16,20 @@ class GenericTogglers(GenericSupport):
         take_screen_shot=False,
         scroll_to_element=True,
     ):
+        """Toggles an toggler.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``checked`` (required): Desired checked state (``True`` or ``False``).
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Toggle An Toggler | //div | ${CHECKED} |
+        """
         locator = self._strip_locator(element_locator)
         self._scroll_if_needed(locator, scroll_to_element)
         self._screenshot_if_needed(take_screen_shot, locator)
@@ -38,6 +52,21 @@ class GenericTogglers(GenericSupport):
         timeout=None,
         take_screen_shot=False,
     ):
+        """Checks element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Check Element | //div |
+        """
         locator = self._strip_locator(element_locator)
         parent = f"{locator}/parent::*"
         if self._bool(wait_for_element_state):
@@ -61,6 +90,22 @@ class GenericTogglers(GenericSupport):
         check_action="change",
         take_screen_shot=False,
     ):
+        """Checks element using javascript.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``check_action`` (default ``'change'``): Optional check action value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Check Element Using Javascript | //div |
+        """
         locator = self._strip_locator(element_locator)
         parent = f"{locator}/parent::*"
         if self._bool(wait_for_element_state):
@@ -89,6 +134,21 @@ class GenericTogglers(GenericSupport):
         timeout=None,
         take_screen_shot=False,
     ):
+        """Unchecks element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Uncheck Element | //div |
+        """
         locator = self._strip_locator(element_locator)
         parent = f"{locator}/parent::*"
         if self._bool(wait_for_element_state):
@@ -112,6 +172,22 @@ class GenericTogglers(GenericSupport):
         uncheck_action="change",
         take_screen_shot=False,
     ):
+        """Unchecks element using javascript.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``uncheck_action`` (default ``'change'``): Optional uncheck action value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Uncheck Element Using Javascript | //div |
+        """
         locator = self._strip_locator(element_locator)
         parent = f"{locator}/parent::*"
         if self._bool(wait_for_element_state):
@@ -139,6 +215,20 @@ class GenericTogglers(GenericSupport):
         timeout=None,
         fail_on_error=True,
     ):
+        """Verifies checkbox checked state.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_state`` (default ``True``): Expected state used for comparison.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Verify Checkbox Checked State | //div |
+        """
         locator = self._strip_locator(element_locator)
         state = "checked" if self._bool(expected_state) else "unchecked"
         try:
@@ -177,6 +267,18 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Select Radio Button By Label")
     def generic_select_radio_button_by_label(self, label_text, exact=True):
+        """Selects radio button by label.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Select Radio Button By Label | Email |
+        """
         clicked = self._click_control_by_label(label_text, "input[type='radio']", exact)
         if not clicked:
             clicked = self._click_control_by_label(label_text, "input", exact)
@@ -185,6 +287,19 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Toggle Checkbox By Label")
     def generic_toggle_checkbox_by_label(self, label_text, checked=True, exact=True):
+        """Toggles checkbox by label.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text.
+        - ``checked`` (default ``True``): Desired checked state (``True`` or ``False``).
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Toggle Checkbox By Label | Email |
+        """
         script = (
             "(elements,arg)=>{ const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim(); "
             "const exact = arg[1]; const target = Boolean(arg[2]); "
@@ -228,16 +343,47 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Check All Checkboxes")
     def generic_check_all_checkboxes(self, container_locator=None):
-        """Checks every checkbox inside the container (or on the page when omitted)."""
+        """Checks every checkbox inside the container (or on the page when omitted).
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Check All Checkboxes |
+        """
         return self._set_all_checkboxes(container_locator, True)
 
     @keyword("Generic Uncheck All Checkboxes")
     def generic_uncheck_all_checkboxes(self, container_locator=None):
-        """Unchecks every checkbox inside the container (or on the page when omitted)."""
+        """Unchecks every checkbox inside the container (or on the page when omitted).
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Uncheck All Checkboxes |
+        """
         return self._set_all_checkboxes(container_locator, False)
 
     @keyword("Generic Capture Checked Checkbox Values")
     def generic_capture_checked_checkbox_values(self, container_locator=None):
+        """Captures checked checkbox values.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Checked Checkbox Values |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         result = self.web.evaluate_javascript(
             locator,
@@ -250,6 +396,17 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Capture Checkbox Count")
     def generic_capture_checkbox_count(self, container_locator=None):
+        """Captures checkbox count.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox Count |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         count = self.web.evaluate_javascript(
             locator,
@@ -261,6 +418,17 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Capture Checkbox States")
     def generic_capture_checkbox_states(self, container_locator=None):
+        """Captures checkbox states.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox States |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         result = self.web.evaluate_javascript(
             locator,
@@ -274,7 +442,17 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Capture Checkbox Labels")
     def generic_capture_checkbox_labels(self):
-        """Returns checkboxes with resolved labels, checked and indeterminate states."""
+        """Returns checkboxes with resolved labels, checked and indeterminate states.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox Labels |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
@@ -290,7 +468,18 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Assert Checkbox Count At Least")
     def generic_assert_checkbox_count_at_least(self, minimum_count, fail_on_error=True):
-        """Asserts the page contains at least the given number of checkboxes."""
+        """Asserts the page contains at least the given number of checkboxes.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of focusable elements required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Count At Least | 1 |
+        """
         actual = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.querySelectorAll('input[type=checkbox]').length; }",
@@ -305,7 +494,17 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Capture Selected Radio Buttons")
     def generic_capture_selected_radio_buttons(self):
-        """Returns checked radio buttons with name, value, id and resolved label."""
+        """Returns checked radio buttons with name, value, id and resolved label.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Selected Radio Buttons |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
@@ -321,7 +520,17 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Capture Indeterminate Checkboxes")
     def generic_capture_indeterminate_checkboxes(self):
-        """Returns checkboxes currently in the indeterminate state."""
+        """Returns checkboxes currently in the indeterminate state.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Indeterminate Checkboxes |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('input[type=checkbox]')).filter((box) => box.indeterminate)"
@@ -334,7 +543,19 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Assert Checkbox By Label Checked")
     def generic_assert_checkbox_by_label_checked(self, label_text, expected=True, fail_on_error=True):
-        """Asserts a checkbox matched by its label/aria-label has the expected checked state."""
+        """Asserts a checkbox matched by its label/aria-label has the expected checked state.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text.
+        - ``expected`` (default ``True``): Expected boolean checked state.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Checkbox By Label Checked | Email |
+        """
         wanted = str(label_text).strip().lower()
         expected_state = self._bool(expected)
         script = (
@@ -362,7 +583,18 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Assert Any Checkbox Checked")
     def generic_assert_any_checkbox_checked(self, container_locator=None, fail_on_error=True):
-        """Asserts at least one checkbox is checked, optionally within a container."""
+        """Asserts at least one checkbox is checked, optionally within a container.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Any Checkbox Checked |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "html"
         checked = self.web.evaluate_javascript(
             locator,
@@ -376,7 +608,17 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Capture Checkbox Count By Name")
     def generic_capture_checkbox_count_by_name(self, group_name=None):
-        """Returns checkbox counts (checked, unchecked, disabled, indeterminate) for a name group."""
+        """Returns checkbox counts (checked, unchecked, disabled, indeterminate) for a name group.
+
+        Arguments:
+        - ``group_name`` (default ``None``): Radio button group name attribute.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox Count By Name |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const group = arg[0] === null || arg[0] === undefined || arg[0] === '' ? null : String(arg[0]); "
@@ -393,7 +635,19 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Assert Checkbox By Name Checked")
     def generic_assert_checkbox_by_name_checked(self, field_name, expected=True, fail_on_error=True):
-        """Asserts a checkbox matched by its name attribute has the expected checked state."""
+        """Asserts a checkbox matched by its name attribute has the expected checked state.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``expected`` (default ``True``): Expected boolean checked state.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checkbox matches the expected state (always ``True`` when assertions fail immediately).
+
+        Example:
+        | ${result}= | Generic Assert Checkbox By Name Checked | email |
+        """
         script = (
             "(elements,arg)=>{ const name = String(arg[0]); const box = document.querySelector('input[type=checkbox][name=\"' + CSS.escape(name) + '\"]'); "
             "if (!box) { return {found: false, checked: false}; } return {found: true, checked: Boolean(box.checked)}; }"
@@ -413,7 +667,17 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Capture Unchecked Checkboxes")
     def generic_capture_unchecked_checkboxes(self):
-        """Returns checkboxes that are not checked with name, id, value and label."""
+        """Returns checkboxes that are not checked with name, id, value and label.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of dictionaries with ``name``, ``id``, ``value`` and ``label`` for checkboxes that are not checked.
+
+        Example:
+        | ${result}= | Generic Capture Unchecked Checkboxes |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
@@ -429,7 +693,17 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Capture Disabled Checkboxes")
     def generic_capture_disabled_checkboxes(self):
-        """Returns disabled checkboxes with name, id, value and label."""
+        """Returns disabled checkboxes with name, id, value and label.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of dictionaries with ``name``, ``id``, ``value``, ``checked`` and ``label`` for disabled checkboxes.
+
+        Example:
+        | ${result}= | Generic Capture Disabled Checkboxes |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
@@ -443,7 +717,18 @@ class GenericTogglers(GenericSupport):
 
     @keyword("Generic Set Checkbox By Name Checked")
     def generic_set_checkbox_by_name_checked(self, field_name, checked=True):
-        """Sets a page-level checkbox matched by name to the requested checked state."""
+        """Sets a page-level checkbox matched by name to the requested checked state.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox or form field ``name`` attribute (fallback matching by id/label is handled by the keyword).
+        - ``checked`` (default ``True``): Optional checked value used to override the generated default; a realistic value is chosen when omitted.
+
+        Returns:
+        Boolean ``True`` when the checkbox was found and updated.
+
+        Example:
+        | ${result}= | Generic Set Checkbox By Name Checked | email |
+        """
         script = (
             "(elements,arg)=>{ const name = String(arg[0]); const box = document.querySelector('input[type=checkbox][name=\"' + CSS.escape(name) + '\"]'); "
             "if (!box) { return false; } box.checked = Boolean(arg[1]); box.dispatchEvent(new Event('input', {bubbles: true})); "

@@ -222,17 +222,47 @@ class SaudiCitizenDataGenerator:
 
     @keyword("Generate Valid Saudi Citizen National ID")
     def generate_valid_saudi_citizen_national_id(self, birth_year=None):
-        """Generates a Luhn-valid 10-digit Saudi National ID starting with 1."""
+        """Generates a Luhn-valid 10-digit Saudi National ID starting with 1.
+
+        Arguments:
+        - ``birth_year`` (default ``None``): Optional birth year value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Valid Saudi Citizen National ID |
+        """
         return self._build_id("1", birth_year)
 
     @keyword("Generate Valid Saudi Iqama")
     def generate_valid_saudi_iqama(self, birth_year=None):
-        """Generates a Luhn-valid 10-digit Saudi Iqama starting with 2."""
+        """Generates a Luhn-valid 10-digit Saudi Iqama starting with 2.
+
+        Arguments:
+        - ``birth_year`` (default ``None``): Optional birth year value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Valid Saudi Iqama |
+        """
         return self._build_id("2", birth_year)
 
     @keyword("Validate Saudi ID Checksum")
     def validate_saudi_id_checksum(self, id_number):
-        """Returns True if a 10-digit Saudi ID/Iqama has a valid Luhn checksum and prefix."""
+        """Returns True if a 10-digit Saudi ID/Iqama has a valid Luhn checksum and prefix.
+
+        Arguments:
+        - ``id_number`` (required): Id number value.
+
+        Returns:
+        Generated scalar value.
+
+        Example:
+        | ${result}= | Validate Saudi ID Checksum | ${ID_NUMBER} |
+        """
         value = str(id_number).strip()
         if len(value) != 10 or not value.isdigit() or value[0] not in ("1", "2"):
             return False
@@ -247,7 +277,21 @@ class SaudiCitizenDataGenerator:
         marital_status=None,
         occupation=None,
     ):
-        """Generates a full Saudi citizen profile with Arabic data, ID, salary and IBAN."""
+        """Generates a full Saudi citizen profile with Arabic data, ID, salary and IBAN.
+
+        Arguments:
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``age`` (default ``None``): Optional age in years.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``marital_status`` (default ``None``): Optional marital status override; a realistic value is chosen when omitted.
+        - ``occupation`` (default ``None``): Optional occupation value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``person_id``, ``national_id``, ``id_type``, ``id_type_ar``, ``name_ar``, ``name_en``, ``first_name_ar``, ``last_name_ar``, ``gender``, ``gender_ar``, ``birth_date``, ``birth_date_hijri``, ``age``, ``nationality``, ``nationality_en``, ``city``, ``city_en``, ``region``, ``region_en``, ``address``, ``mobile``, ``email``, ``marital_status``, ``marital_status_en``, ``occupation``, ``occupation_en``, ``employer``, ``monthly_salary``, ``currency``, ``iban``, ``blood_type``, ``family_size``, ``dependents_count``, ``status``, ``registered_at``, ``ghost``.
+
+        Example:
+        | ${result}= | Generate Saudi Citizen Profile |
+        """
         gender = gender or random.choice(["male", "female"])
         gender_key = "female" if str(gender).lower().startswith("f") or "أنثى" in str(gender) or "انثى" in str(gender) else "male"
         name = self._person_name(gender_key)
@@ -314,7 +358,23 @@ class SaudiCitizenDataGenerator:
         days_until_expiry=None,
         iqama_status=None,
     ):
-        """Generates a resident (Iqama) profile with sponsor, expiry dates and Arabic data."""
+        """Generates a resident (Iqama) profile with sponsor, expiry dates and Arabic data.
+
+        Arguments:
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``age`` (default ``None``): Optional age in years.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``nationality`` (default ``None``): Optional nationality value; the default or a generated value is used when omitted.
+        - ``profession`` (default ``None``): Optional profession value; the default or a generated value is used when omitted.
+        - ``days_until_expiry`` (default ``None``): Optional days until expiry value; the default or a generated value is used when omitted.
+        - ``iqama_status`` (default ``None``): Optional iqama status override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``person_id``, ``iqama_number``, ``border_number``, ``id_type``, ``id_type_ar``, ``name_ar``, ``name_en``, ``gender``, ``gender_ar``, ``birth_date``, ``birth_date_hijri``, ``age``, ``nationality``, ``nationality_en``, ``carrier_id``, ``iqama_issue_date``, ``iqama_expiry_date``, ``iqama_expiry_hijri``, ``days_until_expiry``, ``iqama_status``, ``iqama_status_en``, ``visa_type``, ``entry_date``, ``sponsor_name``, ``sponsor_cr``, ``profession``, ``profession_en``, ``city``, ``city_en``, ``region``, ``region_en``, ``address``, ``mobile``, ``email``, ``work_permit_status``, ``health_insurance_status``, ``dependents_count``, ``monthly_salary``, ``currency``, ``iban``.
+
+        Example:
+        | ${result}= | Generate Saudi Resident Profile |
+        """
         gender = gender or random.choice(["male", "female"])
         gender_key = "female" if str(gender).lower().startswith("f") or "أنثى" in str(gender) or "انثى" in str(gender) else "male"
         name = self._person_name(gender_key)
@@ -389,7 +449,18 @@ class SaudiCitizenDataGenerator:
 
     @keyword("Generate Saudi Passport")
     def generate_saudi_passport(self, holder_name=None, expiry_offset_days=None):
-        """Generates a Saudi passport record with dynamic issue/expiry dates."""
+        """Generates a Saudi passport record with dynamic issue/expiry dates.
+
+        Arguments:
+        - ``holder_name`` (default ``None``): Optional license holder name override.
+        - ``expiry_offset_days`` (default ``None``): Optional day offset/value for expiry offset days; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``passport_id``, ``passport_number``, ``holder_name``, ``holder_name_en``, ``national_id``, ``nationality``, ``nationality_en``, ``place_of_issue``, ``issue_date``, ``expiry_date``, ``issue_date_hijri``, ``expiry_date_hijri``, ``status``, ``status_en``, ``type``, ``mrz_placeholder``.
+
+        Example:
+        | ${result}= | Generate Saudi Passport |
+        """
         issued = date.today() - timedelta(days=random.randint(30, 365 * 8))
         offset = int(expiry_offset_days) if expiry_offset_days is not None else random.choice([-60, 30, 180, 365 * 2, 365 * 5])
         expiry = date.today() + timedelta(days=offset)
@@ -415,7 +486,18 @@ class SaudiCitizenDataGenerator:
 
     @keyword("Generate Saudi Driving License")
     def generate_saudi_driving_license(self, holder_name=None, expiry_offset_days=None):
-        """Generates a Saudi driving license with categories and dynamic expiry."""
+        """Generates a Saudi driving license with categories and dynamic expiry.
+
+        Arguments:
+        - ``holder_name`` (default ``None``): Optional license holder name override.
+        - ``expiry_offset_days`` (default ``None``): Optional day offset/value for expiry offset days; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``license_id``, ``license_number``, ``holder_name``, ``national_id``, ``nationality``, ``categories``, ``issue_date``, ``expiry_date``, ``expiry_date_hijri``, ``status``, ``status_en``, ``issuing_authority``, ``traffic_points``, ``restrictions``.
+
+        Example:
+        | ${result}= | Generate Saudi Driving License |
+        """
         offset = int(expiry_offset_days) if expiry_offset_days is not None else random.choice([-30, 60, 365, 365 * 5, 365 * 10])
         expiry = date.today() + timedelta(days=offset)
         issued = expiry - timedelta(days=365 * 10)
@@ -438,7 +520,19 @@ class SaudiCitizenDataGenerator:
 
     @keyword("Generate Saudi Dependent")
     def generate_saudi_dependent(self, sponsor=None, relation=None, age=None):
-        """Generates a dependent record linked to a citizen/resident sponsor."""
+        """Generates a dependent record linked to a citizen/resident sponsor.
+
+        Arguments:
+        - ``sponsor`` (default ``None``): Optional sponsor value; the default or a generated value is used when omitted.
+        - ``relation`` (default ``None``): Optional relation value; the default or a generated value is used when omitted.
+        - ``age`` (default ``None``): Optional age in years.
+
+        Returns:
+        Dictionary with keys: ``dependent_id``, ``sponsor_id``, ``sponsor_name``, ``name_ar``, ``gender``, ``gender_ar``, ``relation``, ``relation_en``, ``id_type``, ``id_number``, ``birth_date``, ``birth_date_hijri``, ``age``, ``is_child``, ``school_stage``, ``iqama_expiry_date``, ``sponsor_relation_document``, ``status``.
+
+        Example:
+        | ${result}= | Generate Saudi Dependent |
+        """
         sponsor = sponsor or {}
         sponsor_name = sponsor.get("name_ar") or f"{random.choice(self.MALE_NAMES)} {random.choice(self.LAST_NAMES)[0]}"
         relations = [("ابن", "son"), ("ابنة", "daughter"), ("زوجة", "wife"), ("زوج", "husband")]
@@ -479,7 +573,18 @@ class SaudiCitizenDataGenerator:
 
     @keyword("Generate Saudi Household")
     def generate_saudi_household(self, head=None, dependents_count=None):
-        """Generates a household with a citizen/resident head and dependents."""
+        """Generates a household with a citizen/resident head and dependents.
+
+        Arguments:
+        - ``head`` (default ``None``): Optional head value; the default or a generated value is used when omitted.
+        - ``dependents_count`` (default ``None``): Optional number of dependents items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``household_id``, ``head``, ``head_name``, ``head_id_number``, ``city``, ``address``, ``dependents``, ``dependents_count``, ``total_members``, ``housing_type``, ``monthly_rent``, ``currency``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Saudi Household |
+        """
         head = head or self.generate_saudi_citizen_profile(gender="male", age=random.randint(28, 55))
         count = int(dependents_count) if dependents_count is not None else random.randint(0, 5)
         dependents = [self.generate_saudi_dependent(head) for _ in range(count)]
@@ -501,7 +606,19 @@ class SaudiCitizenDataGenerator:
 
     @keyword("Generate Saudi Emergency Contact")
     def generate_saudi_emergency_contact(self, name=None, relation=None, city=None):
-        """Generates an emergency contact with Arabic name, phone and relation."""
+        """Generates an emergency contact with Arabic name, phone and relation.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``relation`` (default ``None``): Optional relation value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``contact_id``, ``name``, ``relation``, ``phone``, ``alternate_phone``, ``city``, ``city_en``, ``address``, ``priority``.
+
+        Example:
+        | ${result}= | Generate Saudi Emergency Contact |
+        """
         relation = relation or random.choice(["الأب", "الأم", "الزوج", "الزوجة", "الأخ", "الأخت", "صديق"])
         city_info = self._city(city)
         return {
@@ -518,7 +635,17 @@ class SaudiCitizenDataGenerator:
 
     @keyword("Generate Saudi Person")
     def generate_saudi_person(self, person_type="citizen", **overrides):
-        """Generates either a citizen or resident profile based on person_type."""
+        """Generates either a citizen or resident profile based on person_type.
+
+        Arguments:
+        - ``person_type`` (default ``'citizen'``): Optional person type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Saudi Person |
+        """
         if str(person_type).strip().lower() in ("resident", "iqama", "مقيم", "إقامة"):
             record = self.generate_saudi_resident_profile(**overrides)
         else:

@@ -39,17 +39,50 @@ class PublishingDataGenerator:
 
     @keyword("Get Publication Types")
     def get_publication_types(self):
-        """Returns supported publication types."""
+        """Returns supported publication types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Publication Types |
+        """
         return list(self.PUBLICATION_TYPES)
 
     @keyword("Get Publishing Categories")
     def get_publishing_categories(self):
-        """Returns supported content categories."""
+        """Returns supported content categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Publishing Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Generate Publication")
     def generate_publication(self, name=None, publication_type=None, category=None, language=None):
-        """Generates a publication title record."""
+        """Generates a publication title record.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``publication_type`` (default ``None``): Optional publication type override; a realistic value is chosen when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``language`` (default ``None``): Optional movie language override.
+
+        Returns:
+        Dictionary with keys: ``publication_id``, ``name``, ``publication_type``, ``category``, ``language``, ``frequency``, ``publisher``, ``issn``, ``founded_year``, ``editor_in_chief``, ``status``, ``website``.
+
+        Example:
+        | ${result}= | Generate Publication |
+        """
         publication_type = publication_type or random.choice(self.PUBLICATION_TYPES)
         if publication_type not in self.PUBLICATION_TYPES:
             raise ValueError(f"Unsupported publication_type '{publication_type}'")
@@ -71,7 +104,18 @@ class PublishingDataGenerator:
 
     @keyword("Generate Author")
     def generate_author(self, name=None, publication=None):
-        """Generates an author/contributor profile."""
+        """Generates an author/contributor profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``publication`` (default ``None``): Optional publication value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``author_id``, ``name``, ``email``, ``publication_id``, ``role``, ``specialties``, ``languages``, ``articles_written``, ``joined_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Author |
+        """
         publication = publication or self.generate_publication()
         return {
             "author_id": f"auth_{secrets.token_hex(4)}",
@@ -88,7 +132,20 @@ class PublishingDataGenerator:
 
     @keyword("Generate Article")
     def generate_article(self, publication=None, author=None, category=None, status=None):
-        """Generates an article with metadata, word count and publish date."""
+        """Generates an article with metadata, word count and publish date.
+
+        Arguments:
+        - ``publication`` (default ``None``): Optional publication value; the default or a generated value is used when omitted.
+        - ``author`` (default ``None``): Optional author value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``article_id``, ``publication_id``, ``author_id``, ``title``, ``slug``, ``category``, ``tags``, ``summary``, ``word_count``, ``reading_minutes``, ``language``, ``status``, ``published_at``, ``updated_at``, ``view_count``, ``is_premium``, ``featured_image``.
+
+        Example:
+        | ${result}= | Generate Article |
+        """
         publication = publication or self.generate_publication()
         author = author or self.generate_author(publication=publication)
         category = category or random.choice(self.CATEGORIES)
@@ -123,7 +180,18 @@ class PublishingDataGenerator:
 
     @keyword("Generate Publication Issue")
     def generate_publication_issue(self, publication=None, issue_number=None):
-        """Generates a publication issue with article list."""
+        """Generates a publication issue with article list.
+
+        Arguments:
+        - ``publication`` (default ``None``): Optional publication value; the default or a generated value is used when omitted.
+        - ``issue_number`` (default ``None``): Optional issue number value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``issue_id``, ``publication_id``, ``issue_number``, ``volume``, ``title``, ``issue_date``, ``article_count``, ``page_count``, ``cover_image``, ``status``, ``pdf_url``.
+
+        Example:
+        | ${result}= | Generate Publication Issue |
+        """
         publication = publication or self.generate_publication()
         number = int(issue_number) if issue_number is not None else random.randint(1, 500)
         article_count = random.randint(3, 20)
@@ -144,7 +212,19 @@ class PublishingDataGenerator:
 
     @keyword("Generate Publishing Subscription")
     def generate_publishing_subscription(self, publication=None, plan=None, status=None):
-        """Generates a reader subscription with pricing and renewal date."""
+        """Generates a reader subscription with pricing and renewal date.
+
+        Arguments:
+        - ``publication`` (default ``None``): Optional publication value; the default or a generated value is used when omitted.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``subscription_id``, ``publication_id``, ``subscriber_name``, ``subscriber_email``, ``plan``, ``price``, ``currency``, ``status``, ``start_date``, ``renewal_date``, ``auto_renew``, ``payment_method``.
+
+        Example:
+        | ${result}= | Generate Publishing Subscription |
+        """
         publication = publication or self.generate_publication()
         plan = plan or random.choice(self.SUBSCRIPTION_PLANS)
         prices = {"Digital Monthly": 29.0, "Digital Annual": 290.0, "Print Monthly": 49.0, "Print Annual": 490.0, "Premium Bundle": 69.0}
@@ -167,7 +247,18 @@ class PublishingDataGenerator:
 
     @keyword("Generate Comment")
     def generate_comment(self, article=None, status=None):
-        """Generates a reader comment on an article."""
+        """Generates a reader comment on an article.
+
+        Arguments:
+        - ``article`` (default ``None``): Optional article value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``comment_id``, ``article_id``, ``article_title``, ``author_name``, ``author_email``, ``body``, ``status``, ``likes``, ``replies``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Comment |
+        """
         article = article or self.generate_article()
         return {
             "comment_id": f"cmt_{secrets.token_hex(5)}",

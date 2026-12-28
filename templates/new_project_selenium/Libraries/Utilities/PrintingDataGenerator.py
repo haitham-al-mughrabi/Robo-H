@@ -40,17 +40,52 @@ class PrintingDataGenerator:
 
     @keyword("Get Print Products")
     def get_print_products(self):
-        """Returns supported print product types in English and Arabic."""
+        """Returns supported print product types in English and Arabic.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name_en``, ``name_ar``.
+
+        Example:
+        | ${values}= | Get Print Products |
+        """
         return [{"name_en": en, "name_ar": ar} for en, ar in self.PRODUCTS]
 
     @keyword("Get Paper Types")
     def get_paper_types(self):
-        """Returns supported paper types in English and Arabic."""
+        """Returns supported paper types in English and Arabic.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name_en``, ``name_ar``.
+
+        Example:
+        | ${values}= | Get Paper Types |
+        """
         return [{"name_en": en, "name_ar": ar} for en, ar in self.PAPERS]
 
     @keyword("Generate Print Job")
     def generate_print_job(self, customer_name=None, product=None, quantity=None, paper_type=None, status=None, priority=None):
-        """Generates a print job with specs, pricing, VAT and production schedule."""
+        """Generates a print job with specs, pricing, VAT and production schedule.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``paper_type`` (default ``None``): Optional paper type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``job_id``, ``job_number``, ``customer_name``, ``product``, ``product_ar``, ``quantity``, ``paper_type``, ``paper_type_ar``, ``paper_gsm``, ``sheet_size_cm``, ``color_mode``, ``colors``, ``sides``, ``finishing``, ``print_press``, ``plate_count``, ``unit_cost``, ``subtotal``, ``finishing_cost``, ``rush``, ``rush_fee``, ``vat``, ``total``, ``currency``, ``discount``, ``priority``, ``status``, ``order_date``, ``proof_due_date``, ``production_start_date``, ``due_date``, ``production_days``, ``sales_rep``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Print Job |
+        """
         if product:
             found = next((p for p in self.PRODUCTS if product in p), None)
             prod_en, prod_ar = found if found else (product, product)
@@ -116,7 +151,21 @@ class PrintingDataGenerator:
 
     @keyword("Generate Print Quote")
     def generate_print_quote(self, customer_name=None, product=None, quantity=None, validity_days=None, items_count=None):
-        """Generates a print quotation with line items, discount, VAT and validity."""
+        """Generates a print quotation with line items, discount, VAT and validity.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``validity_days`` (default ``None``): Optional day offset/value for validity days; derived from today when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``quote_number``, ``customer_name``, ``items``, ``items_count``, ``subtotal``, ``discount``, ``after_discount``, ``vat``, ``total``, ``currency``, ``lead_time_days``, ``delivery_included``, ``payment_terms``, ``issue_date``, ``valid_until``, ``validity_days``, ``status``, ``prepared_by``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Print Quote |
+        """
         count = int(items_count) if items_count is not None else random.randint(1, 4)
         items = []
         subtotal = 0.0
@@ -164,7 +213,19 @@ class PrintingDataGenerator:
 
     @keyword("Generate Paper Stock Record")
     def generate_paper_stock_record(self, paper_type=None, gsm=None, warehouse=None):
-        """Generates a paper stock inventory record with sheets, cost and reorder status."""
+        """Generates a paper stock inventory record with sheets, cost and reorder status.
+
+        Arguments:
+        - ``paper_type`` (default ``None``): Optional paper type override; a realistic value is chosen when omitted.
+        - ``gsm`` (default ``None``): Optional gsm value; the default or a generated value is used when omitted.
+        - ``warehouse`` (default ``None``): Optional warehouse value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``stock_id``, ``paper_type``, ``paper_type_ar``, ``gsm``, ``sheet_size_cm``, ``sheets_available``, ``sheets_reserved``, ``sheets_damaged``, ``reorder_level``, ``reorder_needed``, ``cost_per_sheet``, ``total_value``, ``currency``, ``supplier``, ``warehouse``, ``location``, ``last_received_at``, ``status``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Paper Stock Record |
+        """
         if paper_type:
             found = next((p for p in self.PAPERS if paper_type in p), None)
             paper_en, paper_ar = found if found else (paper_type, paper_type)
@@ -198,7 +259,20 @@ class PrintingDataGenerator:
 
     @keyword("Generate Press Schedule")
     def generate_press_schedule(self, job=None, press=None, operator=None, status=None):
-        """Generates a press schedule slot with setup/run times and ink details."""
+        """Generates a press schedule slot with setup/run times and ink details.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``press`` (default ``None``): Optional press value; the default or a generated value is used when omitted.
+        - ``operator`` (default ``None``): Optional operator value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``schedule_id``, ``schedule_number``, ``job_id``, ``job_number``, ``product``, ``quantity``, ``press``, ``operator``, ``shift``, ``scheduled_start``, ``setup_minutes``, ``run_minutes``, ``scheduled_end``, ``speed_sheets_per_hour``, ``waste_sheets``, ``ink_colors``, ``paper_required_sheets``, ``status``, ``priority``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Press Schedule |
+        """
         job = job or self.generate_print_job()
         press = press or random.choice(self.PRESSES)
         now = self._now()
@@ -230,7 +304,20 @@ class PrintingDataGenerator:
 
     @keyword("Generate Finishing Task")
     def generate_finishing_task(self, job=None, finishing_type=None, operator=None, status=None):
-        """Generates a post-press finishing task with quantity, waste and due time."""
+        """Generates a post-press finishing task with quantity, waste and due time.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``finishing_type`` (default ``None``): Optional finishing type override; a realistic value is chosen when omitted.
+        - ``operator`` (default ``None``): Optional operator value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``task_id``, ``task_number``, ``job_id``, ``job_number``, ``product``, ``finishing_type``, ``quantity_in``, ``quantity_completed``, ``quantity_waste``, ``machine``, ``operator``, ``due_at``, ``estimated_minutes``, ``status``, ``quality_check_passed``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Finishing Task |
+        """
         job = job or self.generate_print_job()
         finishing_options = list(self.FINISHING)
         finishing_type = finishing_type or random.choice(finishing_options)
@@ -260,7 +347,19 @@ class PrintingDataGenerator:
 
     @keyword("Generate Color Proof")
     def generate_color_proof(self, job=None, color_mode=None, approved=None):
-        """Generates a color proof record with delta-E readings and approval status."""
+        """Generates a color proof record with delta-E readings and approval status.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``color_mode`` (default ``None``): Optional color mode value; the default or a generated value is used when omitted.
+        - ``approved`` (default ``None``): Boolean approval flag.
+
+        Returns:
+        Dictionary with keys: ``proof_id``, ``proof_number``, ``job_id``, ``job_number``, ``product``, ``color_mode``, ``proof_type``, ``ink_set``, ``delta_e``, ``max_delta_e_threshold``, ``color_passed``, ``reviewed_by``, ``reviewed_at``, ``approved``, ``revision_number``, ``status``, ``comments``.
+
+        Example:
+        | ${result}= | Generate Color Proof |
+        """
         job = job or self.generate_print_job()
         color_mode = color_mode or job.get("color_mode") or random.choice(self.COLOR_MODES)
         delta_e = round(random.uniform(0.5, 6.0), 2)
@@ -287,7 +386,20 @@ class PrintingDataGenerator:
 
     @keyword("Generate Print Delivery")
     def generate_print_delivery(self, job=None, courier=None, city=None, status=None):
-        """Generates a print delivery record with packaging, courier and dispatch date."""
+        """Generates a print delivery record with packaging, courier and dispatch date.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``courier`` (default ``None``): Optional courier value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``delivery_id``, ``delivery_number``, ``job_id``, ``job_number``, ``customer_name``, ``product``, ``copies``, ``boxes_count``, ``packaging``, ``courier``, ``tracking_number``, ``city``, ``delivery_address``, ``dispatch_at``, ``expected_delivery_at``, ``delivered_at``, ``status``, ``proof_of_delivery``, ``receiver_name``, ``delivery_cost``, ``currency``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Print Delivery |
+        """
         job = job or self.generate_print_job()
         city = city or random.choice(self.CITIES)
         dispatch = self._now() + timedelta(hours=random.randint(1, 48))

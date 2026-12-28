@@ -49,17 +49,51 @@ class VendingMachineDataGenerator:
 
     @keyword("Get Vending Machine Types")
     def get_vending_machine_types(self):
-        """Returns supported vending machine types."""
+        """Returns supported vending machine types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Vending Machine Types |
+        """
         return list(self.MACHINE_TYPES)
 
     @keyword("Get Vending Product Categories")
     def get_vending_product_categories(self):
-        """Returns supported vending product categories."""
+        """Returns supported vending product categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Vending Product Categories |
+        """
         return list(self.PRODUCT_CATEGORIES)
 
     @keyword("Generate Vending Machine")
     def generate_vending_machine(self, code=None, machine_type=None, location_type=None, city=None, status=None):
-        """Generates a vending machine with location, capacity, payment options and telemetry."""
+        """Generates a vending machine with location, capacity, payment options and telemetry.
+
+        Arguments:
+        - ``code`` (default ``None``): Optional code value; the default or a generated value is used when omitted.
+        - ``machine_type`` (default ``None``): Optional machine type override; a realistic value is chosen when omitted.
+        - ``location_type`` (default ``None``): Optional bin location type override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``machine_id``, ``machine_code``, ``machine_type``, ``model``, ``serial_number``, ``manufacturer``, ``location_type``, ``location_name``, ``city``, ``address``, ``floor``, ``latitude``, ``longitude``, ``rows``, ``columns``, ``capacity_slots``, ``capacity_units``, ``occupied_slots``, ``payment_methods``, ``has_card_reader``, ``has_cash_acceptor``, ``has_touchscreen``, ``has_telemetry``, ``temperature_c``, ``temperature_zone``, ``power_consumption_kwh_day``, ``sales_today``, ``sales_month``, ``currency``, ``last_restock_date``, ``next_restock_due``, ``last_service_date``, ``next_service_due``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Vending Machine |
+        """
         machine_type = machine_type or random.choice(self.MACHINE_TYPES)
         if machine_type not in self.MACHINE_TYPES:
             raise ValueError(f"Unsupported machine_type '{machine_type}'")
@@ -110,7 +144,20 @@ class VendingMachineDataGenerator:
 
     @keyword("Generate Vending Product")
     def generate_vending_product(self, name=None, category=None, price=None, stock_quantity=None):
-        """Generates a vending product with SKU, pricing, expiry, temperature zone and stock."""
+        """Generates a vending product with SKU, pricing, expiry, temperature zone and stock.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``product_id``, ``sku``, ``name``, ``category``, ``brand``, ``size``, ``price``, ``cost``, ``currency``, ``temperature_zone``, ``shelf_life_days``, ``expiry_date``, ``barcode``, ``slot_width_cm``, ``slot_height_cm``, ``stock_quantity``, ``reorder_level``, ``reorder_needed``, ``age_restricted``, ``healthy_option``, ``halal``, ``supplier``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Vending Product |
+        """
         if name:
             found = next((p for p in self.PRODUCTS if name.lower() in p[0].lower()), None)
             prod_name, prod_category, base = found or (name, category or random.choice(self.PRODUCT_CATEGORIES), random.uniform(3, 60))
@@ -150,7 +197,20 @@ class VendingMachineDataGenerator:
 
     @keyword("Generate Planogram")
     def generate_planogram(self, machine=None, rows=None, columns=None, fill_percent=None):
-        """Generates a machine planogram mapping products, slots, stock and thresholds."""
+        """Generates a machine planogram mapping products, slots, stock and thresholds.
+
+        Arguments:
+        - ``machine`` (default ``None``): Optional machine value; the default or a generated value is used when omitted.
+        - ``rows`` (default ``None``): Row data or row index list.
+        - ``columns`` (default ``None``): Optional columns value; the default or a generated value is used when omitted.
+        - ``fill_percent`` (default ``None``): Optional fill percent value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``planogram_id``, ``planogram_code``, ``machine_id``, ``machine_code``, ``machine_type``, ``version``, ``rows``, ``columns``, ``total_slots``, ``slots_filled``, ``slots_empty``, ``slots``, ``total_stock_units``, ``total_stock_value``, ``currency``, ``max_temperature_c``, ``planogram_type``, ``effective_from``, ``status``, ``created_by``.
+
+        Example:
+        | ${result}= | Generate Planogram |
+        """
         machine = machine or self.generate_vending_machine()
         row_count = int(rows) if rows is not None else int(machine.get("rows", 5))
         col_count = int(columns) if columns is not None else int(machine.get("columns", 6))
@@ -203,7 +263,20 @@ class VendingMachineDataGenerator:
 
     @keyword("Generate Restock Route")
     def generate_restock_route(self, route_date=None, stops_count=None, driver_name=None, status=None):
-        """Generates a vending restock route with stops, refill quantities, time and status."""
+        """Generates a vending restock route with stops, refill quantities, time and status.
+
+        Arguments:
+        - ``route_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``stops_count`` (default ``None``): Optional number of stops items; randomized when omitted.
+        - ``driver_name`` (default ``None``): Optional driver name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``route_id``, ``route_number``, ``route_date``, ``driver_name``, ``driver_phone``, ``vehicle``, ``cities``, ``stops_planned``, ``stops_completed``, ``stops``, ``start_time``, ``planned_end_time``, ``distance_km``, ``fuel_cost``, ``total_refill_value``, ``currency``, ``cash_collected``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Restock Route |
+        """
         day = date.fromisoformat(str(route_date)[:10]) if route_date else date.today() + timedelta(days=random.choice([0, 0, 1, 2, 3]))
         count = int(stops_count) if stops_count is not None else random.randint(3, 10)
         driver = driver_name or self._person()
@@ -259,7 +332,21 @@ class VendingMachineDataGenerator:
 
     @keyword("Generate Vending Transaction")
     def generate_vending_transaction(self, machine=None, product=None, payment_method=None, status=None, quantity=None):
-        """Generates a vending sale transaction with slot, payment, status and timestamp."""
+        """Generates a vending sale transaction with slot, payment, status and timestamp.
+
+        Arguments:
+        - ``machine`` (default ``None``): Optional machine value; the default or a generated value is used when omitted.
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``payment_method`` (default ``None``): Optional payment method value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``transaction_id``, ``transaction_ref``, ``machine_id``, ``machine_code``, ``location_name``, ``city``, ``product_id``, ``product_name``, ``category``, ``slot_code``, ``selection_code``, ``quantity``, ``unit_price``, ``total``, ``payment_method``, ``amount_tendered``, ``change_amount``, ``currency``, ``status``, ``failure_reason``, ``refund_amount``, ``loyalty_points``, ``temperature_at_sale_c``, ``remote``, ``transaction_time``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Vending Transaction |
+        """
         machine = machine or self.generate_vending_machine()
         product = product or self.generate_vending_product()
         payment_method = payment_method or random.choice(machine.get("payment_methods", self.PAYMENT_METHODS))
@@ -299,7 +386,21 @@ class VendingMachineDataGenerator:
 
     @keyword("Generate Vending Machine Maintenance")
     def generate_vending_machine_maintenance(self, machine=None, issue=None, priority=None, status=None, technician_name=None):
-        """Generates a vending maintenance ticket with issue, schedule, parts and cost."""
+        """Generates a vending maintenance ticket with issue, schedule, parts and cost.
+
+        Arguments:
+        - ``machine`` (default ``None``): Optional machine value; the default or a generated value is used when omitted.
+        - ``issue`` (default ``None``): Optional issue description override.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``technician_name`` (default ``None``): Optional technician name override.
+
+        Returns:
+        Dictionary with keys: ``maintenance_id``, ``ticket_number``, ``machine_id``, ``machine_code``, ``location_name``, ``city``, ``issue``, ``description``, ``priority``, ``reported_at``, ``assigned_technician``, ``scheduled_at``, ``resolved_at``, ``downtime_hours``, ``parts_replaced``, ``labor_cost``, ``parts_cost``, ``total_cost``, ``currency``, ``machine_offline``, ``customer_complaint``, ``warranty_claim``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Vending Machine Maintenance |
+        """
         machine = machine or self.generate_vending_machine()
         issue = issue or random.choice(self.ISSUES)
         priority = priority or random.choice(["low", "normal", "normal", "high", "urgent"])
@@ -339,7 +440,20 @@ class VendingMachineDataGenerator:
 
     @keyword("Generate Vending Inventory Refill")
     def generate_vending_inventory_refill(self, machine=None, refill_date=None, slots_refilled=None, status=None):
-        """Generates an inventory refill record with products added, spoilage and value."""
+        """Generates an inventory refill record with products added, spoilage and value.
+
+        Arguments:
+        - ``machine`` (default ``None``): Optional machine value; the default or a generated value is used when omitted.
+        - ``refill_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``slots_refilled`` (default ``None``): Optional slots refilled value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``refill_id``, ``refill_number``, ``machine_id``, ``machine_code``, ``location_name``, ``city``, ``refill_date``, ``refill_time``, ``restocked_by``, ``slots_refilled``, ``lines``, ``total_units_added``, ``total_value_added``, ``expired_units_removed``, ``cash_collected``, ``temperature_before_c``, ``temperature_after_c``, ``cleanliness_check``, ``spoilage_cost``, ``currency``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Vending Inventory Refill |
+        """
         machine = machine or self.generate_vending_machine()
         day = date.fromisoformat(str(refill_date)[:10]) if refill_date else date.today()
         slots_count = int(slots_refilled) if slots_refilled is not None else random.randint(2, 20)
@@ -391,7 +505,19 @@ class VendingMachineDataGenerator:
 
     @keyword("Generate Vending Sales Report")
     def generate_vending_sales_report(self, machine=None, period_days=None, report_date=None):
-        """Generates a machine sales report with revenue, units, top products and payment mix."""
+        """Generates a machine sales report with revenue, units, top products and payment mix.
+
+        Arguments:
+        - ``machine`` (default ``None``): Optional machine value; the default or a generated value is used when omitted.
+        - ``period_days`` (default ``None``): Optional number of days covered by the report.
+        - ``report_date`` (default ``None``): Optional report date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``report_number``, ``machine_id``, ``machine_code``, ``machine_type``, ``location_name``, ``city``, ``period_start``, ``period_end``, ``period_days``, ``transactions_total``, ``transactions_completed``, ``transactions_failed``, ``units_sold``, ``gross_revenue``, ``refunds``, ``net_revenue``, ``average_transaction_value``, ``currency``, ``revenue_by_category``, ``top_products``, ``payment_mix``, ``out_of_stock_events``, ``refill_events``, ``uptime_percent``, ``power_consumption_kwh``, ``restock_recommended``, ``underperforming_skus``, ``status``.
+
+        Example:
+        | ${result}= | Generate Vending Sales Report |
+        """
         machine = machine or self.generate_vending_machine()
         days = int(period_days) if period_days is not None else random.choice([1, 7, 30, 90])
         end = date.fromisoformat(str(report_date)[:10]) if report_date else date.today()

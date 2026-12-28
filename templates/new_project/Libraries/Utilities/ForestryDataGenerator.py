@@ -40,17 +40,51 @@ class ForestryDataGenerator:
 
     @keyword("Get Tree Species")
     def get_tree_species(self):
-        """Returns supported tree species."""
+        """Returns supported tree species.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Tree Species |
+        """
         return list(self.SPECIES)
 
     @keyword("Get Forest Types")
     def get_forest_types(self):
-        """Returns supported forest/woodland types."""
+        """Returns supported forest/woodland types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Forest Types |
+        """
         return list(self.FOREST_TYPES)
 
     @keyword("Generate Forest Stand")
     def generate_forest_stand(self, forest_name=None, region=None, species=None, area_hectares=None, status=None):
-        """Generates a forest stand with area, age, tree density, volume and fire risk."""
+        """Generates a forest stand with area, age, tree density, volume and fire risk.
+
+        Arguments:
+        - ``forest_name`` (default ``None``): Optional forest name override; a realistic value is chosen when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``area_hectares`` (default ``None``): Optional area hectares value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``stand_id``, ``stand_code``, ``forest_name``, ``region``, ``forest_type``, ``protected_area``, ``main_species``, ``species_mix``, ``area_hectares``, ``age_years``, ``avg_height_m``, ``avg_diameter_cm``, ``trees_per_hectare``, ``estimated_trees``, ``volume_per_hectare_m3``, ``total_volume_m3``, ``annual_growth_m3``, ``canopy_cover_percent``, ``elevation_m``, ``soil_type``, ``slope_percent``, ``water_source``, ``health_grade``, ``fire_risk``, ``carbon_stock_tons``, ``biodiversity_score``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Forest Stand |
+        """
         species = species or random.choice(self.SPECIES)
         if species not in self.SPECIES:
             raise ValueError(f"Unsupported species '{species}'")
@@ -94,7 +128,21 @@ class ForestryDataGenerator:
 
     @keyword("Generate Tree Inventory Record")
     def generate_tree_inventory_record(self, stand=None, plot_id=None, species=None, dbh_cm=None, height_m=None):
-        """Generates a tree measurement record for a forest inventory plot."""
+        """Generates a tree measurement record for a forest inventory plot.
+
+        Arguments:
+        - ``stand`` (default ``None``): Optional stand value; the default or a generated value is used when omitted.
+        - ``plot_id`` (default ``None``): Optional plot identifier; generated when omitted.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``dbh_cm`` (default ``None``): Optional dbh cm value; the default or a generated value is used when omitted.
+        - ``height_m`` (default ``None``): Optional height m value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``record_id``, ``plot_id``, ``stand_id``, ``stand_code``, ``tree_tag``, ``species``, ``latitude``, ``longitude``, ``dbh_cm``, ``height_m``, ``crown_diameter_m``, ``crown_ratio_percent``, ``age_years``, ``bark_thickness_mm``, ``stem_quality``, ``health``, ``damage_type``, ``estimated_volume_m3``, ``timber_grade``, ``measured_by``, ``measured_date``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Tree Inventory Record |
+        """
         stand = stand or self.generate_forest_stand()
         species = species or stand.get("main_species", random.choice(self.SPECIES))
         if species not in self.SPECIES:
@@ -129,7 +177,21 @@ class ForestryDataGenerator:
 
     @keyword("Generate Timber Permit")
     def generate_timber_permit(self, applicant=None, stand=None, volume_m3=None, purpose=None, status=None):
-        """Generates a timber harvest permit with volume, fee, validity and conditions."""
+        """Generates a timber harvest permit with volume, fee, validity and conditions.
+
+        Arguments:
+        - ``applicant`` (default ``None``): Optional applicant value; the default or a generated value is used when omitted.
+        - ``stand`` (default ``None``): Optional stand value; the default or a generated value is used when omitted.
+        - ``volume_m3`` (default ``None``): Optional volume m3 value; the default or a generated value is used when omitted.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``permit_id``, ``permit_number``, ``application_number``, ``applicant_name``, ``applicant_id``, ``applicant_phone``, ``stand_id``, ``stand_code``, ``forest_name``, ``region``, ``purpose``, ``species``, ``approved_volume_m3``, ``harvested_volume_m3``, ``issue_date``, ``valid_until``, ``validity_days``, ``days_remaining``, ``fee_per_m3``, ``permit_fee``, ``reforestation_deposit``, ``currency``, ``conditions``, ``inspection_required``, ``status``, ``approved_by``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Timber Permit |
+        """
         stand = stand or self.generate_forest_stand()
         purpose = purpose or random.choice(self.PERMIT_PURPOSES)
         if purpose not in self.PERMIT_PURPOSES:
@@ -172,7 +234,20 @@ class ForestryDataGenerator:
 
     @keyword("Generate Logging Operation")
     def generate_logging_operation(self, stand=None, contractor=None, volume_m3=None, status=None):
-        """Generates a logging operation with method, dates, volume, crew and compliance."""
+        """Generates a logging operation with method, dates, volume, crew and compliance.
+
+        Arguments:
+        - ``stand`` (default ``None``): Optional stand value; the default or a generated value is used when omitted.
+        - ``contractor`` (default ``None``): Optional contractor value; the default or a generated value is used when omitted.
+        - ``volume_m3`` (default ``None``): Optional volume m3 value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``operation_id``, ``operation_code``, ``stand_id``, ``stand_code``, ``forest_name``, ``region``, ``contractor``, ``supervisor``, ``method``, ``species``, ``start_date``, ``end_date``, ``duration_days``, ``planned_volume_m3``, ``harvested_volume_m3``, ``remaining_volume_m3``, ``completion_percent``, ``trees_marked``, ``trees_removed``, ``crew_size``, ``equipment``, ``safety_incidents``, ``compliance_status``, ``environmental_impact``, ``reforestation_required``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Logging Operation |
+        """
         stand = stand or self.generate_forest_stand()
         contractor = contractor or random.choice(["Saudi Forest Services", "Asir Timber Co.", "Green Harvest Contractors", "Regional Forestry Unit", "Local Cooperative"])
         planned = round(float(volume_m3), 2) if volume_m3 is not None else round(random.uniform(20, 1500), 2)
@@ -212,7 +287,19 @@ class ForestryDataGenerator:
 
     @keyword("Generate Fire Risk Assessment")
     def generate_fire_risk_assessment(self, stand=None, risk_level=None, assessed_by=None):
-        """Generates a forest fire risk assessment with weather, fuel and mitigation."""
+        """Generates a forest fire risk assessment with weather, fuel and mitigation.
+
+        Arguments:
+        - ``stand`` (default ``None``): Optional stand value; the default or a generated value is used when omitted.
+        - ``risk_level`` (default ``None``): Optional risk level value; the default or a generated value is used when omitted.
+        - ``assessed_by`` (default ``None``): Optional assessed by value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``assessment_id``, ``assessment_number``, ``stand_id``, ``stand_code``, ``forest_name``, ``region``, ``assessment_date``, ``assessed_by``, ``risk_level``, ``fire_danger_index``, ``temperature_c``, ``relative_humidity_percent``, ``wind_speed_kmh``, ``wind_direction``, ``fuel_moisture_percent``, ``fuel_load``, ``fuel_type``, ``slope_percent``, ``ignition_sources``, ``water_sources``, ``mitigation_actions``, ``next_review_date``, ``alert_issued``, ``status``.
+
+        Example:
+        | ${result}= | Generate Fire Risk Assessment |
+        """
         stand = stand or self.generate_forest_stand()
         risk = risk_level or random.choice(self.FIRE_RISKS)
         if str(risk).lower() not in self.FIRE_RISKS:
@@ -251,7 +338,21 @@ class ForestryDataGenerator:
 
     @keyword("Generate Reforestation Project")
     def generate_reforestation_project(self, name=None, stand=None, area_hectares=None, species=None, status=None):
-        """Generates a reforestation project with seedlings, planting progress and funding."""
+        """Generates a reforestation project with seedlings, planting progress and funding.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``stand`` (default ``None``): Optional stand value; the default or a generated value is used when omitted.
+        - ``area_hectares`` (default ``None``): Optional area hectares value; the default or a generated value is used when omitted.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``project_id``, ``project_code``, ``name``, ``stand_id``, ``region``, ``area_hectares``, ``species``, ``seedlings_planned``, ``seedlings_planted``, ``planting_progress_percent``, ``seedlings_survived``, ``survival_percent``, ``planting_density_per_ha``, ``start_date``, ``end_date``, ``maintenance_years``, ``irrigation_system``, ``contractor``, ``funding_amount``, ``funding_source``, ``currency``, ``carbon_credits_expected``, ``monitoring_frequency``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Reforestation Project |
+        """
         stand = stand or self.generate_forest_stand()
         species = species or stand.get("main_species", random.choice(self.SPECIES))
         area = round(float(area_hectares), 2) if area_hectares is not None else round(random.uniform(5, 500), 2)
@@ -291,7 +392,20 @@ class ForestryDataGenerator:
 
     @keyword("Generate Forest Nursery Batch")
     def generate_forest_nursery_batch(self, species=None, quantity=None, nursery_location=None, status=None):
-        """Generates a forestry nursery seedling batch with germination and readiness."""
+        """Generates a forestry nursery seedling batch with germination and readiness.
+
+        Arguments:
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``nursery_location`` (default ``None``): Optional nursery location value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``species``, ``seed_lot``, ``seed_origin``, ``quantity_sown``, ``seeds_germinated``, ``germination_percent``, ``seedlings_ready``, ``sown_date``, ``ready_date``, ``days_until_ready``, ``age_days``, ``container_type``, ``substrate``, ``fertilizer_schedule``, ``irrigation``, ``shade_house``, ``disease_present``, ``disease``, ``nursery_location``, ``cost_per_seedling``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Forest Nursery Batch |
+        """
         species = species or random.choice(self.SPECIES)
         if species not in self.SPECIES:
             raise ValueError(f"Unsupported species '{species}'")
@@ -330,7 +444,21 @@ class ForestryDataGenerator:
 
     @keyword("Generate Wood Lot Sale")
     def generate_wood_lot_sale(self, stand=None, buyer_name=None, volume_m3=None, species=None, status=None):
-        """Generates a wood lot sale with volume, grade, price, VAT and delivery."""
+        """Generates a wood lot sale with volume, grade, price, VAT and delivery.
+
+        Arguments:
+        - ``stand`` (default ``None``): Optional stand value; the default or a generated value is used when omitted.
+        - ``buyer_name`` (default ``None``): Optional buyer name override; a realistic value is chosen when omitted.
+        - ``volume_m3`` (default ``None``): Optional volume m3 value; the default or a generated value is used when omitted.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``sale_id``, ``lot_number``, ``stand_id``, ``stand_code``, ``forest_name``, ``region``, ``species``, ``timber_grade``, ``volume_m3``, ``average_diameter_cm``, ``average_length_m``, ``moisture_percent``, ``price_per_m3``, ``subtotal``, ``transport_cost``, ``vat``, ``total``, ``currency``, ``buyer_name``, ``buyer_phone``, ``sale_date``, ``delivery_date``, ``delivery_location``, ``payment_terms``, ``payment_status``, ``permit_verified``, ``status``, ``responsible_forester``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Wood Lot Sale |
+        """
         stand = stand or self.generate_forest_stand()
         species = species or stand.get("main_species", random.choice(self.SPECIES))
         volume = round(float(volume_m3), 2) if volume_m3 is not None else round(random.uniform(10, 600), 2)

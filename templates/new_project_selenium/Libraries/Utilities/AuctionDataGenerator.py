@@ -48,17 +48,50 @@ class AuctionDataGenerator:
 
     @keyword("Get Auction Categories")
     def get_auction_categories(self):
-        """Returns supported auction categories."""
+        """Returns supported auction categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Auction Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Auction Types")
     def get_auction_types(self):
-        """Returns supported auction formats."""
+        """Returns supported auction formats.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Auction Types |
+        """
         return list(self.AUCTION_TYPES)
 
     @keyword("Generate Auction")
     def generate_auction(self, title=None, auction_type=None, city=None, status=None):
-        """Generates an auction event."""
+        """Generates an auction event.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``auction_type`` (default ``None``): Optional auction type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``auction_id``, ``auction_code``, ``title``, ``auction_type``, ``city``, ``venue``, ``auction_house``, ``start_at``, ``end_at``, ``lot_count``, ``status``, ``currency``, ``buyer_premium_percent``, ``registration_required``.
+
+        Example:
+        | ${result}= | Generate Auction |
+        """
         auction_type = auction_type or random.choice(self.AUCTION_TYPES)
         if auction_type not in self.AUCTION_TYPES:
             raise ValueError(f"Unsupported auction_type '{auction_type}'")
@@ -84,7 +117,19 @@ class AuctionDataGenerator:
 
     @keyword("Generate Auction Lot")
     def generate_auction_lot(self, auction=None, category=None, status=None):
-        """Generates an auction lot with estimate and condition."""
+        """Generates an auction lot with estimate and condition.
+
+        Arguments:
+        - ``auction`` (default ``None``): Optional auction value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``lot_id``, ``auction_id``, ``lot_number``, ``title``, ``category``, ``condition``, ``provenance``, ``start_price``, ``estimate_low``, ``estimate_high``, ``reserve_price``, ``currency``, ``status``, ``bid_count``, ``current_bid``, ``images``, ``seller_consignor_id``.
+
+        Example:
+        | ${result}= | Generate Auction Lot |
+        """
         auction = auction or self.generate_auction()
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
@@ -114,7 +159,18 @@ class AuctionDataGenerator:
 
     @keyword("Generate Bidder")
     def generate_bidder(self, name=None, bidder_type=None):
-        """Generates a bidder/consignor participant profile."""
+        """Generates a bidder/consignor participant profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``bidder_type`` (default ``None``): Optional bidder type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``bidder_id``, ``bidder_number``, ``name``, ``bidder_type``, ``email``, ``phone``, ``city``, ``deposit_paid``, ``currency``, ``kyc_verified``, ``status``.
+
+        Example:
+        | ${result}= | Generate Bidder |
+        """
         return {
             "bidder_id": f"bid_{secrets.token_hex(5)}",
             "bidder_number": f"P{random.randint(1000, 9999)}",
@@ -131,7 +187,20 @@ class AuctionDataGenerator:
 
     @keyword("Generate Bid")
     def generate_bid(self, lot=None, bidder=None, amount=None, status=None):
-        """Generates a bid on an auction lot."""
+        """Generates a bid on an auction lot.
+
+        Arguments:
+        - ``lot`` (default ``None``): Optional lot value; the default or a generated value is used when omitted.
+        - ``bidder`` (default ``None``): Optional bidder value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``bid_id``, ``lot_id``, ``auction_id``, ``bidder_id``, ``bidder_number``, ``amount``, ``currency``, ``status``, ``channel``, ``is_auto_bid``, ``placed_at``.
+
+        Example:
+        | ${result}= | Generate Bid |
+        """
         lot = lot or self.generate_auction_lot()
         bidder = bidder or self.generate_bidder()
         minimum = max(float(lot.get("current_bid", 0.0)), float(lot.get("start_price", 100.0)))
@@ -153,7 +222,19 @@ class AuctionDataGenerator:
 
     @keyword("Generate Settlement")
     def generate_settlement(self, lot=None, bid=None, buyer_vat=True):
-        """Generates an auction settlement invoice with buyer's premium and VAT."""
+        """Generates an auction settlement invoice with buyer's premium and VAT.
+
+        Arguments:
+        - ``lot`` (default ``None``): Optional lot value; the default or a generated value is used when omitted.
+        - ``bid`` (default ``None``): Optional bid value; the default or a generated value is used when omitted.
+        - ``buyer_vat`` (default ``True``): Optional buyer vat value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``settlement_id``, ``invoice_number``, ``lot_id``, ``auction_id``, ``bid_id``, ``buyer_id``, ``hammer_price``, ``buyer_premium_percent``, ``buyer_premium``, ``subtotal``, ``vat_rate``, ``vat_amount``, ``total_due``, ``currency``, ``payment_status``, ``issued_date``, ``due_date``, ``shipping_required``.
+
+        Example:
+        | ${result}= | Generate Settlement |
+        """
         lot = lot or self.generate_auction_lot()
         bid = bid or self.generate_bid(lot=lot)
         hammer = round(float(bid.get("amount", lot.get("current_bid", 1000.0))), 2)

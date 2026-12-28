@@ -51,17 +51,47 @@ class CustomsTradeDataGenerator:
 
     @keyword("Get Declaration Types")
     def get_declaration_types(self):
-        """Returns supported customs declaration types."""
+        """Returns supported customs declaration types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Declaration Types |
+        """
         return list(self.DECLARATION_TYPES)
 
     @keyword("Get Transport Modes")
     def get_transport_modes(self):
-        """Returns supported transport modes."""
+        """Returns supported transport modes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Transport Modes |
+        """
         return list(self.TRANSPORT_MODES)
 
     @keyword("Generate HS Code")
     def generate_hs_code(self, hs_code=None):
-        """Generates/describes a harmonized-system goods code entry."""
+        """Generates/describes a harmonized-system goods code entry.
+
+        Arguments:
+        - ``hs_code`` (default ``None``): Optional hs code value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``hs_code``, ``description``, ``duty_rate``, ``vat_rate``, ``restricted``, ``requires_permit``.
+
+        Example:
+        | ${result}= | Generate HS Code |
+        """
         if hs_code:
             match = next((row for row in self.HS_CODES if row[0] == str(hs_code)), None)
             if match:
@@ -88,7 +118,21 @@ class CustomsTradeDataGenerator:
         item_count=None,
         currency="SAR",
     ):
-        """Generates a customs declaration with line items and duty/VAT totals."""
+        """Generates a customs declaration with line items and duty/VAT totals.
+
+        Arguments:
+        - ``declaration_type`` (default ``None``): Optional declaration type override; a realistic value is chosen when omitted.
+        - ``transport_mode`` (default ``None``): Optional transport mode value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``item_count`` (default ``None``): Optional number of item items; randomized when omitted.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+
+        Returns:
+        Dictionary with keys: ``declaration_id``, ``declaration_number``, ``declaration_type``, ``status``, ``importer``, ``importer_tax_number``, ``exporter``, ``origin_country``, ``port``, ``transport_mode``, ``incoterm``, ``bill_of_lading``, ``container_number``, ``items``, ``item_count``, ``customs_value``, ``duty_amount``, ``vat_amount``, ``total_payable``, ``currency``, ``declared_at``, ``code``, ``name``.
+
+        Example:
+        | ${result}= | Generate Customs Declaration |
+        """
         declaration_type = declaration_type or random.choice(self.DECLARATION_TYPES)
         if declaration_type not in self.DECLARATION_TYPES:
             raise ValueError(f"Unsupported declaration_type '{declaration_type}'")
@@ -148,7 +192,19 @@ class CustomsTradeDataGenerator:
 
     @keyword("Generate Customs Inspection")
     def generate_customs_inspection(self, declaration=None, inspection_type=None, result=None):
-        """Generates a customs inspection record."""
+        """Generates a customs inspection record.
+
+        Arguments:
+        - ``declaration`` (default ``None``): Optional declaration value; the default or a generated value is used when omitted.
+        - ``inspection_type`` (default ``None``): Optional inspection type override; a realistic value is chosen when omitted.
+        - ``result`` (default ``None``): Optional result value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``declaration_id``, ``declaration_number``, ``inspection_type``, ``result``, ``inspector``, ``location``, ``started_at``, ``completed_at``, ``findings``, ``hold_reason``, ``samples_taken``.
+
+        Example:
+        | ${result}= | Generate Customs Inspection |
+        """
         declaration = declaration or self.generate_customs_declaration()
         inspection_type = inspection_type or random.choice(self.INSPECTION_TYPES)
         result = result or random.choice(self.INSPECTION_RESULTS)
@@ -169,7 +225,18 @@ class CustomsTradeDataGenerator:
 
     @keyword("Generate Customs Clearance")
     def generate_customs_clearance(self, declaration=None, status=None):
-        """Generates a customs clearance/release record."""
+        """Generates a customs clearance/release record.
+
+        Arguments:
+        - ``declaration`` (default ``None``): Optional declaration value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``clearance_id``, ``declaration_id``, ``declaration_number``, ``status``, ``submitted_at``, ``cleared_at``, ``clearance_hours``, ``duty_paid``, ``vat_paid``, ``total_paid``, ``currency``, ``payment_reference``, ``release_order``, ``hold_reason``.
+
+        Example:
+        | ${result}= | Generate Customs Clearance |
+        """
         declaration = declaration or self.generate_customs_declaration()
         submitted = self._now() - timedelta(hours=random.randint(2, 120))
         cleared = submitted + timedelta(hours=random.randint(1, 72)) if random.random() < 0.7 else None
@@ -192,7 +259,19 @@ class CustomsTradeDataGenerator:
 
     @keyword("Calculate Import Duty")
     def calculate_import_duty(self, customs_value, hs_code=None, include_vat=True):
-        """Calculates customs duty and VAT for a value and HS code."""
+        """Calculates customs duty and VAT for a value and HS code.
+
+        Arguments:
+        - ``customs_value`` (required): Customs value value.
+        - ``hs_code`` (default ``None``): Optional hs code value; the default or a generated value is used when omitted.
+        - ``include_vat`` (default ``True``): Boolean flag controlling include vat.
+
+        Returns:
+        Dictionary with keys: ``hs_code``, ``customs_value``, ``duty_rate``, ``duty_amount``, ``vat_rate``, ``vat_amount``, ``total_payable``, ``currency``.
+
+        Example:
+        | ${result}= | Calculate Import Duty | ${CUSTOMS_VALUE} |
+        """
         hs = self.generate_hs_code(hs_code=hs_code)
         value = round(float(customs_value), 2)
         duty = round(value * float(hs["duty_rate"]), 2)

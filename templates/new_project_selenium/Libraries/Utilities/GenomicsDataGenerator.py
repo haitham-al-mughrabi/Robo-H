@@ -40,17 +40,49 @@ class GenomicsDataGenerator:
 
     @keyword("Get Sample Types")
     def get_sample_types(self):
-        """Returns supported biosample types."""
+        """Returns supported biosample types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Sample Types |
+        """
         return list(self.SAMPLE_TYPES)
 
     @keyword("Get Variant Classifications")
     def get_variant_classifications(self):
-        """Returns supported ACMG-style variant classifications."""
+        """Returns supported ACMG-style variant classifications.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Variant Classifications |
+        """
         return list(self.VARIANT_CLASSIFICATIONS)
 
     @keyword("Generate Biosample")
     def generate_biosample(self, sample_type=None, status=None, patient_id=None):
-        """Generates a biospecimen record with quality metrics."""
+        """Generates a biospecimen record with quality metrics.
+
+        Arguments:
+        - ``sample_type`` (default ``None``): Optional sample type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``patient_id`` (default ``None``): Optional patient identifier; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``sample_id``, ``patient_id``, ``sample_type``, ``collection_date``, ``received_date``, ``volume_ml``, ``concentration_ng_ul``, ``dna_integrity_number``, ``quality``, ``storage_location``, ``storage_temperature_c``, ``status``, ``consent_obtained``.
+
+        Example:
+        | ${result}= | Generate Biosample |
+        """
         sample_type = sample_type or random.choice(self.SAMPLE_TYPES)
         if sample_type not in self.SAMPLE_TYPES:
             raise ValueError(f"Unsupported sample_type '{sample_type}'")
@@ -72,7 +104,18 @@ class GenomicsDataGenerator:
 
     @keyword("Generate Gene")
     def generate_gene(self, symbol=None, chromosome=None):
-        """Generates a gene reference record."""
+        """Generates a gene reference record.
+
+        Arguments:
+        - ``symbol`` (default ``None``): Ticker/symbol value.
+        - ``chromosome`` (default ``None``): Optional chromosome value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``gene_id``, ``symbol``, ``chromosome``, ``start_position``, ``end_position``, ``strand``, ``biotype``, ``transcript_count``, ``associated_conditions``.
+
+        Example:
+        | ${result}= | Generate Gene |
+        """
         symbol = symbol or random.choice(self.GENES)
         chromosome = chromosome or random.choice(self.CHROMOSOMES)
         start = random.randint(10000, 200000000)
@@ -90,7 +133,19 @@ class GenomicsDataGenerator:
 
     @keyword("Generate Genetic Variant")
     def generate_genetic_variant(self, gene=None, variant_type=None, classification=None):
-        """Generates a genetic variant with genomic coordinates and classification."""
+        """Generates a genetic variant with genomic coordinates and classification.
+
+        Arguments:
+        - ``gene`` (default ``None``): Optional gene value; the default or a generated value is used when omitted.
+        - ``variant_type`` (default ``None``): Optional variant type override; a realistic value is chosen when omitted.
+        - ``classification`` (default ``None``): Optional classification value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``variant_id``, ``gene``, ``chromosome``, ``position``, ``reference_allele``, ``alternate_allele``, ``variant_type``, ``hgvs_c``, ``hgvs_p``, ``zygosity``, ``allele_frequency``, ``classification``, ``consequence``, ``associated_condition``.
+
+        Example:
+        | ${result}= | Generate Genetic Variant |
+        """
         gene = gene or self.generate_gene()
         variant_type = variant_type or random.choice(self.VARIANT_TYPES)
         if variant_type not in self.VARIANT_TYPES:
@@ -120,7 +175,19 @@ class GenomicsDataGenerator:
 
     @keyword("Generate Sequencing Run")
     def generate_sequencing_run(self, platform=None, assay_type=None, status=None):
-        """Generates a sequencing instrument run with QC metrics."""
+        """Generates a sequencing instrument run with QC metrics.
+
+        Arguments:
+        - ``platform`` (default ``None``): Optional platform value; the default or a generated value is used when omitted.
+        - ``assay_type`` (default ``None``): Optional assay type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``run_id``, ``platform``, ``instrument_serial``, ``assay_type``, ``flowcell_id``, ``sample_count``, ``read_count_millions``, ``q30_percent``, ``cluster_density_k_mm2``, ``status``, ``started_at``, ``completed_at``.
+
+        Example:
+        | ${result}= | Generate Sequencing Run |
+        """
         platform = platform or random.choice(self.PLATFORMS)
         assay_type = assay_type or random.choice(self.ASSAY_TYPES)
         if assay_type not in self.ASSAY_TYPES:
@@ -143,7 +210,19 @@ class GenomicsDataGenerator:
 
     @keyword("Generate Assay Result")
     def generate_assay_result(self, sample=None, run=None, assay_type=None):
-        """Generates an assay/sample result record."""
+        """Generates an assay/sample result record.
+
+        Arguments:
+        - ``sample`` (default ``None``): Optional sample value; the default or a generated value is used when omitted.
+        - ``run`` (default ``None``): Optional run value; the default or a generated value is used when omitted.
+        - ``assay_type`` (default ``None``): Optional assay type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``assay_result_id``, ``sample_id``, ``run_id``, ``assay_type``, ``mean_coverage_depth``, ``percent_bases_20x``, ``variants_detected``, ``qc_status``, ``result_file``, ``analyzed_at``, ``bioinformatician``.
+
+        Example:
+        | ${result}= | Generate Assay Result |
+        """
         sample = sample or self.generate_biosample()
         run = run or self.generate_sequencing_run()
         assay_type = assay_type or run.get("assay_type", random.choice(self.ASSAY_TYPES))
@@ -163,7 +242,19 @@ class GenomicsDataGenerator:
 
     @keyword("Generate Interpretation Report")
     def generate_interpretation_report(self, sample=None, variant=None, status=None):
-        """Generates a clinical genomics interpretation report."""
+        """Generates a clinical genomics interpretation report.
+
+        Arguments:
+        - ``sample`` (default ``None``): Optional sample value; the default or a generated value is used when omitted.
+        - ``variant`` (default ``None``): Optional variant value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``sample_id``, ``patient_id``, ``variant_id``, ``gene``, ``classification``, ``clinical_significance``, ``condition``, ``recommendation``, ``status``, ``signed_by``, ``reported_at``, ``version``.
+
+        Example:
+        | ${result}= | Generate Interpretation Report |
+        """
         sample = sample or self.generate_biosample()
         variant = variant or self.generate_genetic_variant()
         return {

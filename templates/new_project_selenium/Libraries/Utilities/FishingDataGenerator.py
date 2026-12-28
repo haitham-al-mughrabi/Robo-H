@@ -44,17 +44,51 @@ class FishingDataGenerator:
 
     @keyword("Get Fishing Vessel Types")
     def get_fishing_vessel_types(self):
-        """Returns supported fishing vessel types."""
+        """Returns supported fishing vessel types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Fishing Vessel Types |
+        """
         return list(self.VESSEL_TYPES)
 
     @keyword("Get Fish Species")
     def get_fish_species(self):
-        """Returns supported commercial fish/shellfish species."""
+        """Returns supported commercial fish/shellfish species.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Fish Species |
+        """
         return list(self.SPECIES)
 
     @keyword("Generate Fishing Vessel")
     def generate_fishing_vessel(self, name=None, vessel_type=None, port=None, owner_name=None, status=None):
-        """Generates a fishing vessel with registration, capacity, gear, crew and status."""
+        """Generates a fishing vessel with registration, capacity, gear, crew and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``vessel_type`` (default ``None``): Optional vessel type override; must be one of ``Get Fishing Vessel Types``.
+        - ``port`` (default ``None``): Optional port override.
+        - ``owner_name`` (default ``None``): Optional owner name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``vessel_id``, ``registration_number``, ``name``, ``vessel_type``, ``call_sign``, ``imo_number``, ``owner_name``, ``owner_company``, ``operator``, ``captain_name``, ``port``, ``home_port``, ``region``, ``year_built``, ``hull_material``, ``length_m``, ``beam_m``, ``gross_tonnage``, ``engine_power_hp``, ``engine_make``, ``cruising_speed_knots``, ``fuel_capacity_liters``, ``hold_capacity_tons``, ``crew_capacity``, ``crew_count``, ``gear_types``, ``fishing_license``, ``license_expiry``, ``fishing_days_used``, ``fishing_days_quota``, ``quota_remaining_percent``, ``tracking_system``, ``cold_storage``, ``ice_machine``, ``safety_equipment``, ``insurance_valid``, ``last_inspection_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Fishing Vessel |
+        """
         vessel_type = vessel_type or random.choice(self.VESSEL_TYPES)
         if vessel_type not in self.VESSEL_TYPES:
             raise ValueError(f"Unsupported vessel_type '{vessel_type}'")
@@ -105,7 +139,20 @@ class FishingDataGenerator:
 
     @keyword("Generate Fishing License")
     def generate_fishing_license(self, holder_name=None, vessel=None, species=None, status=None):
-        """Generates a fishing license/permit with species quota, area, gear and validity."""
+        """Generates a fishing license/permit with species quota, area, gear and validity.
+
+        Arguments:
+        - ``holder_name`` (default ``None``): Optional license holder name override.
+        - ``vessel`` (default ``None``): Optional vessel dictionary used to link IDs and ports.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``license_id``, ``license_number``, ``holder_name``, ``holder_id``, ``license_type``, ``vessel_id``, ``vessel_name``, ``vessel_registration``, ``allowed_species``, ``primary_species``, ``quota_kg``, ``annual_quota_tons``, ``quota_used_kg``, ``fishing_area``, ``distance_limit_nm``, ``allowed_gear``, ``closed_season_dates``, ``min_size_limit_cm``, ``rules``, ``issued_date``, ``expiry_date``, ``days_until_expiry``, ``fee``, ``currency``, ``authority``, ``renewal_required``, ``violations_count``, ``suspension``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Fishing License |
+        """
         vessel = vessel or self.generate_fishing_vessel()
         holder_name = holder_name or vessel.get("owner_name", self._person())
         species = species or random.choice(self.SPECIES)
@@ -149,7 +196,21 @@ class FishingDataGenerator:
 
     @keyword("Generate Fishing Trip")
     def generate_fishing_trip(self, vessel=None, days_from_now=None, duration_days=None, crew_size=None, status=None):
-        """Generates a fishing trip with dates, crew, fuel, catch target, cost and status."""
+        """Generates a fishing trip with dates, crew, fuel, catch target, cost and status.
+
+        Arguments:
+        - ``vessel`` (default ``None``): Optional vessel dictionary used to link IDs and ports.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``duration_days`` (default ``None``): Optional trip or billing duration in days.
+        - ``crew_size`` (default ``None``): Optional number of crew members.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``trip_id``, ``trip_code``, ``vessel_id``, ``vessel_name``, ``vessel_type``, ``registration_number``, ``captain_name``, ``crew_size``, ``crew_names``, ``fishing_area``, ``departure_port``, ``departure_date``, ``departure_time``, ``return_date``, ``duration_days``, ``status``, ``gear_used``, ``target_species``, ``catch_target_kg``, ``fuel_loaded_liters``, ``fuel_cost``, ``ice_loaded_kg``, ``bait_cost``, ``food_supplies_cost``, ``crew_share_percent``, ``license_verified``, ``vms_active``, ``weather_forecast``, ``sea_state``, ``estimated_cost``, ``currency``, ``status_note``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Fishing Trip |
+        """
         vessel = vessel or self.generate_fishing_vessel()
         start = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([-14, -7, 0, 1, 2, 3, 5, 10]))
         days = int(duration_days) if duration_days is not None else random.choice([1, 1, 2, 3, 5, 7, 10, 14, 21])
@@ -196,7 +257,21 @@ class FishingDataGenerator:
 
     @keyword("Generate Fish Catch")
     def generate_fish_catch(self, trip=None, vessel=None, species=None, weight_kg=None, catch_date=None):
-        """Generates a fish catch record with species, weight, grade, price and revenue."""
+        """Generates a fish catch record with species, weight, grade, price and revenue.
+
+        Arguments:
+        - ``trip`` (default ``None``): Optional trip dictionary used to link vessel and dates.
+        - ``vessel`` (default ``None``): Optional vessel dictionary used to link IDs and ports.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+        - ``catch_date`` (default ``None``): Optional catch date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``catch_id``, ``catch_number``, ``trip_id``, ``trip_code``, ``vessel_id``, ``vessel_name``, ``registration_number``, ``catch_date``, ``catch_time``, ``fishing_area``, ``species``, ``weight_kg``, ``pieces_count``, ``average_weight_kg``, ``size_range_cm``, ``grade``, ``freshness``, ``gear_used``, ``depth_m``, ``water_temp_c``, ``kept_or_released``, ``undersized_discard_count``, ``price_per_kg``, ``total_value``, ``currency``, ``cold_chain_temp_c``, ``ice_added``, ``destination``, ``buyer_name``, ``quota_deducted``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Fish Catch |
+        """
         trip = trip or self.generate_fishing_trip(vessel=vessel)
         vessel = vessel or {"vessel_id": trip.get("vessel_id"), "name": trip.get("vessel_name"), "registration_number": trip.get("registration_number")}
         species = species or random.choice(self.SPECIES)
@@ -242,7 +317,21 @@ class FishingDataGenerator:
 
     @keyword("Generate Quota Usage")
     def generate_quota_usage(self, license=None, vessel=None, species=None, quota_kg=None, period=None):
-        """Generates species quota usage with caught weight, remaining quota, compliance and status."""
+        """Generates species quota usage with caught weight, remaining quota, compliance and status.
+
+        Arguments:
+        - ``license`` (default ``None``): Optional fishing license dictionary used to link quota fields.
+        - ``vessel`` (default ``None``): Optional vessel dictionary used to link IDs and ports.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``quota_kg`` (default ``None``): Optional quota weight in kilograms.
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``usage_id``, ``license_id``, ``license_number``, ``vessel_id``, ``vessel_name``, ``species``, ``period``, ``quota_kg``, ``caught_kg``, ``remaining_kg``, ``used_percent``, ``quota_exceeded``, ``exceeded_by_kg``, ``trip_count``, ``average_catch_per_trip_kg``, ``landings_recorded``, ``unreported_estimate_kg``, ``closed_season_violation``, ``undersized_fish_percent``, ``bycatch_percent``, ``protected_species_incidents``, ``status``, ``action_required``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Quota Usage |
+        """
         license = license or self.generate_fishing_license(vessel=vessel)
         vessel = vessel or {"vessel_id": license.get("vessel_id"), "name": license.get("vessel_name")}
         species = species or license.get("primary_species", random.choice(self.SPECIES))
@@ -282,7 +371,21 @@ class FishingDataGenerator:
 
     @keyword("Generate Fish Landing")
     def generate_fish_landing(self, vessel=None, trip=None, port=None, landing_date=None, status=None):
-        """Generates a fish landing record at port with species lots, weight, auction and value."""
+        """Generates a fish landing record at port with species lots, weight, auction and value.
+
+        Arguments:
+        - ``vessel`` (default ``None``): Optional vessel dictionary used to link IDs and ports.
+        - ``trip`` (default ``None``): Optional trip dictionary used to link vessel and dates.
+        - ``port`` (default ``None``): Optional port override.
+        - ``landing_date`` (default ``None``): Optional landing date override (ISO date).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``landing_id``, ``landing_number``, ``trip_id``, ``vessel_id``, ``vessel_name``, ``registration_number``, ``port``, ``landing_date``, ``landing_time``, ``days_at_sea``, ``lots``, ``lots_count``, ``total_weight_kg``, ``total_value``, ``currency``, ``auction_held``, ``auction_house``, ``buyer_count``, ``sold_weight_kg``, ``unsold_weight_kg``, ``commission_percent``, ``commission_amount``, ``ice_used_kg``, ``cold_chain_ok``, ``inspector_name``, ``quota_checked``, ``license_checked``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Fish Landing |
+        """
         vessel = vessel or self.generate_fishing_vessel()
         trip = trip or self.generate_fishing_trip(vessel=vessel)
         port = port or vessel.get("port", random.choice(self.PORTS))
@@ -333,7 +436,20 @@ class FishingDataGenerator:
 
     @keyword("Generate Fishing Violation")
     def generate_fishing_violation(self, vessel=None, violation_type=None, fine=None, status=None):
-        """Generates a fisheries violation record with type, location, fine, evidence and status."""
+        """Generates a fisheries violation record with type, location, fine, evidence and status.
+
+        Arguments:
+        - ``vessel`` (default ``None``): Optional vessel dictionary used to link IDs and ports.
+        - ``violation_type`` (default ``None``): Optional fishing violation type override.
+        - ``fine`` (default ``None``): Optional violation fine amount (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``violation_id``, ``violation_number``, ``vessel_id``, ``vessel_name``, ``registration_number``, ``captain_name``, ``violation_type``, ``description``, ``occurred_date``, ``location``, ``latitude``, ``longitude``, ``detected_by``, ``inspector_name``, ``evidence``, ``catch_involved_kg``, ``protected_species_involved``, ``gear_seized``, ``fine_amount``, ``currency``, ``vessel_detained``, ``license_suspension_days``, ``appeal_filed``, ``paid``, ``paid_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Fishing Violation |
+        """
         vessel = vessel or self.generate_fishing_vessel()
         violation_type = violation_type or random.choice(["Fishing in protected area", "Closed season fishing", "Undersized catch", "No valid license", "Quota exceeded", "Illegal gear", "No VMS tracking", "Unreported catch", "Fishing in restricted zone", "Catch of protected species"])
         fine = round(float(fine), 2) if fine is not None else round(random.uniform(500, 50000), 2)

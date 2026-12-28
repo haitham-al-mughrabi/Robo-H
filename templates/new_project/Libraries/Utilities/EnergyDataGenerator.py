@@ -37,22 +37,63 @@ class EnergyDataGenerator:
 
     @keyword("Get Meter Types")
     def get_meter_types(self):
-        """Returns supported utility meter types."""
+        """Returns supported utility meter types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Meter Types |
+        """
         return list(self.METER_TYPES)
 
     @keyword("Get Tariff Plans")
     def get_tariff_plans(self):
-        """Returns tariff plan name to per-kWh/per-unit rate mapping."""
+        """Returns tariff plan name to per-kWh/per-unit rate mapping.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Supported value(s) returned by the keyword.
+
+        Example:
+        | ${values}= | Get Tariff Plans |
+        """
         return dict(self.TARIFFS)
 
     @keyword("Get Energy Sources")
     def get_energy_sources(self):
-        """Returns supported energy generation sources."""
+        """Returns supported energy generation sources.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Energy Sources |
+        """
         return list(self.SOURCES)
 
     @keyword("Generate Meter")
     def generate_meter(self, meter_type=None, customer_id=None):
-        """Generates a utility meter dictionary."""
+        """Generates a utility meter dictionary.
+
+        Arguments:
+        - ``meter_type`` (default ``None``): Optional meter type override; a realistic value is chosen when omitted.
+        - ``customer_id`` (default ``None``): Optional customer identifier; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``meter_id``, ``meter_type``, ``serial_number``, ``customer_id``, ``tariff_plan``, ``installation_date``, ``status``, ``region``, ``unit``.
+
+        Example:
+        | ${result}= | Generate Meter |
+        """
         meter_type = meter_type or random.choice(self.METER_TYPES)
         if meter_type not in self.METER_TYPES:
             raise ValueError(f"Unsupported meter_type '{meter_type}'")
@@ -70,7 +111,19 @@ class EnergyDataGenerator:
 
     @keyword("Generate Meter Reading")
     def generate_meter_reading(self, meter=None, reading_value=None, timestamp=None):
-        """Generates a meter reading for a meter."""
+        """Generates a meter reading for a meter.
+
+        Arguments:
+        - ``meter`` (default ``None``): Optional meter value; the default or a generated value is used when omitted.
+        - ``reading_value`` (default ``None``): Optional reading value override; generated when omitted.
+        - ``timestamp`` (default ``None``): Optional timestamp value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``reading_id``, ``meter_id``, ``meter_type``, ``reading_value``, ``unit``, ``timestamp``, ``source``, ``quality``.
+
+        Example:
+        | ${result}= | Generate Meter Reading |
+        """
         meter = meter or self.generate_meter()
         value = round(float(reading_value), 2) if reading_value is not None else round(random.uniform(50, 5000), 2)
         return {
@@ -93,12 +146,24 @@ class EnergyDataGenerator:
         include_vat=True,
         currency="SAR",
     ):
-        """
-        Generates an energy bill with reconciled subtotal, VAT and total.
+        """Generates an energy bill with reconciled subtotal, VAT and total.
 
         Returns keys: invoice_id, meter_id, customer_id, billing_period_start,
         billing_period_end, consumption, unit, tariff_plan, rate, subtotal,
         vat_rate, vat_amount, total, currency, due_date, status.
+
+        Arguments:
+        - ``meter`` (default ``None``): Optional meter value; the default or a generated value is used when omitted.
+        - ``kwh`` (default ``None``): Optional kwh value; the default or a generated value is used when omitted.
+        - ``tariff_plan`` (default ``None``): Optional tariff plan value; the default or a generated value is used when omitted.
+        - ``include_vat`` (default ``True``): Boolean flag controlling include vat.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``meter_id``, ``customer_id``, ``billing_period_start``, ``billing_period_end``, ``consumption``, ``unit``, ``tariff_plan``, ``rate``, ``subtotal``, ``vat_rate``, ``vat_amount``, ``total``, ``currency``, ``due_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Consumption Bill |
         """
         meter = meter or self.generate_meter()
         plan = tariff_plan or meter.get("tariff_plan", "Residential")
@@ -132,7 +197,19 @@ class EnergyDataGenerator:
 
     @keyword("Generate Solar Generation")
     def generate_solar_generation(self, capacity_kw=None, hours=None, date_str=None):
-        """Generates a daily solar generation record with consistent energy calculation."""
+        """Generates a daily solar generation record with consistent energy calculation.
+
+        Arguments:
+        - ``capacity_kw`` (default ``None``): Optional system capacity in kilowatts.
+        - ``hours`` (default ``None``): Optional hours value; the default or a generated value is used when omitted.
+        - ``date_str`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+
+        Returns:
+        Dictionary with keys: ``generation_id``, ``site_id``, ``date``, ``capacity_kw``, ``peak_sun_hours``, ``performance_ratio``, ``generated_kwh``, ``co2_avoided_kg``, ``inverter_status``.
+
+        Example:
+        | ${result}= | Generate Solar Generation |
+        """
         capacity = float(capacity_kw) if capacity_kw is not None else float(random.choice([5.0, 10.0, 25.0, 50.0, 100.0]))
         daylight = float(hours) if hours is not None else round(random.uniform(4.5, 8.5), 1)
         efficiency = random.uniform(0.72, 0.88)
@@ -151,7 +228,18 @@ class EnergyDataGenerator:
 
     @keyword("Generate Outage Incident")
     def generate_outage_incident(self, region=None, severity=None):
-        """Generates a power/utility outage incident."""
+        """Generates a power/utility outage incident.
+
+        Arguments:
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``region``, ``outage_type``, ``severity``, ``started_at``, ``ended_at``, ``duration_minutes``, ``affected_customers``, ``status``, ``cause``.
+
+        Example:
+        | ${result}= | Generate Outage Incident |
+        """
         started = self._now() - timedelta(hours=random.randint(1, 48))
         duration = random.randint(15, 1440)
         ended = started + timedelta(minutes=duration)
@@ -170,7 +258,17 @@ class EnergyDataGenerator:
 
     @keyword("Generate Energy Mix")
     def generate_energy_mix(self, total_mwh=None):
-        """Generates a generation mix where source percentages sum to 100."""
+        """Generates a generation mix where source percentages sum to 100.
+
+        Arguments:
+        - ``total_mwh`` (default ``None``): Optional total mwh value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``mix_id``, ``date``, ``total_mwh``, ``sources``, ``source``, ``percentage``, ``mwh``.
+
+        Example:
+        | ${result}= | Generate Energy Mix |
+        """
         weights = [random.random() for _ in self.SOURCES]
         total_weight = sum(weights)
         percentages = [round(w / total_weight * 100, 2) for w in weights]

@@ -37,17 +37,50 @@ class PropertyManagementDataGenerator:
 
     @keyword("Get Property Types")
     def get_property_types(self):
-        """Returns supported rental property types."""
+        """Returns supported rental property types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Property Types |
+        """
         return list(self.PROPERTY_TYPES)
 
     @keyword("Get Request Categories")
     def get_request_categories(self):
-        """Returns supported maintenance request categories."""
+        """Returns supported maintenance request categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Request Categories |
+        """
         return list(self.REQUEST_CATEGORIES)
 
     @keyword("Generate Rental Property")
     def generate_rental_property(self, name=None, property_type=None, city=None, district=None):
-        """Generates a rental building/property."""
+        """Generates a rental building/property.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``property_type`` (default ``None``): Optional property type override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``district`` (default ``None``): Optional district value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``property_id``, ``name``, ``property_type``, ``city``, ``district``, ``address``, ``year_built``, ``total_units``, ``parking_spaces``, ``amenities``, ``manager``, ``status``.
+
+        Example:
+        | ${result}= | Generate Rental Property |
+        """
         property_type = property_type or random.choice(self.PROPERTY_TYPES)
         if property_type not in self.PROPERTY_TYPES:
             raise ValueError(f"Unsupported property_type '{property_type}'")
@@ -70,7 +103,19 @@ class PropertyManagementDataGenerator:
 
     @keyword("Generate Rental Unit")
     def generate_rental_unit(self, property=None, unit_type=None, bedrooms=None):
-        """Generates a rentable unit inside a property."""
+        """Generates a rentable unit inside a property.
+
+        Arguments:
+        - ``property`` (default ``None``): Optional property value; the default or a generated value is used when omitted.
+        - ``unit_type`` (default ``None``): Optional storage unit type override.
+        - ``bedrooms`` (default ``None``): Optional bedrooms value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``unit_id``, ``property_id``, ``unit_number``, ``floor``, ``unit_type``, ``bedrooms``, ``bathrooms``, ``area_sqm``, ``furnished``, ``annual_rent``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Rental Unit |
+        """
         property = property or self.generate_rental_property()
         unit_type = unit_type or random.choice(self.UNIT_TYPES)
         if unit_type not in self.UNIT_TYPES:
@@ -94,7 +139,18 @@ class PropertyManagementDataGenerator:
 
     @keyword("Generate Tenant")
     def generate_tenant(self, name=None, tenant_type=None):
-        """Generates a tenant profile."""
+        """Generates a tenant profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``tenant_type`` (default ``None``): Optional tenant type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tenant_id``, ``name``, ``tenant_type``, ``email``, ``phone``, ``national_id``, ``employer``, ``credit_score``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Tenant |
+        """
         return {
             "tenant_id": f"tnt_{secrets.token_hex(5)}",
             "name": name or f"{random.choice(['Ahmed', 'Sara', 'Khalid', 'Noura', 'Omar', 'Layla'])} {random.choice(['Al-Harbi', 'Al-Qahtani', 'Al-Otaibi', 'Al-Dosari'])}",
@@ -110,7 +166,19 @@ class PropertyManagementDataGenerator:
 
     @keyword("Generate Lease Agreement")
     def generate_lease_agreement(self, unit=None, tenant=None, status=None):
-        """Generates a lease agreement with rent, deposit and dates."""
+        """Generates a lease agreement with rent, deposit and dates.
+
+        Arguments:
+        - ``unit`` (default ``None``): Optional storage unit dictionary used to link fields.
+        - ``tenant`` (default ``None``): Optional storage tenant dictionary used to link fields.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``lease_id``, ``lease_number``, ``unit_id``, ``property_id``, ``tenant_id``, ``status``, ``start_date``, ``end_date``, ``duration_months``, ``annual_rent``, ``monthly_rent``, ``security_deposit``, ``currency``, ``payment_day``, ``notice_period_days``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Lease Agreement |
+        """
         unit = unit or self.generate_rental_unit()
         tenant = tenant or self.generate_tenant()
         start = date.today() - timedelta(days=random.randint(0, 120))
@@ -140,7 +208,18 @@ class PropertyManagementDataGenerator:
 
     @keyword("Generate Rent Invoice")
     def generate_rent_invoice(self, lease=None, status=None):
-        """Generates a monthly rent invoice with VAT and late fee."""
+        """Generates a monthly rent invoice with VAT and late fee.
+
+        Arguments:
+        - ``lease`` (default ``None``): Optional lease value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``rent_invoice_id``, ``invoice_number``, ``lease_id``, ``tenant_id``, ``unit_id``, ``period_month``, ``rent_amount``, ``vat_amount``, ``late_fee``, ``total_due``, ``currency``, ``issued_date``, ``due_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Rent Invoice |
+        """
         lease = lease or self.generate_lease_agreement()
         issued = date.today()
         due = issued + timedelta(days=7)
@@ -166,7 +245,19 @@ class PropertyManagementDataGenerator:
 
     @keyword("Generate Rent Payment")
     def generate_rent_payment(self, invoice=None, amount=None, method=None):
-        """Generates a rent payment record against an invoice."""
+        """Generates a rent payment record against an invoice.
+
+        Arguments:
+        - ``invoice`` (default ``None``): Optional invoice value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``payment_id``, ``invoice_id``, ``lease_id``, ``tenant_id``, ``amount``, ``currency``, ``method``, ``reference``, ``paid_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Rent Payment |
+        """
         invoice = invoice or self.generate_rent_invoice()
         return {
             "payment_id": f"rpay_{secrets.token_hex(5)}",
@@ -183,7 +274,20 @@ class PropertyManagementDataGenerator:
 
     @keyword("Generate Maintenance Request")
     def generate_maintenance_request(self, unit=None, tenant=None, category=None, priority=None):
-        """Generates a tenant maintenance/service request."""
+        """Generates a tenant maintenance/service request.
+
+        Arguments:
+        - ``unit`` (default ``None``): Optional storage unit dictionary used to link fields.
+        - ``tenant`` (default ``None``): Optional storage tenant dictionary used to link fields.
+        - ``category`` (default ``None``): Category value override.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``request_id``, ``unit_id``, ``property_id``, ``tenant_id``, ``category``, ``priority``, ``description``, ``status``, ``created_at``, ``scheduled_visit_at``, ``assigned_to``, ``cost``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Maintenance Request |
+        """
         unit = unit or self.generate_rental_unit()
         tenant = tenant or self.generate_tenant()
         category = category or random.choice(self.REQUEST_CATEGORIES)

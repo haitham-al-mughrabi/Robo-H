@@ -50,10 +50,9 @@ class ClinicDataGenerator:
 
     @keyword("Generate Clinic Visit")
     def generate_clinic_visit(self, complaint: str = None) -> dict:
-        """
-        Generates a clinic visit with triage priority and vitals.
+        """Generates a clinic visit with triage priority and vitals.
 
-        Args:
+        Arguments:
             complaint: Presenting complaint (random when omitted).
 
         Returns:
@@ -77,10 +76,9 @@ class ClinicDataGenerator:
 
     @keyword("Generate Referral")
     def generate_referral(self, to_specialty: str = None) -> dict:
-        """
-        Generates a specialist referral with a 30-day validity window.
+        """Generates a specialist referral with a 30-day validity window.
 
-        Args:
+        Arguments:
             to_specialty: Target specialty (random when omitted).
 
         Returns:
@@ -107,10 +105,9 @@ class ClinicDataGenerator:
 
     @keyword("Generate Pre Authorization")
     def generate_pre_authorization(self, procedure: str = None) -> dict:
-        """
-        Generates an insurance pre-authorization decision.
+        """Generates an insurance pre-authorization decision.
 
-        Args:
+        Arguments:
             procedure: Procedure name (random when omitted).
 
         Returns:
@@ -141,10 +138,9 @@ class ClinicDataGenerator:
     @keyword("Generate Dose Schedule")
     def generate_dose_schedule(self, vaccine: str = "Hepatitis B",
                                start_date: str = None) -> dict:
-        """
-        Generates a vaccine dose schedule from the standard intervals.
+        """Generates a vaccine dose schedule from the standard intervals.
 
-        Args:
+        Arguments:
             vaccine: Hepatitis B (0/1/6 months), HPV (0/2/6) or Flu (single).
             start_date: First-dose date YYYY-MM-DD (today when omitted).
 
@@ -175,10 +171,9 @@ class ClinicDataGenerator:
     @keyword("Check Lab Delta")
     def check_lab_delta(self, test_name: str, previous, current,
                         threshold_percent: float = 20.0) -> dict:
-        """
-        Delta-checks two consecutive lab results against a change threshold.
+        """Delta-checks two consecutive lab results against a change threshold.
 
-        Args:
+        Arguments:
             test_name: Test name (e.g. Fasting Glucose).
             previous: Previous value.
             current: Current value.
@@ -201,11 +196,10 @@ class ClinicDataGenerator:
 
     @keyword("Generate Hospital")
     def generate_hospital(self, city: str = None) -> dict:
-        """
-        Generates a major Saudi hospital (stable public names, for
+        """Generates a major Saudi hospital (stable public names, for
         referrals/admissions testing).
 
-        Args:
+        Arguments:
             city: Filter by city (Riyadh, Jeddah, Dammam or Mecca).
 
         Returns:

@@ -59,17 +59,52 @@ class OceanographyDataGenerator:
 
     @keyword("Get Ocean Names")
     def get_ocean_names(self):
-        """Returns supported oceans/seas."""
+        """Returns supported oceans/seas.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Ocean Names |
+        """
         return list(self.SEAS)
 
     @keyword("Get Marine Species Names")
     def get_marine_species_names(self):
-        """Returns supported marine species with scientific names and categories."""
+        """Returns supported marine species with scientific names and categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``common_name``, ``scientific_name``, ``group``.
+
+        Example:
+        | ${values}= | Get Marine Species Names |
+        """
         return [{"common_name": a, "scientific_name": b, "group": c} for a, b, c in self.SPECIES]
 
     @keyword("Generate Research Cruise")
     def generate_research_cruise(self, vessel=None, sea=None, institution=None, start_date=None, days=None, status=None):
-        """Generates a research cruise with port schedule, objectives and scientists."""
+        """Generates a research cruise with port schedule, objectives and scientists.
+
+        Arguments:
+        - ``vessel`` (default ``None``): Optional vessel dictionary used to link IDs and ports.
+        - ``sea`` (default ``None``): Optional sea value; the default or a generated value is used when omitted.
+        - ``institution`` (default ``None``): Optional institution value; the default or a generated value is used when omitted.
+        - ``start_date`` (default ``None``): Start date value (ISO date).
+        - ``days`` (default ``None``): Optional days value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cruise_id``, ``cruise_code``, ``vessel_name``, ``institution``, ``sea``, ``chief_scientist``, ``objective``, ``start_date``, ``end_date``, ``duration_days``, ``departure_port``, ``arrival_port``, ``scientists_count``, ``crew_count``, ``stations_planned``, ``stations_completed``, ``funding_usd``, ``status``, ``weather_allowance_days``, ``equipment``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Research Cruise |
+        """
         sea = sea or random.choice(self.SEAS)
         vessel = vessel or random.choice(self.VESSELS)
         institution = institution or random.choice(self.INSTITUTIONS)
@@ -102,7 +137,20 @@ class OceanographyDataGenerator:
 
     @keyword("Generate Ocean Buoy")
     def generate_ocean_buoy(self, buoy_type=None, sea=None, status=None, deployment_days_ago=None):
-        """Generates an ocean buoy station with coordinates, sensors and battery status."""
+        """Generates an ocean buoy station with coordinates, sensors and battery status.
+
+        Arguments:
+        - ``buoy_type`` (default ``None``): Optional buoy type override; a realistic value is chosen when omitted.
+        - ``sea`` (default ``None``): Optional sea value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``deployment_days_ago`` (default ``None``): Optional day offset/value for deployment days ago; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``buoy_id``, ``station_code``, ``name``, ``buoy_type``, ``sea``, ``latitude``, ``longitude``, ``water_depth_m``, ``deployment_date``, ``deployment_days_ago``, ``last_maintenance_date``, ``sensors``, ``telemetry_interval_minutes``, ``battery_percent``, ``solar_panel``, ``last_transmission``, ``signal_strength``, ``status``, ``owner``.
+
+        Example:
+        | ${result}= | Generate Ocean Buoy |
+        """
         sea = sea or random.choice(self.SEAS)
         lat, lon = self._coordinates(sea)
         deployed = date.today() - timedelta(days=int(deployment_days_ago) if deployment_days_ago is not None else random.randint(1, 1800))
@@ -130,7 +178,21 @@ class OceanographyDataGenerator:
 
     @keyword("Generate Water Sample")
     def generate_water_sample(self, cruise=None, station=None, depth_m=None, sample_type=None, sea=None):
-        """Generates a seawater sample with depth, temperature, salinity and chemistry."""
+        """Generates a seawater sample with depth, temperature, salinity and chemistry.
+
+        Arguments:
+        - ``cruise`` (default ``None``): Optional cruise value; the default or a generated value is used when omitted.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``depth_m`` (default ``None``): Optional depth m value; the default or a generated value is used when omitted.
+        - ``sample_type`` (default ``None``): Optional sample type override; a realistic value is chosen when omitted.
+        - ``sea`` (default ``None``): Optional sea value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``sample_id``, ``bottle_number``, ``cruise_id``, ``cruise_code``, ``station_id``, ``sample_type``, ``sea``, ``latitude``, ``longitude``, ``depth_m``, ``sampling_method``, ``collected_at``, ``temperature_c``, ``salinity_psu``, ``ph``, ``dissolved_oxygen_mg_l``, ``turbidity_ntu``, ``chlorophyll_mg_m3``, ``nitrate_umol_l``, ``phosphate_umol_l``, ``volume_ml``, ``filtered``, ``preserved``, ``container``, ``analyst``, ``status``.
+
+        Example:
+        | ${result}= | Generate Water Sample |
+        """
         cruise = cruise or self.generate_research_cruise()
         sea = sea or cruise.get("sea", random.choice(self.SEAS))
         lat, lon = self._coordinates(sea)
@@ -168,7 +230,20 @@ class OceanographyDataGenerator:
 
     @keyword("Generate CTD Profile")
     def generate_ctd_profile(self, station=None, cast_number=None, max_depth_m=None, sea=None):
-        """Generates a CTD cast profile with depth/temperature/salinity layers."""
+        """Generates a CTD cast profile with depth/temperature/salinity layers.
+
+        Arguments:
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``cast_number`` (default ``None``): Optional cast number value; the default or a generated value is used when omitted.
+        - ``max_depth_m`` (default ``None``): Maximum allowed value for max depth m.
+        - ``sea`` (default ``None``): Optional sea value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``cast_id``, ``station_id``, ``cast_number``, ``sea``, ``latitude``, ``longitude``, ``max_depth_m``, ``cast_started_at``, ``duration_minutes``, ``instrument``, ``levels``, ``levels_count``, ``water_mass``, ``bottle_fired``, ``quality_flag``, ``operator``.
+
+        Example:
+        | ${result}= | Generate CTD Profile |
+        """
         station = station or f"ST-{random.randint(1, 60):03d}"
         max_depth = int(max_depth_m) if max_depth_m is not None else random.choice([50, 100, 200, 500, 1000, 2000, 4000])
         levels = []
@@ -204,7 +279,20 @@ class OceanographyDataGenerator:
 
     @keyword("Generate Tide Observation")
     def generate_tide_observation(self, station=None, tide_type=None, hours_from_now=None, sea=None):
-        """Generates a tide observation with height, current, moon phase and pressure."""
+        """Generates a tide observation with height, current, moon phase and pressure.
+
+        Arguments:
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``tide_type`` (default ``None``): Optional tide type override; a realistic value is chosen when omitted.
+        - ``hours_from_now`` (default ``None``): Optional hours from now value; the default or a generated value is used when omitted.
+        - ``sea`` (default ``None``): Optional sea value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``observation_id``, ``station_id``, ``station_name``, ``sea``, ``observed_at``, ``tide_type``, ``tide_height_m``, ``datum``, ``current_speed_knots``, ``current_direction_deg``, ``water_temperature_c``, ``air_pressure_hpa``, ``wind_speed_knots``, ``moon_phase``, ``predicted_height_m``, ``surge_m``, ``station_status``.
+
+        Example:
+        | ${result}= | Generate Tide Observation |
+        """
         station = station or f"TIDE-{random.randint(100, 999)}"
         hours = int(hours_from_now) if hours_from_now is not None else random.randint(0, 24)
         observed = self._now() + timedelta(hours=hours)
@@ -230,7 +318,20 @@ class OceanographyDataGenerator:
 
     @keyword("Generate Marine Species Sighting")
     def generate_marine_species_sighting(self, species=None, observer=None, sea=None, count=None):
-        """Generates a marine species sighting with location, depth and behavior."""
+        """Generates a marine species sighting with location, depth and behavior.
+
+        Arguments:
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``observer`` (default ``None``): Optional observer value; the default or a generated value is used when omitted.
+        - ``sea`` (default ``None``): Optional sea value; the default or a generated value is used when omitted.
+        - ``count`` (default ``None``): Number of items to generate or process.
+
+        Returns:
+        Dictionary with keys: ``sighting_id``, ``species_common_name``, ``species_scientific_name``, ``species_group``, ``observed_count``, ``count_category``, ``sea``, ``zone``, ``latitude``, ``longitude``, ``depth_m``, ``water_temperature_c``, ``observed_at``, ``observer``, ``observation_method``, ``behavior``, ``life_stage``, ``health``, ``photo_evidence``, ``conservation_status``, ``verified``.
+
+        Example:
+        | ${result}= | Generate Marine Species Sighting |
+        """
         if species:
             found = next((s for s in self.SPECIES if species in s), None)
             common, scientific, group = found if found else (species, species, "Marine Life")

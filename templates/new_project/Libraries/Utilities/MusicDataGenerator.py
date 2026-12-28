@@ -37,17 +37,50 @@ class MusicDataGenerator:
 
     @keyword("Get Music Genres")
     def get_music_genres(self):
-        """Returns supported music genres."""
+        """Returns supported music genres.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Music Genres |
+        """
         return list(self.GENRES)
 
     @keyword("Get Instrument Types")
     def get_instrument_types(self):
-        """Returns supported musical instruments."""
+        """Returns supported musical instruments.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Instrument Types |
+        """
         return list(self.INSTRUMENTS)
 
     @keyword("Generate Music Artist")
     def generate_music_artist(self, name=None, genre=None, country=None, status=None):
-        """Generates a music artist profile with label, listeners and socials."""
+        """Generates a music artist profile with label, listeners and socials.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``genre`` (default ``None``): Optional movie genre override.
+        - ``country`` (default ``None``): Country name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``artist_id``, ``artist_name``, ``stage_name``, ``genre``, ``sub_genre``, ``country``, ``city``, ``artist_type``, ``members_count``, ``label``, ``debut_year``, ``albums_count``, ``monthly_listeners``, ``total_streams``, ``verified``, ``instruments``, ``website``, ``social_followers``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Music Artist |
+        """
         genre = genre or random.choice(self.GENRES)
         if genre not in self.GENRES:
             raise ValueError(f"Unsupported genre '{genre}'")
@@ -77,7 +110,21 @@ class MusicDataGenerator:
 
     @keyword("Generate Album")
     def generate_album(self, artist=None, title=None, track_count=None, release_type=None, status=None):
-        """Generates an album with release date, label, track count and stream totals."""
+        """Generates an album with release date, label, track count and stream totals.
+
+        Arguments:
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``title`` (default ``None``): Optional title override.
+        - ``track_count`` (default ``None``): Optional number of track items; randomized when omitted.
+        - ``release_type`` (default ``None``): Optional release type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``album_id``, ``album_title``, ``artist_id``, ``artist_name``, ``genre``, ``release_type``, ``release_date``, ``release_year``, ``label``, ``track_count``, ``duration_minutes``, ``format``, ``upc``, ``isrc_prefix``, ``catalog_number``, ``cover_artist``, ``producer``, ``streams``, ``physical_copies_sold``, ``certification``, ``explicit``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Album |
+        """
         artist = artist or self.generate_music_artist()
         release_type = release_type or random.choice(self.RELEASE_TYPES)
         if release_type not in self.RELEASE_TYPES:
@@ -114,7 +161,20 @@ class MusicDataGenerator:
 
     @keyword("Generate Track")
     def generate_track(self, album=None, title=None, track_number=None, duration_seconds=None):
-        """Generates a track with ISRC, duration, BPM, key, writers and stream count."""
+        """Generates a track with ISRC, duration, BPM, key, writers and stream count.
+
+        Arguments:
+        - ``album`` (default ``None``): Optional album value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title override.
+        - ``track_number`` (default ``None``): Optional track number value; the default or a generated value is used when omitted.
+        - ``duration_seconds`` (default ``None``): Optional duration seconds value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``track_id``, ``isrc``, ``track_title``, ``album_id``, ``album_title``, ``artist_name``, ``genre``, ``track_number``, ``disc_number``, ``duration_seconds``, ``duration_formatted``, ``bpm``, ``musical_key``, ``mood``, ``language``, ``writers``, ``producers``, ``featured_artists``, ``explicit``, ``preview_start_seconds``, ``streams``, ``downloads``, ``radio_plays``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Track |
+        """
         album = album or self.generate_album()
         number = int(track_number) if track_number is not None else random.randint(1, int(album.get("track_count", 10)))
         duration = int(duration_seconds) if duration_seconds is not None else random.randint(120, 360)
@@ -150,7 +210,21 @@ class MusicDataGenerator:
 
     @keyword("Generate Concert")
     def generate_concert(self, artist=None, venue=None, city=None, days_ahead=None, status=None):
-        """Generates a concert event with date, venue capacity, ticket sales and pricing."""
+        """Generates a concert event with date, venue capacity, ticket sales and pricing.
+
+        Arguments:
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``venue`` (default ``None``): Optional venue value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``concert_id``, ``concert_name``, ``tour_name``, ``artist_id``, ``artist_name``, ``genre``, ``venue``, ``city``, ``country``, ``concert_date``, ``doors_open_time``, ``start_time``, ``duration_minutes``, ``capacity``, ``tickets_sold``, ``tickets_available``, ``sell_percent``, ``base_ticket_price``, ``vip_price``, ``currency``, ``promoter``, ``supporting_acts``, ``indoor``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Concert |
+        """
         artist = artist or self.generate_music_artist()
         city = city or random.choice(self.CITIES)
         venue = venue or random.choice(self.VENUES)
@@ -188,7 +262,21 @@ class MusicDataGenerator:
 
     @keyword("Generate Music Ticket")
     def generate_music_ticket(self, concert=None, customer_name=None, tier=None, quantity=None, status=None):
-        """Generates a concert ticket order with tier pricing, fees, VAT and QR code."""
+        """Generates a concert ticket order with tier pricing, fees, VAT and QR code.
+
+        Arguments:
+        - ``concert`` (default ``None``): Optional concert value; the default or a generated value is used when omitted.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``tier`` (default ``None``): Optional tier value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``ticket_id``, ``order_number``, ``concert_id``, ``concert_name``, ``artist_name``, ``venue``, ``city``, ``concert_date``, ``customer_name``, ``customer_email``, ``tier``, ``quantity``, ``section``, ``row``, ``seats``, ``unit_price``, ``subtotal``, ``service_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``qr_code``, ``barcode``, ``status``, ``purchased_at``.
+
+        Example:
+        | ${result}= | Generate Music Ticket |
+        """
         concert = concert or self.generate_concert()
         tier = tier or random.choice(list(self.TICKET_TIERS))
         if tier not in self.TICKET_TIERS:
@@ -231,7 +319,20 @@ class MusicDataGenerator:
 
     @keyword("Generate Royalty Statement")
     def generate_royalty_statement(self, artist=None, album=None, period=None, streams=None):
-        """Generates a music royalty statement with revenue sources and artist split."""
+        """Generates a music royalty statement with revenue sources and artist split.
+
+        Arguments:
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``album`` (default ``None``): Optional album value; the default or a generated value is used when omitted.
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+        - ``streams`` (default ``None``): Optional streams value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``royalty_id``, ``statement_number``, ``period``, ``artist_id``, ``artist_name``, ``album_id``, ``album_title``, ``label``, ``streaming_platforms``, ``total_streams``, ``streaming_rate``, ``revenue_breakdown``, ``total_revenue``, ``artist_percent``, ``artist_share``, ``label_share``, ``publisher_share``, ``currency``, ``payment_date``, ``paid``, ``status``, ``payment_method``, ``generated_at``, ``notes``, ``streaming``, ``downloads``, ``sync_licensing``, ``radio``, ``mechanical``.
+
+        Example:
+        | ${result}= | Generate Royalty Statement |
+        """
         artist = artist or self.generate_music_artist()
         album = album or self.generate_album(artist)
         today = date.today()
@@ -282,7 +383,20 @@ class MusicDataGenerator:
 
     @keyword("Generate Playlist")
     def generate_playlist(self, curator_name=None, genre=None, track_count=None, platform=None):
-        """Generates a playlist with track count, followers, duration and visibility."""
+        """Generates a playlist with track count, followers, duration and visibility.
+
+        Arguments:
+        - ``curator_name`` (default ``None``): Optional curator name override; a realistic value is chosen when omitted.
+        - ``genre`` (default ``None``): Optional movie genre override.
+        - ``track_count`` (default ``None``): Optional number of track items; randomized when omitted.
+        - ``platform`` (default ``None``): Optional platform value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``playlist_id``, ``playlist_name``, ``curator_name``, ``platform``, ``genre``, ``description``, ``track_count``, ``total_duration_minutes``, ``followers``, ``public``, ``collaborative``, ``cover_image``, ``created_at``, ``updated_at``, ``status``, ``sample_tracks``, ``track_title``, ``artist``, ``duration_seconds``.
+
+        Example:
+        | ${result}= | Generate Playlist |
+        """
         genre = genre or random.choice(self.GENRES)
         count = int(track_count) if track_count is not None else random.randint(5, 100)
         total_seconds = sum(random.randint(130, 320) for _ in range(count))

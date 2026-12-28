@@ -39,10 +39,9 @@ class BankDataGenerator:
     @keyword("Generate SWIFT Code")
     def generate_swift_code(self, country: str = "SA", bank_code: str = None,
                             with_branch: bool = False) -> str:
-        """
-        Generates a format-valid SWIFT/BIC code.
+        """Generates a format-valid SWIFT/BIC code.
 
-        Args:
+        Arguments:
             country: 2-letter country code.
             bank_code: 4-letter bank code (random sample when omitted).
             with_branch: Append a 3-character branch code (11-char BIC).
@@ -67,10 +66,9 @@ class BankDataGenerator:
 
     @keyword("Validate SWIFT Code")
     def validate_swift_code(self, code) -> bool:
-        """
-        Validates SWIFT/BIC structure (length, charset, known country code).
+        """Validates SWIFT/BIC structure (length, charset, known country code).
 
-        Args:
+        Arguments:
             code: SWIFT string to validate.
 
         Returns:
@@ -86,10 +84,12 @@ class BankDataGenerator:
 
     @keyword("Generate ABA Routing Number")
     def generate_aba_routing_number(self) -> str:
-        """
-        Generates a 9-digit US ABA routing number with a valid checksum.
+        """Generates a 9-digit US ABA routing number with a valid checksum.
 
         Checksum: (3*(d1+d4+d7) + 7*(d2+d5+d8) + (d3+d6+d9)) mod 10 == 0.
+
+        Arguments:
+        No arguments.
 
         Returns:
             9-digit routing number string.
@@ -105,10 +105,9 @@ class BankDataGenerator:
 
     @keyword("Validate ABA Routing Number")
     def validate_aba_routing_number(self, routing_number) -> bool:
-        """
-        Validates a US ABA routing number (9 digits + checksum).
+        """Validates a US ABA routing number (9 digits + checksum).
 
-        Args:
+        Arguments:
             routing_number: Routing number to validate.
 
         Returns:
@@ -125,8 +124,10 @@ class BankDataGenerator:
 
     @keyword("Get Supported SWIFT Countries")
     def get_supported_swift_countries(self) -> List[str]:
-        """
-        Returns the country codes supported by Generate SWIFT Code.
+        """Returns the country codes supported by Generate SWIFT Code.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of 2-letter country codes.
@@ -138,8 +139,10 @@ class BankDataGenerator:
 
     @keyword("Generate UK Sort Code")
     def generate_uk_sort_code(self) -> str:
-        """
-        Generates a UK sort code in ``12-34-56`` format.
+        """Generates a UK sort code in ``12-34-56`` format.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Sort code string.
@@ -151,10 +154,9 @@ class BankDataGenerator:
 
     @keyword("Validate UK Sort Code")
     def validate_uk_sort_code(self, sort_code) -> bool:
-        """
-        Validates a UK sort code (``12-34-56`` or ``123456``).
+        """Validates a UK sort code (``12-34-56`` or ``123456``).
 
-        Args:
+        Arguments:
             sort_code: Sort code string to validate.
 
         Returns:
@@ -168,11 +170,10 @@ class BankDataGenerator:
 
     @keyword("Generate Beneficiary")
     def generate_beneficiary(self, relationship: str = None) -> dict:
-        """
-        Generates a bank-transfer beneficiary (alias + name + valid
+        """Generates a bank-transfer beneficiary (alias + name + valid
         Saudi IBAN + relationship).
 
-        Args:
+        Arguments:
             relationship: Force a relationship (Self, Mother, Father,
                 Brother, Sister, Friend, Employer, Landlord or
                 Business Partner) or omit for random.
@@ -200,10 +201,9 @@ class BankDataGenerator:
 
     @keyword("Generate Standing Order")
     def generate_standing_order(self, amount=None, frequency: str = None) -> dict:
-        """
-        Generates a recurring-transfer standing order (SARIE-style).
+        """Generates a recurring-transfer standing order (SARIE-style).
 
-        Args:
+        Arguments:
             amount: Amount per execution (random 100-5000 when omitted).
             frequency: Weekly, Monthly or Quarterly (random when omitted).
 
@@ -236,11 +236,10 @@ class BankDataGenerator:
 
     @keyword("Generate Bank Statement")
     def generate_bank_statement(self, transaction_count: int = 10) -> dict:
-        """
-        Generates a bank statement with a reconciled running balance
+        """Generates a bank statement with a reconciled running balance
         (closing = opening + sum of signed transactions).
 
-        Args:
+        Arguments:
             transaction_count: Number of transactions.
 
         Returns:
@@ -289,10 +288,9 @@ class BankDataGenerator:
 
     @keyword("Generate Instant Transfer")
     def generate_instant_transfer(self, amount=None) -> dict:
-        """
-        Generates a Sarie-style instant transfer (IBAN or mobile alias).
+        """Generates a Sarie-style instant transfer (IBAN or mobile alias).
 
-        Args:
+        Arguments:
             amount: Transfer amount (random 10-5000 when omitted).
 
         Returns:
@@ -324,11 +322,10 @@ class BankDataGenerator:
 
     @keyword("Generate IFSC")
     def generate_ifsc(self, bank_code: str = None) -> str:
-        """
-        Generates an Indian IFSC (11 chars: 4-letter bank code + ``0``
+        """Generates an Indian IFSC (11 chars: 4-letter bank code + ``0``
         + 6-char branch code, RBI format).
 
-        Args:
+        Arguments:
             bank_code: 4-letter bank code (random letters when omitted).
 
         Returns:
@@ -346,10 +343,9 @@ class BankDataGenerator:
 
     @keyword("Validate IFSC")
     def validate_ifsc(self, ifsc) -> bool:
-        """
-        Validates Indian IFSC structure (4 letters + ``0`` + 6 alphanumerics).
+        """Validates Indian IFSC structure (4 letters + ``0`` + 6 alphanumerics).
 
-        Args:
+        Arguments:
             ifsc: IFSC string to validate.
 
         Returns:

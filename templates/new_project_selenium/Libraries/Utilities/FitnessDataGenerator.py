@@ -44,17 +44,48 @@ class FitnessDataGenerator:
 
     @keyword("Get Fitness Plans")
     def get_fitness_plans(self):
-        """Returns membership plan name to monthly price mapping."""
+        """Returns membership plan name to monthly price mapping.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Supported value(s) returned by the keyword.
+
+        Example:
+        | ${values}= | Get Fitness Plans |
+        """
         return dict(self.PLANS)
 
     @keyword("Get Fitness Class Names")
     def get_fitness_class_names(self):
-        """Returns sample fitness class names."""
+        """Returns sample fitness class names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Fitness Class Names |
+        """
         return list(self.CLASS_NAMES)
 
     @keyword("Generate Gym Location")
     def generate_gym_location(self, name=None, city=None):
-        """Generates a gym branch/location."""
+        """Generates a gym branch/location.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``location_id``, ``name``, ``city``, ``address``, ``opening_hours``, ``capacity``, ``has_pool``, ``has_sauna``, ``parking_spaces``, ``status``.
+
+        Example:
+        | ${result}= | Generate Gym Location |
+        """
         city = city or random.choice(self.CITIES)
         return {
             "location_id": f"gym_{secrets.token_hex(4)}",
@@ -71,7 +102,18 @@ class FitnessDataGenerator:
 
     @keyword("Generate Membership Plan")
     def generate_membership_plan(self, plan_name=None, duration_months=None):
-        """Generates a gym membership plan definition."""
+        """Generates a gym membership plan definition.
+
+        Arguments:
+        - ``plan_name`` (default ``None``): Optional plan name override; a realistic value is chosen when omitted.
+        - ``duration_months`` (default ``None``): Optional duration/value for duration months; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``plan_id``, ``name``, ``duration_months``, ``price``, ``currency``, ``includes_classes``, ``includes_personal_trainer``, ``includes_sauna``, ``guest_passes``, ``status``, ``Basic``, ``Standard``, ``Premium``, ``Elite``, ``Student``.
+
+        Example:
+        | ${result}= | Generate Membership Plan |
+        """
         plan_name = plan_name or random.choice(list(self.PLANS.keys()))
         if plan_name not in self.PLANS:
             raise ValueError(f"Unsupported plan_name '{plan_name}'")
@@ -92,7 +134,20 @@ class FitnessDataGenerator:
 
     @keyword("Generate Gym Member")
     def generate_gym_member(self, name=None, plan=None, location=None, status=None):
-        """Generates a gym member profile with membership dates."""
+        """Generates a gym member profile with membership dates.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``member_id``, ``membership_number``, ``name``, ``gender``, ``age``, ``email``, ``phone``, ``plan``, ``monthly_fee``, ``currency``, ``location_id``, ``start_date``, ``end_date``, ``status``, ``goal``, ``emergency_contact``.
+
+        Example:
+        | ${result}= | Generate Gym Member |
+        """
         plan_name = plan or random.choice(list(self.PLANS.keys()))
         location = location or self.generate_gym_location()
         start = date.today() - timedelta(days=random.randint(1, 365))
@@ -117,7 +172,20 @@ class FitnessDataGenerator:
 
     @keyword("Generate Fitness Class")
     def generate_fitness_class(self, name=None, class_type=None, location=None, trainer=None):
-        """Generates a fitness class/session schedule."""
+        """Generates a fitness class/session schedule.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``class_type`` (default ``None``): Optional class type override; a realistic value is chosen when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``trainer`` (default ``None``): Optional trainer value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``class_id``, ``name``, ``class_type``, ``location_id``, ``trainer``, ``start_at``, ``duration_minutes``, ``capacity``, ``booked``, ``room``, ``intensity``, ``status``.
+
+        Example:
+        | ${result}= | Generate Fitness Class |
+        """
         name = name or random.choice(self.CLASS_NAMES)
         location = location or self.generate_gym_location()
         duration = random.choice([30, 45, 60, 75, 90])
@@ -140,7 +208,19 @@ class FitnessDataGenerator:
 
     @keyword("Generate Class Booking")
     def generate_class_booking(self, fitness_class=None, member=None, status=None):
-        """Generates a member booking for a fitness class."""
+        """Generates a member booking for a fitness class.
+
+        Arguments:
+        - ``fitness_class`` (default ``None``): Optional fitness class value; the default or a generated value is used when omitted.
+        - ``member`` (default ``None``): Optional coworking member dictionary used to link fields.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``booking_id``, ``class_id``, ``class_name``, ``member_id``, ``booked_at``, ``status``, ``attended``, ``waitlist_position``, ``equipment_needed``.
+
+        Example:
+        | ${result}= | Generate Class Booking |
+        """
         fitness_class = fitness_class or self.generate_fitness_class()
         member = member or self.generate_gym_member()
         return {
@@ -157,7 +237,18 @@ class FitnessDataGenerator:
 
     @keyword("Generate Gym Check In")
     def generate_gym_check_in(self, member=None, location=None):
-        """Generates a gym access/check-in record."""
+        """Generates a gym access/check-in record.
+
+        Arguments:
+        - ``member`` (default ``None``): Optional coworking member dictionary used to link fields.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``check_in_id``, ``member_id``, ``location_id``, ``check_in_at``, ``check_out_at``, ``duration_minutes``, ``access_method``, ``valid``, ``reason``.
+
+        Example:
+        | ${result}= | Generate Gym Check In |
+        """
         member = member or self.generate_gym_member()
         location = location or self.generate_gym_location()
         entry = self._now() - timedelta(hours=random.randint(1, 6))
@@ -176,7 +267,19 @@ class FitnessDataGenerator:
 
     @keyword("Generate Membership Payment")
     def generate_membership_payment(self, member=None, amount=None, method=None):
-        """Generates a membership fee payment record."""
+        """Generates a membership fee payment record.
+
+        Arguments:
+        - ``member`` (default ``None``): Optional coworking member dictionary used to link fields.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``payment_id``, ``member_id``, ``amount``, ``currency``, ``method``, ``paid_at``, ``status``, ``invoice_number``.
+
+        Example:
+        | ${result}= | Generate Membership Payment |
+        """
         member = member or self.generate_gym_member()
         return {
             "payment_id": f"pay_{secrets.token_hex(5)}",

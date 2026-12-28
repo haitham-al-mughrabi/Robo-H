@@ -57,6 +57,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Date Picker")
     def generic_date_picker(self, desired_date):
+        """Interacts with the date picker.
+
+        Arguments:
+        - ``desired_date`` (required): Target date to select or compare (ISO date).
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Date Picker | 2026-01-15 |
+        """
         desired_date_dict = self._date_formatter.parse_date_to_dictionary(
             desired_date, dayfirst=True
         )
@@ -71,12 +82,34 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Date Picker Check Current Selected Day")
     def generic_date_picker_check_current_selected_day(self):
+        """Checks the date picker current selected day.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String text captured from the element.
+
+        Example:
+        | ${result}= | Generic Date Picker Check Current Selected Day |
+        """
         return self._capture_text_impl(
             self._locator("SHARED_CALENDER_CURRENT_SELECTED_DAY_BUTTON")
         )
 
     @keyword("Generic Date Picker Get Current Selected Month & Year")
     def generic_date_picker_get_current_selected_month_and_year(self):
+        """Gets date picker current selected month & year.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``month``, ``year``.
+
+        Example:
+        | ${result}= | Generic Date Picker Get Current Selected Month & Year |
+        """
         selected = self._capture_text_impl(
             self._locator("SHARED_CALENDER_CURRENT_SELECTED_MOTH_YEAR_TXT")
         )
@@ -90,10 +123,34 @@ class GenericPickers(GenericSupport):
     def generic_date_picker_check_current_selected_year(
         self, current_month_year_dict, desired_date_dict
     ):
+        """Checks the date picker current selected year.
+
+        Arguments:
+        - ``current_month_year_dict`` (required): Dictionary with ``month`` and ``year`` values of the currently displayed calendar.
+        - ``desired_date_dict`` (required): Dictionary with ``day``, ``month`` and ``year`` values for the desired date.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Date Picker Check Current Selected Year | ${CURRENT_MONTH_YEAR_DICT} | ${DESIRED_DATE_DICT} |
+        """
         return int(current_month_year_dict["year"]) == int(desired_date_dict["year"])
 
     @keyword("Generic Date Picker Pick Desired Year")
     def generic_date_picker_pick_desired_year(self, same_year, desired_date_dict):
+        """Picks a date in the date picker desired year.
+
+        Arguments:
+        - ``same_year`` (required): Restrict the search/selection to the same year when ``True``.
+        - ``desired_date_dict`` (required): Dictionary with ``day``, ``month`` and ``year`` values for the desired date.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Date Picker Pick Desired Year | ${SAME_YEAR} | ${DESIRED_DATE_DICT} |
+        """
         if not self._bool(same_year):
             self._click(self._current_month_year_button())
             self._click(self._year_button(desired_date_dict["year"]))
@@ -102,6 +159,18 @@ class GenericPickers(GenericSupport):
     def generic_date_picker_check_current_selected_month(
         self, current_month_year_dict, desired_date_dict
     ):
+        """Checks the date picker current selected month.
+
+        Arguments:
+        - ``current_month_year_dict`` (required): Dictionary with ``month`` and ``year`` values of the currently displayed calendar.
+        - ``desired_date_dict`` (required): Dictionary with ``day``, ``month`` and ``year`` values for the desired date.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Date Picker Check Current Selected Month | ${CURRENT_MONTH_YEAR_DICT} | ${DESIRED_DATE_DICT} |
+        """
         current = int(current_month_year_dict["month"])
         desired = int(desired_date_dict["month"])
         if current < desired:
@@ -114,10 +183,32 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Date Picker Navigate To Next Month")
     def generic_date_picker_navigate_to_next_month(self):
+        """Navigates the date picker to next month.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Date Picker Navigate To Next Month |
+        """
         self._click(self._locator("SHARED_CALENDER_NAVIGATE_TO_NEXT_MONTH_BUTTON"))
 
     @keyword("Generic Date Picker Navigate Back To Previous Month")
     def generic_date_picker_navigate_back_to_previous_month(self):
+        """Navigates the date picker back to previous month.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Date Picker Navigate Back To Previous Month |
+        """
         self._click(
             self._locator("SHARED_CALENDER_NAVIGATE_BACK_TO_PREVIOUS_MONTH_BUTTON")
         )
@@ -126,6 +217,18 @@ class GenericPickers(GenericSupport):
     def generic_date_picker_pick_desired_month(
         self, current_month_year_dict, desired_date_dict
     ):
+        """Picks a date in the date picker desired month.
+
+        Arguments:
+        - ``current_month_year_dict`` (required): Dictionary with ``month`` and ``year`` values of the currently displayed calendar.
+        - ``desired_date_dict`` (required): Dictionary with ``day``, ``month`` and ``year`` values for the desired date.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Date Picker Pick Desired Month | ${CURRENT_MONTH_YEAR_DICT} | ${DESIRED_DATE_DICT} |
+        """
         matched = False
         while not matched:
             current_month_year_dict = (
@@ -139,6 +242,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Date Picker Pick Desired Day")
     def generic_date_picker_pick_desired_day(self, desired_date_dict):
+        """Picks a date in the date picker desired day.
+
+        Arguments:
+        - ``desired_date_dict`` (required): Dictionary with ``day``, ``month`` and ``year`` values for the desired date.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Date Picker Pick Desired Day | ${DESIRED_DATE_DICT} |
+        """
         self._click(self._day_button(desired_date_dict["day"]))
 
     @keyword("Generic Select Dropdown Option")
@@ -152,6 +266,23 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown option.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``option`` (default ``None``): Option label/value to select.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+        - ``index`` (default ``None``): Zero-based tab or chip index; negative values count from the end where supported.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state, timeout)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -193,6 +324,22 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects multiple dropdown options.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``options`` (required): List of option labels/values to select.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Select Multiple Dropdown Options | //div | ${OPTIONS} |
+        """
         if isinstance(options, str):
             wanted = [line.strip() for line in options.splitlines() if line.strip()]
         else:
@@ -224,6 +371,18 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Get Selected Dropdown Option")
     def generic_get_selected_dropdown_option(self, element_locator, by="label"):
+        """Gets selected dropdown option.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Get Selected Dropdown Option | //div |
+        """
         locator = self._strip_locator(element_locator)
         script = (
             "(elements,arg)=>{ if (!elements || elements.tagName !== 'SELECT') { return null; } "
@@ -244,6 +403,20 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Clears dropdown selection.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Clear Dropdown Selection | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state, timeout)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -269,6 +442,23 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects autocomplete option.
+
+        Arguments:
+        - ``input_locator`` (required): XPath or CSS selector for the input/textarea element.
+        - ``text_to_type`` (required): Text to type.
+        - ``option_text`` (default ``None``): Visible option text to select or compare.
+        - ``option_locator`` (default ``None``): XPath or CSS selector for the option element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Autocomplete Option | //input | Hello |
+        """
         self._fill_impl(
             input_locator,
             text_to_type,
@@ -297,6 +487,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         take_screen_shot=False,
     ):
+        """Fills date input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``desired_date`` (required): Target date to select or compare (ISO date).
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Date Input | //div | 2026-01-15 |
+        """
         self._fill_impl(
             element_locator,
             desired_date,
@@ -314,6 +519,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Captures dropdown options.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+        - ``scroll_to_element`` (default ``False``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Options | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state, timeout)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -337,6 +557,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown option by value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``value`` (required): Value to use or validate.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option By Value | //div | 42 |
+        """
         return self.generic_select_dropdown_option(
             element_locator=element_locator,
             option=value,
@@ -355,6 +590,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown option by index.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``index`` (required): Zero-based tab or chip index; negative values count from the end where supported.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option By Index | //div | 0 |
+        """
         return self.generic_select_dropdown_option(
             element_locator=element_locator,
             option=None,
@@ -374,6 +624,21 @@ class GenericPickers(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts dropdown has option.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``option`` (required): Option label/value to select.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Has Option | //div | Option 1 |
+        """
         options = self.generic_capture_dropdown_options(element_locator, by=by)
         ok = any(
             self._match_text(item, option, "exact", ignore_case)
@@ -395,6 +660,21 @@ class GenericPickers(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts dropdown selected option.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_option`` (required): Expected dropdown option text or value.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Selected Option | //div | Option 1 |
+        """
         actual = self.generic_get_selected_dropdown_option(element_locator, by=by)
         if isinstance(actual, list):
             ok = any(self._match_text(item, expected_option, "exact", ignore_case) for item in actual)
@@ -417,6 +697,22 @@ class GenericPickers(GenericSupport):
         scroll_to_element=True,
         wait_for_element_state=True,
     ):
+        """Selects date range.
+
+        Arguments:
+        - ``start_date_locator`` (required): Locator for the start-date input.
+        - ``start_date`` (required): Start date value (ISO date).
+        - ``end_date_locator`` (required): Locator for the end-date input.
+        - ``end_date`` (required): End date value (ISO date).
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Select Date Range | #start-date | 2026-01-01 | #end-date | 2026-01-31 |
+        """
         self._fill_impl(
             start_date_locator,
             start_date,
@@ -439,6 +735,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown option by label.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``label`` (required): Visible label text used to locate the field.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option By Label | //div | Email |
+        """
         return self.generic_select_dropdown_option(
             element_locator=element_locator,
             option=label,
@@ -457,6 +768,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         take_screen_shot=False,
     ):
+        """Fills time input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``time_value`` (required): Time value, typically ``HH:MM``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Time Input | //div | 12:00 |
+        """
         self._fill_impl(
             element_locator,
             time_value,
@@ -474,6 +800,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown options by label.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``labels`` (required): List of label texts.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Options By Label | //div | ${LABELS} |
+        """
         return self.generic_select_multiple_dropdown_options(
             element_locator=element_locator,
             options=labels,
@@ -493,6 +834,22 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown option if present.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``option`` (required): Option label/value to select.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option If Present | //div | Option 1 |
+        """
         options = self.generic_capture_dropdown_options(
             element_locator, by=by, scroll_to_element=False,
             wait_for_element_state=wait_for_element_state, timeout=timeout,
@@ -512,6 +869,19 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Select Radio Button By Value")
     def generic_select_radio_button_by_value(self, value, name=None, exact=True):
+        """Selects radio button by value.
+
+        Arguments:
+        - ``value`` (required): Value to use or validate.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Radio Button By Value | 42 |
+        """
         script = (
             "(elements,arg)=>{ const value = String(arg[0] ?? ''); const name = arg[1]; const exact = Boolean(arg[2]); "
             "const radios = Array.from(document.querySelectorAll('input[type=radio]')); "
@@ -536,6 +906,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown option exact label.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``label`` (required): Visible label text used to locate the field.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option Exact Label | //div | Email |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state, timeout)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -558,6 +943,18 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Selected Options")
     def generic_capture_dropdown_selected_options(self, element_locator, by="label"):
+        """Captures dropdown selected options.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Selected Options | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -577,6 +974,19 @@ class GenericPickers(GenericSupport):
         expected_count,
         fail_on_error=True,
     ):
+        """Asserts dropdown option count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_count`` (required): Expected number of matching elements.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Option Count | //div | 2 |
+        """
         options = self.generic_capture_dropdown_options(element_locator)
         ok = len(options) == int(expected_count)
         if not ok:
@@ -597,6 +1007,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown option by text contains.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option By Text Contains | //div | Welcome |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state, timeout)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -627,6 +1052,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects dropdown options by value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``values`` (required): List of values to process or select.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Options By Value | //div | ${VALUES} |
+        """
         return self.generic_select_multiple_dropdown_options(
             element_locator=element_locator,
             options=values,
@@ -638,6 +1078,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Option Count")
     def generic_capture_dropdown_option_count(self, element_locator):
+        """Captures dropdown option count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Numeric value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Option Count | //div |
+        """
         return len(self.generic_capture_dropdown_options(element_locator))
 
     @keyword("Generic Select Autocomplete Option Containing")
@@ -651,6 +1102,23 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         timeout=None,
     ):
+        """Selects autocomplete option containing.
+
+        Arguments:
+        - ``input_locator`` (required): XPath or CSS selector for the input/textarea element.
+        - ``text_to_type`` (required): Text to type.
+        - ``option_text`` (default ``None``): Visible option text to select or compare.
+        - ``option_locator`` (default ``None``): XPath or CSS selector for the option element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Autocomplete Option Containing | //input | Hello |
+        """
         self._fill_impl(
             input_locator,
             text_to_type,
@@ -679,6 +1147,21 @@ class GenericPickers(GenericSupport):
         wait_for_element_state=True,
         take_screen_shot=False,
     ):
+        """Fills datetime input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``datetime_value`` (required): Date/time value, typically ISO-8601 text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill DateTime Input | //div | ${DATETIME_VALUE} |
+        """
         self._fill_impl(
             element_locator,
             datetime_value,
@@ -690,7 +1173,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Radio Button Count")
     def generic_capture_radio_button_count(self, group_name=None):
-        """Returns the number of radio buttons, optionally filtered by name group."""
+        """Returns the number of radio buttons, optionally filtered by name group.
+
+        Arguments:
+        - ``group_name`` (default ``None``): Radio button group name attribute.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Count |
+        """
         script = (
             "(elements,arg)=>{ const radios = Array.from(document.querySelectorAll('input[type=radio]')); "
             "if (arg[0] === null || arg[0] === undefined || arg[0] === '') { return radios.length; } "
@@ -703,7 +1196,19 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Select Radio Button By Text")
     def generic_select_radio_button_by_text(self, label_text, exact=False, group_name=None):
-        """Selects a radio button whose label/aria-label/value matches the given text."""
+        """Selects a radio button whose label/aria-label/value matches the given text.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``group_name`` (default ``None``): Radio button group name attribute.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Radio Button By Text | Email |
+        """
         wanted = str(label_text)
         script = (
             "(elements,arg)=>{ const wanted = String(arg[0]); const exact = Boolean(arg[1]); const group = arg[2]; "
@@ -732,7 +1237,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Disabled Options")
     def generic_capture_dropdown_disabled_options(self, select_locator):
-        """Returns disabled options of a <select> element with index, value and text."""
+        """Returns disabled options of a <select> element with index, value and text.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Disabled Options | //select |
+        """
         locator = self._strip_locator(select_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -746,7 +1261,21 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Assert Dropdown Option Absent")
     def generic_assert_dropdown_option_absent(self, select_locator, option_text, exact=False, ignore_case=True, fail_on_error=True):
-        """Asserts a dropdown does not contain an option matching the given text."""
+        """Asserts a dropdown does not contain an option matching the given text.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``option_text`` (required): Visible option text to select or compare.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Option Absent | //select | Option 1 |
+        """
         locator = self._strip_locator(select_locator)
         script = (
             "(elements,arg)=>{ if (!elements || !elements.options) { return true; } "
@@ -765,7 +1294,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Optgroups")
     def generic_capture_dropdown_optgroups(self, select_locator):
-        """Returns optgroup labels and their options for a <select> element."""
+        """Returns optgroup labels and their options for a <select> element.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Optgroups | //select |
+        """
         locator = self._strip_locator(select_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -780,7 +1319,20 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Option Index")
     def generic_capture_dropdown_option_index(self, select_locator, option_text, exact=False, ignore_case=True):
-        """Returns the zero-based index of a dropdown option matching text/value."""
+        """Returns the zero-based index of a dropdown option matching text/value.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``option_text`` (required): Visible option text to select or compare.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+
+        Returns:
+        Numeric value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Option Index | //select | Option 1 |
+        """
         locator = self._strip_locator(select_locator)
         script = (
             "(elements,arg)=>{ if (!elements || !elements.options) { return -1; } "
@@ -799,7 +1351,18 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Select Dropdown Options By Index")
     def generic_select_dropdown_options_by_index(self, select_locator, indexes):
-        """Selects one or more options by zero-based indexes and dispatches change."""
+        """Selects one or more options by zero-based indexes and dispatches change.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``indexes`` (required): Indexes value.
+
+        Returns:
+        Result of the selection (selected option data or boolean success flag).
+
+        Example:
+        | ${result}= | Generic Select Dropdown Options By Index | //select | ${INDEXES} |
+        """
         if isinstance(indexes, str):
             raw = indexes.replace(",", " ").split()
             index_list = [int(item) for item in raw if item.strip()]
@@ -827,7 +1390,20 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Options Containing")
     def generic_capture_dropdown_options_containing(self, select_locator, text_fragment, exact=False, ignore_case=True):
-        """Returns dropdown options whose text/value matches the given fragment."""
+        """Returns dropdown options whose text/value matches the given fragment.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``text_fragment`` (required): Substring matched inside visible text.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Options Containing | //select | ${TEXT_FRAGMENT} |
+        """
         locator = self._strip_locator(select_locator)
         script = (
             "(elements,arg)=>{ if (!elements || !elements.options) { return []; } "
@@ -846,7 +1422,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Selected Option Texts")
     def generic_capture_dropdown_selected_option_texts(self, select_locator):
-        """Returns the texts of all currently selected options in a dropdown."""
+        """Returns the texts of all currently selected options in a dropdown.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Selected Option Texts | //select |
+        """
         locator = self._strip_locator(select_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -859,7 +1445,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Enabled Options")
     def generic_capture_dropdown_enabled_options(self, select_locator):
-        """Returns enabled options of a <select> element with index, value and text."""
+        """Returns enabled options of a <select> element with index, value and text.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Enabled Options | //select |
+        """
         locator = self._strip_locator(select_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -874,7 +1470,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Radio Button Groups")
     def generic_capture_radio_button_groups(self):
-        """Returns radio button groups keyed by name with selected value and options."""
+        """Returns radio button groups keyed by name with selected value and options.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Groups |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); const groups = {}; "
@@ -893,7 +1499,18 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Assert Dropdown Enabled")
     def generic_assert_dropdown_enabled(self, select_locator, fail_on_error=True):
-        """Asserts a <select> element exists and is enabled."""
+        """Asserts a <select> element exists and is enabled.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Enabled | //select |
+        """
         locator = self._strip_locator(select_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -908,7 +1525,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Selected Option Index")
     def generic_capture_dropdown_selected_option_index(self, select_locator):
-        """Returns the selectedIndex of a dropdown (-1 when nothing is selected)."""
+        """Returns the selectedIndex of a dropdown (-1 when nothing is selected).
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Integer selectedIndex of the dropdown, or ``-1`` when nothing is selected.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Selected Option Index | //select |
+        """
         locator = self._strip_locator(select_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -920,7 +1547,19 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Select Dropdown Option By Value Contains")
     def generic_select_dropdown_option_by_value_contains(self, select_locator, value_fragment, ignore_case=True):
-        """Selects the first dropdown option whose value contains the given fragment."""
+        """Selects the first dropdown option whose value contains the given fragment.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``value_fragment`` (required): Substring matched against option values.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+
+        Returns:
+        Dictionary with ``value``, ``text`` and ``index`` of the selected option.
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option By Value Contains | //select | annual |
+        """
         locator = self._strip_locator(select_locator)
         script = (
             "(elements,arg)=>{ if (!elements || !elements.options) { return null; } const wanted = String(arg[0]); const ignore = Boolean(arg[1]); "
@@ -937,7 +1576,17 @@ class GenericPickers(GenericSupport):
 
     @keyword("Generic Capture Dropdown Selected Option Values")
     def generic_capture_dropdown_selected_option_values(self, select_locator):
-        """Returns the values of all currently selected options in a dropdown."""
+        """Returns the values of all currently selected options in a dropdown.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        List of value strings for all currently selected options.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Selected Option Values | //select |
+        """
         locator = self._strip_locator(select_locator)
         result = self.web.evaluate_javascript(
             locator,

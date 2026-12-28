@@ -44,17 +44,50 @@ class MiningDataGenerator:
 
     @keyword("Get Mineral Types")
     def get_mineral_types(self):
-        """Returns supported mineral/ore types."""
+        """Returns supported mineral/ore types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Mineral Types |
+        """
         return list(self.MINERAL_TYPES)
 
     @keyword("Get Equipment Types")
     def get_equipment_types(self):
-        """Returns supported mining equipment types."""
+        """Returns supported mining equipment types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Equipment Types |
+        """
         return list(self.EQUIPMENT_TYPES)
 
     @keyword("Generate Mine Site")
     def generate_mine_site(self, name=None, mineral=None, site_type=None, city=None):
-        """Generates a mine site/operation profile."""
+        """Generates a mine site/operation profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``mineral`` (default ``None``): Optional mineral value; the default or a generated value is used when omitted.
+        - ``site_type`` (default ``None``): Optional site type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``site_id``, ``name``, ``mineral``, ``site_type``, ``city``, ``latitude``, ``longitude``, ``licensed_area_km2``, ``annual_capacity_tons``, ``license_expiry``, ``status``, ``operating_company``.
+
+        Example:
+        | ${result}= | Generate Mine Site |
+        """
         mineral = mineral or random.choice(self.MINERAL_TYPES)
         if mineral not in self.MINERAL_TYPES:
             raise ValueError(f"Unsupported mineral '{mineral}'")
@@ -76,7 +109,19 @@ class MiningDataGenerator:
 
     @keyword("Generate Mining Equipment")
     def generate_mining_equipment(self, site=None, equipment_type=None, status=None):
-        """Generates a mining equipment unit assigned to a site."""
+        """Generates a mining equipment unit assigned to a site.
+
+        Arguments:
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``equipment_type`` (default ``None``): Optional equipment type override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``equipment_id``, ``fleet_number``, ``site_id``, ``equipment_type``, ``make``, ``model``, ``year``, ``status``, ``operating_hours``, ``fuel_type``, ``operator_id``, ``last_service_hours``.
+
+        Example:
+        | ${result}= | Generate Mining Equipment |
+        """
         site = site or self.generate_mine_site()
         equipment_type = equipment_type or random.choice(self.EQUIPMENT_TYPES)
         if equipment_type not in self.EQUIPMENT_TYPES:
@@ -98,7 +143,19 @@ class MiningDataGenerator:
 
     @keyword("Generate Ore Sample")
     def generate_ore_sample(self, site=None, mineral=None, sample_type=None):
-        """Generates an ore sample record with grade and location."""
+        """Generates an ore sample record with grade and location.
+
+        Arguments:
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``mineral`` (default ``None``): Optional mineral value; the default or a generated value is used when omitted.
+        - ``sample_type`` (default ``None``): Optional sample type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``sample_id``, ``site_id``, ``mineral``, ``sample_type``, ``sample_weight_kg``, ``grade``, ``grade_unit``, ``depth_m``, ``coordinates``, ``sampled_at``, ``collected_by``, ``status``, ``lat``, ``lon``.
+
+        Example:
+        | ${result}= | Generate Ore Sample |
+        """
         site = site or self.generate_mine_site()
         mineral = mineral or site.get("mineral", random.choice(self.MINERAL_TYPES))
         unit, low, high = self.GRADES.get(mineral, ("%", 0.0, 100.0))
@@ -123,7 +180,18 @@ class MiningDataGenerator:
 
     @keyword("Generate Assay Result")
     def generate_assay_result(self, sample=None, lab_name=None):
-        """Generates a lab assay result for an ore sample."""
+        """Generates a lab assay result for an ore sample.
+
+        Arguments:
+        - ``sample`` (default ``None``): Optional sample value; the default or a generated value is used when omitted.
+        - ``lab_name`` (default ``None``): Optional lab name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``assay_id``, ``sample_id``, ``site_id``, ``lab_name``, ``mineral``, ``reported_grade``, ``grade_unit``, ``moisture_percent``, ``recovery_percent``, ``contaminants``, ``status``, ``analyzed_at``, ``analyst``.
+
+        Example:
+        | ${result}= | Generate Assay Result |
+        """
         sample = sample or self.generate_ore_sample()
         unit, low, high = self.GRADES.get(sample.get("mineral", "Copper"), ("%", 0.0, 100.0))
         report_grade = round(max(0, float(sample.get("grade", (low + high) / 2)) * random.uniform(0.9, 1.08)), 2)
@@ -145,7 +213,19 @@ class MiningDataGenerator:
 
     @keyword("Generate Extraction Shift")
     def generate_extraction_shift(self, site=None, equipment=None, shift=None):
-        """Generates a production shift record with tonnage and grade."""
+        """Generates a production shift record with tonnage and grade.
+
+        Arguments:
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``equipment`` (default ``None``): Optional pool equipment dictionary used to link repair fields.
+        - ``shift`` (default ``None``): Optional shift value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``shift_record_id``, ``site_id``, ``equipment_id``, ``shift``, ``date``, ``supervisor``, ``operators``, ``ore_tons_extracted``, ``waste_tons_moved``, ``average_grade``, ``grade_unit``, ``fuel_liters``, ``downtime_minutes``, ``incidents``, ``status``.
+
+        Example:
+        | ${result}= | Generate Extraction Shift |
+        """
         site = site or self.generate_mine_site()
         equipment = equipment or self.generate_mining_equipment(site)
         shift = shift or random.choice(self.SHIFT_NAMES)

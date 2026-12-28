@@ -36,17 +36,49 @@ class EmergencyServicesDataGenerator:
 
     @keyword("Get Emergency Agencies")
     def get_emergency_agencies(self):
-        """Returns supported emergency agencies."""
+        """Returns supported emergency agencies.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Emergency Agencies |
+        """
         return list(self.AGENCIES)
 
     @keyword("Get Call Types")
     def get_call_types(self):
-        """Returns supported emergency call types."""
+        """Returns supported emergency call types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Call Types |
+        """
         return list(self.CALL_TYPES)
 
     @keyword("Generate Emergency Call")
     def generate_emergency_call(self, call_type=None, priority=None, status=None):
-        """Generates an emergency call/incident record with location."""
+        """Generates an emergency call/incident record with location.
+
+        Arguments:
+        - ``call_type`` (default ``None``): Optional call type override; a realistic value is chosen when omitted.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``call_id``, ``call_number``, ``call_type``, ``agency``, ``priority``, ``status``, ``caller_number``, ``city``, ``district``, ``address``, ``location``, ``received_at``, ``dispatched_at``, ``callback_received``, ``notes``, ``lat``, ``lon``.
+
+        Example:
+        | ${result}= | Generate Emergency Call |
+        """
         call_type = call_type or random.choice(self.CALL_TYPES)
         if call_type not in self.CALL_TYPES:
             raise ValueError(f"Unsupported call_type '{call_type}'")
@@ -77,7 +109,19 @@ class EmergencyServicesDataGenerator:
 
     @keyword("Generate Dispatch Unit")
     def generate_dispatch_unit(self, call=None, unit_type=None, status=None):
-        """Generates an emergency unit/dispatch record."""
+        """Generates an emergency unit/dispatch record.
+
+        Arguments:
+        - ``call`` (default ``None``): Optional call value; the default or a generated value is used when omitted.
+        - ``unit_type`` (default ``None``): Optional storage unit type override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``dispatch_id``, ``call_id``, ``call_number``, ``unit_id``, ``unit_type``, ``agency``, ``status``, ``crew_members``, ``dispatched_at``, ``en_route_at``, ``on_scene_at``, ``odometer_km``, ``equipment``.
+
+        Example:
+        | ${result}= | Generate Dispatch Unit |
+        """
         call = call or self.generate_emergency_call()
         unit_type = unit_type or random.choice(self.UNIT_TYPES)
         return {
@@ -98,7 +142,18 @@ class EmergencyServicesDataGenerator:
 
     @keyword("Generate Incident Timeline")
     def generate_incident_timeline(self, call=None, dispatch=None):
-        """Generates response milestones with consistent durations."""
+        """Generates response milestones with consistent durations.
+
+        Arguments:
+        - ``call`` (default ``None``): Optional call value; the default or a generated value is used when omitted.
+        - ``dispatch`` (default ``None``): Optional dispatch value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``timeline_id``, ``call_id``, ``dispatch_id``, ``received_at``, ``acknowledged_at``, ``dispatched_at``, ``on_scene_at``, ``cleared_at``, ``response_minutes``, ``total_duration_minutes``, ``sla_met``.
+
+        Example:
+        | ${result}= | Generate Incident Timeline |
+        """
         call = call or self.generate_emergency_call()
         dispatch = dispatch or self.generate_dispatch_unit(call)
         received = self._now() - timedelta(minutes=random.randint(20, 180))
@@ -122,7 +177,18 @@ class EmergencyServicesDataGenerator:
 
     @keyword("Generate Hospital Handover")
     def generate_hospital_handover(self, call=None, dispatch=None):
-        """Generates a pre-hospital to hospital handover record."""
+        """Generates a pre-hospital to hospital handover record.
+
+        Arguments:
+        - ``call`` (default ``None``): Optional call value; the default or a generated value is used when omitted.
+        - ``dispatch`` (default ``None``): Optional dispatch value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``handover_id``, ``call_id``, ``dispatch_id``, ``hospital``, ``patient_age``, ``patient_gender``, ``triage_level``, ``chief_complaint``, ``vitals``, ``arrived_hospital_at``, ``handover_delay_minutes``, ``status``, ``heart_rate_bpm``, ``blood_pressure``, ``spo2_percent``, ``temperature_c``.
+
+        Example:
+        | ${result}= | Generate Hospital Handover |
+        """
         call = call or self.generate_emergency_call(call_type="Medical Emergency")
         dispatch = dispatch or self.generate_dispatch_unit(call, unit_type="Ambulance")
         return {
@@ -147,7 +213,18 @@ class EmergencyServicesDataGenerator:
 
     @keyword("Generate Station Resource")
     def generate_station_resource(self, city=None, agency=None):
-        """Generates an emergency station/unit availability snapshot."""
+        """Generates an emergency station/unit availability snapshot.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``agency`` (default ``None``): Optional agency value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``station_id``, ``name``, ``city``, ``agency``, ``units_total``, ``units_available``, ``units_busy``, ``crew_on_duty``, ``average_response_minutes``, ``status``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Station Resource |
+        """
         city = city or random.choice(self.CITIES)
         agency = agency or random.choice(self.AGENCIES)
         units_total = random.randint(2, 40)

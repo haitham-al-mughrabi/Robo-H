@@ -37,17 +37,49 @@ class WaterUtilityDataGenerator:
 
     @keyword("Get Water Zones")
     def get_water_zones(self):
-        """Returns supported network zones."""
+        """Returns supported network zones.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Water Zones |
+        """
         return list(self.ZONES)
 
     @keyword("Get Pipe Materials")
     def get_pipe_materials(self):
-        """Returns supported pipe materials."""
+        """Returns supported pipe materials.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Pipe Materials |
+        """
         return list(self.PIPE_MATERIALS)
 
     @keyword("Generate Reservoir")
     def generate_reservoir(self, name=None, city=None, status=None):
-        """Generates a water reservoir/tank record."""
+        """Generates a water reservoir/tank record.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``reservoir_id``, ``name``, ``city``, ``zone``, ``water_type``, ``capacity_m3``, ``current_volume_m3``, ``level_percent``, ``max_level_percent``, ``min_level_percent``, ``status``, ``last_inspection``, ``location``, ``lat``, ``lon``.
+
+        Example:
+        | ${result}= | Generate Reservoir |
+        """
         city = city or random.choice(self.CITIES)
         capacity = random.randint(5000, 500000)
         level = round(random.uniform(20, 95), 1)
@@ -69,7 +101,18 @@ class WaterUtilityDataGenerator:
 
     @keyword("Generate Pump Station")
     def generate_pump_station(self, city=None, reservoir=None):
-        """Generates a water pump station with pump status."""
+        """Generates a water pump station with pump status.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``reservoir`` (default ``None``): Optional reservoir value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``station_id``, ``name``, ``city``, ``reservoir_id``, ``pumps_total``, ``pumps_running``, ``flow_m3h``, ``outlet_pressure_bar``, ``power_kw``, ``status``, ``operator``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Pump Station |
+        """
         city = city or random.choice(self.CITIES)
         reservoir = reservoir or self.generate_reservoir(city=city)
         pumps = random.randint(2, 8)
@@ -91,7 +134,19 @@ class WaterUtilityDataGenerator:
 
     @keyword("Generate Pipe Segment")
     def generate_pipe_segment(self, city=None, pipe_type=None, material=None):
-        """Generates a water-network pipe segment."""
+        """Generates a water-network pipe segment.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``pipe_type`` (default ``None``): Optional pipe type override; a realistic value is chosen when omitted.
+        - ``material`` (default ``None``): Optional recyclable material override.
+
+        Returns:
+        Dictionary with keys: ``segment_id``, ``city``, ``pipe_type``, ``material``, ``diameter_mm``, ``length_m``, ``install_year``, ``age_years``, ``maximum_pressure_bar``, ``flow_m3h``, ``status``, ``start_node``, ``end_node``.
+
+        Example:
+        | ${result}= | Generate Pipe Segment |
+        """
         pipe_type = pipe_type or random.choice(self.PIPE_TYPES)
         material = material or random.choice(self.PIPE_MATERIALS)
         diameter = random.choice([50, 100, 150, 200, 300, 400, 500, 600, 800, 1000])
@@ -115,7 +170,18 @@ class WaterUtilityDataGenerator:
 
     @keyword("Generate Pressure Reading")
     def generate_pressure_reading(self, segment=None, pressure_bar=None):
-        """Generates a pipe pressure reading with threshold status."""
+        """Generates a pipe pressure reading with threshold status.
+
+        Arguments:
+        - ``segment`` (default ``None``): Optional segment value; the default or a generated value is used when omitted.
+        - ``pressure_bar`` (default ``None``): Optional pressure bar value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``reading_id``, ``segment_id``, ``node``, ``pressure_bar``, ``low_limit_bar``, ``high_limit_bar``, ``status``, ``flow_m3h``, ``measured_at``.
+
+        Example:
+        | ${result}= | Generate Pressure Reading |
+        """
         segment = segment or self.generate_pipe_segment()
         value = round(float(pressure_bar), 2) if pressure_bar is not None else round(random.uniform(1.5, 9.5), 2)
         low_limit = 1.5
@@ -135,7 +201,19 @@ class WaterUtilityDataGenerator:
 
     @keyword("Generate Leak Report")
     def generate_leak_report(self, segment=None, severity=None, status=None):
-        """Generates a water-leak report with estimated loss and repair data."""
+        """Generates a water-leak report with estimated loss and repair data.
+
+        Arguments:
+        - ``segment`` (default ``None``): Optional segment value; the default or a generated value is used when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``leak_id``, ``segment_id``, ``city``, ``location``, ``severity``, ``status``, ``reported_at``, ``reported_by``, ``cause``, ``estimated_hourly_loss_m3``, ``total_loss_m3``, ``repair_crew``, ``repaired_at``, ``priority``.
+
+        Example:
+        | ${result}= | Generate Leak Report |
+        """
         segment = segment or self.generate_pipe_segment()
         severity = severity or random.choice(self.LEAK_SEVERITIES)
         if severity not in self.LEAK_SEVERITIES:
@@ -163,7 +241,19 @@ class WaterUtilityDataGenerator:
 
     @keyword("Generate Water Consumption Bill")
     def generate_water_consumption_bill(self, customer_id=None, consumption_m3=None, tariff=None):
-        """Generates a water bill with tiered pricing, VAT and total."""
+        """Generates a water bill with tiered pricing, VAT and total.
+
+        Arguments:
+        - ``customer_id`` (default ``None``): Optional customer identifier; generated when omitted.
+        - ``consumption_m3`` (default ``None``): Optional consumption m3 value; the default or a generated value is used when omitted.
+        - ``tariff`` (default ``None``): Optional tariff value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``bill_id``, ``invoice_number``, ``customer_id``, ``meter_id``, ``consumption_m3``, ``tariff``, ``breakdown``, ``subtotal``, ``vat_amount``, ``total``, ``currency``, ``period_start``, ``period_end``, ``due_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Water Consumption Bill |
+        """
         consumption = round(float(consumption_m3), 2) if consumption_m3 is not None else round(random.uniform(5, 300), 2)
         tiers = [(0, 10, 0.10), (10, 30, 0.25), (30, 100, 0.45), (100, None, 0.75)]
         subtotal = 0.0

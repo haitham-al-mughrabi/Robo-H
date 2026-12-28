@@ -38,17 +38,49 @@ class ProcurementDataGenerator:
 
     @keyword("Get Procurement Categories")
     def get_procurement_categories(self):
-        """Returns supported procurement spend categories."""
+        """Returns supported procurement spend categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Procurement Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Payment Terms")
     def get_payment_terms(self):
-        """Returns supported supplier payment terms."""
+        """Returns supported supplier payment terms.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Payment Terms |
+        """
         return list(self.PAYMENT_TERMS)
 
     @keyword("Generate Supplier")
     def generate_supplier(self, name=None, category=None, status=None):
-        """Generates a supplier master-data record."""
+        """Generates a supplier master-data record.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``supplier_id``, ``name``, ``category``, ``status``, ``contact_name``, ``email``, ``phone``, ``tax_id``, ``payment_terms``, ``rating``, ``on_time_delivery_percent``, ``city``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Supplier |
+        """
         category = category or random.choice(self.CATEGORIES)
         return {
             "supplier_id": f"sup_{secrets.token_hex(5)}",
@@ -74,7 +106,20 @@ class ProcurementDataGenerator:
         status=None,
         requester=None,
     ):
-        """Generates a purchase requisition with item lines and estimated total."""
+        """Generates a purchase requisition with item lines and estimated total.
+
+        Arguments:
+        - ``category`` (default ``None``): Category value override.
+        - ``item_count`` (default ``None``): Optional number of item items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``requester`` (default ``None``): Optional requester value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``requisition_id``, ``title``, ``category``, ``requester``, ``department``, ``status``, ``priority``, ``items``, ``item_count``, ``estimated_total``, ``currency``, ``needed_by``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Purchase Requisition |
+        """
         category = category or random.choice(self.CATEGORIES)
         count = int(item_count) if item_count is not None else random.randint(1, 5)
         items = []
@@ -112,7 +157,19 @@ class ProcurementDataGenerator:
 
     @keyword("Generate RFQ")
     def generate_rfq(self, category=None, status=None, supplier_count=None):
-        """Generates a request for quotation with invited suppliers."""
+        """Generates a request for quotation with invited suppliers.
+
+        Arguments:
+        - ``category`` (default ``None``): Category value override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``supplier_count`` (default ``None``): Optional number of supplier items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``rfq_id``, ``rfq_number``, ``title``, ``category``, ``status``, ``buyer``, ``invited_suppliers``, ``issued_date``, ``closing_date``, ``estimated_budget``, ``currency``.
+
+        Example:
+        | ${result}= | Generate RFQ |
+        """
         category = category or random.choice(self.CATEGORIES)
         count = int(supplier_count) if supplier_count is not None else random.randint(2, 5)
         suppliers = [self.generate_supplier(category=category) for _ in range(count)]
@@ -133,7 +190,19 @@ class ProcurementDataGenerator:
 
     @keyword("Generate Supplier Bid")
     def generate_supplier_bid(self, rfq=None, supplier=None, amount=None):
-        """Generates a supplier quotation/bid against an RFQ."""
+        """Generates a supplier quotation/bid against an RFQ.
+
+        Arguments:
+        - ``rfq`` (default ``None``): Optional rfq value; the default or a generated value is used when omitted.
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+
+        Returns:
+        Dictionary with keys: ``bid_id``, ``rfq_id``, ``supplier_id``, ``supplier_name``, ``amount``, ``currency``, ``lead_time_days``, ``validity_days``, ``payment_terms``, ``status``, ``submitted_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Supplier Bid |
+        """
         rfq = rfq or self.generate_rfq()
         supplier = supplier or self.generate_supplier(category=rfq.get("category"))
         budget = float(rfq.get("estimated_budget", 100000.0))
@@ -155,7 +224,18 @@ class ProcurementDataGenerator:
 
     @keyword("Generate Procurement Purchase Order")
     def generate_procurement_purchase_order(self, bid=None, status=None):
-        """Generates a purchase order from an awarded bid (or random values)."""
+        """Generates a purchase order from an awarded bid (or random values).
+
+        Arguments:
+        - ``bid`` (default ``None``): Optional bid value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``purchase_order_id``, ``po_number``, ``supplier_id``, ``supplier_name``, ``amount``, ``currency``, ``status``, ``payment_terms``, ``issued_date``, ``expected_delivery_date``, ``buyer``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Procurement Purchase Order |
+        """
         bid = bid or self.generate_supplier_bid()
         issued = date.today() - timedelta(days=random.randint(0, 15))
         return {
@@ -175,7 +255,17 @@ class ProcurementDataGenerator:
 
     @keyword("Generate Supplier Scorecard")
     def generate_supplier_scorecard(self, supplier=None):
-        """Generates a supplier performance scorecard with weighted overall score."""
+        """Generates a supplier performance scorecard with weighted overall score.
+
+        Arguments:
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``scorecard_id``, ``supplier_id``, ``supplier_name``, ``period``, ``quality_score``, ``delivery_score``, ``cost_score``, ``responsiveness_score``, ``overall_score``, ``rating``, ``evaluated_at``.
+
+        Example:
+        | ${result}= | Generate Supplier Scorecard |
+        """
         supplier = supplier or self.generate_supplier()
         quality = round(random.uniform(55, 100), 1)
         delivery = round(random.uniform(50, 100), 1)

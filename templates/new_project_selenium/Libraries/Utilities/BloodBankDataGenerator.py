@@ -48,17 +48,52 @@ class BloodBankDataGenerator:
 
     @keyword("Get Blood Types")
     def get_blood_types(self):
-        """Returns supported ABO/Rh blood types."""
+        """Returns supported ABO/Rh blood types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Blood Types |
+        """
         return list(self.BLOOD_TYPES)
 
     @keyword("Get Blood Components")
     def get_blood_components(self):
-        """Returns supported blood component types."""
+        """Returns supported blood component types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Blood Components |
+        """
         return list(self.COMPONENTS)
 
     @keyword("Generate Blood Donor")
     def generate_blood_donor(self, name=None, blood_type=None, gender=None, age=None, city=None, status=None):
-        """Generates a blood donor profile with blood type, eligibility, history, contact and status."""
+        """Generates a blood donor profile with blood type, eligibility, history, contact and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``blood_type`` (default ``None``): Optional ABO/Rh blood type override (for example ``O-``).
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``age`` (default ``None``): Optional age in years.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``donor_id``, ``donor_number``, ``name``, ``gender``, ``age``, ``date_of_birth``, ``blood_type``, ``rh_factor``, ``national_id``, ``phone``, ``email``, ``city``, ``donor_type``, ``weight_kg``, ``hemoglobin_g_dl``, ``blood_pressure``, ``pulse_bpm``, ``temperature_c``, ``eligible``, ``deferral_reason``, ``last_donation_date``, ``last_donation_type``, ``total_donations``, ``lifetime_donations``, ``next_eligible_date``, ``days_until_eligible``, ``preferred_center``, ``notifications_opt_in``, ``emergency_donor_list``, ``rare_type``, ``infectious_screening_last``, ``status``.
+
+        Example:
+        | ${result}= | Generate Blood Donor |
+        """
         gender = gender or random.choice(["male", "female"])
         blood_type = blood_type or random.choice(self.BLOOD_TYPES)
         if blood_type not in self.BLOOD_TYPES:
@@ -104,7 +139,21 @@ class BloodBankDataGenerator:
 
     @keyword("Generate Blood Donation")
     def generate_blood_donation(self, donor=None, donation_date=None, component=None, volume_ml=None, status=None):
-        """Generates a blood donation record with screening, vitals, bag, volume and status."""
+        """Generates a blood donation record with screening, vitals, bag, volume and status.
+
+        Arguments:
+        - ``donor`` (default ``None``): Optional donor dictionary used to link donation fields.
+        - ``donation_date`` (default ``None``): Optional donation date override (ISO date).
+        - ``component`` (default ``None``): Optional blood component override.
+        - ``volume_ml`` (default ``None``): Optional blood unit volume in millilitres.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``donation_id``, ``donation_number``, ``donor_id``, ``donor_number``, ``donor_name``, ``blood_type``, ``donor_type``, ``donation_date``, ``donation_time``, ``center``, ``city``, ``component``, ``volume_ml``, ``bag_number``, ``bag_lot``, ``screening_result``, ``eligible``, ``deferral_reason``, ``hemoglobin_g_dl``, ``blood_pressure``, ``pulse_bpm``, ``weight_kg``, ``temperature_c``, ``collection_duration_minutes``, ``phlebotomist``, ``adverse_reaction``, ``pre_donation_snack``, ``post_donation_refreshments``, ``donor_certificate_issued``, ``next_eligible_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Blood Donation |
+        """
         donor = donor or self.generate_blood_donor()
         component = component or random.choice(self.COMPONENTS)
         if component not in self.COMPONENTS:
@@ -151,7 +200,21 @@ class BloodBankDataGenerator:
 
     @keyword("Generate Blood Unit")
     def generate_blood_unit(self, donation=None, component=None, blood_type=None, status=None, storage_days_ago=None):
-        """Generates a blood unit with barcode, component, storage, expiry, tests and status."""
+        """Generates a blood unit with barcode, component, storage, expiry, tests and status.
+
+        Arguments:
+        - ``donation`` (default ``None``): Optional donation dictionary used to link unit fields.
+        - ``component`` (default ``None``): Optional blood component override.
+        - ``blood_type`` (default ``None``): Optional ABO/Rh blood type override (for example ``O-``).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``storage_days_ago`` (default ``None``): Optional number of days the blood unit has already been in storage.
+
+        Returns:
+        Dictionary with keys: ``unit_id``, ``unit_number``, ``barcode``, ``donation_id``, ``donation_number``, ``donor_id``, ``blood_type``, ``component``, ``volume_ml``, ``collection_date``, ``processed_date``, ``expiry_date``, ``shelf_life_days``, ``days_until_expiry``, ``storage_location``, ``storage_temperature_c``, ``infectious_testing``, ``nucleic_acid_test``, ``antibody_screen``, ``irradiated``, ``leukoreduced``, ``washed``, ``tested``, ``released``, ``reserved_for``, ``reserved_until``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Blood Unit |
+        """
         donation = donation or self.generate_blood_donation()
         component = component or donation.get("component", random.choice(self.COMPONENTS))
         if component not in self.COMPONENTS:
@@ -196,7 +259,22 @@ class BloodBankDataGenerator:
 
     @keyword("Generate Transfusion Request")
     def generate_transfusion_request(self, patient_name=None, blood_type=None, component=None, units_required=None, urgency=None, status=None):
-        """Generates a blood transfusion request with patient, indication, units, urgency and status."""
+        """Generates a blood transfusion request with patient, indication, units, urgency and status.
+
+        Arguments:
+        - ``patient_name`` (default ``None``): Optional patient name override.
+        - ``blood_type`` (default ``None``): Optional ABO/Rh blood type override (for example ``O-``).
+        - ``component`` (default ``None``): Optional blood component override.
+        - ``units_required`` (default ``None``): Optional number of blood units requested.
+        - ``urgency`` (default ``None``): Optional transfusion urgency override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``request_id``, ``request_number``, ``patient_id``, ``patient_name``, ``patient_age``, ``patient_gender``, ``blood_type``, ``component``, ``units_required``, ``units_allocated``, ``units_issued``, ``urgency``, ``indication``, ``hospital``, ``ward``, ``room``, ``requesting_physician``, ``contact_number``, ``requested_at``, ``required_by``, ``minutes_to_required``, ``transfusion_history``, ``previous_transfusions_count``, ``pregnancy_history``, ``antibody_history``, ``special_requirements``, ``pre_transfusion_hb_g_dl``, ``crossmatch_required``, ``patient_consent``, ``valid_blood_group_confirmed``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Transfusion Request |
+        """
         patient_name = patient_name or self._person()
         blood_type = blood_type or random.choice(self.BLOOD_TYPES)
         if blood_type not in self.BLOOD_TYPES:
@@ -247,7 +325,18 @@ class BloodBankDataGenerator:
 
     @keyword("Generate Blood Inventory Summary")
     def generate_blood_inventory_summary(self, center=None, report_date=None):
-        """Generates a blood-bank inventory summary with stock by blood type, components and expiry risk."""
+        """Generates a blood-bank inventory summary with stock by blood type, components and expiry risk.
+
+        Arguments:
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``report_date`` (default ``None``): Optional report date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``summary_id``, ``report_number``, ``center``, ``city``, ``report_date``, ``report_time``, ``total_units``, ``total_units_by_blood_type``, ``total_units_by_component``, ``available_units``, ``reserved_units``, ``quarantined_units``, ``expiring_in_7_days``, ``expired_units``, ``o_negative_units``, ``platelets_units``, ``plasma_units``, ``critical_shortages``, ``low_stock_types``, ``requests_today``, ``requests_fulfilled``, ``requests_pending``, ``discarded_units``, ``units_received_today``, ``units_issued_today``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Blood Inventory Summary |
+        """
         center = center or random.choice(["Riyadh Blood Bank", "Jeddah Blood Center", "Dammam Blood Bank", "King Fahd Blood Center", "Central Blood Bank"])
         day = date.fromisoformat(str(report_date)[:10]) if report_date else date.today()
         stock = {}
@@ -289,7 +378,19 @@ class BloodBankDataGenerator:
 
     @keyword("Generate Blood Request Allocation")
     def generate_blood_request_allocation(self, request=None, unit=None, status=None):
-        """Generates a unit allocation for a transfusion request with crossmatch and issue data."""
+        """Generates a unit allocation for a transfusion request with crossmatch and issue data.
+
+        Arguments:
+        - ``request`` (default ``None``): Optional transfusion request dictionary used to link allocation/record fields.
+        - ``unit`` (default ``None``): Optional storage unit dictionary used to link fields.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``allocation_id``, ``allocation_number``, ``request_id``, ``request_number``, ``patient_name``, ``patient_blood_type``, ``unit_id``, ``unit_number``, ``unit_barcode``, ``unit_blood_type``, ``component``, ``crossmatch_result``, ``crossmatch_method``, ``allocated_at``, ``allocated_by``, ``reserved_until``, ``issued``, ``issued_at``, ``issued_by``, ``received_by``, ``transport_box_number``, ``shelf_life_at_issue_days``, ``special_requirements_met``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Blood Request Allocation |
+        """
         request = request or self.generate_transfusion_request()
         unit = unit or self.generate_blood_unit(component=request.get("component"), blood_type=request.get("blood_type"))
         crossmatch = random.choice(["compatible", "compatible", "compatible", "incompatible", "pending"])
@@ -324,7 +425,21 @@ class BloodBankDataGenerator:
 
     @keyword("Generate Transfusion Record")
     def generate_transfusion_record(self, request=None, allocation=None, patient_name=None, status=None, reaction=None):
-        """Generates a transfusion record with unit, start/end, vitals, reaction and outcome."""
+        """Generates a transfusion record with unit, start/end, vitals, reaction and outcome.
+
+        Arguments:
+        - ``request`` (default ``None``): Optional transfusion request dictionary used to link allocation/record fields.
+        - ``allocation`` (default ``None``): Optional allocation dictionary used to link transfusion fields.
+        - ``patient_name`` (default ``None``): Optional patient name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``reaction`` (default ``None``): Optional transfusion reaction override; use ``None`` for no reaction.
+
+        Returns:
+        Dictionary with keys: ``transfusion_id``, ``transfusion_number``, ``request_id``, ``request_number``, ``allocation_id``, ``unit_id``, ``unit_number``, ``unit_barcode``, ``patient_id``, ``patient_name``, ``blood_type``, ``component``, ``unit_volume_ml``, ``hospital``, ``ward``, ``room``, ``ordered_by``, ``transfused_by``, ``started_at``, ``ended_at``, ``duration_minutes``, ``pre_transfusion_vitals``, ``post_transfusion_vitals``, ``pre_transfusion_hb_g_dl``, ``post_transfusion_hb_g_dl``, ``consent_verified``, ``two_person_verification``, ``reaction``, ``reaction_severity``, ``reaction_onset_minutes``, ``reaction_actions``, ``outcome``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Transfusion Record |
+        """
         request = request or self.generate_transfusion_request()
         allocation = allocation or self.generate_blood_request_allocation(request)
         start = self._now() - timedelta(hours=random.randint(1, 12))
@@ -370,7 +485,21 @@ class BloodBankDataGenerator:
 
     @keyword("Generate Blood Donation Appointment")
     def generate_blood_donation_appointment(self, donor=None, donation_center=None, days_from_now=None, donation_type=None, status=None):
-        """Generates a donation appointment with center, date/time, type, screening and status."""
+        """Generates a donation appointment with center, date/time, type, screening and status.
+
+        Arguments:
+        - ``donor`` (default ``None``): Optional donor dictionary used to link donation fields.
+        - ``donation_center`` (default ``None``): Optional donation center override.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``donation_type`` (default ``None``): Optional donation type override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``appointment_id``, ``booking_reference``, ``donor_id``, ``donor_name``, ``donor_phone``, ``blood_type``, ``appointment_date``, ``start_time``, ``duration_minutes``, ``center``, ``city``, ``donation_type``, ``slot_type``, ``pre_donation_checklist``, ``reminder_sent``, ``reminder_channel``, ``checked_in``, ``checked_in_at``, ``screening_completed``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Blood Donation Appointment |
+        """
         donor = donor or self.generate_blood_donor()
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([0, 0, 1, 2, 3, 5, 7, 14]))
         hour = random.choice([8, 9, 10, 11, 12, 14, 15, 16, 17])

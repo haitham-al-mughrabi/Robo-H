@@ -49,17 +49,51 @@ class CoffeeDataGenerator:
 
     @keyword("Get Coffee Origins")
     def get_coffee_origins(self):
-        """Returns supported coffee origin countries."""
+        """Returns supported coffee origin countries.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Coffee Origins |
+        """
         return list(self.ORIGINS)
 
     @keyword("Get Brew Methods")
     def get_brew_methods(self):
-        """Returns supported coffee brew methods."""
+        """Returns supported coffee brew methods.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Brew Methods |
+        """
         return list(self.BREW_METHODS)
 
     @keyword("Generate Coffee Bean")
     def generate_coffee_bean(self, origin=None, process=None, roast_level=None, weight_kg=None, price_per_kg=None):
-        """Generates a coffee bean lot with origin, process, roast, notes and stock."""
+        """Generates a coffee bean lot with origin, process, roast, notes and stock.
+
+        Arguments:
+        - ``origin`` (default ``None``): Optional origin value; the default or a generated value is used when omitted.
+        - ``process`` (default ``None``): Optional process value; the default or a generated value is used when omitted.
+        - ``roast_level`` (default ``None``): Optional roast level value; the default or a generated value is used when omitted.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+        - ``price_per_kg`` (default ``None``): Optional price per kg value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``bean_id``, ``bean_code``, ``name``, ``origin_country``, ``region``, ``farm``, ``altitude_m``, ``variety``, ``process``, ``roast_level``, ``roast_date``, ``days_since_roast``, ``harvest_year``, ``cupping_score``, ``specialty_grade``, ``flavor_notes``, ``acidity``, ``body``, ``sweetness``, ``weight_kg``, ``remaining_kg``, ``price_per_kg``, ``total_value``, ``currency``, ``supplier``, ``status``.
+
+        Example:
+        | ${result}= | Generate Coffee Bean |
+        """
         origin = origin or random.choice(self.ORIGINS)
         if origin not in self.ORIGINS:
             raise ValueError(f"Unsupported origin '{origin}'")
@@ -102,7 +136,20 @@ class CoffeeDataGenerator:
 
     @keyword("Generate Roast Profile")
     def generate_roast_profile(self, bean=None, roast_level=None, batch_kg=None, roaster_name=None):
-        """Generates a coffee roast profile with temperatures, timings and weight loss."""
+        """Generates a coffee roast profile with temperatures, timings and weight loss.
+
+        Arguments:
+        - ``bean`` (default ``None``): Optional bean value; the default or a generated value is used when omitted.
+        - ``roast_level`` (default ``None``): Optional roast level value; the default or a generated value is used when omitted.
+        - ``batch_kg`` (default ``None``): Optional batch kg value; the default or a generated value is used when omitted.
+        - ``roaster_name`` (default ``None``): Optional roaster name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``profile_id``, ``profile_code``, ``bean_id``, ``bean_name``, ``origin_country``, ``roast_level``, ``roast_degree``, ``batch_size_kg``, ``charge_temperature_c``, ``turnaround_temperature_c``, ``drop_temperature_c``, ``first_crack_seconds``, ``development_seconds``, ``total_time_seconds``, ``development_time_ratio``, ``weight_loss_percent``, ``roasted_weight_kg``, ``airflow_percent``, ``heat_percent``, ``roaster_machine``, ``roaster_name``, ``roast_datetime``, ``cupping_result``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Roast Profile |
+        """
         bean = bean or self.generate_coffee_bean()
         roast_level = roast_level or bean.get("roast_level", random.choice(self.ROAST_LEVELS))
         batch = float(batch_kg) if batch_kg is not None else random.choice([1, 2, 5, 10, 12, 20, 30])
@@ -141,7 +188,21 @@ class CoffeeDataGenerator:
 
     @keyword("Generate Brew Recipe")
     def generate_brew_recipe(self, method=None, coffee_g=None, water_ml=None, water_temp_c=None, barista_name=None):
-        """Generates a coffee brew recipe with ratio, grind, temperature, time and yield."""
+        """Generates a coffee brew recipe with ratio, grind, temperature, time and yield.
+
+        Arguments:
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+        - ``coffee_g`` (default ``None``): Optional coffee g value; the default or a generated value is used when omitted.
+        - ``water_ml`` (default ``None``): Optional water ml value; the default or a generated value is used when omitted.
+        - ``water_temp_c`` (default ``None``): Optional water temp c value; the default or a generated value is used when omitted.
+        - ``barista_name`` (default ``None``): Optional barista name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``recipe_id``, ``recipe_code``, ``name``, ``method``, ``coffee_dose_g``, ``water_ml``, ``brew_ratio``, ``water_temperature_c``, ``grind_size``, ``brew_time_seconds``, ``yield_ml``, ``pressure_bar``, ``bloom_seconds``, ``ice_g``, ``steps``, ``bean_id``, ``machine``, ``barista_name``, ``tasting_notes``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Brew Recipe |
+        """
         method = method or random.choice(self.BREW_METHODS)
         if method not in self.BREW_METHODS:
             raise ValueError(f"Unsupported brew method '{method}'")
@@ -176,7 +237,21 @@ class CoffeeDataGenerator:
 
     @keyword("Generate Cafe Order")
     def generate_cafe_order(self, customer_name=None, items_count=None, order_type=None, status=None, barista_name=None):
-        """Generates a cafe order with drink/food items, VAT and pickup details."""
+        """Generates a cafe order with drink/food items, VAT and pickup details.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``order_type`` (default ``None``): Optional order type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``barista_name`` (default ``None``): Optional barista name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``order_type``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``barista_name``, ``loyalty_points_earned``, ``order_time``, ``estimated_ready_at``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Cafe Order |
+        """
         order_type = order_type or random.choice(["Dine In", "Takeaway", "Delivery", "Pickup", "Drive Thru"])
         count = int(items_count) if items_count is not None else random.randint(1, 5)
         lines = []
@@ -220,7 +295,20 @@ class CoffeeDataGenerator:
 
     @keyword("Generate Barista")
     def generate_barista(self, name=None, level=None, specialty=None, status=None):
-        """Generates a barista profile with level, certifications, schedule and rating."""
+        """Generates a barista profile with level, certifications, schedule and rating.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``level`` (default ``None``): Optional level value; the default or a generated value is used when omitted.
+        - ``specialty`` (default ``None``): Optional technician/artist specialty override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``barista_id``, ``employee_number``, ``name``, ``level``, ``specialty``, ``years_experience``, ``certifications``, ``rating``, ``latte_art_skill``, ``cupping_score_avg``, ``shift``, ``work_days``, ``hourly_rate``, ``phone``, ``email``, ``hire_date``, ``favorite_drink``, ``status``.
+
+        Example:
+        | ${result}= | Generate Barista |
+        """
         level = level or random.choice(self.BARISTA_LEVELS)
         if level not in self.BARISTA_LEVELS:
             level = "Barista"
@@ -248,7 +336,22 @@ class CoffeeDataGenerator:
 
     @keyword("Generate Coffee Subscription")
     def generate_coffee_subscription(self, customer_name=None, plan=None, frequency=None, roast_level=None, grind=None, status=None):
-        """Generates a coffee bean subscription with plan, frequency, price and next shipment."""
+        """Generates a coffee bean subscription with plan, frequency, price and next shipment.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``frequency`` (default ``None``): Optional frequency value; the default or a generated value is used when omitted.
+        - ``roast_level`` (default ``None``): Optional roast level value; the default or a generated value is used when omitted.
+        - ``grind`` (default ``None``): Optional grind value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``subscription_id``, ``subscription_number``, ``customer_name``, ``customer_phone``, ``city``, ``plan``, ``frequency``, ``bag_count``, ``bag_size_g``, ``roast_level``, ``preferred_origins``, ``grind_option``, ``flavor_preference``, ``price``, ``currency``, ``start_date``, ``next_shipment_date``, ``days_until_next_shipment``, ``auto_renew``, ``delivery_method``, ``payment_method``, ``shipments_completed``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Coffee Subscription |
+        """
         plan = plan or random.choice(list(self.SUBSCRIPTION_PLANS.keys()))
         if plan not in self.SUBSCRIPTION_PLANS:
             plan = "Monthly"
@@ -287,7 +390,20 @@ class CoffeeDataGenerator:
 
     @keyword("Generate Coffee Cupping Session")
     def generate_coffee_cupping_session(self, host_name=None, beans=None, session_date=None, status=None):
-        """Generates a coffee cupping session with bean scores and flavor notes."""
+        """Generates a coffee cupping session with bean scores and flavor notes.
+
+        Arguments:
+        - ``host_name`` (default ``None``): Optional host name override; a realistic value is chosen when omitted.
+        - ``beans`` (default ``None``): Optional beans value; the default or a generated value is used when omitted.
+        - ``session_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cupping_id``, ``session_number``, ``host_name``, ``session_date``, ``start_time``, ``location``, ``beans``, ``beans_count``, ``results``, ``top_bean``, ``participants``, ``blind_session``, ``score_sheet_standard``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Coffee Cupping Session |
+        """
         host_name = host_name or self._person()
         if beans:
             bean_list = list(beans)

@@ -38,17 +38,49 @@ class AstronomyDataGenerator:
 
     @keyword("Get Object Types")
     def get_object_types(self):
-        """Returns supported celestial object types."""
+        """Returns supported celestial object types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Object Types |
+        """
         return list(self.OBJECT_TYPES)
 
     @keyword("Get Constellation Names")
     def get_constellation_names(self):
-        """Returns supported constellation names."""
+        """Returns supported constellation names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Constellation Names |
+        """
         return list(self.CONSTELLATIONS)
 
     @keyword("Generate Celestial Object")
     def generate_celestial_object(self, name=None, object_type=None, constellation=None):
-        """Generates a catalog entry for a celestial object."""
+        """Generates a catalog entry for a celestial object.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``object_type`` (default ``None``): Optional object type override; a realistic value is chosen when omitted.
+        - ``constellation`` (default ``None``): Optional constellation value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``object_id``, ``catalog_id``, ``name``, ``object_type``, ``constellation``, ``ra_deg``, ``dec_deg``, ``magnitude``, ``distance_light_years``, ``spectral_type``, ``discovered_by``, ``discovered_year``, ``tags``.
+
+        Example:
+        | ${result}= | Generate Celestial Object |
+        """
         object_type = object_type or random.choice(self.OBJECT_TYPES)
         if object_type not in self.OBJECT_TYPES:
             raise ValueError(f"Unsupported object_type '{object_type}'")
@@ -70,7 +102,18 @@ class AstronomyDataGenerator:
 
     @keyword("Generate Observatory")
     def generate_observatory(self, name=None, country=None):
-        """Generates an observatory site record."""
+        """Generates an observatory site record.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``country`` (default ``None``): Country name override.
+
+        Returns:
+        Dictionary with keys: ``observatory_id``, ``name``, ``country``, ``altitude_m``, ``latitude``, ``longitude``, ``timezone``, ``average_seeing_arcsec``, ``dark_sky_hours_per_year``, ``status``.
+
+        Example:
+        | ${result}= | Generate Observatory |
+        """
         name = name or random.choice(self.OBSERVATORIES)
         return {
             "observatory_id": f"obs_{secrets.token_hex(4)}",
@@ -87,7 +130,18 @@ class AstronomyDataGenerator:
 
     @keyword("Generate Telescope")
     def generate_telescope(self, observatory=None, telescope_type=None):
-        """Generates a telescope/instrument record."""
+        """Generates a telescope/instrument record.
+
+        Arguments:
+        - ``observatory`` (default ``None``): Optional observatory value; the default or a generated value is used when omitted.
+        - ``telescope_type`` (default ``None``): Optional telescope type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``telescope_id``, ``name``, ``observatory_id``, ``telescope_type``, ``aperture_m``, ``focal_length_m``, ``mount_type``, ``field_of_view_deg``, ``filters``, ``status``.
+
+        Example:
+        | ${result}= | Generate Telescope |
+        """
         observatory = observatory or self.generate_observatory()
         telescope_type = telescope_type or random.choice(self.TELESCOPE_TYPES)
         if telescope_type not in self.TELESCOPE_TYPES:
@@ -107,7 +161,19 @@ class AstronomyDataGenerator:
 
     @keyword("Generate Observation Proposal")
     def generate_observation_proposal(self, title=None, observatory=None, scientist=None):
-        """Generates a telescope-time proposal."""
+        """Generates a telescope-time proposal.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``observatory`` (default ``None``): Optional observatory value; the default or a generated value is used when omitted.
+        - ``scientist`` (default ``None``): Optional scientist value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``proposal_id``, ``title``, ``observatory_id``, ``observatory_name``, ``principal_investigator``, ``institution``, ``requested_hours``, ``allocated_hours``, ``status``, ``submitted_at``, ``scientific_priority``, ``target_count``.
+
+        Example:
+        | ${result}= | Generate Observation Proposal |
+        """
         observatory = observatory or self.generate_observatory()
         requested_hours = random.choice([2, 4, 8, 12, 24, 48, 100])
         return {
@@ -127,7 +193,19 @@ class AstronomyDataGenerator:
 
     @keyword("Generate Observation Run")
     def generate_observation_run(self, target=None, telescope=None, status=None):
-        """Generates an observation run/block with exposure details."""
+        """Generates an observation run/block with exposure details.
+
+        Arguments:
+        - ``target`` (default ``None``): Optional target value; the default or a generated value is used when omitted.
+        - ``telescope`` (default ``None``): Optional telescope value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``run_id``, ``target_id``, ``target_name``, ``telescope_id``, ``observatory_id``, ``started_at``, ``ended_at``, ``duration_minutes``, ``filter``, ``exposure_seconds``, ``exposure_count``, ``airmass``, ``seeing_arcsec``, ``status``, ``data_quality``, ``frames_usable``, ``data_path``.
+
+        Example:
+        | ${result}= | Generate Observation Run |
+        """
         target = target or self.generate_celestial_object()
         telescope = telescope or self.generate_telescope()
         start = self._now() - timedelta(hours=random.randint(1, 72))
@@ -155,7 +233,17 @@ class AstronomyDataGenerator:
 
     @keyword("Generate Sky Conditions")
     def generate_sky_conditions(self, observatory=None):
-        """Generates a night-sky/weather conditions snapshot for observing."""
+        """Generates a night-sky/weather conditions snapshot for observing.
+
+        Arguments:
+        - ``observatory`` (default ``None``): Optional observatory value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``conditions_id``, ``observatory_id``, ``observatory_name``, ``observed_at``, ``weather``, ``cloud_cover_percent``, ``moon_phase``, ``moon_illumination_percent``, ``seeing_arcsec``, ``transparency``, ``temperature_c``, ``humidity_percent``, ``wind_speed_kmh``, ``observing_possible``.
+
+        Example:
+        | ${result}= | Generate Sky Conditions |
+        """
         observatory = observatory or self.generate_observatory()
         weather = random.choice(self.WEATHER_STATUSES)
         return {

@@ -44,17 +44,51 @@ class AquacultureDataGenerator:
 
     @keyword("Get Aquaculture Species")
     def get_aquaculture_species(self):
-        """Returns supported aquaculture species."""
+        """Returns supported aquaculture species.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Aquaculture Species |
+        """
         return list(self.SPECIES)
 
     @keyword("Get Aquaculture System Types")
     def get_aquaculture_system_types(self):
-        """Returns supported aquaculture production systems."""
+        """Returns supported aquaculture production systems.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Aquaculture System Types |
+        """
         return list(self.SYSTEM_TYPES)
 
     @keyword("Generate Fish Farm")
     def generate_fish_farm(self, name=None, species=None, system_type=None, city=None, status=None):
-        """Generates a fish farm with species, system, area, license and production capacity."""
+        """Generates a fish farm with species, system, area, license and production capacity.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``system_type`` (default ``None``): Optional solar system type override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``farm_id``, ``farm_code``, ``name``, ``owner_name``, ``owner_phone``, ``city``, ``region``, ``address``, ``latitude``, ``longitude``, ``system_type``, ``main_species``, ``secondary_species``, ``water_source``, ``total_area_hectares``, ``ponds_count``, ``total_water_volume_m3``, ``annual_capacity_tons``, ``current_stock_kg``, ``license_number``, ``license_expiry``, ``environmental_permit``, ``water_recirculation_percent``, ``solar_powered``, ``employees_count``, ``hatchery_onsite``, ``processing_plant``, ``certifications``, ``established_year``, ``status``.
+
+        Example:
+        | ${result}= | Generate Fish Farm |
+        """
         species = species or random.choice(self.SPECIES)
         if species not in self.SPECIES:
             raise ValueError(f"Unsupported species '{species}'")
@@ -99,7 +133,21 @@ class AquacultureDataGenerator:
 
     @keyword("Generate Aquaculture Pond")
     def generate_aquaculture_pond(self, farm=None, pond_number=None, system_type=None, species=None, status=None):
-        """Generates a pond/tank with volume, stocking, water parameters, aerators and status."""
+        """Generates a pond/tank with volume, stocking, water parameters, aerators and status.
+
+        Arguments:
+        - ``farm`` (default ``None``): Optional farm value; the default or a generated value is used when omitted.
+        - ``pond_number`` (default ``None``): Optional pond number value; the default or a generated value is used when omitted.
+        - ``system_type`` (default ``None``): Optional solar system type override.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``pond_id``, ``pond_code``, ``pond_number``, ``farm_id``, ``farm_name``, ``system_type``, ``species``, ``area_sqm``, ``average_depth_m``, ``water_volume_m3``, ``water_source``, ``stocking_capacity``, ``current_stock``, ``stocking_density_per_m3``, ``average_weight_g``, ``biomass_kg``, ``water_temperature_c``, ``dissolved_oxygen_mg_l``, ``ph``, ``salinity_ppt``, ``ammonia_mg_l``, ``nitrite_mg_l``, ``turbidity_ntu``, ``aeration_type``, ``aerators_count``, ``feeding_times``, ``daily_feed_kg``, ``last_water_change_date``, ``last_sampling_date``, ``health_status``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Aquaculture Pond |
+        """
         farm = farm or self.generate_fish_farm()
         number = str(pond_number) if pond_number is not None else str(random.randint(1, 60))
         species = species or farm.get("main_species", random.choice(self.SPECIES))
@@ -146,7 +194,22 @@ class AquacultureDataGenerator:
 
     @keyword("Generate Stocking Batch")
     def generate_stocking_batch(self, pond=None, species=None, quantity=None, average_weight_g=None, stocking_date=None, status=None):
-        """Generates a stocking batch with fry/juvenile count, weight, source and survival."""
+        """Generates a stocking batch with fry/juvenile count, weight, source and survival.
+
+        Arguments:
+        - ``pond`` (default ``None``): Optional pond value; the default or a generated value is used when omitted.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``average_weight_g`` (default ``None``): Optional average weight g value; the default or a generated value is used when omitted.
+        - ``stocking_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``pond_id``, ``pond_code``, ``farm_id``, ``species``, ``quantity_stocked``, ``average_weight_g``, ``total_biomass_kg``, ``stocking_date``, ``age_days``, ``source``, ``hatchery_lot``, ``fry_grade``, ``size_uniformity_percent``, ``health_certificate``, ``quarantine_days``, ``current_survival_percent``, ``estimated_survivors``, ``target_harvest_weight_g``, ``expected_harvest_date``, ``feed_program``, ``transport_mortality``, ``acclimatization_minutes``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Stocking Batch |
+        """
         pond = pond or self.generate_aquaculture_pond()
         species = species or pond.get("species", random.choice(self.SPECIES))
         qty = int(quantity) if quantity is not None else random.randint(1000, 100000)
@@ -183,7 +246,22 @@ class AquacultureDataGenerator:
 
     @keyword("Generate Feeding Record")
     def generate_feeding_record(self, pond=None, batch=None, feed_brand=None, feed_size=None, quantity_kg=None, feed_date=None):
-        """Generates a daily feeding record with quantity, frequency, feed conversion and response."""
+        """Generates a daily feeding record with quantity, frequency, feed conversion and response.
+
+        Arguments:
+        - ``pond`` (default ``None``): Optional pond value; the default or a generated value is used when omitted.
+        - ``batch`` (default ``None``): Optional material batch dictionary used to link fields.
+        - ``feed_brand`` (default ``None``): Optional feed brand value; the default or a generated value is used when omitted.
+        - ``feed_size`` (default ``None``): Optional feed size value; the default or a generated value is used when omitted.
+        - ``quantity_kg`` (default ``None``): Optional quantity kg value; the default or a generated value is used when omitted.
+        - ``feed_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+
+        Returns:
+        Dictionary with keys: ``feeding_id``, ``feeding_number``, ``pond_id``, ``pond_code``, ``batch_id``, ``species``, ``feed_date``, ``feed_brand``, ``feed_type``, ``feed_size``, ``protein_percent``, ``quantity_kg``, ``feeding_times``, ``mouthful_observation``, ``feeding_response``, ``leftover_feed``, ``feeding_rate_percent``, ``water_temperature_c``, ``dissolved_oxygen_mg_l``, ``feed_cost``, ``currency``, ``feed_conversion_ratio``, ``operator``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Feeding Record |
+        """
         pond = pond or self.generate_aquaculture_pond()
         feed_brand = feed_brand or random.choice(self.FEED_BRANDS)
         feed_size = feed_size or random.choice(self.FEED_SIZES)
@@ -220,7 +298,21 @@ class AquacultureDataGenerator:
 
     @keyword("Generate Water Quality Test")
     def generate_water_quality_test(self, pond=None, farm=None, technician_name=None, test_date=None, status=None):
-        """Generates a water quality test with parameters, thresholds and overall result."""
+        """Generates a water quality test with parameters, thresholds and overall result.
+
+        Arguments:
+        - ``pond`` (default ``None``): Optional pond value; the default or a generated value is used when omitted.
+        - ``farm`` (default ``None``): Optional farm value; the default or a generated value is used when omitted.
+        - ``technician_name`` (default ``None``): Optional technician name override.
+        - ``test_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``test_id``, ``test_number``, ``pond_id``, ``pond_code``, ``farm_id``, ``farm_name``, ``test_date``, ``test_time``, ``technician_name``, ``temperature_c``, ``dissolved_oxygen_mg_l``, ``ph``, ``salinity_ppt``, ``ammonia_mg_l``, ``nitrite_mg_l``, ``nitrate_mg_l``, ``alkalinity_mg_l``, ``hardness_mg_l``, ``co2_mg_l``, ``transparency_cm``, ``turbidity_ntu``, ``chlorophyll_a_ug_l``, ``alerts``, ``passed``, ``overall_result``, ``corrective_action``, ``recheck_required``, ``recheck_date``, ``sample_location``, ``sensor_used``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Water Quality Test |
+        """
         pond = pond or self.generate_aquaculture_pond()
         farm = farm or {"farm_id": pond.get("farm_id"), "name": pond.get("farm_name"), "city": random.choice(self.CITIES)}
         day = date.fromisoformat(str(test_date)[:10]) if test_date else date.today()
@@ -279,7 +371,22 @@ class AquacultureDataGenerator:
 
     @keyword("Generate Mortality Record")
     def generate_mortality_record(self, pond=None, batch=None, count=None, cause=None, record_date=None, status=None):
-        """Generates a fish mortality record with count, cause, action and follow-up."""
+        """Generates a fish mortality record with count, cause, action and follow-up.
+
+        Arguments:
+        - ``pond`` (default ``None``): Optional pond value; the default or a generated value is used when omitted.
+        - ``batch`` (default ``None``): Optional material batch dictionary used to link fields.
+        - ``count`` (default ``None``): Number of items to generate or process.
+        - ``cause`` (default ``None``): Optional cause value; the default or a generated value is used when omitted.
+        - ``record_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``mortality_id``, ``record_number``, ``pond_id``, ``pond_code``, ``batch_id``, ``species``, ``record_date``, ``mortality_count``, ``estimated_biomass_loss_kg``, ``mortality_percent``, ``daily_mortality_percent``, ``cause_suspected``, ``symptoms``, ``water_quality_issue``, ``action_taken``, ``veterinary_consulted``, ``sample_sent_to_lab``, ``lab_result``, ``treatment_started``, ``expected_loss_threshold_percent``, ``escalated``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Mortality Record |
+        """
         pond = pond or self.generate_aquaculture_pond()
         estimated_stock = int((batch or {}).get("quantity_stocked", pond.get("current_stock", 5000)))
         count = int(count) if count is not None else random.randint(1, max(2, estimated_stock // 100))
@@ -313,7 +420,21 @@ class AquacultureDataGenerator:
 
     @keyword("Generate Aquaculture Harvest")
     def generate_aquaculture_harvest(self, pond=None, batch=None, harvest_date=None, harvest_weight_kg=None, status=None):
-        """Generates a harvest record with weight, count, average size, grade, price and revenue."""
+        """Generates a harvest record with weight, count, average size, grade, price and revenue.
+
+        Arguments:
+        - ``pond`` (default ``None``): Optional pond value; the default or a generated value is used when omitted.
+        - ``batch`` (default ``None``): Optional material batch dictionary used to link fields.
+        - ``harvest_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``harvest_weight_kg`` (default ``None``): Optional harvest weight kg value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``harvest_id``, ``harvest_number``, ``pond_id``, ``pond_code``, ``batch_id``, ``farm_id``, ``species``, ``harvest_date``, ``harvest_weight_kg``, ``fish_count``, ``average_weight_g``, ``size_range_g``, ``grade``, ``quality_score``, ``survival_percent``, ``feed_conversion_ratio``, ``harvest_method``, ``buyer_type``, ``buyer_name``, ``price_per_kg``, ``revenue``, ``currency``, ``payment_status``, ``cold_chain_temp_c``, ``ice_added``, ``transport_method``, ``certificate_issued``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Aquaculture Harvest |
+        """
         pond = pond or self.generate_aquaculture_pond()
         day = date.fromisoformat(str(harvest_date)[:10]) if harvest_date else date.today() - timedelta(days=random.randint(0, 20))
         weight = round(float(harvest_weight_kg), 2) if harvest_weight_kg is not None else round(random.uniform(50, 5000), 2)

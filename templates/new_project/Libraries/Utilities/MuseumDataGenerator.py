@@ -36,17 +36,50 @@ class MuseumDataGenerator:
 
     @keyword("Get Historical Periods")
     def get_historical_periods(self):
-        """Returns supported historical periods."""
+        """Returns supported historical periods.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Historical Periods |
+        """
         return list(self.PERIODS)
 
     @keyword("Get Artifact Categories")
     def get_artifact_categories(self):
-        """Returns supported artifact categories."""
+        """Returns supported artifact categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Artifact Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Generate Artifact")
     def generate_artifact(self, category=None, period=None, condition=None, status=None):
-        """Generates a museum artifact catalog record."""
+        """Generates a museum artifact catalog record.
+
+        Arguments:
+        - ``category`` (default ``None``): Category value override.
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+        - ``condition`` (default ``None``): Optional condition value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``artifact_id``, ``accession_number``, ``name``, ``category``, ``period``, ``date_range``, ``material``, ``dimensions_cm``, ``weight_kg``, ``provenance``, ``condition``, ``status``, ``insurance_value``, ``currency``, ``acquired_at``, ``height``, ``width``, ``depth``.
+
+        Example:
+        | ${result}= | Generate Artifact |
+        """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -78,7 +111,19 @@ class MuseumDataGenerator:
 
     @keyword("Generate Exhibit")
     def generate_exhibit(self, museum=None, gallery=None, artifact_count=None):
-        """Generates a museum exhibit with a list of artifacts and dates."""
+        """Generates a museum exhibit with a list of artifacts and dates.
+
+        Arguments:
+        - ``museum`` (default ``None``): Optional museum value; the default or a generated value is used when omitted.
+        - ``gallery`` (default ``None``): Optional gallery value; the default or a generated value is used when omitted.
+        - ``artifact_count`` (default ``None``): Optional number of artifact items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``exhibit_id``, ``title``, ``museum``, ``gallery``, ``curator``, ``artifact_count``, ``start_date``, ``end_date``, ``status``, ``ticket_required``, ``visitor_capacity_per_day``, ``theme``.
+
+        Example:
+        | ${result}= | Generate Exhibit |
+        """
         museum = museum or random.choice(self.MUSEUMS)
         gallery = gallery or random.choice(self.GALLERIES)
         count = int(artifact_count) if artifact_count is not None else random.randint(5, 50)
@@ -101,7 +146,18 @@ class MuseumDataGenerator:
 
     @keyword("Generate Gallery")
     def generate_gallery(self, name=None, floor=None):
-        """Generates a museum gallery/room record."""
+        """Generates a museum gallery/room record.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``floor`` (default ``None``): Optional floor value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``gallery_id``, ``name``, ``floor``, ``area_sqm``, ``artifact_capacity``, ``climate_controlled``, ``accessible``, ``status``.
+
+        Example:
+        | ${result}= | Generate Gallery |
+        """
         floor = int(floor) if floor is not None else random.randint(0, 3)
         return {
             "gallery_id": f"gal_{secrets.token_hex(4)}",
@@ -116,7 +172,18 @@ class MuseumDataGenerator:
 
     @keyword("Generate Artifact Loan")
     def generate_artifact_loan(self, artifact=None, status=None):
-        """Generates an inter-museum artifact loan record."""
+        """Generates an inter-museum artifact loan record.
+
+        Arguments:
+        - ``artifact`` (default ``None``): Optional artifact value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``loan_id``, ``artifact_id``, ``accession_number``, ``lending_museum``, ``borrowing_institution``, ``purpose``, ``start_date``, ``end_date``, ``status``, ``insurance_value``, ``currency``, ``courier_assigned``, ``transport_method``.
+
+        Example:
+        | ${result}= | Generate Artifact Loan |
+        """
         artifact = artifact or self.generate_artifact()
         start = date.today() + timedelta(days=random.randint(0, 60))
         end = start + timedelta(days=random.randint(14, 180))
@@ -138,7 +205,18 @@ class MuseumDataGenerator:
 
     @keyword("Generate Restoration Record")
     def generate_restoration_record(self, artifact=None, status=None):
-        """Generates an artifact conservation/restoration record."""
+        """Generates an artifact conservation/restoration record.
+
+        Arguments:
+        - ``artifact`` (default ``None``): Optional artifact value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``restoration_id``, ``artifact_id``, ``conservator``, ``condition_before``, ``condition_after``, ``treatment``, ``started_at``, ``completed_at``, ``status``, ``cost``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Restoration Record |
+        """
         artifact = artifact or self.generate_artifact()
         started = date.today() - timedelta(days=random.randint(0, 90))
         return {
@@ -157,7 +235,19 @@ class MuseumDataGenerator:
 
     @keyword("Generate Museum Booking")
     def generate_museum_booking(self, exhibit=None, visitor_count=None, status=None):
-        """Generates a museum/exhibit visitor booking."""
+        """Generates a museum/exhibit visitor booking.
+
+        Arguments:
+        - ``exhibit`` (default ``None``): Optional exhibit value; the default or a generated value is used when omitted.
+        - ``visitor_count`` (default ``None``): Optional number of visitor items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``booking_id``, ``booking_reference``, ``exhibit_id``, ``museum``, ``visitor_name``, ``ticket_type``, ``visitor_count``, ``visit_date``, ``time_slot``, ``unit_price``, ``total``, ``currency``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Museum Booking |
+        """
         exhibit = exhibit or self.generate_exhibit()
         count = int(visitor_count) if visitor_count is not None else random.randint(1, 8)
         visit_date = date.today() + timedelta(days=random.randint(0, 21))

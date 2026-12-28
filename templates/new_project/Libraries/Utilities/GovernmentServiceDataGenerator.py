@@ -47,17 +47,47 @@ class GovernmentServiceDataGenerator:
 
     @keyword("Get Government Services")
     def get_government_services(self):
-        """Returns the supported service catalog names."""
+        """Returns the supported service catalog names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Government Services |
+        """
         return list(self.SERVICES)
 
     @keyword("Get Service Categories")
     def get_service_categories(self):
-        """Returns the supported service categories."""
+        """Returns the supported service categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Service Categories |
+        """
         return list(self.SERVICE_CATEGORIES)
 
     @keyword("Generate Service Catalog Item")
     def generate_service_catalog_item(self, service_name=None):
-        """Generates a government service catalog definition."""
+        """Generates a government service catalog definition.
+
+        Arguments:
+        - ``service_name`` (default ``None``): Optional service name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``service_id``, ``name``, ``category``, ``fees``, ``currency``, ``sla_days``, ``requires_documents``, ``available_channels``, ``active``.
+
+        Example:
+        | ${result}= | Generate Service Catalog Item |
+        """
         name = service_name or random.choice(self.SERVICES)
         return {
             "service_id": f"svc_{secrets.token_hex(4)}",
@@ -79,7 +109,20 @@ class GovernmentServiceDataGenerator:
         priority=None,
         applicant=None,
     ):
-        """Generates a government service request with SLA dates."""
+        """Generates a government service request with SLA dates.
+
+        Arguments:
+        - ``service_name`` (default ``None``): Optional service name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+        - ``applicant`` (default ``None``): Optional applicant value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``request_id``, ``service_name``, ``category``, ``status``, ``priority``, ``channel``, ``applicant``, ``assigned_to``, ``submitted_at``, ``sla_due_at``, ``city``, ``attachments``, ``fees``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Service Request |
+        """
         service_name = service_name or random.choice(self.SERVICES)
         applicant = applicant or self._person()
         created = self._now() - timedelta(days=random.randint(0, 10))
@@ -103,7 +146,18 @@ class GovernmentServiceDataGenerator:
 
     @keyword("Generate Permit")
     def generate_permit(self, permit_type=None, status=None):
-        """Generates a permit application/record with validity dates."""
+        """Generates a permit application/record with validity dates.
+
+        Arguments:
+        - ``permit_type`` (default ``None``): Optional permit type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``permit_id``, ``permit_type``, ``status``, ``applicant``, ``property_number``, ``city``, ``district``, ``area_sqm``, ``issued_date``, ``valid_until``, ``fees``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Permit |
+        """
         issued = date.today() - timedelta(days=random.randint(0, 30))
         valid_days = random.choice([180, 365, 730])
         return {
@@ -123,7 +177,18 @@ class GovernmentServiceDataGenerator:
 
     @keyword("Generate License")
     def generate_license(self, license_type=None, status=None):
-        """Generates a business/professional license record."""
+        """Generates a business/professional license record.
+
+        Arguments:
+        - ``license_type`` (default ``None``): Optional license type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``license_number``, ``license_type``, ``business_name``, ``status``, ``issued_date``, ``expiry_date``, ``city``, ``activity``, ``owner``.
+
+        Example:
+        | ${result}= | Generate License |
+        """
         issued = date.today() - timedelta(days=random.randint(0, 365))
         expiry = issued + timedelta(days=365 * random.randint(1, 3))
         return {
@@ -140,7 +205,18 @@ class GovernmentServiceDataGenerator:
 
     @keyword("Generate Case")
     def generate_case(self, case_type=None, status=None):
-        """Generates a municipal/compliance case record."""
+        """Generates a municipal/compliance case record.
+
+        Arguments:
+        - ``case_type`` (default ``None``): Optional case type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``case_id``, ``case_type``, ``status``, ``priority``, ``subject``, ``location``, ``reported_by``, ``opened_date``, ``due_date``, ``fine_amount``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Case |
+        """
         opened = date.today() - timedelta(days=random.randint(1, 60))
         return {
             "case_id": f"CASE-{secrets.token_hex(4).upper()}",
@@ -158,7 +234,18 @@ class GovernmentServiceDataGenerator:
 
     @keyword("Generate Appointment")
     def generate_appointment(self, service_name=None, status=None):
-        """Generates a government service-center appointment."""
+        """Generates a government service-center appointment.
+
+        Arguments:
+        - ``service_name`` (default ``None``): Optional service name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``appointment_id``, ``service_name``, ``status``, ``applicant``, ``center``, ``slot``, ``queue_number``, ``duration_minutes``.
+
+        Example:
+        | ${result}= | Generate Appointment |
+        """
         service_name = service_name or random.choice(self.SERVICES)
         slot = self._now() + timedelta(days=random.randint(1, 21), hours=random.randint(0, 7))
         return {

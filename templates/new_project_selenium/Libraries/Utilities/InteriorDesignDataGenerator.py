@@ -45,17 +45,54 @@ class InteriorDesignDataGenerator:
 
     @keyword("Get Interior Design Styles")
     def get_interior_design_styles(self):
-        """Returns supported interior design styles."""
+        """Returns supported interior design styles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Interior Design Styles |
+        """
         return list(self.STYLES)
 
     @keyword("Get Interior Room Types")
     def get_interior_room_types(self):
-        """Returns supported room types."""
+        """Returns supported room types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Interior Room Types |
+        """
         return list(self.ROOM_TYPES)
 
     @keyword("Generate Interior Design Project")
     def generate_interior_design_project(self, project_name=None, project_type=None, client_name=None, area_sqm=None, style=None, budget=None, city=None, status=None):
-        """Generates an interior design project with area, style, budget, timeline and progress."""
+        """Generates an interior design project with area, style, budget, timeline and progress.
+
+        Arguments:
+        - ``project_name`` (default ``None``): Optional project name override.
+        - ``project_type`` (default ``None``): Optional project type override; a realistic value is chosen when omitted.
+        - ``client_name`` (default ``None``): Optional client name override; a realistic value is chosen when omitted.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``budget`` (default ``None``): Optional budget value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``project_id``, ``project_code``, ``project_name``, ``project_type``, ``style``, ``client_name``, ``client_phone``, ``city``, ``site_address``, ``area_sqm``, ``rooms_count``, ``designer``, ``contractor``, ``start_date``, ``end_date``, ``duration_days``, ``progress_percent``, ``budget``, ``amount_spent``, ``remaining_budget``, ``currency``, ``design_fee_percent``, ``color_palette``, ``mood``, ``smart_home_features``, ``sustainability``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Interior Design Project |
+        """
         project_type = project_type or random.choice(self.PROJECT_TYPES)
         if project_type not in self.PROJECT_TYPES:
             raise ValueError(f"Unsupported project_type '{project_type}'")
@@ -99,7 +136,23 @@ class InteriorDesignDataGenerator:
 
     @keyword("Generate Room Design")
     def generate_room_design(self, project=None, room_name=None, room_type=None, area_sqm=None, style=None, budget=None, status=None):
-        """Generates a room design with dimensions, finishes, lighting, furniture and budget."""
+        """Generates a room design with dimensions, finishes, lighting, furniture and budget.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``room_name`` (default ``None``): Optional room name override; a realistic value is chosen when omitted.
+        - ``room_type`` (default ``None``): Optional room type override; a realistic value is chosen when omitted.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``budget`` (default ``None``): Optional budget value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``room_id``, ``project_id``, ``project_name``, ``room_name``, ``room_type``, ``style``, ``area_sqm``, ``dimensions_m``, ``flooring``, ``flooring_color``, ``wall_finish``, ``wall_color``, ``ceiling_type``, ``lighting``, ``furniture_items``, ``furniture_count``, ``color_palette``, ``budget``, ``currency``, ``window_treatment``, ``storage_required``, ``tv_wall``, ``ac_grille``, ``accessibility``, ``status``, ``designer``, ``notes``, ``width``, ``length``, ``height``.
+
+        Example:
+        | ${result}= | Generate Room Design |
+        """
         project = project or self.generate_interior_design_project()
         room_type = room_type or random.choice(self.ROOM_TYPES)
         if room_type not in self.ROOM_TYPES:
@@ -142,7 +195,21 @@ class InteriorDesignDataGenerator:
 
     @keyword("Generate Mood Board")
     def generate_mood_board(self, project=None, room=None, name=None, items_count=None, status=None):
-        """Generates a mood board with palette, materials, furniture references and approval."""
+        """Generates a mood board with palette, materials, furniture references and approval.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``mood_board_id``, ``board_number``, ``name``, ``project_id``, ``project_name``, ``room_id``, ``room_name``, ``style``, ``color_palette``, ``accent_color``, ``materials``, ``furniture_references``, ``lighting_style``, ``inspiration_images``, ``items_count``, ``version``, ``client_feedback``, ``approval_status``, ``approved_by``, ``created_at``, ``category``, ``finish``, ``color``.
+
+        Example:
+        | ${result}= | Generate Mood Board |
+        """
         project = project or self.generate_interior_design_project()
         room = room or self.generate_room_design(project)
         count = int(items_count) if items_count is not None else random.randint(4, 12)
@@ -172,7 +239,21 @@ class InteriorDesignDataGenerator:
 
     @keyword("Generate Interior Material Selection")
     def generate_interior_material_selection(self, project=None, room=None, category=None, material_name=None, quantity=None):
-        """Generates a material/finish selection with code, price, coverage and approval."""
+        """Generates a material/finish selection with code, price, coverage and approval.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``material_name`` (default ``None``): Optional material name override; a realistic value is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``selection_id``, ``selection_code``, ``project_id``, ``project_name``, ``room_id``, ``room_name``, ``category``, ``material_name``, ``brand``, ``product_code``, ``color``, ``finish``, ``size_spec``, ``quantity``, ``unit``, ``wastage_percent``, ``quantity_with_wastage``, ``unit_price``, ``total_cost``, ``currency``, ``supplier``, ``lead_time_days``, ``sample_requested``, ``sample_received``, ``approved``, ``approved_by``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Interior Material Selection |
+        """
         project = project or self.generate_interior_design_project()
         room = room or self.generate_room_design(project)
         category = category or random.choice(self.MATERIAL_CATEGORIES)
@@ -218,7 +299,21 @@ class InteriorDesignDataGenerator:
 
     @keyword("Generate Furniture Procurement Order")
     def generate_furniture_procurement_order(self, project=None, room=None, supplier=None, items_count=None, status=None):
-        """Generates a furniture procurement order with item lines, delivery, VAT and total."""
+        """Generates a furniture procurement order with item lines, delivery, VAT and total.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``po_number``, ``project_id``, ``project_name``, ``room_id``, ``room_name``, ``supplier``, ``supplier_contact``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``delivery_fee``, ``installation_fee``, ``vat``, ``total``, ``currency``, ``payment_terms``, ``payment_status``, ``order_date``, ``expected_delivery_date``, ``installation_included``, ``delivery_address``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Furniture Procurement Order |
+        """
         project = project or self.generate_interior_design_project()
         room = room or self.generate_room_design(project)
         supplier = supplier or random.choice(["Al Noor Furniture", "Riyadh Home Store", "Home Centre", "IKEA KSA", "Saudi Modern Furniture", "Imported - Italy", "Custom Joinery Workshop"])
@@ -271,7 +366,20 @@ class InteriorDesignDataGenerator:
 
     @keyword("Generate Interior Design Fee Invoice")
     def generate_interior_design_fee_invoice(self, project=None, milestone=None, discount_percent=None, status=None):
-        """Generates an interior design fee invoice with milestone, VAT, due date and status."""
+        """Generates an interior design fee invoice with milestone, VAT, due date and status.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``milestone`` (default ``None``): Optional milestone value; the default or a generated value is used when omitted.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``project_id``, ``project_name``, ``client_name``, ``milestone``, ``milestone_percent``, ``total_design_fee``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``total``, ``currency``, ``issue_date``, ``due_date``, ``days_until_due``, ``payment_method``, ``payment_status``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Interior Design Fee Invoice |
+        """
         project = project or self.generate_interior_design_project()
         milestone = milestone or random.choice(["Concept Design", "Detailed Drawings", "Material Selection", "Tender & Procurement", "Site Supervision", "Handover", "Full Design Fee"])
         project_budget = float(project.get("budget", 150000))
@@ -311,7 +419,21 @@ class InteriorDesignDataGenerator:
 
     @keyword("Generate Interior Site Visit")
     def generate_interior_site_visit(self, project=None, room=None, visit_type=None, days_offset=None, supervisor_name=None):
-        """Generates a site visit report with date, attendees, findings and follow-up."""
+        """Generates a site visit report with date, attendees, findings and follow-up.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``visit_type`` (default ``None``): Optional visit type override; a realistic value is chosen when omitted.
+        - ``days_offset`` (default ``None``): Optional days offset value; the default or a generated value is used when omitted.
+        - ``supervisor_name`` (default ``None``): Optional supervisor name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``visit_id``, ``visit_number``, ``project_id``, ``project_name``, ``room_id``, ``room_name``, ``visit_type``, ``visit_date``, ``visit_time``, ``duration_minutes``, ``supervisor_name``, ``attendees``, ``site_ready``, ``progress_percent``, ``findings``, ``measurements_taken``, ``photos_count``, ``issues``, ``action_items``, ``next_visit_date``, ``status``, ``currency``, ``visit_fee``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Interior Site Visit |
+        """
         project = project or self.generate_interior_design_project()
         room = room or self.generate_room_design(project)
         visit_type = visit_type or random.choice(["Initial Measurement", "Site Inspection", "Progress Check", "Installation Supervision", "Snagging", "Handover"])

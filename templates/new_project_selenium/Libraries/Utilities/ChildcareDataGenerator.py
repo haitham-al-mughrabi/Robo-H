@@ -60,17 +60,51 @@ class ChildcareDataGenerator:
 
     @keyword("Get Childcare Center Types")
     def get_childcare_center_types(self):
-        """Returns supported childcare center types."""
+        """Returns supported childcare center types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Childcare Center Types |
+        """
         return list(self.CENTER_TYPES)
 
     @keyword("Get Childcare Age Groups")
     def get_childcare_age_groups(self):
-        """Returns supported age groups."""
+        """Returns supported age groups.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Childcare Age Groups |
+        """
         return list(self.AGE_GROUPS)
 
     @keyword("Generate Childcare Center")
     def generate_childcare_center(self, name=None, center_type=None, city=None, capacity=None, license_status=None):
-        """Generates a childcare center with license, capacity, rooms, staff and hours."""
+        """Generates a childcare center with license, capacity, rooms, staff and hours.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``center_type`` (default ``None``): Optional recycling center type override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``capacity`` (default ``None``): Optional capacity override.
+        - ``license_status`` (default ``None``): Optional license status override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``center_id``, ``center_name``, ``center_type``, ``license_number``, ``license_status``, ``license_expiry_date``, ``city``, ``district``, ``address``, ``phone``, ``email``, ``director_name``, ``capacity``, ``enrolled_children``, ``available_spots``, ``age_groups``, ``classrooms``, ``staff_count``, ``opening_time``, ``closing_time``, ``extended_hours``, ``meals_included``, ``transport_available``, ``curriculum``, ``languages``, ``monthly_fee``, ``registration_fee``, ``currency``, ``rating``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Childcare Center |
+        """
         center_type = center_type or random.choice(self.CENTER_TYPES)
         if center_type not in self.CENTER_TYPES:
             raise ValueError(f"Unsupported center_type '{center_type}'")
@@ -113,7 +147,20 @@ class ChildcareDataGenerator:
 
     @keyword("Generate Child Profile")
     def generate_child_profile(self, age_months=None, gender=None, center_id=None, national_id=None):
-        """Generates a child profile with age group, allergies, guardian and enrollment data."""
+        """Generates a child profile with age group, allergies, guardian and enrollment data.
+
+        Arguments:
+        - ``age_months`` (default ``None``): Optional duration/value for age months; generated when omitted.
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``center_id`` (default ``None``): Optional center identifier; generated when omitted.
+        - ``national_id`` (default ``None``): Optional national identifier; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``child_id``, ``full_name``, ``first_name``, ``last_name``, ``gender``, ``birth_date``, ``age_months``, ``age_years``, ``age_group``, ``center_id``, ``national_id``, ``nationality``, ``language_at_home``, ``allergies``, ``has_allergies``, ``medical_conditions``, ``medications``, ``dietary_restrictions``, ``potty_trained``, ``nap_required``, ``guardian``, ``emergency_contact``, ``status``, ``enrolled_at``, ``photo_consent``, ``created_at``, ``name``, ``relation``, ``phone``, ``email``.
+
+        Example:
+        | ${result}= | Generate Child Profile |
+        """
         months = int(age_months) if age_months is not None else random.randint(6, 96)
         gender = gender or random.choice(self.GENDERS)
         first = random.choice(self.FIRST_NAMES)
@@ -160,7 +207,20 @@ class ChildcareDataGenerator:
 
     @keyword("Generate Childcare Enrollment")
     def generate_childcare_enrollment(self, child=None, center=None, plan=None, status=None):
-        """Generates an enrollment record with schedule, tuition, discounts and contract dates."""
+        """Generates an enrollment record with schedule, tuition, discounts and contract dates.
+
+        Arguments:
+        - ``child`` (default ``None``): Optional child value; the default or a generated value is used when omitted.
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``enrollment_id``, ``enrollment_number``, ``child_id``, ``child_name``, ``age_group``, ``center_id``, ``center_name``, ``plan``, ``schedule_days``, ``daily_hours``, ``start_date``, ``end_date``, ``monthly_fee``, ``discount_type``, ``discount_percent``, ``discount_amount``, ``net_monthly_fee``, ``registration_fee``, ``deposit``, ``currency``, ``billing_day``, ``transport_included``, ``meals_included``, ``status``, ``contract_signed``, ``documents_complete``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Childcare Enrollment |
+        """
         child = child or self.generate_child_profile()
         center = center or self.generate_childcare_center()
         plan = plan or random.choice(["Full Time", "Part Time Morning", "Part Time Afternoon", "3 Days/Week", "2 Days/Week", "Drop-In"])
@@ -203,7 +263,20 @@ class ChildcareDataGenerator:
 
     @keyword("Generate Child Attendance Record")
     def generate_child_attendance_record(self, child=None, center=None, attendance_date=None, status=None):
-        """Generates a daily attendance record with drop-off/pickup times and signer."""
+        """Generates a daily attendance record with drop-off/pickup times and signer.
+
+        Arguments:
+        - ``child`` (default ``None``): Optional child value; the default or a generated value is used when omitted.
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``attendance_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``attendance_id``, ``child_id``, ``child_name``, ``center_id``, ``attendance_date``, ``status``, ``present``, ``check_in_time``, ``check_out_time``, ``hours_attended``, ``late_minutes``, ``absence_reason``, ``dropped_off_by``, ``picked_up_by``, ``pickup_authorized``, ``temperature_on_arrival_c``, ``meals_served``, ``nap_minutes``, ``notes``, ``recorded_at``.
+
+        Example:
+        | ${result}= | Generate Child Attendance Record |
+        """
         child = child or self.generate_child_profile()
         center = center or self.generate_childcare_center()
         day = date.fromisoformat(str(attendance_date)[:10]) if attendance_date else date.today()
@@ -236,7 +309,20 @@ class ChildcareDataGenerator:
 
     @keyword("Generate Daily Child Report")
     def generate_daily_child_report(self, child=None, attendance=None, teacher_name=None, report_date=None):
-        """Generates a daily childcare report with meals, naps, mood, activities and notes."""
+        """Generates a daily childcare report with meals, naps, mood, activities and notes.
+
+        Arguments:
+        - ``child`` (default ``None``): Optional child value; the default or a generated value is used when omitted.
+        - ``attendance`` (default ``None``): Optional attendance value; the default or a generated value is used when omitted.
+        - ``teacher_name`` (default ``None``): Optional teacher name override; a realistic value is chosen when omitted.
+        - ``report_date`` (default ``None``): Optional report date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``child_id``, ``child_name``, ``center_id``, ``report_date``, ``teacher_name``, ``attendance_status``, ``arrival_time``, ``departure_time``, ``mood``, ``overall_day``, ``meals``, ``meal_count``, ``nap_start``, ``nap_minutes``, ``diaper_changes``, ``potty_trips``, ``activities``, ``learning_notes``, ``photos_taken``, ``incidents``, ``bathroom_notes``, ``items_needed``, ``teacher_message``, ``parent_acknowledged``, ``sent_at``.
+
+        Example:
+        | ${result}= | Generate Daily Child Report |
+        """
         child = child or self.generate_child_profile()
         attendance = attendance or self.generate_child_attendance_record(child=child)
         day = report_date or attendance.get("attendance_date") or date.today().isoformat()
@@ -279,7 +365,19 @@ class ChildcareDataGenerator:
 
     @keyword("Generate Childcare Staff Member")
     def generate_childcare_staff(self, center=None, role=None, name=None):
-        """Generates a childcare staff member with credentials, shift and training."""
+        """Generates a childcare staff member with credentials, shift and training.
+
+        Arguments:
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``role`` (default ``None``): ARIA role or element role to match.
+        - ``name`` (default ``None``): Optional display name override.
+
+        Returns:
+        Dictionary with keys: ``staff_id``, ``employee_number``, ``full_name``, ``role``, ``center_id``, ``center_name``, ``age_group_assigned``, ``phone``, ``email``, ``nationality``, ``years_experience``, ``education``, ``certifications``, ``first_aid_expiry``, ``background_check_valid``, ``shift_start``, ``shift_end``, ``hourly_rate``, ``monthly_salary``, ``currency``, ``hire_date``, ``status``, ``rating``.
+
+        Example:
+        | ${result}= | Generate Childcare Staff Member |
+        """
         center = center or self.generate_childcare_center()
         role = role or random.choice(self.STAFF_ROLES)
         first = random.choice(self.FIRST_NAMES)
@@ -313,7 +411,20 @@ class ChildcareDataGenerator:
 
     @keyword("Generate Pickup Authorization")
     def generate_pickup_authorization(self, child=None, center=None, authorized_person=None, active=None):
-        """Generates an authorized pickup person record with ID, relation and validity."""
+        """Generates an authorized pickup person record with ID, relation and validity.
+
+        Arguments:
+        - ``child`` (default ``None``): Optional child value; the default or a generated value is used when omitted.
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``authorized_person`` (default ``None``): Optional authorized person value; the default or a generated value is used when omitted.
+        - ``active`` (default ``None``): Boolean active flag.
+
+        Returns:
+        Dictionary with keys: ``authorization_id``, ``child_id``, ``child_name``, ``center_id``, ``authorized_name``, ``relation``, ``phone``, ``id_type``, ``id_number``, ``photo_on_file``, ``days_allowed``, ``time_window``, ``valid_from``, ``valid_until``, ``active``, ``emergency_override``, ``guardian_approved``, ``approved_by``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pickup Authorization |
+        """
         child = child or self.generate_child_profile()
         center = center or self.generate_childcare_center()
         relation = random.choice(["Grandparent", "Aunt", "Uncle", "Family Friend", "Authorized Driver", "Sibling", "Nanny"])
@@ -344,7 +455,20 @@ class ChildcareDataGenerator:
 
     @keyword("Generate Child Incident Report")
     def generate_child_incident_report(self, child=None, center=None, incident_type=None, severity=None):
-        """Generates a childcare incident report with first aid, notification and follow-up."""
+        """Generates a childcare incident report with first aid, notification and follow-up.
+
+        Arguments:
+        - ``child`` (default ``None``): Optional child value; the default or a generated value is used when omitted.
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``incident_type`` (default ``None``): Optional incident type override; a realistic value is chosen when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``incident_number``, ``child_id``, ``child_name``, ``center_id``, ``center_name``, ``incident_type``, ``severity``, ``description``, ``location``, ``witnesses``, ``occurred_at``, ``first_aid_given``, ``first_aid_details``, ``medical_attention``, ``parent_notified``, ``notification_time``, ``parent_response``, ``corrective_action``, ``staff_involved``, ``status``, ``follow_up_required``, ``follow_up_date``, ``insurance_claim``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Child Incident Report |
+        """
         child = child or self.generate_child_profile()
         center = center or self.generate_childcare_center()
         incident_type = incident_type or random.choice(self.INCIDENT_TYPES)

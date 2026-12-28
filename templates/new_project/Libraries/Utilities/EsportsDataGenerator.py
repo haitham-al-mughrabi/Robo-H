@@ -39,17 +39,50 @@ class EsportsDataGenerator:
 
     @keyword("Get Esports Games")
     def get_esports_games(self):
-        """Returns supported esports titles."""
+        """Returns supported esports titles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Esports Games |
+        """
         return list(self.GAMES)
 
     @keyword("Get Esports Regions")
     def get_esports_regions(self):
-        """Returns supported competitive regions."""
+        """Returns supported competitive regions.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Esports Regions |
+        """
         return list(self.REGIONS)
 
     @keyword("Generate Esports Team")
     def generate_esports_team(self, name=None, game=None, region=None, country=None):
-        """Generates an esports team with roster size, ranking, logo colors and socials."""
+        """Generates an esports team with roster size, ranking, logo colors and socials.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``game`` (default ``None``): Optional game value; the default or a generated value is used when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``country`` (default ``None``): Country name override.
+
+        Returns:
+        Dictionary with keys: ``team_id``, ``team_name``, ``tag``, ``game``, ``region``, ``country``, ``city``, ``founded_year``, ``roster_size``, ``coaches``, ``analysts``, ``world_ranking``, ``regional_ranking``, ``matches_played``, ``wins``, ``losses``, ``win_rate``, ``prize_money_usd``, ``primary_color``, ``secondary_color``, ``organization``, ``streaming_platform``, ``social_followers``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Esports Team |
+        """
         game = game or random.choice(self.GAMES)
         if game not in self.GAMES:
             raise ValueError(f"Unsupported game '{game}'")
@@ -88,7 +121,21 @@ class EsportsDataGenerator:
 
     @keyword("Generate Esports Player")
     def generate_esports_player(self, team=None, game=None, role=None, country=None, nickname=None):
-        """Generates a professional player profile with handle, role, stats and contract."""
+        """Generates a professional player profile with handle, role, stats and contract.
+
+        Arguments:
+        - ``team`` (default ``None``): Optional team value; the default or a generated value is used when omitted.
+        - ``game`` (default ``None``): Optional game value; the default or a generated value is used when omitted.
+        - ``role`` (default ``None``): ARIA role or element role to match.
+        - ``country`` (default ``None``): Country name override.
+        - ``nickname`` (default ``None``): Optional nickname value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``player_id``, ``nickname``, ``full_name``, ``nationality``, ``age``, ``team_name``, ``team_id``, ``game``, ``role``, ``main_agents``, ``matches_played``, ``kills``, ``deaths``, ``assists``, ``kd_ratio``, ``average_rating``, ``headshot_percent``, ``mvp_count``, ``salary_usd``, ``contract_start``, ``contract_end``, ``status``, ``streaming_hours_month``, ``social_followers``, ``device``.
+
+        Example:
+        | ${result}= | Generate Esports Player |
+        """
         game = game or (team or {}).get("game") or random.choice(self.GAMES)
         team_name = (team or {}).get("team_name") or f"{random.choice(self.TEAM_PREFIXES)} {random.choice(self.TEAM_SUFFIXES)}"
         role = role or random.choice(self.ROLES)
@@ -126,7 +173,22 @@ class EsportsDataGenerator:
 
     @keyword("Generate Esports Tournament")
     def generate_esports_tournament(self, name=None, game=None, region=None, format=None, prize_pool=None, status=None):
-        """Generates an esports tournament with schedule, teams, prize pool and venue."""
+        """Generates an esports tournament with schedule, teams, prize pool and venue.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``game`` (default ``None``): Optional game value; the default or a generated value is used when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``format`` (default ``None``): Optional screening format override.
+        - ``prize_pool`` (default ``None``): Optional prize pool value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tournament_id``, ``tournament_name``, ``game``, ``region``, ``tier``, ``format``, ``team_count``, ``start_date``, ``end_date``, ``duration_days``, ``registration_deadline``, ``prize_pool``, ``currency``, ``first_prize``, ``second_prize``, ``third_prize``, ``entry_fee``, ``online``, ``venue``, ``city``, ``broadcast_platforms``, ``organizer``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Esports Tournament |
+        """
         game = game or random.choice(self.GAMES)
         region = region or random.choice(self.REGIONS)
         if game not in self.GAMES:
@@ -168,7 +230,21 @@ class EsportsDataGenerator:
 
     @keyword("Generate Esports Match")
     def generate_esports_match(self, tournament=None, team_a=None, team_b=None, best_of=3, status=None):
-        """Generates an esports match with maps, score, winner and schedule."""
+        """Generates an esports match with maps, score, winner and schedule.
+
+        Arguments:
+        - ``tournament`` (default ``None``): Optional tournament value; the default or a generated value is used when omitted.
+        - ``team_a`` (default ``None``): Optional team a value; the default or a generated value is used when omitted.
+        - ``team_b`` (default ``None``): Optional team b value; the default or a generated value is used when omitted.
+        - ``best_of`` (default ``3``): Optional best of value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``match_id``, ``match_number``, ``tournament_id``, ``tournament_name``, ``game``, ``stage``, ``team_a``, ``team_b``, ``best_of``, ``score_a``, ``score_b``, ``winner``, ``maps``, ``scheduled_at``, ``started_at``, ``ended_at``, ``format``, ``stream_url``, ``peak_viewers``, ``status``, ``notes``, ``team_id``, ``name``, ``tag``, ``region``.
+
+        Example:
+        | ${result}= | Generate Esports Match |
+        """
         tournament = tournament or self.generate_esports_tournament()
         game = tournament.get("game", random.choice(self.GAMES))
         team_a = team_a or self.generate_esports_team(game=game)
@@ -221,7 +297,18 @@ class EsportsDataGenerator:
 
     @keyword("Generate Tournament Standings")
     def generate_tournament_standings(self, tournament=None, team_count=None):
-        """Generates tournament standings rows with wins, losses, points and tiebreak."""
+        """Generates tournament standings rows with wins, losses, points and tiebreak.
+
+        Arguments:
+        - ``tournament`` (default ``None``): Optional tournament value; the default or a generated value is used when omitted.
+        - ``team_count`` (default ``None``): Optional number of team items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``standings_id``, ``tournament_id``, ``tournament_name``, ``game``, ``stage``, ``updated_at``, ``rows``, ``team_count``, ``top_team``.
+
+        Example:
+        | ${result}= | Generate Tournament Standings |
+        """
         tournament = tournament or self.generate_esports_tournament()
         count = int(team_count) if team_count is not None else random.randint(4, 10)
         used = set()
@@ -261,7 +348,20 @@ class EsportsDataGenerator:
 
     @keyword("Generate Esports Sponsorship")
     def generate_esports_sponsorship(self, team=None, sponsor_name=None, category=None, amount=None):
-        """Generates a team sponsorship contract with tier, deliverables and dates."""
+        """Generates a team sponsorship contract with tier, deliverables and dates.
+
+        Arguments:
+        - ``team`` (default ``None``): Optional team value; the default or a generated value is used when omitted.
+        - ``sponsor_name`` (default ``None``): Optional sponsor name override; a realistic value is chosen when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+
+        Returns:
+        Dictionary with keys: ``sponsorship_id``, ``contract_number``, ``team_id``, ``team_name``, ``game``, ``sponsor_name``, ``category``, ``tier``, ``annual_value``, ``currency``, ``start_date``, ``end_date``, ``days_remaining``, ``exclusivity``, ``logo_on_jersey``, ``deliverables``, ``social_posts_per_month``, ``payment_schedule``, ``status``, ``renewal_option``, ``signed_at``, ``contact_person``.
+
+        Example:
+        | ${result}= | Generate Esports Sponsorship |
+        """
         team = team or self.generate_esports_team()
         category = category or random.choice(self.SPONSOR_CATEGORIES)
         sponsor = sponsor_name or f"{random.choice(['Turbo', 'Nova', 'Oasis', 'Falcon', 'Halo', 'Pulse', 'Vertex'])} {category}"
@@ -296,7 +396,20 @@ class EsportsDataGenerator:
 
     @keyword("Generate Esports Merchandise Order")
     def generate_esports_merchandise_order(self, team=None, product_type=None, quantity=None, currency="SAR"):
-        """Generates a team merchandise order with item lines, VAT and shipping."""
+        """Generates a team merchandise order with item lines, VAT and shipping.
+
+        Arguments:
+        - ``team`` (default ``None``): Optional team value; the default or a generated value is used when omitted.
+        - ``product_type`` (default ``None``): Optional product type override; a realistic value is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``team_id``, ``team_name``, ``customer_name``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``shipping_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``shipping_method``, ``shipping_country``, ``tracking_number``, ``order_date``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Esports Merchandise Order |
+        """
         team = team or self.generate_esports_team()
         product_types = [("Team Jersey", 180), ("Hoodie", 260), ("T-Shirt", 110), ("Cap", 85), ("Mousepad", 60), ("Scarf", 75), ("Keychain", 25), ("Player Card", 35)]
         items = []

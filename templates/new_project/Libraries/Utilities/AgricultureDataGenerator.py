@@ -33,17 +33,49 @@ class AgricultureDataGenerator:
 
     @keyword("Get Crop Types")
     def get_crop_types(self):
-        """Returns supported crop types."""
+        """Returns supported crop types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Crop Types |
+        """
         return list(self.CROP_TYPES)
 
     @keyword("Get Irrigation Methods")
     def get_irrigation_methods(self):
-        """Returns supported irrigation methods."""
+        """Returns supported irrigation methods.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Irrigation Methods |
+        """
         return list(self.IRRIGATION_METHODS)
 
     @keyword("Generate Farm")
     def generate_farm(self, name=None, region=None, area_hectares=None):
-        """Generates a farm profile."""
+        """Generates a farm profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``area_hectares`` (default ``None``): Optional area hectares value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``farm_id``, ``name``, ``owner_name``, ``region``, ``area_hectares``, ``soil_type``, ``water_source``, ``irrigation_method``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Farm |
+        """
         region = region or random.choice(self.REGIONS)
         area = float(area_hectares) if area_hectares is not None else round(random.uniform(5, 500), 1)
         return {
@@ -61,7 +93,18 @@ class AgricultureDataGenerator:
 
     @keyword("Generate Plot")
     def generate_plot(self, farm=None, crop_type=None):
-        """Generates a farm plot/field with area and assigned crop."""
+        """Generates a farm plot/field with area and assigned crop.
+
+        Arguments:
+        - ``farm`` (default ``None``): Optional farm value; the default or a generated value is used when omitted.
+        - ``crop_type`` (default ``None``): Optional crop type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``plot_id``, ``farm_id``, ``name``, ``area_hectares``, ``crop_type``, ``soil_type``, ``status``.
+
+        Example:
+        | ${result}= | Generate Plot |
+        """
         farm = farm or self.generate_farm()
         crop = crop_type or random.choice(self.CROP_TYPES)
         if crop not in self.CROP_TYPES:
@@ -79,7 +122,18 @@ class AgricultureDataGenerator:
 
     @keyword("Generate Crop Cycle")
     def generate_crop_cycle(self, plot=None, crop_type=None):
-        """Generates a crop growth cycle with dates and expected yield."""
+        """Generates a crop growth cycle with dates and expected yield.
+
+        Arguments:
+        - ``plot`` (default ``None``): Optional plot value; the default or a generated value is used when omitted.
+        - ``crop_type`` (default ``None``): Optional crop type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cycle_id``, ``plot_id``, ``farm_id``, ``crop_type``, ``planted_date``, ``expected_harvest_date``, ``growth_stage``, ``expected_yield_tons``, ``irrigation_method``.
+
+        Example:
+        | ${result}= | Generate Crop Cycle |
+        """
         plot = plot or self.generate_plot()
         crop = crop_type or plot.get("crop_type", random.choice(self.CROP_TYPES))
         planted = date.today() - timedelta(days=random.randint(5, 90))
@@ -99,7 +153,18 @@ class AgricultureDataGenerator:
 
     @keyword("Generate Soil Reading")
     def generate_soil_reading(self, plot=None, timestamp=None):
-        """Generates a soil sensor reading with plausible agronomic values."""
+        """Generates a soil sensor reading with plausible agronomic values.
+
+        Arguments:
+        - ``plot`` (default ``None``): Optional plot value; the default or a generated value is used when omitted.
+        - ``timestamp`` (default ``None``): Optional timestamp value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``reading_id``, ``plot_id``, ``timestamp``, ``ph``, ``moisture_percent``, ``temperature_c``, ``nitrogen_ppm``, ``phosphorus_ppm``, ``potassium_ppm``, ``conductivity_ds_m``, ``status``.
+
+        Example:
+        | ${result}= | Generate Soil Reading |
+        """
         plot = plot or self.generate_plot()
         ph = round(random.uniform(5.8, 8.4), 2)
         moisture = round(random.uniform(8, 65), 1)
@@ -125,7 +190,18 @@ class AgricultureDataGenerator:
 
     @keyword("Generate Irrigation Schedule")
     def generate_irrigation_schedule(self, plot=None, start_date=None):
-        """Generates an irrigation schedule for a plot."""
+        """Generates an irrigation schedule for a plot.
+
+        Arguments:
+        - ``plot`` (default ``None``): Optional plot value; the default or a generated value is used when omitted.
+        - ``start_date`` (default ``None``): Start date value (ISO date).
+
+        Returns:
+        Dictionary with keys: ``schedule_id``, ``plot_id``, ``method``, ``start_date``, ``frequency_days``, ``duration_minutes``, ``water_liters_per_run``, ``time_of_day``, ``next_run_date``, ``active``.
+
+        Example:
+        | ${result}= | Generate Irrigation Schedule |
+        """
         plot = plot or self.generate_plot()
         start = date.fromisoformat(str(start_date)) if start_date else date.today()
         interval = random.choice([1, 2, 3])
@@ -146,7 +222,19 @@ class AgricultureDataGenerator:
 
     @keyword("Generate Harvest Record")
     def generate_harvest_record(self, plot=None, crop_cycle=None, actual_yield_tons=None):
-        """Generates a harvest record with yield and quality grade."""
+        """Generates a harvest record with yield and quality grade.
+
+        Arguments:
+        - ``plot`` (default ``None``): Optional plot value; the default or a generated value is used when omitted.
+        - ``crop_cycle`` (default ``None``): Optional crop cycle value; the default or a generated value is used when omitted.
+        - ``actual_yield_tons`` (default ``None``): Optional actual yield tons value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``harvest_id``, ``plot_id``, ``cycle_id``, ``farm_id``, ``crop_type``, ``harvest_date``, ``expected_yield_tons``, ``actual_yield_tons``, ``yield_variance_percent``, ``quality_grade``, ``moisture_percent``.
+
+        Example:
+        | ${result}= | Generate Harvest Record |
+        """
         plot = plot or self.generate_plot()
         cycle = crop_cycle or self.generate_crop_cycle(plot=plot)
         expected = float(cycle.get("expected_yield_tons", 10.0))

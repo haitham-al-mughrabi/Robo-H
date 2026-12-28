@@ -44,17 +44,52 @@ class PoolMaintenanceDataGenerator:
 
     @keyword("Get Pool Types")
     def get_pool_types(self):
-        """Returns supported pool types."""
+        """Returns supported pool types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Pool Types |
+        """
         return list(self.POOL_TYPES)
 
     @keyword("Get Pool Sanitization Types")
     def get_pool_sanitization_types(self):
-        """Returns supported pool sanitization systems."""
+        """Returns supported pool sanitization systems.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Pool Sanitization Types |
+        """
         return list(self.SANITIZATION)
 
     @keyword("Generate Swimming Pool")
     def generate_swimming_pool(self, name=None, pool_type=None, customer_name=None, city=None, volume_liters=None, status=None):
-        """Generates a swimming pool with dimensions, volume, equipment, sanitation and status."""
+        """Generates a swimming pool with dimensions, volume, equipment, sanitation and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``pool_type`` (default ``None``): Optional pool type override.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``volume_liters`` (default ``None``): Optional pool volume in litres; computed from dimensions when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``pool_id``, ``pool_code``, ``name``, ``pool_type``, ``customer_name``, ``customer_phone``, ``city``, ``address``, ``length_m``, ``width_m``, ``average_depth_m``, ``max_depth_m``, ``volume_liters``, ``volume_m3``, ``surface_type``, ``surface_color``, ``sanitization``, ``filtration_type``, ``filter_capacity_m3h``, ``pump_model``, ``pump_hp``, ``pump_count``, ``heater``, ``heater_type``, ``heat_pump``, ``lights_count``, ``light_type``, ``salt_system``, ``features``, ``cover_type``, ``gps_latitude``, ``gps_longitude``, ``install_year``, ``last_renovation_year``, ``water_source``, ``service_plan``, ``service_company``, ``technician_name``, ``current_water_status``, ``last_service_date``, ``next_service_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Swimming Pool |
+        """
         pool_type = pool_type or random.choice(self.POOL_TYPES)
         if pool_type not in self.POOL_TYPES:
             pool_type = "Residential"
@@ -113,7 +148,20 @@ class PoolMaintenanceDataGenerator:
 
     @keyword("Generate Pool Equipment")
     def generate_pool_equipment(self, pool=None, equipment_type=None, install_year=None, status=None):
-        """Generates a pool equipment record with model, serial, warranty, runtime and status."""
+        """Generates a pool equipment record with model, serial, warranty, runtime and status.
+
+        Arguments:
+        - ``pool`` (default ``None``): Optional swimming pool dictionary used to link fields.
+        - ``equipment_type`` (default ``None``): Optional equipment type override.
+        - ``install_year`` (default ``None``): Optional equipment installation year.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``equipment_id``, ``equipment_code``, ``pool_id``, ``pool_name``, ``customer_name``, ``city``, ``equipment_type``, ``brand``, ``model``, ``serial_number``, ``capacity``, ``install_date``, ``warranty_end``, ``warranty_active``, ``supplier``, ``cost``, ``currency``, ``expected_life_years``, ``running_hours``, ``daily_runtime_hours``, ``energy_rating``, ``power_watts``, ``last_service_date``, ``next_service_due``, ``condition``, ``noise_level``, ``leak_detected``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pool Equipment |
+        """
         pool = pool or self.generate_swimming_pool()
         equipment_type = equipment_type or random.choice(self.EQUIPMENT_TYPES)
         if equipment_type not in self.EQUIPMENT_TYPES:
@@ -155,7 +203,19 @@ class PoolMaintenanceDataGenerator:
 
     @keyword("Generate Pool Chemical Reading")
     def generate_pool_chemical_reading(self, pool=None, reading_time=None, status=None):
-        """Generates a pool chemical reading with pH, chlorine, alkalinity, stabilizer and alerts."""
+        """Generates a pool chemical reading with pH, chlorine, alkalinity, stabilizer and alerts.
+
+        Arguments:
+        - ``pool`` (default ``None``): Optional swimming pool dictionary used to link fields.
+        - ``reading_time`` (default ``None``): Optional reading date/time override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``reading_id``, ``pool_id``, ``pool_code``, ``pool_name``, ``customer_name``, ``city``, ``reading_date``, ``reading_time``, ``sampled_by``, ``test_method``, ``free_chlorine_ppm``, ``total_chlorine_ppm``, ``combined_chlorine_ppm``, ``ph``, ``total_alkalinity_ppm``, ``cyanuric_acid_ppm``, ``calcium_hardness_ppm``, ``salt_ppm``, ``water_temperature_c``, ``water_level_cm``, ``clarity``, ``ideal_ranges``, ``alerts``, ``alert_count``, ``chemicals_needed``, ``correction_notes``, ``status``.
+
+        Example:
+        | ${result}= | Generate Pool Chemical Reading |
+        """
         pool = pool or self.generate_swimming_pool()
         reading_date = date.today() - timedelta(days=random.randint(0, 5)) if reading_time is None else date.fromisoformat(str(reading_time)[:10])
         free_chlorine = round(random.uniform(0.2, 6.0), 2)
@@ -215,7 +275,21 @@ class PoolMaintenanceDataGenerator:
 
     @keyword("Generate Pool Service Visit")
     def generate_pool_service_visit(self, pool=None, technician_name=None, service_type=None, days_from_now=None, status=None):
-        """Generates a pool service visit with tasks, readings, work performed, cost and status."""
+        """Generates a pool service visit with tasks, readings, work performed, cost and status.
+
+        Arguments:
+        - ``pool`` (default ``None``): Optional swimming pool dictionary used to link fields.
+        - ``technician_name`` (default ``None``): Optional technician name override.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``visit_id``, ``visit_number``, ``pool_id``, ``pool_name``, ``customer_name``, ``city``, ``service_type``, ``visit_date``, ``start_time``, ``duration_minutes``, ``technician_name``, ``technician_phone``, ``service_company``, ``tasks``, ``chemical_reading_id``, ``chemical_summary``, ``chemicals_added``, ``water_replaced_percent``, ``filter_pressure_before_bar``, ``filter_pressure_after_bar``, ``issues_found``, ``repairs_needed``, ``recommended_repairs``, ``photos_count``, ``water_clarity_after``, ``visit_cost``, ``chemicals_cost``, ``labor_cost``, ``covered_by_plan``, ``currency``, ``payment_status``, ``next_visit_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pool Service Visit |
+        """
         pool = pool or self.generate_swimming_pool()
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([-7, 0, 0, 1, 2, 3, 5, 7]))
         service_type = service_type or random.choice(self.VISIT_TYPES)
@@ -262,7 +336,21 @@ class PoolMaintenanceDataGenerator:
 
     @keyword("Generate Pool Repair Order")
     def generate_pool_repair_order(self, pool=None, equipment=None, issue=None, days_from_now=None, status=None):
-        """Generates a pool repair order with diagnosis, parts, labor, VAT and completion."""
+        """Generates a pool repair order with diagnosis, parts, labor, VAT and completion.
+
+        Arguments:
+        - ``pool`` (default ``None``): Optional swimming pool dictionary used to link fields.
+        - ``equipment`` (default ``None``): Optional pool equipment dictionary used to link repair fields.
+        - ``issue`` (default ``None``): Optional issue description override.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``repair_id``, ``repair_number``, ``pool_id``, ``pool_name``, ``customer_name``, ``customer_phone``, ``city``, ``address``, ``equipment_id``, ``equipment_type``, ``equipment_brand``, ``reported_issue``, ``diagnosis``, ``repair_type``, ``scheduled_date``, ``scheduled_time``, ``technician_name``, ``labor_hours``, ``labor_rate``, ``labor_cost``, ``parts``, ``parts_cost``, ``subtotal``, ``vat``, ``total``, ``currency``, ``deposit_paid``, ``warranty_days``, ``completed``, ``completed_date``, ``parts_ordered``, ``pool_back_in_service``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pool Repair Order |
+        """
         pool = pool or self.generate_swimming_pool()
         equipment = equipment or self.generate_pool_equipment(pool)
         issue = issue or random.choice(self.ISSUES)
@@ -321,7 +409,21 @@ class PoolMaintenanceDataGenerator:
 
     @keyword("Generate Pool Service Plan")
     def generate_pool_service_plan(self, pool=None, customer_name=None, plan_type=None, start_days_ago=None, status=None):
-        """Generates a recurring pool service plan with visits, pricing, start/end and status."""
+        """Generates a recurring pool service plan with visits, pricing, start/end and status.
+
+        Arguments:
+        - ``pool`` (default ``None``): Optional swimming pool dictionary used to link fields.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``plan_type`` (default ``None``): Optional service plan type override.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``plan_id``, ``plan_number``, ``pool_id``, ``pool_name``, ``customer_name``, ``customer_phone``, ``city``, ``plan_type``, ``visits_per_month``, ``visits_completed``, ``price_per_month``, ``currency``, ``includes_chemicals``, ``includes_equipment_check``, ``includes_filter_service``, ``priority_service``, ``start_date``, ``end_date``, ``days_until_expiry``, ``auto_renew``, ``discount_percent``, ``payment_method``, ``payment_status``, ``preferred_visit_day``, ``preferred_time``, ``technician_name``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pool Service Plan |
+        """
         pool = pool or self.generate_swimming_pool()
         customer_name = customer_name or pool.get("customer_name")
         plan_type = plan_type or random.choice(["Weekly Service", "Bi-Weekly Service", "Monthly Service", "Chemical Only", "Full Service", "Seasonal Opening/Closing", "Commercial Contract"])
@@ -365,7 +467,20 @@ class PoolMaintenanceDataGenerator:
 
     @keyword("Generate Pool Water Treatment")
     def generate_pool_water_treatment(self, pool=None, reading=None, treatment_type=None, status=None):
-        """Generates a pool water treatment with chemicals, quantities, dosage, cost and result."""
+        """Generates a pool water treatment with chemicals, quantities, dosage, cost and result.
+
+        Arguments:
+        - ``pool`` (default ``None``): Optional swimming pool dictionary used to link fields.
+        - ``reading`` (default ``None``): Optional chemical reading dictionary used to link treatment fields.
+        - ``treatment_type`` (default ``None``): Optional treatment type override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``treatment_id``, ``treatment_number``, ``pool_id``, ``pool_name``, ``customer_name``, ``city``, ``reading_id``, ``treatment_date``, ``treatment_time``, ``treatment_type``, ``prior_status``, ``treatments``, ``total_chemicals_kg_or_l``, ``dosing_method``, ``circulation_hours``, ``retest_after_hours``, ``chemical_cost``, ``vat``, ``total``, ``currency``, ``operator``, ``safety_precautions``, ``pool_reopened_after_hours``, ``result``, ``follow_up_required``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Pool Water Treatment |
+        """
         pool = pool or self.generate_swimming_pool()
         reading = reading or self.generate_pool_chemical_reading(pool=pool)
         treatment_type = treatment_type or random.choice(["Shock Treatment", "pH Adjustment", "Alkalinity Adjustment", "Algae Treatment", "Clarifier Treatment", "Flocculant Treatment", "Stabilizer Adjustment", "Partial Drain & Refill", "Salt Adjustment"])

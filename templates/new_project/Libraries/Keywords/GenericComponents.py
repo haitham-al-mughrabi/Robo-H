@@ -14,7 +14,19 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Tab By Text")
     def generic_select_tab_by_text(self, tab_text, container_locator=None, exact=True):
-        """Clicks a tab whose visible text matches."""
+        """Clicks a tab whose visible text matches.
+
+        Arguments:
+        - ``tab_text`` (required): Visible tab text used to locate the tab.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Tab By Text | Settings |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -35,7 +47,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Get Active Tab Text")
     def generic_get_active_tab_text(self, container_locator=None):
-        """Returns the text of the selected tab (aria-selected=true or active class)."""
+        """Returns the text of the selected tab (aria-selected=true or active class).
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Get Active Tab Text |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         result = self.web.evaluate_javascript(
             locator,
@@ -48,7 +70,19 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Accordion By Title")
     def generic_select_accordion_by_title(self, title_text, expand=True, exact=False):
-        """Expands or collapses an accordion panel by its title."""
+        """Expands or collapses an accordion panel by its title.
+
+        Arguments:
+        - ``title_text`` (required): Visible or expected title text.
+        - ``expand`` (default ``True``): Optional expand value; the default or a generated value is used when omitted.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Accordion By Title | Home |
+        """
         script = (
             "(elements,arg)=>{ const root = elements || document; "
             "const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim().toLowerCase(); "
@@ -72,7 +106,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Pagination Page")
     def generic_select_pagination_page(self, page_number, container_locator=None):
-        """Clicks a pagination link/button by page number text."""
+        """Clicks a pagination link/button by page number text.
+
+        Arguments:
+        - ``page_number`` (required): One-based or zero-based page number used by pagination keywords.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Pagination Page | 2 |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; const wanted = String(arg[0]).trim(); "
@@ -92,7 +137,19 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Toggle Switch By Label")
     def generic_select_toggle_switch_by_label(self, label_text, enabled=True, exact=True):
-        """Toggles a switch/checkbox rendered as role=switch or a label-wrapped control."""
+        """Toggles a switch/checkbox rendered as role=switch or a label-wrapped control.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text.
+        - ``enabled`` (default ``True``): Optional enabled value; the default or a generated value is used when omitted.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Toggle Switch By Label | Email |
+        """
         script = (
             "(elements,arg)=>{ const root = document; "
             "const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim().toLowerCase(); "
@@ -122,7 +179,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Breadcrumb Item")
     def generic_select_breadcrumb_item(self, text, exact=True):
-        """Clicks a breadcrumb item by its text."""
+        """Clicks a breadcrumb item by its text.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Breadcrumb Item | Welcome |
+        """
         script = (
             "(elements,arg)=>{ const root = elements || document; "
             "const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim().toLowerCase(); const exact = Boolean(arg[1]); "
@@ -141,7 +209,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Chip By Text")
     def generic_select_chip_by_text(self, text, exact=True):
-        """Clicks a chip/tag element by its text."""
+        """Clicks a chip/tag element by its text.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Chip By Text | Welcome |
+        """
         script = (
             "(elements,arg)=>{ const root = elements || document; "
             "const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim().toLowerCase(); const exact = Boolean(arg[1]); "
@@ -159,7 +238,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Modal Title")
     def generic_capture_modal_title(self):
-        """Returns the visible modal/dialog title text, or an empty string."""
+        """Returns the visible modal/dialog title text, or an empty string.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Modal Title |
+        """
         result = self.web.evaluate_javascript(
             "body",
             "(elements,arg)=>{ const modal = document.querySelector('[role=dialog], dialog[open], .modal.show, .modal.in, .modal.open, .modal'); "
@@ -172,7 +261,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Modal Button By Text")
     def generic_select_modal_button_by_text(self, button_text, exact=False):
-        """Clicks a button inside the active modal/dialog matching the text."""
+        """Clicks a button inside the active modal/dialog matching the text.
+
+        Arguments:
+        - ``button_text`` (required): Visible text of the button to locate.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Modal Button By Text | Submit |
+        """
         script = (
             "(elements,arg)=>{ const modal = document.querySelector('[role=dialog], dialog[open], .modal.show, .modal.in, .modal.open, .modal'); "
             "if (!modal) { return false; } const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim().toLowerCase(); "
@@ -190,7 +290,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Close Modal")
     def generic_close_modal(self):
-        """Clicks the close button of the active modal/dialog."""
+        """Clicks the close button of the active modal/dialog.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Close Modal |
+        """
         script = (
             "(elements,arg)=>{ const modal = document.querySelector('[role=dialog], dialog[open], .modal.show, .modal.in, .modal.open, .modal'); "
             "if (!modal) { return false; } const close = modal.querySelector('[aria-label*=close i], .btn-close, .close, button[data-dismiss=dialog], button[data-dismiss=modal]'); "
@@ -206,7 +316,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Selected Radio Button")
     def generic_capture_selected_radio_button(self, name=None):
-        """Returns value/label/id of the selected radio button."""
+        """Returns value/label/id of the selected radio button.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Selected Radio Button |
+        """
         script = (
             "(elements,arg)=>{ const name = arg[0]; "
             "let radio = null; "
@@ -230,7 +350,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Wait For Modal Visible")
     def generic_wait_for_modal_visible(self, timeout=None):
-        """Waits until a modal/dialog is visible."""
+        """Waits until a modal/dialog is visible.
+
+        Arguments:
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Modal Visible |
+        """
         self._wait_until(
             lambda: bool(self.web.evaluate_javascript("body", self._modal_visible_js(), all_elements=False)),
             timeout,
@@ -240,7 +370,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Wait For Modal Hidden")
     def generic_wait_for_modal_hidden(self, timeout=None):
-        """Waits until no modal/dialog is visible."""
+        """Waits until no modal/dialog is visible.
+
+        Arguments:
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Modal Hidden |
+        """
         self._wait_until(
             lambda: not bool(self.web.evaluate_javascript("body", self._modal_visible_js(), all_elements=False)),
             timeout,
@@ -250,7 +390,19 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select List Item By Text")
     def generic_select_list_item_by_text(self, text, container_locator=None, exact=True):
-        """Clicks a list item (li/role=option/data-item) matching the text."""
+        """Clicks a list item (li/role=option/data-item) matching the text.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select List Item By Text | Welcome |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -269,7 +421,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture List Item Texts")
     def generic_capture_list_item_texts(self, container_locator=None, strip_text=True):
-        """Returns the text of all list items inside a container or the page."""
+        """Returns the text of all list items inside a container or the page.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture List Item Texts |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         result = self.web.evaluate_javascript(
             locator,
@@ -284,7 +447,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Alert Banner Texts")
     def generic_capture_alert_banner_texts(self, strip_text=True):
-        """Returns the text of visible alert/toast banners."""
+        """Returns the text of visible alert/toast banners.
+
+        Arguments:
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Alert Banner Texts |
+        """
         result = self.web.evaluate_javascript(
             "body",
             "(elements,arg)=>{ const strip = Boolean(arg[0]); "
@@ -299,7 +472,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Dismiss Alert Banner")
     def generic_dismiss_alert_banner(self, text_contains=None):
-        """Clicks the close button of a visible alert/toast banner (optionally matching text)."""
+        """Clicks the close button of a visible alert/toast banner (optionally matching text).
+
+        Arguments:
+        - ``text_contains`` (default ``None``): Optional text contains value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Dismiss Alert Banner |
+        """
         script = (
             "(elements,arg)=>{ const wanted = arg[0] === null ? '' : String(arg[0]).toLowerCase(); "
             "const banners = Array.from(document.querySelectorAll('[role=alert], .alert, .toast, .notification, .snackbar')); "
@@ -315,7 +498,19 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Menu Item By Text")
     def generic_select_menu_item_by_text(self, text, container_locator=None, exact=True):
-        """Clicks a menu item (role=menuitem/option) matching the visible text."""
+        """Clicks a menu item (role=menuitem/option) matching the visible text.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Menu Item By Text | Welcome |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -332,7 +527,20 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Dispatch Event")
     def generic_dispatch_event(self, element_locator, event_name, bubbles=True, cancelable=True):
-        """Dispatches a DOM Event on an element via JavaScript."""
+        """Dispatches a DOM Event on an element via JavaScript.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``event_name`` (required): JavaScript event name to dispatch (for example ``click``).
+        - ``bubbles`` (default ``True``): Optional bubbles value; the default or a generated value is used when omitted.
+        - ``cancelable`` (default ``True``): Optional cancelable value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Dispatch Event | //div | click |
+        """
         locator = self._strip_locator(element_locator)
         ok = self.web.evaluate_javascript(
             locator,
@@ -347,7 +555,21 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Dispatch Custom Event")
     def generic_dispatch_custom_event(self, element_locator, event_name, detail=None, bubbles=True, cancelable=True):
-        """Dispatches a CustomEvent with an optional detail payload."""
+        """Dispatches a CustomEvent with an optional detail payload.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``event_name`` (required): JavaScript event name to dispatch (for example ``click``).
+        - ``detail`` (default ``None``): Optional detail value; the default or a generated value is used when omitted.
+        - ``bubbles`` (default ``True``): Optional bubbles value; the default or a generated value is used when omitted.
+        - ``cancelable`` (default ``True``): Optional cancelable value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Dispatch Custom Event | //div | click |
+        """
         locator = self._strip_locator(element_locator)
         ok = self.web.evaluate_javascript(
             locator,
@@ -362,7 +584,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Visible Tooltip Text")
     def generic_capture_visible_tooltip_text(self):
-        """Returns the text of visible tooltip elements."""
+        """Returns the text of visible tooltip elements.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Visible Tooltip Text |
+        """
         result = self.web.evaluate_javascript(
             "body",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('[role=tooltip], .tooltip, .tooltip-inner, .popover, .popover-body'))"
@@ -376,7 +608,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Breadcrumb Texts")
     def generic_capture_breadcrumb_texts(self):
-        """Returns breadcrumb item texts in order, or an empty list."""
+        """Returns breadcrumb item texts in order, or an empty list.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Breadcrumb Texts |
+        """
         result = self.web.evaluate_javascript(
             "body",
             "(elements,arg)=>{ let container = document.querySelector('[aria-label*=breadcrumb i], nav.breadcrumb, .breadcrumb, .breadcrumbs'); "
@@ -388,7 +630,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Stepper Steps")
     def generic_capture_stepper_steps(self, container_locator=None):
-        """Returns stepper/wizard steps as {text, active} dictionaries."""
+        """Returns stepper/wizard steps as {text, active} dictionaries.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Stepper Steps |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -402,7 +654,19 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Stepper Step By Text")
     def generic_select_stepper_step_by_text(self, text, container_locator=None, exact=False):
-        """Clicks a stepper/wizard step whose text matches."""
+        """Clicks a stepper/wizard step whose text matches.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Stepper Step By Text | Welcome |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -419,7 +683,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Get Tab Count")
     def generic_get_tab_count(self, container_locator=None):
-        """Returns the number of tabs ([role=tab] or .tab) in a container/page."""
+        """Returns the number of tabs ([role=tab] or .tab) in a container/page.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Get Tab Count |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         count = self.web.evaluate_javascript(
             locator,
@@ -433,7 +707,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Tab By Index")
     def generic_select_tab_by_index(self, index=0, container_locator=None):
-        """Clicks a tab by zero-based index (negative counts from the end)."""
+        """Clicks a tab by zero-based index (negative counts from the end).
+
+        Arguments:
+        - ``index`` (default ``0``): Zero-based tab or chip index; negative values count from the end where supported.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Tab By Index |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -460,7 +745,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Toast Messages")
     def generic_capture_toast_messages(self):
-        """Returns visible toast/snackbar message texts."""
+        """Returns visible toast/snackbar message texts.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Toast Messages |
+        """
         script = (
             "(elements,arg)=>{ " + self._toast_elements_js() +
             "return Array.from(document.querySelectorAll(toastSelector)).filter(isVisible)"
@@ -472,7 +767,19 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Wait For Toast Visible")
     def generic_wait_for_toast_visible(self, toast_text=None, exact=False, timeout=None):
-        """Waits until any toast is visible, or one matching toast_text is visible."""
+        """Waits until any toast is visible, or one matching toast_text is visible.
+
+        Arguments:
+        - ``toast_text`` (default ``None``): Optional toast text override; generated when omitted.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Toast Visible |
+        """
         wanted = None if toast_text is None else str(toast_text)
         is_exact = self._bool(exact)
 
@@ -499,7 +806,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Wait For Toast Hidden")
     def generic_wait_for_toast_hidden(self, timeout=None):
-        """Waits until no toast/snackbar messages are visible."""
+        """Waits until no toast/snackbar messages are visible.
+
+        Arguments:
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Toast Hidden |
+        """
         self._wait_until(
             lambda: len(self.generic_capture_toast_messages()) == 0,
             timeout,
@@ -509,7 +826,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Click Toast Action By Text")
     def generic_click_toast_action_by_text(self, action_text, exact=False):
-        """Clicks a button/link inside a visible toast matching the given text."""
+        """Clicks a button/link inside a visible toast matching the given text.
+
+        Arguments:
+        - ``action_text`` (required): Visible text of the action/menu item to locate.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Click Toast Action By Text | Save |
+        """
         script = (
             "(elements,arg)=>{ " + self._toast_elements_js() +
             "const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim().toLowerCase(); const exact = Boolean(arg[1]); "
@@ -551,18 +879,48 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Click Pagination Next")
     def generic_click_pagination_next(self):
-        """Clicks the next-page control in a pagination component."""
+        """Clicks the next-page control in a pagination component.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Result of the click action (clicked locator or boolean, depending on the target).
+
+        Example:
+        | ${result}= | Generic Click Pagination Next |
+        """
         return self._click_pagination_control("next")
 
     @keyword("Generic Click Pagination Previous")
     def generic_click_pagination_previous(self):
-        """Clicks the previous-page control in a pagination component."""
+        """Clicks the previous-page control in a pagination component.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Result of the click action (clicked locator or boolean, depending on the target).
+
+        Example:
+        | ${result}= | Generic Click Pagination Previous |
+        """
         return self._click_pagination_control("prev")
 
 
     @keyword("Generic Capture Open Dialogs")
     def generic_capture_open_dialogs(self):
-        """Returns metadata for visible open dialogs/modals."""
+        """Returns metadata for visible open dialogs/modals.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Open Dialogs |
+        """
         script = (
             "(elements,arg)=>{ const selector = 'dialog[open], [role=dialog], [role=alertdialog], .modal.show, .modal.open, .modal.in, .modal[style*=\"display: block\"]'; "
             "const isVisible = (el) => { if (!el) { return false; } const style = window.getComputedStyle(el); const rect = el.getBoundingClientRect(); "
@@ -581,7 +939,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Modal Buttons")
     def generic_capture_modal_buttons(self, modal_locator=None):
-        """Returns button text/type/disabled state for a modal or the first open dialog."""
+        """Returns button text/type/disabled state for a modal or the first open dialog.
+
+        Arguments:
+        - ``modal_locator`` (default ``None``): XPath or CSS selector for the modal element.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Modal Buttons |
+        """
         if modal_locator:
             locator = self._strip_locator(modal_locator)
             script = (
@@ -609,7 +977,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Tabs")
     def generic_capture_tabs(self, container_locator=None):
-        """Returns in-page tabs with index, text, selected/disabled state and ARIA fields."""
+        """Returns in-page tabs with index, text, selected/disabled state and ARIA fields.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Tabs |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; let tabs = Array.from(root.querySelectorAll('[role=tab]')); "
@@ -624,7 +1002,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Accordion Items")
     def generic_capture_accordion_items(self, container_locator=None):
-        """Returns accordion headers/items with index, title, expanded and disabled state."""
+        """Returns accordion headers/items with index, title, expanded and disabled state.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Accordion Items |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -641,7 +1029,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Pagination State")
     def generic_capture_pagination_state(self, container_locator=None):
-        """Returns current page, page links and previous/next availability for pagination."""
+        """Returns current page, page links and previous/next availability for pagination.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Pagination State |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -664,7 +1062,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Chip Texts")
     def generic_capture_chip_texts(self, container_locator=None):
-        """Returns visible chip/tag texts in DOM order."""
+        """Returns visible chip/tag texts in DOM order.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Chip Texts |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -679,7 +1087,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Accordion By Index")
     def generic_select_accordion_by_index(self, index=0, container_locator=None):
-        """Clicks an accordion header by zero-based index (negative counts from the end)."""
+        """Clicks an accordion header by zero-based index (negative counts from the end).
+
+        Arguments:
+        - ``index`` (default ``0``): Zero-based tab or chip index; negative values count from the end where supported.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Select Accordion By Index |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -698,7 +1117,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Collapse All Accordions")
     def generic_collapse_all_accordions(self, container_locator=None):
-        """Collapses all expanded accordion items and returns the number collapsed."""
+        """Collapses all expanded accordion items and returns the number collapsed.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Collapse All Accordions |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -714,7 +1143,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Expand All Accordions")
     def generic_expand_all_accordions(self, container_locator=None):
-        """Expands all collapsed accordion items and returns the number expanded."""
+        """Expands all collapsed accordion items and returns the number expanded.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Expand All Accordions |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -730,7 +1169,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Selected Tab Index")
     def generic_capture_selected_tab_index(self, container_locator=None):
-        """Returns the index of the selected in-page tab, or -1 when none is selected."""
+        """Returns the index of the selected in-page tab, or -1 when none is selected.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Capture Selected Tab Index |
+        """
         tabs = self.generic_capture_tabs(container_locator)
         for tab in tabs:
             if tab.get("selected"):
@@ -740,7 +1189,18 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Select Chip By Index")
     def generic_select_chip_by_index(self, index=0, container_locator=None):
-        """Clicks a chip/tag element by zero-based index (negative counts from the end)."""
+        """Clicks a chip/tag element by zero-based index (negative counts from the end).
+
+        Arguments:
+        - ``index`` (default ``0``): Zero-based tab or chip index; negative values count from the end where supported.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Boolean ``True`` when the chip was clicked.
+
+        Example:
+        | ${result}= | Generic Select Chip By Index |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "
@@ -758,7 +1218,17 @@ class GenericComponents(GenericSupport):
 
     @keyword("Generic Capture Stepper Current Step")
     def generic_capture_stepper_current_step(self, container_locator=None):
-        """Returns index and text of the active stepper/wizard step, or an empty dict."""
+        """Returns index and text of the active stepper/wizard step, or an empty dict.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Dictionary with ``index``, ``text`` and ``total`` for the active step, or an empty dictionary when none is active.
+
+        Example:
+        | ${result}= | Generic Capture Stepper Current Step |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; "

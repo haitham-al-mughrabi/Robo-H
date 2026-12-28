@@ -38,11 +38,10 @@ class HrDataGenerator:
 
     @keyword("Generate Onboarding Checklist")
     def generate_onboarding_checklist(self, task_count: int = 6) -> dict:
-        """
-        Generates an onboarding checklist with owners, due offsets and
+        """Generates an onboarding checklist with owners, due offsets and
         a reconciled progress percentage.
 
-        Args:
+        Arguments:
             task_count: How many tasks to include.
 
         Returns:
@@ -73,8 +72,10 @@ class HrDataGenerator:
 
     @keyword("Generate Probation Review")
     def generate_probation_review(self) -> dict:
-        """
-        Generates a probation review (rating 1-5 with Pass/Extend/Fail outcome).
+        """Generates a probation review (rating 1-5 with Pass/Extend/Fail outcome).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with employee_id, reviewer, rating, outcome,
@@ -97,11 +98,10 @@ class HrDataGenerator:
 
     @keyword("Generate Leave Request")
     def generate_leave_request(self, leave_type: str = None) -> dict:
-        """
-        Generates a leave request with working days counted
+        """Generates a leave request with working days counted
         (Friday/Saturday excluded).
 
-        Args:
+        Arguments:
             leave_type: Annual, Sick, Unpaid, Emergency or Hajj.
 
         Returns:
@@ -137,8 +137,10 @@ class HrDataGenerator:
 
     @keyword("Generate Salary Review")
     def generate_salary_review(self) -> dict:
-        """
-        Generates a salary review with a reconciled new salary.
+        """Generates a salary review with a reconciled new salary.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with current_salary, raise_percent, new_salary,
@@ -159,10 +161,9 @@ class HrDataGenerator:
 
     @keyword("Generate Team")
     def generate_team(self, department: str = None, size: int = 5) -> dict:
-        """
-        Generates a team with manager and member records.
+        """Generates a team with manager and member records.
 
-        Args:
+        Arguments:
             department: Department name (random when omitted).
             size: Number of members excluding the manager.
 

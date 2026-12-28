@@ -36,17 +36,48 @@ class EnvironmentalDataGenerator:
 
     @keyword("Get Air Pollutants")
     def get_air_pollutants(self):
-        """Returns supported air pollutant names."""
+        """Returns supported air pollutant names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Air Pollutants |
+        """
         return list(self.POLLUTANTS)
 
     @keyword("Get Permit Types")
     def get_permit_types(self):
-        """Returns supported environmental permit types."""
+        """Returns supported environmental permit types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Permit Types |
+        """
         return list(self.PERMIT_TYPES)
 
     @keyword("Generate Air Quality Reading")
     def generate_air_quality_reading(self, station=None, pollutant=None):
-        """Generates an air-quality station reading with AQI-like status."""
+        """Generates an air-quality station reading with AQI-like status.
+
+        Arguments:
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``pollutant`` (default ``None``): Optional pollutant value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``reading_id``, ``station_id``, ``pollutant``, ``value``, ``unit``, ``limit``, ``status``, ``temperature_c``, ``humidity_percent``, ``wind_speed_kmh``, ``recorded_at``.
+
+        Example:
+        | ${result}= | Generate Air Quality Reading |
+        """
         station = station or random.choice(self.STATIONS)
         pollutant = pollutant or random.choice(self.POLLUTANTS)
         ranges = {
@@ -74,7 +105,18 @@ class EnvironmentalDataGenerator:
 
     @keyword("Generate Water Quality Reading")
     def generate_water_quality_reading(self, source=None, location=None):
-        """Generates a water-quality sample reading."""
+        """Generates a water-quality sample reading.
+
+        Arguments:
+        - ``source`` (default ``None``): Optional source value; the default or a generated value is used when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``sample_id``, ``source``, ``location``, ``ph``, ``turbidity_ntu``, ``chlorine_mg_l``, ``tds_mg_l``, ``nitrate_mg_l``, ``bacteria_present``, ``compliant``, ``sampled_at``.
+
+        Example:
+        | ${result}= | Generate Water Quality Reading |
+        """
         source = source or random.choice(self.WATER_SOURCES)
         ph = round(random.uniform(5.5, 9.0), 2)
         turbidity = round(random.uniform(0.1, 12.0), 2)
@@ -96,7 +138,18 @@ class EnvironmentalDataGenerator:
 
     @keyword("Generate Noise Reading")
     def generate_noise_reading(self, location=None, zone_type=None):
-        """Generates a noise-level measurement against a zone limit."""
+        """Generates a noise-level measurement against a zone limit.
+
+        Arguments:
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``zone_type`` (default ``None``): Optional zone type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``noise_id``, ``location``, ``zone_type``, ``decibels``, ``limit_db``, ``exceeded``, ``exceedance_db``, ``measured_at``.
+
+        Example:
+        | ${result}= | Generate Noise Reading |
+        """
         zone_type = zone_type or random.choice(["residential", "commercial", "industrial", "hospital", "school"])
         limits = {"residential": 55, "commercial": 65, "industrial": 75, "hospital": 45, "school": 50}
         limit = limits.get(zone_type, 55)
@@ -114,7 +167,18 @@ class EnvironmentalDataGenerator:
 
     @keyword("Generate Emission Record")
     def generate_emission_record(self, facility=None, pollutant=None):
-        """Generates a facility stack/emission record with compliance flag."""
+        """Generates a facility stack/emission record with compliance flag.
+
+        Arguments:
+        - ``facility`` (default ``None``): Optional storage facility dictionary used to link fields.
+        - ``pollutant`` (default ``None``): Optional pollutant value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``emission_id``, ``facility``, ``stack_id``, ``pollutant``, ``measured_value``, ``limit_value``, ``unit``, ``compliant``, ``exceedance_percent``, ``period_start``, ``period_end``, ``recorded_at``.
+
+        Example:
+        | ${result}= | Generate Emission Record |
+        """
         facility = facility or random.choice(["Jubail Plant 1", "Yanbu Refinery", "Riyadh Factory 3", "Jeddah Plant 2", "Dammam Terminal"])
         pollutant = pollutant or random.choice(self.POLLUTANTS)
         measured = round(random.uniform(5, 500), 2)
@@ -136,7 +200,18 @@ class EnvironmentalDataGenerator:
 
     @keyword("Generate Environmental Permit")
     def generate_environmental_permit(self, permit_type=None, status=None):
-        """Generates an environmental permit with validity and conditions."""
+        """Generates an environmental permit with validity and conditions.
+
+        Arguments:
+        - ``permit_type`` (default ``None``): Optional permit type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``permit_id``, ``permit_number``, ``permit_type``, ``holder``, ``facility``, ``city``, ``status``, ``issued_date``, ``expiry_date``, ``conditions``, ``fees``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Environmental Permit |
+        """
         permit_type = permit_type or random.choice(self.PERMIT_TYPES)
         if permit_type not in self.PERMIT_TYPES:
             raise ValueError(f"Unsupported permit_type '{permit_type}'")
@@ -159,7 +234,19 @@ class EnvironmentalDataGenerator:
 
     @keyword("Generate Spill Incident")
     def generate_spill_incident(self, incident_type=None, severity=None, status=None):
-        """Generates an environmental incident/spill report."""
+        """Generates an environmental incident/spill report.
+
+        Arguments:
+        - ``incident_type`` (default ``None``): Optional incident type override; a realistic value is chosen when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``title``, ``incident_type``, ``severity``, ``status``, ``location``, ``reported_by``, ``occurred_at``, ``contained_at``, ``volume_liters``, ``affected_area_sqm``, ``environmental_impact``, ``corrective_actions``.
+
+        Example:
+        | ${result}= | Generate Spill Incident |
+        """
         incident_type = incident_type or random.choice(self.INCIDENT_TYPES)
         severity = severity or random.choice(self.SEVERITIES)
         occurred = self._now() - timedelta(hours=random.randint(1, 240))

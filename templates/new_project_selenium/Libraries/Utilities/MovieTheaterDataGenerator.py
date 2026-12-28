@@ -51,17 +51,51 @@ class MovieTheaterDataGenerator:
 
     @keyword("Get Movie Genres")
     def get_movie_genres(self):
-        """Returns supported movie genres."""
+        """Returns supported movie genres.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Movie Genres |
+        """
         return list(self.GENRES)
 
     @keyword("Get Cinema Formats")
     def get_cinema_formats(self):
-        """Returns supported cinema screening formats."""
+        """Returns supported cinema screening formats.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Cinema Formats |
+        """
         return list(self.FORMATS)
 
     @keyword("Generate Cinema")
     def generate_cinema(self, name=None, brand=None, city=None, screens_count=None, status=None):
-        """Generates a cinema with location, screens, seats, facilities, pricing and status."""
+        """Generates a cinema with location, screens, seats, facilities, pricing and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``screens_count`` (default ``None``): Optional number of cinema screens.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cinema_id``, ``cinema_code``, ``name``, ``brand``, ``city``, ``district``, ``address``, ``phone``, ``screens_count``, ``total_seats``, ``screen_types``, ``formats``, ``imax_screens``, ``vip_screens``, ``dolby_screens``, ``parking_spaces``, ``wheelchair_accessible``, ``prayer_room``, ``restaurant``, ``cafe``, ``kids_play_area``, ``arcade``, ``online_booking``, ``loyalty_program``, ``ticket_price_standard``, ``ticket_price_premium``, ``ticket_price_imax``, ``ticket_price_vip``, ``currency``, ``opening_time``, ``closing_time``, ``seat_selection_available``, ``food_delivery_to_seat``, ``3d_glasses_rental``, ``rating``, ``reviews_count``, ``status``.
+
+        Example:
+        | ${result}= | Generate Cinema |
+        """
         brand = brand or random.choice(self.CINEMA_BRANDS)
         city = city or random.choice(self.CITIES)
         screens = int(screens_count) if screens_count is not None else random.randint(1, 18)
@@ -108,7 +142,21 @@ class MovieTheaterDataGenerator:
 
     @keyword("Generate Screen")
     def generate_screen(self, cinema=None, screen_type=None, number=None, seats_count=None, status=None):
-        """Generates a cinema screen with seats, sound, projection, layout and status."""
+        """Generates a cinema screen with seats, sound, projection, layout and status.
+
+        Arguments:
+        - ``cinema`` (default ``None``): Optional cinema dictionary used to link fields.
+        - ``screen_type`` (default ``None``): Optional screen type override.
+        - ``number`` (default ``None``): Optional desk/screen number override.
+        - ``seats_count`` (default ``None``): Optional number of seats/tickets.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``screen_id``, ``screen_code``, ``cinema_id``, ``cinema_name``, ``screen_number``, ``screen_type``, ``seats_count``, ``rows_count``, ``seats_per_row``, ``layout``, ``accessible_seats``, ``couple_seats``, ``recliner_seats``, ``screen_width_m``, ``screen_height_m``, ``projector``, ``projector_lumens``, ``resolution``, ``sound_system``, ``speakers_count``, ``screen_format``, ``3d_capable``, ``environmental_effects``, ``last_calibration_date``, ``next_maintenance_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Screen |
+        """
         cinema = cinema or self.generate_cinema()
         screen_type = screen_type or random.choice(self.SCREEN_TYPES)
         if screen_type not in self.SCREEN_TYPES:
@@ -147,7 +195,22 @@ class MovieTheaterDataGenerator:
 
     @keyword("Generate Movie")
     def generate_movie(self, title=None, genre=None, language=None, format=None, release_days_from_now=None, status=None):
-        """Generates a movie with metadata, runtime, cast, ratings, formats and release status."""
+        """Generates a movie with metadata, runtime, cast, ratings, formats and release status.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+        - ``genre`` (default ``None``): Optional movie genre override.
+        - ``language`` (default ``None``): Optional movie language override.
+        - ``format`` (default ``None``): Optional screening format override.
+        - ``release_days_from_now`` (default ``None``): Optional day offset from today for the release date.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``movie_id``, ``movie_code``, ``title``, ``original_title``, ``genre``, ``sub_genres``, ``language``, ``subtitles``, ``release_date``, ``release_year``, ``runtime_minutes``, ``format``, ``formats_available``, ``rating``, ``director``, ``writer``, ``producers``, ``cast``, ``studio``, ``country``, ``imdb_rating``, ``rotten_tomatoes_percent``, ``metacritic_score``, ``box_office_usd``, ``budget_usd``, ``trailer_url``, ``poster_url``, ``synopsis``, ``tagline``, ``imax_available``, ``dubbed_arabic``, ``is_new_release``, ``premiere_show``, ``status``.
+
+        Example:
+        | ${result}= | Generate Movie |
+        """
         genre = genre or random.choice(self.GENRES)
         if genre not in self.GENRES:
             genre = random.choice(self.GENRES)
@@ -193,7 +256,22 @@ class MovieTheaterDataGenerator:
 
     @keyword("Generate Showtime")
     def generate_showtime(self, cinema=None, screen=None, movie=None, days_from_now=None, time=None, status=None):
-        """Generates a movie showtime with screen, date/time, format, pricing and seat availability."""
+        """Generates a movie showtime with screen, date/time, format, pricing and seat availability.
+
+        Arguments:
+        - ``cinema`` (default ``None``): Optional cinema dictionary used to link fields.
+        - ``screen`` (default ``None``): Optional screen dictionary used to link fields.
+        - ``movie`` (default ``None``): Optional movie dictionary used to link fields.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``time`` (default ``None``): Optional time value used to override the generated default; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``showtime_id``, ``showtime_code``, ``cinema_id``, ``cinema_name``, ``city``, ``screen_id``, ``screen_number``, ``screen_type``, ``movie_id``, ``movie_title``, ``movie_genre``, ``movie_rating``, ``format``, ``language``, ``subtitles``, ``show_date``, ``day_of_week``, ``start_time``, ``start_at``, ``end_at``, ``runtime_minutes``, ``seats_total``, ``seats_sold``, ``seats_available``, ``occupancy_percent``, ``base_price``, ``premium_price``, ``vip_price``, ``currency``, ``is_prime_time``, ``is_late_show``, ``is_morning_show``, ``subtitled``, ``dubbed``, ``open_caption``, ``wheelchair_spaces_available``, ``status``.
+
+        Example:
+        | ${result}= | Generate Showtime |
+        """
         cinema = cinema or self.generate_cinema()
         screen = screen or self.generate_screen(cinema)
         movie = movie or self.generate_movie()
@@ -248,7 +326,22 @@ class MovieTheaterDataGenerator:
 
     @keyword("Generate Movie Ticket")
     def generate_movie_ticket(self, showtime=None, booking=None, customer_name=None, seat_type=None, quantity=None, status=None):
-        """Generates a movie ticket with seats, pricing, fees, VAT, QR and status."""
+        """Generates a movie ticket with seats, pricing, fees, VAT, QR and status.
+
+        Arguments:
+        - ``showtime`` (default ``None``): Optional showtime dictionary used to link ticket/booking fields.
+        - ``booking`` (default ``None``): Optional cinema booking dictionary used to link fields.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``seat_type`` (default ``None``): Optional seat type override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``ticket_id``, ``ticket_code``, ``booking_id``, ``booking_reference``, ``showtime_id``, ``cinema_name``, ``city``, ``screen_number``, ``movie_title``, ``format``, ``show_date``, ``start_time``, ``customer_name``, ``customer_phone``, ``seat_type``, ``row``, ``seats``, ``quantity``, ``unit_price``, ``subtotal``, ``booking_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``qr_code``, ``barcode``, ``seat_selection``, ``student_discount``, ``loyalty_points_earned``, ``is_online``, ``status``, ``purchased_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Movie Ticket |
+        """
         showtime = showtime or self.generate_showtime()
         customer_name = customer_name or self._person()
         seat_type = seat_type or random.choice(self.SEAT_TYPES)
@@ -301,7 +394,21 @@ class MovieTheaterDataGenerator:
 
     @keyword("Generate Cinema Booking")
     def generate_cinema_booking(self, customer_name=None, showtime=None, seats_count=None, food_items_count=None, status=None):
-        """Generates a cinema booking with tickets, concession items, fees, VAT and total."""
+        """Generates a cinema booking with tickets, concession items, fees, VAT and total.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``showtime`` (default ``None``): Optional showtime dictionary used to link ticket/booking fields.
+        - ``seats_count`` (default ``None``): Optional number of seats/tickets.
+        - ``food_items_count`` (default ``None``): Optional number of concession food items.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``booking_id``, ``booking_reference``, ``customer_name``, ``customer_phone``, ``customer_email``, ``showtime_id``, ``cinema_name``, ``city``, ``screen_number``, ``movie_title``, ``format``, ``show_date``, ``start_time``, ``seat_type``, ``seats_count``, ``seat_numbers``, ``tickets_total``, ``food_items``, ``food_items_count``, ``food_total``, ``subtotal``, ``booking_fee``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``promo_code``, ``loyalty_tier``, ``is_group``, ``contactless_entry``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Cinema Booking |
+        """
         customer_name = customer_name or self._person()
         showtime = showtime or self.generate_showtime()
         seats = int(seats_count) if seats_count is not None else random.randint(1, 6)
@@ -365,7 +472,20 @@ class MovieTheaterDataGenerator:
 
     @keyword("Generate Concession Order")
     def generate_concession_order(self, booking=None, customer_name=None, items_count=None, status=None):
-        """Generates a cinema concessions order with items, VAT, pickup and status."""
+        """Generates a cinema concessions order with items, VAT, pickup and status.
+
+        Arguments:
+        - ``booking`` (default ``None``): Optional cinema booking dictionary used to link fields.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``booking_id``, ``booking_reference``, ``customer_name``, ``cinema_name``, ``counter``, ``items``, ``items_count``, ``subtotal``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``delivery_to_seat``, ``seat_number``, ``prepared_by``, ``status``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Concession Order |
+        """
         booking = booking or self.generate_cinema_booking(food_items_count=0)
         count = int(items_count) if items_count is not None else random.randint(1, 5)
         lines = []
@@ -404,7 +524,19 @@ class MovieTheaterDataGenerator:
 
     @keyword("Generate Movie Review")
     def generate_movie_review(self, movie=None, customer_name=None, rating=None):
-        """Generates a movie review with rating, comment, spoiler flag and recommendation."""
+        """Generates a movie review with rating, comment, spoiler flag and recommendation.
+
+        Arguments:
+        - ``movie`` (default ``None``): Optional movie dictionary used to link fields.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``movie_id``, ``movie_title``, ``genre``, ``customer_name``, ``rating``, ``story_rating``, ``acting_rating``, ``visuals_rating``, ``music_rating``, ``headline``, ``comment``, ``recommended``, ``would_watch_again``, ``contains_spoilers``, ``watched_format``, ``watched_cinema``, ``verified_ticket``, ``helpful_count``, ``created_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Movie Review |
+        """
         movie = movie or self.generate_movie()
         rating = int(rating) if rating is not None else random.choice([1, 2, 3, 3, 4, 4, 5, 5])
         comments = {

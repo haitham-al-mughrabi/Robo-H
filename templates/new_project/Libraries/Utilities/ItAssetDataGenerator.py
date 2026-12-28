@@ -35,17 +35,50 @@ class ItAssetDataGenerator:
 
     @keyword("Get IT Asset Types")
     def get_it_asset_types(self):
-        """Returns supported IT asset types."""
+        """Returns supported IT asset types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get IT Asset Types |
+        """
         return list(self.ASSET_TYPES)
 
     @keyword("Get Asset Statuses")
     def get_asset_statuses(self):
-        """Returns supported IT asset statuses."""
+        """Returns supported IT asset statuses.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Asset Statuses |
+        """
         return list(self.STATUSES)
 
     @keyword("Generate IT Asset")
     def generate_it_asset(self, asset_type=None, manufacturer=None, status=None, purchase_cost=None):
-        """Generates an IT asset inventory record."""
+        """Generates an IT asset inventory record.
+
+        Arguments:
+        - ``asset_type`` (default ``None``): Optional asset type override; a realistic value is chosen when omitted.
+        - ``manufacturer`` (default ``None``): Optional manufacturer value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``purchase_cost`` (default ``None``): Optional purchase cost override; calculated when omitted.
+
+        Returns:
+        Dictionary with keys: ``asset_id``, ``asset_tag``, ``serial_number``, ``name``, ``asset_type``, ``manufacturer``, ``model``, ``status``, ``purchase_date``, ``purchase_cost``, ``currency``, ``useful_life_years``, ``book_value``, ``warranty_expiry``, ``location``, ``criticality``, ``operating_system``.
+
+        Example:
+        | ${result}= | Generate IT Asset |
+        """
         asset_type = asset_type or random.choice(self.ASSET_TYPES)
         if asset_type not in self.ASSET_TYPES:
             raise ValueError(f"Unsupported asset_type '{asset_type}'")
@@ -77,7 +110,19 @@ class ItAssetDataGenerator:
 
     @keyword("Generate Asset Assignment")
     def generate_asset_assignment(self, asset=None, user_id=None, assignment_type=None):
-        """Generates an asset assignment record."""
+        """Generates an asset assignment record.
+
+        Arguments:
+        - ``asset`` (default ``None``): Optional asset value; the default or a generated value is used when omitted.
+        - ``user_id`` (default ``None``): Optional user identifier; generated when omitted.
+        - ``assignment_type`` (default ``None``): Optional assignment type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``assignment_id``, ``asset_id``, ``asset_tag``, ``assigned_to``, ``department``, ``assignment_type``, ``assigned_at``, ``expected_return_date``, ``returned_at``, ``status``, ``condition_on_issue``, ``accessories``.
+
+        Example:
+        | ${result}= | Generate Asset Assignment |
+        """
         asset = asset or self.generate_it_asset()
         assigned = self._now() - timedelta(days=random.randint(1, 400))
         return {
@@ -97,7 +142,18 @@ class ItAssetDataGenerator:
 
     @keyword("Generate Asset Maintenance Record")
     def generate_asset_maintenance_record(self, asset=None, issue_type=None):
-        """Generates a repair/maintenance record for an IT asset."""
+        """Generates a repair/maintenance record for an IT asset.
+
+        Arguments:
+        - ``asset`` (default ``None``): Optional asset value; the default or a generated value is used when omitted.
+        - ``issue_type`` (default ``None``): Optional issue type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``maintenance_id``, ``asset_id``, ``asset_tag``, ``issue_type``, ``description``, ``reported_at``, ``status``, ``vendor``, ``cost``, ``currency``, ``resolved_at``.
+
+        Example:
+        | ${result}= | Generate Asset Maintenance Record |
+        """
         asset = asset or self.generate_it_asset()
         return {
             "maintenance_id": f"mnt_{secrets.token_hex(5)}",
@@ -115,7 +171,18 @@ class ItAssetDataGenerator:
 
     @keyword("Generate Software License")
     def generate_software_license(self, software_name=None, license_type=None):
-        """Generates a software license allocation record."""
+        """Generates a software license allocation record.
+
+        Arguments:
+        - ``software_name`` (default ``None``): Optional software name override; a realistic value is chosen when omitted.
+        - ``license_type`` (default ``None``): Optional license type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``license_id``, ``software_name``, ``vendor``, ``license_type``, ``license_key``, ``seats_total``, ``seats_used``, ``utilization_percent``, ``purchase_date``, ``expiry_date``, ``annual_cost``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Software License |
+        """
         seats = random.randint(1, 200)
         used = random.randint(0, seats)
         expiry = date.today() + timedelta(days=random.randint(-30, 600))
@@ -137,7 +204,17 @@ class ItAssetDataGenerator:
 
     @keyword("Generate Asset Audit")
     def generate_asset_audit(self, asset=None):
-        """Generates an asset audit/verification record."""
+        """Generates an asset audit/verification record.
+
+        Arguments:
+        - ``asset`` (default ``None``): Optional asset value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``audit_id``, ``asset_id``, ``asset_tag``, ``auditor``, ``audited_at``, ``location_found``, ``expected_location``, ``condition``, ``verified``, ``discrepancy``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Asset Audit |
+        """
         asset = asset or self.generate_it_asset()
         return {
             "audit_id": f"aud_{secrets.token_hex(5)}",

@@ -37,17 +37,49 @@ class DevOpsDataGenerator:
 
     @keyword("Get DevOps Services")
     def get_devops_services(self):
-        """Returns sample service names."""
+        """Returns sample service names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get DevOps Services |
+        """
         return list(self.SERVICES)
 
     @keyword("Get Incident Severities")
     def get_incident_severities(self):
-        """Returns supported incident severities."""
+        """Returns supported incident severities.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Incident Severities |
+        """
         return list(self.INCIDENT_SEVERITIES)
 
     @keyword("Generate Feature Flag")
     def generate_feature_flag(self, key=None, flag_type=None, environment=None):
-        """Generates a feature-flag definition with rollout rules."""
+        """Generates a feature-flag definition with rollout rules.
+
+        Arguments:
+        - ``key`` (default ``None``): Key or identifier value.
+        - ``flag_type`` (default ``None``): Optional flag type override; a realistic value is chosen when omitted.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``flag_id``, ``key``, ``name``, ``type``, ``environment``, ``enabled``, ``rollout_percent``, ``target_segments``, ``owner_team``, ``created_at``, ``expires_at``, ``tags``.
+
+        Example:
+        | ${result}= | Generate Feature Flag |
+        """
         flag_type = flag_type or random.choice(self.FLAG_TYPES)
         environment = environment or random.choice(self.ENVIRONMENTS)
         rollout = random.choice([0, 5, 10, 25, 50, 75, 100])
@@ -68,7 +100,18 @@ class DevOpsDataGenerator:
 
     @keyword("Generate On Call Schedule")
     def generate_on_call_schedule(self, team=None, start_date=None):
-        """Generates a weekly primary/secondary on-call rotation."""
+        """Generates a weekly primary/secondary on-call rotation.
+
+        Arguments:
+        - ``team`` (default ``None``): Optional team value; the default or a generated value is used when omitted.
+        - ``start_date`` (default ``None``): Start date value (ISO date).
+
+        Returns:
+        Dictionary with keys: ``schedule_id``, ``team``, ``week_start``, ``week_end``, ``primary``, ``secondary``, ``rotation_type``, ``escalation_policy``, ``pager_number``, ``timezone``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate On Call Schedule |
+        """
         team = team or random.choice(self.TEAMS)
         start = date.fromisoformat(str(start_date)) if start_date else date.today()
         primary = f"{random.choice(['Ahmed', 'Sara', 'Khalid', 'Noura', 'Omar'])} {random.choice(['Al-Harbi', 'Al-Qahtani', 'Al-Otaibi'])}"
@@ -89,7 +132,18 @@ class DevOpsDataGenerator:
 
     @keyword("Generate SLO")
     def generate_slo(self, service=None, slo_type=None):
-        """Generates an SLO with target, current performance and error budget."""
+        """Generates an SLO with target, current performance and error budget.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``slo_type`` (default ``None``): Optional slo type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``slo_id``, ``service``, ``name``, ``type``, ``window``, ``target_percent``, ``current_percent``, ``error_budget_total_percent``, ``error_budget_consumed_percent``, ``error_budget_remaining_percent``, ``burn_rate``, ``status``, ``owner_team``, ``evaluated_at``.
+
+        Example:
+        | ${result}= | Generate SLO |
+        """
         service = service or random.choice(self.SERVICES)
         slo_type = slo_type or random.choice(self.SLO_TYPES)
         if slo_type not in self.SLO_TYPES:
@@ -118,7 +172,19 @@ class DevOpsDataGenerator:
 
     @keyword("Generate DevOps Incident")
     def generate_devops_incident(self, service=None, severity=None, status=None):
-        """Generates an incident with detection/ack/mitigation timestamps."""
+        """Generates an incident with detection/ack/mitigation timestamps.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``title``, ``service``, ``severity``, ``type``, ``status``, ``started_at``, ``acknowledged_at``, ``mitigated_at``, ``resolved_at``, ``time_to_ack_minutes``, ``time_to_mitigate_minutes``, ``error_budget_impact_percent``, ``customer_impact``, ``commander``, ``postmortem_required``.
+
+        Example:
+        | ${result}= | Generate DevOps Incident |
+        """
         service = service or random.choice(self.SERVICES)
         severity = severity or random.choice(self.INCIDENT_SEVERITIES)
         if severity not in self.INCIDENT_SEVERITIES:
@@ -148,7 +214,18 @@ class DevOpsDataGenerator:
 
     @keyword("Generate Runbook")
     def generate_runbook(self, service=None, title=None):
-        """Generates an operational runbook with steps and owner."""
+        """Generates an operational runbook with steps and owner.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title override.
+
+        Returns:
+        Dictionary with keys: ``runbook_id``, ``title``, ``service``, ``owner_team``, ``version``, ``last_reviewed``, ``steps``, ``automated``, ``status``.
+
+        Example:
+        | ${result}= | Generate Runbook |
+        """
         service = service or random.choice(self.SERVICES)
         return {
             "runbook_id": f"rbk_{secrets.token_hex(4)}",
@@ -167,7 +244,18 @@ class DevOpsDataGenerator:
 
     @keyword("Generate Deployment Approval")
     def generate_deployment_approval(self, service=None, environment=None):
-        """Generates a change/deployment approval record."""
+        """Generates a change/deployment approval record.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``approval_id``, ``change_id``, ``service``, ``environment``, ``version``, ``requested_by``, ``approvers``, ``status``, ``risk_level``, ``scheduled_at``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Deployment Approval |
+        """
         service = service or random.choice(self.SERVICES)
         environment = environment or random.choice(self.ENVIRONMENTS)
         return {

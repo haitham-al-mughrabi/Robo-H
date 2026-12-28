@@ -32,22 +32,62 @@ class SubscriptionDataGenerator:
 
     @keyword("Get Subscription Plans")
     def get_subscription_plans(self):
-        """Returns the plan name to monthly price mapping."""
+        """Returns the plan name to monthly price mapping.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Supported value(s) returned by the keyword.
+
+        Example:
+        | ${values}= | Get Subscription Plans |
+        """
         return dict(self.PLANS)
 
     @keyword("Get Billing Cycles")
     def get_billing_cycles(self):
-        """Returns the supported billing cycles."""
+        """Returns the supported billing cycles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Billing Cycles |
+        """
         return list(self.BILLING_CYCLES)
 
     @keyword("Get Usage Metrics")
     def get_usage_metrics(self):
-        """Returns the supported usage metrics."""
+        """Returns the supported usage metrics.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Usage Metrics |
+        """
         return list(self.USAGE_METRICS)
 
     @keyword("Generate Subscription ID")
     def generate_subscription_id(self):
-        """Generates a subscription identifier like ``sub_ab12cd34ef56``."""
+        """Generates a subscription identifier like ``sub_ab12cd34ef56``.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Subscription ID |
+        """
         return f"sub_{secrets.token_hex(6)}"
 
     @keyword("Generate Subscription")
@@ -60,12 +100,25 @@ class SubscriptionDataGenerator:
         currency="SAR",
         seats=None,
     ):
-        """
-        Generates a subscription dictionary.
+        """Generates a subscription dictionary.
 
         Returns keys: subscription_id, customer_id, plan, price, currency,
         billing_cycle, status, seats, started_at, current_period_start,
         current_period_end, next_billing_date, auto_renew, trial_ends_at.
+
+        Arguments:
+        - ``customer_id`` (default ``None``): Optional customer identifier; generated when omitted.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``billing_cycle`` (default ``None``): Optional billing cycle value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+        - ``seats`` (default ``None``): Optional seats value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``subscription_id``, ``customer_id``, ``plan``, ``price``, ``currency``, ``billing_cycle``, ``status``, ``seats``, ``started_at``, ``current_period_start``, ``current_period_end``, ``next_billing_date``, ``auto_renew``, ``trial_ends_at``.
+
+        Example:
+        | ${result}= | Generate Subscription |
         """
         plan = plan or random.choice(list(self.PLANS.keys()))
         if plan not in self.PLANS:
@@ -101,12 +154,22 @@ class SubscriptionDataGenerator:
 
     @keyword("Generate Invoice")
     def generate_invoice(self, subscription=None, tax_percent=15.0, status=None):
-        """
-        Generates an invoice for a subscription (a random subscription when omitted).
+        """Generates an invoice for a subscription (a random subscription when omitted).
 
         Returns keys: invoice_id, subscription_id, customer_id, issued_date,
         due_date, currency, subtotal, tax_percent, tax_amount, total,
         status, line_items.
+
+        Arguments:
+        - ``subscription`` (default ``None``): Optional subscription value; the default or a generated value is used when omitted.
+        - ``tax_percent`` (default ``15.0``): Optional tax percent value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``subscription_id``, ``customer_id``, ``issued_date``, ``due_date``, ``currency``, ``subtotal``, ``tax_percent``, ``tax_amount``, ``total``, ``status``, ``line_items``.
+
+        Example:
+        | ${result}= | Generate Invoice |
         """
         subscription = subscription or self.generate_subscription()
         subtotal = round(float(subscription.get("price", 0.0)), 2)
@@ -139,7 +202,19 @@ class SubscriptionDataGenerator:
 
     @keyword("Generate Payment Method")
     def generate_payment_method(self, customer_id=None, method_type=None, make_default=True):
-        """Generates a tokenized payment-method dictionary (no real card data)."""
+        """Generates a tokenized payment-method dictionary (no real card data).
+
+        Arguments:
+        - ``customer_id`` (default ``None``): Optional customer identifier; generated when omitted.
+        - ``method_type`` (default ``None``): Optional method type override; a realistic value is chosen when omitted.
+        - ``make_default`` (default ``True``): Optional make default value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``payment_method_id``, ``customer_id``, ``type``, ``brand``, ``last4``, ``expiry_month``, ``expiry_year``, ``is_default``, ``token``.
+
+        Example:
+        | ${result}= | Generate Payment Method |
+        """
         method = method_type or random.choice(self.PAYMENT_TYPES)
         brand = method if method in ("visa", "mastercard", "mada", "apple_pay") else random.choice(["visa", "mastercard", "mada"])
         return {
@@ -156,7 +231,19 @@ class SubscriptionDataGenerator:
 
     @keyword("Generate Usage Record")
     def generate_usage_record(self, subscription_id=None, metric=None, quantity=None):
-        """Generates a metered usage record for a subscription."""
+        """Generates a metered usage record for a subscription.
+
+        Arguments:
+        - ``subscription_id`` (default ``None``): Optional subscription identifier; generated when omitted.
+        - ``metric`` (default ``None``): Optional metric value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``usage_id``, ``subscription_id``, ``metric``, ``quantity``, ``recorded_at``, ``period_start``.
+
+        Example:
+        | ${result}= | Generate Usage Record |
+        """
         metric = metric or random.choice(self.USAGE_METRICS)
         if metric not in self.USAGE_METRICS:
             raise ValueError(f"Unsupported usage metric '{metric}'")
@@ -173,10 +260,21 @@ class SubscriptionDataGenerator:
 
     @keyword("Calculate Proration")
     def calculate_proration(self, from_plan, to_plan, days_remaining=15, total_days=30):
-        """
-        Calculates the prorated amount due when changing plans mid-cycle.
+        """Calculates the prorated amount due when changing plans mid-cycle.
 
         Returns a positive amount for upgrades, negative for downgrades (credit).
+
+        Arguments:
+        - ``from_plan`` (required): From plan value.
+        - ``to_plan`` (required): To plan value.
+        - ``days_remaining`` (default ``15``): Optional days remaining value; the default or a generated value is used when omitted.
+        - ``total_days`` (default ``30``): Optional day offset/value for total days; derived from today when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Calculate Proration | ${FROM_PLAN} | ${TO_PLAN} |
         """
         if from_plan not in self.PLANS:
             raise ValueError(f"Unsupported from_plan '{from_plan}'")
@@ -188,7 +286,20 @@ class SubscriptionDataGenerator:
 
     @keyword("Generate Subscription Batch")
     def generate_subscription_batch(self, count=3, plan=None, status=None, currency="SAR"):
-        """Generates a list of subscriptions sharing the same plan/status when provided."""
+        """Generates a list of subscriptions sharing the same plan/status when provided.
+
+        Arguments:
+        - ``count`` (default ``3``): Number of items to generate or process.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+
+        Returns:
+        List of generated values.
+
+        Example:
+        | ${result}= | Generate Subscription Batch |
+        """
         return [
             self.generate_subscription(plan=plan, status=status, currency=currency)
             for _ in range(int(count))

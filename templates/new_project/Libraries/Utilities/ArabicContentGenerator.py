@@ -125,7 +125,17 @@ class ArabicContentGenerator:
 
     @keyword("Get Arabic First Names")
     def get_arabic_first_names(self, gender=None):
-        """Returns Arabic first names filtered by gender (male/female/None)."""
+        """Returns Arabic first names filtered by gender (male/female/None).
+
+        Arguments:
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Arabic First Names |
+        """
         if gender is None:
             return list(self.MALE_NAMES + self.FEMALE_NAMES)
         choice = str(gender).strip().lower()
@@ -137,19 +147,51 @@ class ArabicContentGenerator:
 
     @keyword("Generate Arabic First Name")
     def generate_arabic_first_name(self, gender=None):
-        """Returns a random Arabic first name."""
+        """Returns a random Arabic first name.
+
+        Arguments:
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Arabic First Name |
+        """
         if gender is None:
             gender = random.choice(["male", "female"])
         return random.choice(self.get_arabic_first_names(gender))
 
     @keyword("Generate Arabic Last Name")
     def generate_arabic_last_name(self):
-        """Returns a random Saudi/Arabic family name."""
+        """Returns a random Saudi/Arabic family name.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Arabic Last Name |
+        """
         return random.choice(self.LAST_NAMES)
 
     @keyword("Generate Arabic Full Name")
     def generate_arabic_full_name(self, gender=None, with_prefix=False, parts=3):
-        """Generates a full Arabic name; parts=3 adds father/grandfather names."""
+        """Generates a full Arabic name; parts=3 adds father/grandfather names.
+
+        Arguments:
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``with_prefix`` (default ``False``): Boolean flag controlling with prefix.
+        - ``parts`` (default ``3``): Optional parts value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Arabic Full Name |
+        """
         gender = gender or random.choice(["male", "female"])
         if str(gender).strip().lower() in ("female", "f", "أنثى", "انثى"):
             gender = "female"
@@ -168,7 +210,19 @@ class ArabicContentGenerator:
 
     @keyword("Generate Arabic Company Name")
     def generate_arabic_company_name(self, sector=None, prefix=None, include_sector=True):
-        """Generates an Arabic company/establishment name."""
+        """Generates an Arabic company/establishment name.
+
+        Arguments:
+        - ``sector`` (default ``None``): Optional sector value; the default or a generated value is used when omitted.
+        - ``prefix`` (default ``None``): Optional prefix for the generated value.
+        - ``include_sector`` (default ``True``): Boolean flag controlling include sector.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Arabic Company Name |
+        """
         prefix = prefix or random.choice(self.COMPANY_PREFIXES)
         core = random.choice(self.COMPANY_CORES)
         if not include_sector:
@@ -178,7 +232,17 @@ class ArabicContentGenerator:
 
     @keyword("Generate Arabic Address")
     def generate_arabic_address(self, city=None):
-        """Generates a full Saudi address with Arabic city, district and street."""
+        """Generates a full Saudi address with Arabic city, district and street.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``country``, ``country_en``, ``city``, ``city_en``, ``district``, ``street``, ``building_number``, ``additional_number``, ``postal_code``, ``short_address``, ``full_address``, ``full_address_en``.
+
+        Example:
+        | ${result}= | Generate Arabic Address |
+        """
         if city:
             city_pair = next((c for c in self.CITIES if city in c), (city, city))
         else:
@@ -206,7 +270,17 @@ class ArabicContentGenerator:
 
     @keyword("Generate Arabic Sentence")
     def generate_arabic_sentence(self, end_with_period=True):
-        """Returns one random Arabic sentence."""
+        """Returns one random Arabic sentence.
+
+        Arguments:
+        - ``end_with_period`` (default ``True``): Optional end with period value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Arabic Sentence |
+        """
         sentence = random.choice(self.SENTENCES)
         if not end_with_period:
             sentence = sentence.rstrip(".")
@@ -214,7 +288,18 @@ class ArabicContentGenerator:
 
     @keyword("Generate Arabic Paragraph")
     def generate_arabic_paragraph(self, sentence_count=4, unique=True):
-        """Generates an Arabic paragraph from a number of sentences."""
+        """Generates an Arabic paragraph from a number of sentences.
+
+        Arguments:
+        - ``sentence_count`` (default ``4``): Optional number of sentence items; randomized when omitted.
+        - ``unique`` (default ``True``): Optional unique value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Arabic Paragraph |
+        """
         count = max(1, int(sentence_count))
         if unique and count <= len(self.SENTENCES):
             sentences = random.sample(self.SENTENCES, k=count)
@@ -224,7 +309,17 @@ class ArabicContentGenerator:
 
     @keyword("Generate Arabic Lorem")
     def generate_arabic_lorem(self, word_count=12):
-        """Generates a short Arabic lorem-style text with the requested word count."""
+        """Generates a short Arabic lorem-style text with the requested word count.
+
+        Arguments:
+        - ``word_count`` (default ``12``): Optional number of word items; randomized when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Arabic Lorem |
+        """
         count = max(1, int(word_count))
         words = []
         for candidate in self.SENTENCES:
@@ -236,17 +331,49 @@ class ArabicContentGenerator:
 
     @keyword("Convert Digits To Arabic")
     def convert_digits_to_arabic(self, value):
-        """Converts Western digits in a value to Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩)."""
+        """Converts Western digits in a value to Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩).
+
+        Arguments:
+        - ``value`` (required): Value to use or validate.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Convert Digits To Arabic | 42 |
+        """
         return str(value).translate(self.ARABIC_DIGITS)
 
     @keyword("Convert Arabic Digits To Western")
     def convert_arabic_digits_to_western(self, value):
-        """Converts Arabic-Indic/Eastern Arabic digits back to Western digits."""
+        """Converts Arabic-Indic/Eastern Arabic digits back to Western digits.
+
+        Arguments:
+        - ``value`` (required): Value to use or validate.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Convert Arabic Digits To Western | 42 |
+        """
         return str(value).translate(self.WESTERN_DIGITS)
 
     @keyword("Format Arabic Date")
     def format_arabic_date(self, value=None, style="long", with_digits=False):
-        """Formats a date in Arabic: long (١٨ يونيو ٢٠٢٦), medium, or numeric."""
+        """Formats a date in Arabic: long (١٨ يونيو ٢٠٢٦), medium, or numeric.
+
+        Arguments:
+        - ``value`` (default ``None``): Value to use or validate.
+        - ``style`` (default ``'long'``): Optional style override for the artist or design.
+        - ``with_digits`` (default ``False``): Boolean flag controlling with digits.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Format Arabic Date |
+        """
         d = self._as_date(value)
         month = self.GREGORIAN_MONTHS_AR[d.month - 1]
         weekday = self.WEEKDAYS_AR[d.weekday()]
@@ -262,7 +389,21 @@ class ArabicContentGenerator:
 
     @keyword("Format Hijri Date Arabic")
     def format_hijri_date_arabic(self, year, month, day, with_digits=False, with_suffix=True):
-        """Formats a Hijri date in Arabic using the Hijri month names."""
+        """Formats a Hijri date in Arabic using the Hijri month names.
+
+        Arguments:
+        - ``year`` (required): Optional vehicle model year.
+        - ``month`` (required): Month value.
+        - ``day`` (required): Day value.
+        - ``with_digits`` (default ``False``): Boolean flag controlling with digits.
+        - ``with_suffix`` (default ``True``): Boolean flag controlling with suffix.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Format Hijri Date Arabic | ${YEAR} | ${MONTH} | ${DAY} |
+        """
         year, month, day = int(year), int(month), int(day)
         if not 1 <= month <= 12:
             raise ValueError(f"Invalid Hijri month '{month}'")
@@ -273,7 +414,17 @@ class ArabicContentGenerator:
 
     @keyword("Generate Arabic Greeting")
     def generate_arabic_greeting(self, time_of_day=None):
-        """Returns an Arabic greeting, optionally by time of day."""
+        """Returns an Arabic greeting, optionally by time of day.
+
+        Arguments:
+        - ``time_of_day`` (default ``None``): Optional time of day value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Arabic Greeting |
+        """
         if time_of_day is None:
             return random.choice(self.GREETINGS)
         key = str(time_of_day).strip().lower()

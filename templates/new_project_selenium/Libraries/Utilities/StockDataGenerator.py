@@ -40,8 +40,10 @@ class StockDataGenerator:
 
     @keyword("Generate Ticker")
     def generate_ticker(self) -> dict:
-        """
-        Generates a random Tadawul ticker dictionary.
+        """Generates a random Tadawul ticker dictionary.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with ticker and company keys.
@@ -54,10 +56,9 @@ class StockDataGenerator:
 
     @keyword("Get Company By Ticker")
     def get_company_by_ticker(self, ticker) -> str:
-        """
-        Returns the company name for a listed ticker.
+        """Returns the company name for a listed ticker.
 
-        Args:
+        Arguments:
             ticker: 4-digit ticker string.
 
         Returns:
@@ -73,10 +74,9 @@ class StockDataGenerator:
 
     @keyword("Generate Stock Quote")
     def generate_stock_quote(self, ticker: str = None) -> dict:
-        """
-        Generates a random stock quote (test values, not market data).
+        """Generates a random stock quote (test values, not market data).
 
-        Args:
+        Arguments:
             ticker: Ticker code (random listing when omitted).
 
         Returns:
@@ -103,11 +103,10 @@ class StockDataGenerator:
 
     @keyword("Generate Portfolio")
     def generate_portfolio(self, holdings_count: int = 3) -> dict:
-        """
-        Generates a portfolio whose total reconciles with live quotes
+        """Generates a portfolio whose total reconciles with live quotes
         (total = sum of shares x quote price).
 
-        Args:
+        Arguments:
             holdings_count: Number of distinct holdings.
 
         Returns:
@@ -138,8 +137,10 @@ class StockDataGenerator:
 
     @keyword("Get Listed Tickers")
     def get_listed_tickers(self) -> List[str]:
-        """
-        Returns the sample Tadawul tickers in this library.
+        """Returns the sample Tadawul tickers in this library.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of ticker strings.
@@ -151,11 +152,10 @@ class StockDataGenerator:
 
     @keyword("Generate Dividend")
     def generate_dividend(self, ticker: str = None) -> dict:
-        """
-        Generates a dividend announcement with reconciled yield
+        """Generates a dividend announcement with reconciled yield
         (yield = annual per-share payout / quote price).
 
-        Args:
+        Arguments:
             ticker: Ticker code (random listing when omitted).
 
         Returns:
@@ -180,10 +180,9 @@ class StockDataGenerator:
 
     @keyword("Apply Stock Split")
     def apply_stock_split(self, ticker: str, shares, price=None, ratio: str = "2:1") -> dict:
-        """
-        Applies a stock split (totals reconcile within rounding).
+        """Applies a stock split (totals reconcile within rounding).
 
-        Args:
+        Arguments:
             ticker: Ticker code.
             shares: Pre-split share count.
             price: Pre-split price (fresh quote when omitted).
@@ -220,8 +219,10 @@ class StockDataGenerator:
 
     @keyword("Is Market Open")
     def is_market_open(self) -> dict:
-        """
-        Reports Tadawul status (Sunday-Thursday, 10:00-15:00 Asia/Riyadh).
+        """Reports Tadawul status (Sunday-Thursday, 10:00-15:00 Asia/Riyadh).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with open (bool), weekday, local_time and reason keys.
@@ -249,14 +250,13 @@ class StockDataGenerator:
 
     @keyword("Get Saudi Public Holidays")
     def get_saudi_public_holidays(self, year: int) -> list:
-        """
-        Lists core Saudi public holidays for a Gregorian year: fixed
+        """Lists core Saudi public holidays for a Gregorian year: fixed
         Founding Day (Feb 22) and National Day (Sep 23), plus Eid al-Fitr
         (1 Shawwal), Arafat Day (9 Dhul-Hijjah) and Eid al-Adha
         (10 Dhul-Hijjah) computed via the Umm al-Qura calendar.
         Multi-day public-sector observances vary and are not expanded.
 
-        Args:
+        Arguments:
             year: Gregorian year.
 
         Returns:
@@ -294,12 +294,11 @@ class StockDataGenerator:
 
     @keyword("Is Trading Day")
     def is_trading_day(self, date_str: str) -> dict:
-        """
-        Checks whether a date is a Saudi trading day: Sunday-Thursday and
+        """Checks whether a date is a Saudi trading day: Sunday-Thursday and
         not a core public holiday (Founding Day, National Day, Eid al-Fitr,
         Arafat Day, Eid al-Adha).
 
-        Args:
+        Arguments:
             date_str: Date YYYY-MM-DD.
 
         Returns:
@@ -336,12 +335,11 @@ class StockDataGenerator:
 
     @keyword("Generate ISIN")
     def generate_isin(self, country: str = "SA") -> str:
-        """
-        Generates a 12-character ISIN (country + 9-char NSIN + check digit).
+        """Generates a 12-character ISIN (country + 9-char NSIN + check digit).
         The check digit is computed directly with the Luhn formula over the
         expanded number, so generated values always validate by construction.
 
-        Args:
+        Arguments:
             country: 2-letter country code (default SA).
 
         Returns:
@@ -359,11 +357,10 @@ class StockDataGenerator:
 
     @keyword("Validate ISIN")
     def validate_isin(self, isin) -> bool:
-        """
-        Validates ISIN structure (12 alphanumerics) and Luhn checksum
+        """Validates ISIN structure (12 alphanumerics) and Luhn checksum
         over the expanded number.
 
-        Args:
+        Arguments:
             isin: ISIN string to validate.
 
         Returns:
@@ -388,12 +385,11 @@ class StockDataGenerator:
 
     @keyword("Generate OCC Option Symbol")
     def generate_occ_option_symbol(self, root: str = None, option_type: str = None) -> str:
-        """
-        Generates a 21-character OCC option symbol: 6-char root
+        """Generates a 21-character OCC option symbol: 6-char root
         (space-padded), YYMMDD expiry, C/P type, 8-digit strike
         (price x 1000, zero-padded), e.g. ``AAPL  240119C00150000``.
 
-        Args:
+        Arguments:
             root: Underlying symbol, up to 6 alphanumerics
                 (random real ticker when omitted).
             option_type: ``C`` for call or ``P`` for put (random when omitted).
@@ -418,10 +414,9 @@ class StockDataGenerator:
 
     @keyword("Parse OCC Option Symbol")
     def parse_occ_option_symbol(self, symbol: str) -> dict:
-        """
-        Parses a 21-character OCC option symbol into its components.
+        """Parses a 21-character OCC option symbol into its components.
 
-        Args:
+        Arguments:
             symbol: OCC option symbol string.
 
         Returns:
@@ -480,9 +475,11 @@ class StockDataGenerator:
 
     @keyword("Generate CUSIP")
     def generate_cusip(self) -> str:
-        """
-        Generates a 9-character CUSIP (6-char issuer + 2-char issue
+        """Generates a 9-character CUSIP (6-char issuer + 2-char issue
         + mod-10 check digit), e.g. Apple is ``037833100``.
+
+        Arguments:
+        No arguments.
 
         Returns:
             CUSIP string (format-valid test value, not a registered issue).
@@ -496,10 +493,9 @@ class StockDataGenerator:
 
     @keyword("Validate CUSIP")
     def validate_cusip(self, cusip) -> bool:
-        """
-        Validates CUSIP structure and mod-10 check digit.
+        """Validates CUSIP structure and mod-10 check digit.
 
-        Args:
+        Arguments:
             cusip: CUSIP string to validate.
 
         Returns:
@@ -525,9 +521,11 @@ class StockDataGenerator:
 
     @keyword("Generate SEDOL")
     def generate_sedol(self) -> str:
-        """
-        Generates a 7-digit SEDOL (6 digits + mod-10 check),
+        """Generates a 7-digit SEDOL (6 digits + mod-10 check),
         e.g. BAE Systems is ``0263494``.
+
+        Arguments:
+        No arguments.
 
         Returns:
             SEDOL string (digits-only test value, not a registered issue).
@@ -540,10 +538,9 @@ class StockDataGenerator:
 
     @keyword("Validate SEDOL")
     def validate_sedol(self, sedol) -> bool:
-        """
-        Validates SEDOL structure (7 digits) and mod-10 check digit.
+        """Validates SEDOL structure (7 digits) and mod-10 check digit.
 
-        Args:
+        Arguments:
             sedol: SEDOL string to validate.
 
         Returns:
@@ -565,9 +562,11 @@ class StockDataGenerator:
 
     @keyword("Generate LEI")
     def generate_lei(self) -> str:
-        """
-        Generates a 20-character LEI (18 alphanumerics + 2 ISO 17442
+        """Generates a 20-character LEI (18 alphanumerics + 2 ISO 17442
         mod-97 check digits, same construction as IBAN/RF references).
+
+        Arguments:
+        No arguments.
 
         Returns:
             LEI string (format-valid test value, not a registered entity).
@@ -581,11 +580,10 @@ class StockDataGenerator:
 
     @keyword("Validate LEI")
     def validate_lei(self, lei) -> bool:
-        """
-        Validates LEI structure (20 alphanumerics) and ISO 17442
+        """Validates LEI structure (20 alphanumerics) and ISO 17442
         check digits (whole expanded value mod 97 must equal 1).
 
-        Args:
+        Arguments:
             lei: LEI string to validate.
 
         Returns:
@@ -602,10 +600,9 @@ class StockDataGenerator:
 
     @keyword("Calculate Dividend Yield")
     def calculate_dividend_yield(self, annual_dividend_per_share, price) -> dict:
-        """
-        Yields annual dividends over price ((DPS / price) x 100).
+        """Yields annual dividends over price ((DPS / price) x 100).
 
-        Args:
+        Arguments:
             annual_dividend_per_share: Annual dividend per share.
             price: Current share price (must be positive).
 
@@ -625,11 +622,10 @@ class StockDataGenerator:
 
     @keyword("Calculate Option Payoff")
     def calculate_option_payoff(self, option_type: str, strike, spot, premium) -> dict:
-        """
-        European option payoff at expiry (call max(S-K,0),
+        """European option payoff at expiry (call max(S-K,0),
         put max(K-S,0); net subtracts the premium paid).
 
-        Args:
+        Arguments:
             option_type: ``call`` or ``put``.
             strike: Strike price K.
             spot: Underlying price S at expiry.
@@ -659,11 +655,10 @@ class StockDataGenerator:
     @keyword("Calculate Bond Price")
     def calculate_bond_price(self, face_value, coupon_rate_percent, years,
                              yield_percent, payments_per_year: int = 1) -> dict:
-        """
-        Bond price as present value of coupons plus redemption
+        """Bond price as present value of coupons plus redemption
         (a par bond with coupon == yield prices exactly at face value).
 
-        Args:
+        Arguments:
             face_value: Redemption (face) value F.
             coupon_rate_percent: Annual coupon rate percent.
             years: Years to maturity.
@@ -698,11 +693,10 @@ class StockDataGenerator:
     @keyword("Calculate Sharpe Ratio")
     def calculate_sharpe_ratio(self, return_percent, risk_free_percent,
                                volatility_percent) -> dict:
-        """
-        Sharpe ratio ((return - risk-free) / volatility); higher
+        """Sharpe ratio ((return - risk-free) / volatility); higher
         means better risk-adjusted performance.
 
-        Args:
+        Arguments:
             return_percent: Portfolio return percent.
             risk_free_percent: Risk-free rate percent.
             volatility_percent: Return volatility percent (must be > 0).

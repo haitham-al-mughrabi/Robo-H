@@ -21,6 +21,22 @@ class GenericAssertors(GenericSupport):
         use_regex=False,
         regex_pattern=None,
     ):
+        """Asserts text.
+
+        Arguments:
+        - ``provided_text`` (required): Text supplied by the caller.
+        - ``expected_text`` (default ``None``): Text expected to be contained in the iframe or element.
+        - ``strip_spaces`` (default ``True``): Optional strip spaces value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+        - ``use_regex`` (default ``False``): Optional use regex value; the default or a generated value is used when omitted.
+        - ``regex_pattern`` (default ``None``): Regular expression pattern to match.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Assert Text | Hello |
+        """
         return self._assert_text_impl(
             provided_text,
             expected_text=expected_text,
@@ -41,6 +57,23 @@ class GenericAssertors(GenericSupport):
         strip_spaces=True,
         fail_on_error=True,
     ):
+        """Captures and asserts text.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screenshot`` (default ``True``): Optional take screenshot value; the default or a generated value is used when omitted.
+        - ``strip_spaces`` (default ``True``): Optional strip spaces value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Result of the operation.
+
+        Example:
+        | ${result}= | Capture & Assert Text | //div | Welcome |
+        """
         captured_text = self._capture_text_impl(
             element_locator,
             scroll_to_element=scroll_to_element,
@@ -75,6 +108,22 @@ class GenericAssertors(GenericSupport):
         regex_pattern=None,
         fail_on_error=True,
     ):
+        """Captures and asserts text by regex.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screenshot`` (default ``True``): Optional take screenshot value; the default or a generated value is used when omitted.
+        - ``regex_pattern`` (default ``None``): Regular expression pattern to match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Result of the operation.
+
+        Example:
+        | ${result}= | Capture & Assert Text By Regex | //div |
+        """
         captured_text = self._capture_text_impl(
             element_locator,
             scroll_to_element=scroll_to_element,
@@ -100,6 +149,22 @@ class GenericAssertors(GenericSupport):
         error_message=None,
         fail_on_error=True,
     ):
+        """Verifies expected element state.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_element_status`` (required): Expected element status/state value.
+        - ``take_screenshot`` (default ``True``): Optional take screenshot value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``'3s'``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``error_message`` (default ``None``): Optional error message value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the verification or assertion.
+
+        Example:
+        | ${result}= | Verify Expected Element State | //div | value |
+        """
         locator = self._strip_locator(element_locator)
         status = True
         failure = None
@@ -129,6 +194,24 @@ class GenericAssertors(GenericSupport):
         strip_spaces=True,
         fail_on_error=True,
     ):
+        """Captures and asserts attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screenshot`` (default ``True``): Optional take screenshot value; the default or a generated value is used when omitted.
+        - ``strip_spaces`` (default ``True``): Optional strip spaces value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Result of the operation.
+
+        Example:
+        | ${result}= | Capture & Assert Attribute | //div | data-testid | annual |
+        """
         captured = self._capture_attribute_impl(
             element_locator,
             attribute_name,
@@ -163,6 +246,23 @@ class GenericAssertors(GenericSupport):
         strip_spaces=True,
         fail_on_error=True,
     ):
+        """Captures and asserts attributes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_attributes`` (required): Dictionary of attribute names and expected values.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screenshot`` (default ``True``): Optional take screenshot value; the default or a generated value is used when omitted.
+        - ``strip_spaces`` (default ``True``): Optional strip spaces value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Capture & Assert Attributes | //div | value |
+        """
         overall = True
         items = expected_attributes.items() if hasattr(expected_attributes, "items") else []
         for name, expected in items:
@@ -202,6 +302,24 @@ class GenericAssertors(GenericSupport):
         take_screenshot=True,
         fail_on_error=True,
     ):
+        """Captures and asserts CSS style attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``css_property`` (required): CSS property name to read or assert.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``strip_value`` (default ``True``): Optional strip value override; generated when omitted.
+        - ``take_screenshot`` (default ``True``): Optional take screenshot value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Result of the operation.
+
+        Example:
+        | ${result}= | Capture & Assert CSS Style Attribute | //div | color | annual |
+        """
         style_attr = self._capture_attribute_impl(
             element_locator,
             "style",
@@ -233,6 +351,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Assert Element State")
     def assert_element_state(self, element_locator, expected_status):
+        """Asserts element state.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_status`` (required): Expected HTTP or element status value.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Assert Element State | //div | active |
+        """
         locator = self._strip_locator(element_locator)
         states = self.web.get_element_states(locator)
         expected = str(expected_status).strip().lower()
@@ -275,18 +405,70 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Visible")
     def generic_assert_element_visible(self, element_locator, timeout=None, fail_on_error=True):
+        """Asserts element visible.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Visible | //div |
+        """
         return self._assert_state(element_locator, "visible", timeout, fail_on_error)
 
     @keyword("Generic Assert Element Hidden")
     def generic_assert_element_hidden(self, element_locator, timeout=None, fail_on_error=True):
+        """Asserts element hidden.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Hidden | //div |
+        """
         return self._assert_state(element_locator, "hidden", timeout, fail_on_error)
 
     @keyword("Generic Assert Element Enabled")
     def generic_assert_element_enabled(self, element_locator, timeout=None, fail_on_error=True):
+        """Asserts element enabled.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Enabled | //div |
+        """
         return self._assert_state(element_locator, "enabled", timeout, fail_on_error)
 
     @keyword("Generic Assert Element Disabled")
     def generic_assert_element_disabled(self, element_locator, timeout=None, fail_on_error=True):
+        """Asserts element disabled.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Disabled | //div |
+        """
         return self._assert_state(element_locator, "disabled", timeout, fail_on_error)
 
     @keyword("Generic Assert Element Contains Text")
@@ -299,6 +481,22 @@ class GenericAssertors(GenericSupport):
         wait_for_element_state=True,
         fail_on_error=True,
     ):
+        """Asserts element contains text.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Contains Text | //div | Welcome |
+        """
         captured = self._capture_text_impl(
             element_locator,
             scroll_to_element=scroll_to_element,
@@ -319,6 +517,20 @@ class GenericAssertors(GenericSupport):
         operator="==",
         fail_on_error=True,
     ):
+        """Asserts element count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_count`` (required): Expected number of matching elements.
+        - ``operator`` (default ``'=='``): Optional operator value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Count | //div | 2 |
+        """
         locator = self._strip_locator(element_locator)
         actual = int(self.web.get_element_count(locator))
         ok = self._compare_values(actual, int(expected_count), operator)
@@ -337,6 +549,21 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts input value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Input Value | //div | annual |
+        """
         locator = self._strip_locator(element_locator)
         actual = self._field_value_js(locator)
         ok = self._match_text(actual, expected_value, match_mode, ignore_case)
@@ -353,6 +580,19 @@ class GenericAssertors(GenericSupport):
         expected_checked=True,
         fail_on_error=True,
     ):
+        """Asserts checkbox state.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_checked`` (default ``True``): Expected checked used for comparison.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Checkbox State | //div |
+        """
         locator = self._strip_locator(element_locator)
         actual = self._checked_js(locator)
         expected = self._bool(expected_checked)
@@ -370,6 +610,20 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts page title.
+
+        Arguments:
+        - ``expected_title`` (required): Expected page or element title.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Title | Home |
+        """
         actual = self.web.get_title()
         ok = self._match_text(actual, expected_title, match_mode, ignore_case)
         return self._finish_assert(
@@ -386,6 +640,20 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts page URL.
+
+        Arguments:
+        - ``expected_url`` (required): Expected URL value.
+        - ``match_mode`` (default ``'contains'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page URL | https://example.com/home |
+        """
         actual = self.web.get_location()
         ok = self._match_text(actual, expected_url, match_mode, ignore_case)
         return self._finish_assert(
@@ -404,6 +672,22 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts computed CSS property.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``css_property`` (required): CSS property name to read or assert.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Computed CSS Property | //div | color | annual |
+        """
         locator = self._strip_locator(element_locator)
         actual = self._computed_style_js(locator, css_property)
         actual = "" if actual is None else str(actual).strip()
@@ -425,6 +709,23 @@ class GenericAssertors(GenericSupport):
         wait_for_element_state=True,
         fail_on_error=True,
     ):
+        """Asserts attribute contains.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``expected_fragment`` (required): Substring expected in the value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Attribute Contains | //div | data-testid | active |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -446,6 +747,22 @@ class GenericAssertors(GenericSupport):
         wait_for_element_state=True,
         fail_on_error=True,
     ):
+        """Asserts element not contains text.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``unexpected_text`` (required): Text that must not appear.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Not Contains Text | //div | Error |
+        """
         captured = self._capture_text_impl(
             element_locator,
             scroll_to_element=scroll_to_element,
@@ -460,6 +777,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Focused")
     def generic_assert_element_focused(self, element_locator, fail_on_error=True):
+        """Asserts element focused.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Focused | //div |
+        """
         locator = self._strip_locator(element_locator)
         focused = bool(
             self.web.evaluate_javascript(
@@ -482,6 +811,20 @@ class GenericAssertors(GenericSupport):
         expected_value=True,
         fail_on_error=True,
     ):
+        """Asserts element has attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``expected_value`` (default ``True``): Expected selected radio button value or substring depending on the keyword.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has Attribute | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.evaluate_javascript(
             locator,
@@ -509,6 +852,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element In Viewport")
     def generic_assert_element_in_viewport(self, element_locator, fail_on_error=True):
+        """Asserts element in viewport.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element In Viewport | //div |
+        """
         locator = self._strip_locator(element_locator)
         in_view = bool(
             self.web.evaluate_javascript(
@@ -528,6 +883,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has Class")
     def generic_assert_element_has_class(self, element_locator, class_name, fail_on_error=True):
+        """Asserts element has class.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_name`` (required): CSS class name to match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has Class | //div | active |
+        """
         locator = self._strip_locator(element_locator)
         has_class = bool(
             self.web.evaluate_javascript(
@@ -545,6 +913,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has No Class")
     def generic_assert_element_has_no_class(self, element_locator, class_name, fail_on_error=True):
+        """Asserts element has no class.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_name`` (required): CSS class name to match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has No Class | //div | active |
+        """
         locator = self._strip_locator(element_locator)
         has_class = bool(
             self.web.evaluate_javascript(
@@ -567,6 +948,19 @@ class GenericAssertors(GenericSupport):
         attribute_name,
         fail_on_error=True,
     ):
+        """Asserts element not have attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Not Have Attribute | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
         has_attr = bool(
             self.web.evaluate_javascript(
@@ -584,6 +978,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Value Empty")
     def generic_assert_element_value_empty(self, element_locator, fail_on_error=True):
+        """Asserts element value empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Value Empty | //div |
+        """
         locator = self._strip_locator(element_locator)
         value = self._field_value_js(locator)
         empty = value is None or str(value).strip() == ""
@@ -600,6 +1006,19 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts page contains text.
+
+        Arguments:
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Contains Text | Welcome |
+        """
         body_text = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.body ? String(document.body.innerText || document.body.textContent || '') : ''; }",
@@ -621,6 +1040,21 @@ class GenericAssertors(GenericSupport):
         scroll_to_element=True,
         wait_for_element_state=True,
     ):
+        """Asserts element text matches regexp.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``regex_pattern`` (required): Regular expression pattern to match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Text Matches Regexp | //div | .* |
+        """
         captured = self._capture_text_impl(
             element_locator,
             scroll_to_element=scroll_to_element,
@@ -640,6 +1074,19 @@ class GenericAssertors(GenericSupport):
         fail_on_error=True,
         wait_for_element_state=True,
     ):
+        """Asserts element empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Empty | //div |
+        """
         captured = self._capture_text_impl(
             element_locator,
             scroll_to_element=False,
@@ -659,6 +1106,19 @@ class GenericAssertors(GenericSupport):
         fail_on_error=True,
         wait_for_element_state=True,
     ):
+        """Asserts element not empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Not Empty | //div |
+        """
         captured = self._capture_text_impl(
             element_locator,
             scroll_to_element=False,
@@ -673,6 +1133,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Scrollable")
     def generic_assert_element_scrollable(self, element_locator, fail_on_error=True):
+        """Asserts element scrollable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Scrollable | //div |
+        """
         locator = self._strip_locator(element_locator)
         scrollable = bool(
             self.web.evaluate_javascript(
@@ -691,6 +1163,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Not In Viewport")
     def generic_assert_element_not_in_viewport(self, element_locator, fail_on_error=True):
+        """Asserts element not in viewport.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Not In Viewport | //div |
+        """
         locator = self._strip_locator(element_locator)
         in_view = bool(
             self.web.evaluate_javascript(
@@ -710,6 +1194,17 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert No Broken Images")
     def generic_assert_no_broken_images(self, fail_on_error=True):
+        """Asserts no broken images.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert No Broken Images |
+        """
         broken = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.images || []).filter((img) => "
@@ -730,6 +1225,19 @@ class GenericAssertors(GenericSupport):
         attribute_name,
         fail_on_error=True,
     ):
+        """Asserts element attribute empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Attribute Empty | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
         value = self.web.get_attribute(locator, attribute_name)
         empty = value is None or str(value).strip() == ""
@@ -741,6 +1249,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Value Not Empty")
     def generic_assert_element_value_not_empty(self, element_locator, fail_on_error=True):
+        """Asserts element value not empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Value Not Empty | //div |
+        """
         locator = self._strip_locator(element_locator)
         value = self._field_value_js(locator)
         not_empty = value is not None and str(value).strip() != ""
@@ -759,6 +1279,21 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts element attribute equals.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Attribute Equals | //div | data-testid | annual |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.get_attribute(locator, attribute_name)
         ok = self._match_text(actual, expected_value, "exact", ignore_case)
@@ -776,6 +1311,20 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts element text equals.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Text Equals | //div | Welcome |
+        """
         captured = self._capture_text_impl(element_locator, scroll_to_element=False)
         ok = self._match_text(captured, expected_text, "exact", ignore_case)
         return self._finish_assert(
@@ -786,6 +1335,17 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Page Has No Horizontal Overflow")
     def generic_assert_page_has_no_horizontal_overflow(self, fail_on_error=True):
+        """Asserts page has no horizontal overflow.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Has No Horizontal Overflow |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
@@ -809,6 +1369,19 @@ class GenericAssertors(GenericSupport):
         expected_count,
         fail_on_error=True,
     ):
+        """Asserts visible element count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_count`` (required): Expected number of matching elements.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Visible Element Count | //div | 2 |
+        """
         actual = self.web.evaluate_javascript(
             self._strip_locator(element_locator),
             "(elements,arg)=>{ if (!Array.isArray(elements)) { elements = [elements]; } "
@@ -831,6 +1404,19 @@ class GenericAssertors(GenericSupport):
         attribute_name,
         fail_on_error=True,
     ):
+        """Asserts element attribute present.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Attribute Present | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
         present = bool(
             self.web.evaluate_javascript(
@@ -848,6 +1434,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has Role")
     def generic_assert_element_has_role(self, element_locator, expected_role, fail_on_error=True):
+        """Asserts element has role.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_role`` (required): Expected ARIA role.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has Role | //div | button |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.get_attribute(locator, "role")
         ok = self._match_text(actual, expected_role, "exact", True)
@@ -866,6 +1465,21 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts element ARIA label.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_label`` (required): Expected label text.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Aria Label | //div | Email |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.get_attribute(locator, "aria-label")
         ok = self._match_text(actual, expected_label, match_mode, ignore_case)
@@ -881,6 +1495,18 @@ class GenericAssertors(GenericSupport):
         element_locator,
         fail_on_error=True,
     ):
+        """Asserts element has no horizontal overflow.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has No Horizontal Overflow | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -905,6 +1531,19 @@ class GenericAssertors(GenericSupport):
         ignore_case=True,
         fail_on_error=True,
     ):
+        """Asserts page not contains text.
+
+        Arguments:
+        - ``unexpected_text`` (required): Text that must not appear.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Not Contains Text | Error |
+        """
         body_text = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.body ? String(document.body.innerText || document.body.textContent || '') : ''; }",
@@ -919,6 +1558,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Not Aria Hidden")
     def generic_assert_element_not_aria_hidden(self, element_locator, fail_on_error=True):
+        """Asserts element not ARIA hidden.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Not Aria Hidden | //div |
+        """
         locator = self._strip_locator(element_locator)
         hidden = self.web.get_attribute(locator, "aria-hidden")
         ok = hidden is None or str(hidden).strip().lower() != "true"
@@ -930,6 +1581,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Tag Name")
     def generic_assert_element_tag_name(self, element_locator, expected_tag, fail_on_error=True):
+        """Asserts element tag name.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_tag`` (required): Expected HTML tag name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Tag Name | //div | div |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.evaluate_javascript(
             locator,
@@ -950,7 +1614,19 @@ class GenericAssertors(GenericSupport):
         timeout=None,
         fail_on_error=True,
     ):
-        """Asserts the element is visible and enabled within the timeout."""
+        """Asserts the element is visible and enabled within the timeout.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Interactive | //div |
+        """
         locator = self._strip_locator(element_locator)
         try:
             self._wait(locator, "visible", timeout, None)
@@ -972,6 +1648,21 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
+        """Asserts element attribute starts with.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``expected_prefix`` (required): Expected value prefix.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Attribute Starts With | //div | data-testid | btn- |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.get_attribute(locator, attribute_name)
         actual_cmp = "" if actual is None else str(actual)
@@ -993,6 +1684,19 @@ class GenericAssertors(GenericSupport):
         minimum_count,
         fail_on_error=True,
     ):
+        """Asserts visible element count at least.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``minimum_count`` (required): Minimum number of focusable elements required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Visible Element Count At Least | //div | 1 |
+        """
         actual = self.web.evaluate_javascript(
             self._strip_locator(element_locator),
             "(elements,arg)=>{ if (!Array.isArray(elements)) { elements = [elements]; } "
@@ -1015,6 +1719,19 @@ class GenericAssertors(GenericSupport):
         attribute_name,
         fail_on_error=True,
     ):
+        """Asserts element attribute not empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Attribute Not Empty | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
         value = self.web.get_attribute(locator, attribute_name)
         return self._finish_assert(
@@ -1032,7 +1749,20 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
-        """Asserts element text matches a regular expression."""
+        """Asserts element text matches a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pattern`` (required): Regular expression pattern.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Text Matches Regex | //div | .* |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.evaluate_javascript(
             locator,
@@ -1056,7 +1786,20 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
-        """Asserts an input/select/textarea value matches a regular expression."""
+        """Asserts an input/select/textarea value matches a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pattern`` (required): Regular expression pattern.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Value Matches Regex | //div | .* |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.evaluate_javascript(
             locator,
@@ -1073,7 +1816,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Page Text Matches Regex")
     def generic_assert_page_text_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
-        """Asserts the visible page text matches a regular expression."""
+        """Asserts the visible page text matches a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Text Matches Regex | .* |
+        """
         actual = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.body ? String(document.body.innerText || document.body.textContent || '') : ''; }",
@@ -1096,7 +1851,21 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
-        """Asserts an element attribute value matches a regular expression."""
+        """Asserts an element attribute value matches a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``pattern`` (required): Regular expression pattern.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Attribute Matches Regex | //div | data-testid | .* |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.get_attribute(locator, attribute_name)
         flags = re.IGNORECASE if self._bool(ignore_case) else 0
@@ -1116,7 +1885,20 @@ class GenericAssertors(GenericSupport):
         include_header=False,
         fail_on_error=True,
     ):
-        """Asserts a table has at least the given number of body rows."""
+        """Asserts a table has at least the given number of body rows.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``minimum_count`` (required): Minimum number of focusable elements required.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Row Count At Least | //table | 1 |
+        """
         locator = self._strip_locator(table_locator)
         actual = self.web.evaluate_javascript(
             locator,
@@ -1143,7 +1925,20 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
-        """Asserts an input/select/textarea value equals the expected value."""
+        """Asserts an input/select/textarea value equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Value Equals | //div | annual |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.evaluate_javascript(
             locator,
@@ -1171,7 +1966,20 @@ class GenericAssertors(GenericSupport):
         ignore_case=True,
         fail_on_error=True,
     ):
-        """Asserts an input/select/textarea value contains the expected substring."""
+        """Asserts an input/select/textarea value contains the expected substring.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_substring`` (required): Substring expected in the value.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Value Contains | //div | Welcome |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.evaluate_javascript(
             locator,
@@ -1193,7 +2001,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Aria Expanded")
     def generic_assert_element_aria_expanded(self, element_locator, expected="true", fail_on_error=True):
-        """Asserts an element's aria-expanded state matches expected (true/false)."""
+        """Asserts an element's aria-expanded state matches expected (true/false).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``'true'``): Expected boolean checked state.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Aria Expanded | //div |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.get_attribute(locator, "aria-expanded")
         expected_text = str(expected).strip().lower()
@@ -1217,7 +2037,20 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
-        """Asserts element text does not match a regular expression."""
+        """Asserts element text does not match a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pattern`` (required): Regular expression pattern.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Text Not Matches Regex | //div | .* |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.evaluate_javascript(
             locator,
@@ -1241,7 +2074,21 @@ class GenericAssertors(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
-        """Asserts an element attribute does not match a regular expression."""
+        """Asserts an element attribute does not match a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``pattern`` (required): Regular expression pattern.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Attribute Not Matches Regex | //div | data-testid | .* |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.get_attribute(locator, attribute_name)
         flags = re.IGNORECASE if self._bool(ignore_case) else 0
@@ -1255,7 +2102,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Page Text Not Matches Regex")
     def generic_assert_page_text_not_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
-        """Asserts the visible page text does not match a regular expression."""
+        """Asserts the visible page text does not match a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Text Not Matches Regex | .* |
+        """
         actual = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.body ? String(document.body.innerText || document.body.textContent || '') : ''; }",
@@ -1272,7 +2131,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Readonly")
     def generic_assert_element_readonly(self, element_locator, fail_on_error=True):
-        """Asserts an element is read-only (readonly property or aria-readonly=true)."""
+        """Asserts an element is read-only (readonly property or aria-readonly=true).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Readonly | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1287,7 +2157,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has No Vertical Overflow")
     def generic_assert_element_has_no_vertical_overflow(self, element_locator, tolerance_px=1, fail_on_error=True):
-        """Asserts an element's content does not overflow vertically."""
+        """Asserts an element's content does not overflow vertically.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``tolerance_px`` (default ``1``): Optional tolerance px value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has No Vertical Overflow | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1304,7 +2186,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Editable")
     def generic_assert_element_editable(self, element_locator, fail_on_error=True):
-        """Asserts an element is editable (not disabled, read-only or aria-readonly)."""
+        """Asserts an element is editable (not disabled, read-only or aria-readonly).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Editable | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1321,7 +2214,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has Placeholder")
     def generic_assert_element_has_placeholder(self, element_locator, fail_on_error=True):
-        """Asserts an element has a non-empty placeholder attribute."""
+        """Asserts an element has a non-empty placeholder attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has Placeholder | //div |
+        """
         locator = self._strip_locator(element_locator)
         value = self.web.get_attribute(locator, "placeholder")
         ok = value is not None and str(value).strip() != ""
@@ -1334,7 +2238,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Not Readonly")
     def generic_assert_element_not_readonly(self, element_locator, fail_on_error=True):
-        """Asserts an element is not read-only."""
+        """Asserts an element is not read-only.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Not Readonly | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1349,7 +2264,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has Accessible Description")
     def generic_assert_element_has_accessible_description(self, element_locator, fail_on_error=True):
-        """Asserts an element has aria-describedby text, aria-description or title."""
+        """Asserts an element has aria-describedby text, aria-description or title.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has Accessible Description | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1368,7 +2294,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has Tabindex")
     def generic_assert_element_has_tabindex(self, element_locator, fail_on_error=True):
-        """Asserts an element explicitly defines a tabindex attribute."""
+        """Asserts an element explicitly defines a tabindex attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Has Tabindex | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1383,7 +2320,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Not Editable")
     def generic_assert_element_not_editable(self, element_locator, fail_on_error=True):
-        """Asserts an element is disabled, read-only or otherwise not editable."""
+        """Asserts an element is disabled, read-only or otherwise not editable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Not Editable | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1401,7 +2349,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Text Length At Least")
     def generic_assert_element_text_length_at_least(self, element_locator, minimum_length, fail_on_error=True):
-        """Asserts an element's trimmed text length is at least minimum_length."""
+        """Asserts an element's trimmed text length is at least minimum_length.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``minimum_length`` (required): Minimum required text/value length.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Text Length At Least | //div | 3 |
+        """
         locator = self._strip_locator(element_locator)
         length = self.web.evaluate_javascript(
             locator,
@@ -1417,7 +2377,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Text Length At Most")
     def generic_assert_element_text_length_at_most(self, element_locator, maximum_length, fail_on_error=True):
-        """Asserts an element's trimmed text length is at most maximum_length."""
+        """Asserts an element's trimmed text length is at most maximum_length.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``maximum_length`` (required): Maximum allowed text/value length.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Text Length At Most | //div | 20 |
+        """
         locator = self._strip_locator(element_locator)
         length = self.web.evaluate_javascript(
             locator,
@@ -1434,7 +2406,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has Cursor Pointer")
     def generic_assert_element_has_cursor_pointer(self, element_locator, fail_on_error=True):
-        """Asserts an element's computed cursor is 'pointer'."""
+        """Asserts an element's computed cursor is 'pointer'.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed cursor is ``pointer``.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Cursor Pointer | //div |
+        """
         locator = self._strip_locator(element_locator)
         cursor = self.web.evaluate_javascript(
             locator,
@@ -1450,7 +2433,19 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Placeholder Equals")
     def generic_assert_element_placeholder_equals(self, element_locator, expected_placeholder, fail_on_error=True):
-        """Asserts an element's placeholder attribute equals the expected value."""
+        """Asserts an element's placeholder attribute equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_placeholder`` (required): Expected placeholder attribute text.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the placeholder attribute equals the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Element Placeholder Equals | //div | Search |
+        """
         locator = self._strip_locator(element_locator)
         actual = self.web.get_attribute(locator, "placeholder")
         actual_text = "" if actual is None else str(actual)
@@ -1464,7 +2459,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Text Overflows")
     def generic_assert_element_text_overflows(self, element_locator, fail_on_error=True):
-        """Asserts an element's content overflows its box horizontally or vertically."""
+        """Asserts an element's content overflows its box horizontally or vertically.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when scroll size exceeds client size horizontally or vertically.
+
+        Example:
+        | ${result}= | Generic Assert Element Text Overflows | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1479,7 +2485,18 @@ class GenericAssertors(GenericSupport):
 
     @keyword("Generic Assert Element Has Outline")
     def generic_assert_element_has_outline(self, element_locator, fail_on_error=True):
-        """Asserts an element has a visible CSS outline."""
+        """Asserts an element has a visible CSS outline.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element has a non-none outline with width greater than zero.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Outline | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,

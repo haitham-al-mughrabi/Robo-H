@@ -41,10 +41,9 @@ class TravelDataGenerator:
     @keyword("Generate Multi Passenger Booking")
     def generate_multi_passenger_booking(self, passenger_count: int = 2,
                                          saudi_only: bool = False) -> dict:
-        """
-        Generates one PNR shared by multiple passengers with distinct seats.
+        """Generates one PNR shared by multiple passengers with distinct seats.
 
-        Args:
+        Arguments:
             passenger_count: Number of passengers.
             saudi_only: Domestic Saudi trip only.
 
@@ -75,10 +74,9 @@ class TravelDataGenerator:
     @keyword("Price Ancillaries")
     def price_ancillaries(self, passenger_count: int = 1, bags_per_passenger: int = 1,
                           seat_type: str = "Standard", meals: int = 0) -> dict:
-        """
-        Prices bags, seats and meals from the sample rate card.
+        """Prices bags, seats and meals from the sample rate card.
 
-        Args:
+        Arguments:
             passenger_count: Number of passengers.
             bags_per_passenger: Checked bags each.
             seat_type: Standard (free), Extra Legroom or Preferred.
@@ -107,11 +105,10 @@ class TravelDataGenerator:
 
     @keyword("Rebook Disrupted Flight")
     def rebook_disrupted_flight(self, saudi_only: bool = False) -> dict:
-        """
-        Rebooks a trip onto a new flight with delay categorization
+        """Rebooks a trip onto a new flight with delay categorization
         (minor <2h, major 2-6h, severe 6h+; voucher flags are documented samples).
 
-        Args:
+        Arguments:
             saudi_only: Domestic Saudi trip only.
 
         Returns:
@@ -137,10 +134,9 @@ class TravelDataGenerator:
 
     @keyword("Generate Hotel Rate")
     def generate_hotel_rate(self, check_in: str, nights: int, refundable: bool = True) -> dict:
-        """
-        Generates a hotel rate with total and cancellation deadline.
+        """Generates a hotel rate with total and cancellation deadline.
 
-        Args:
+        Arguments:
             check_in: Check-in date YYYY-MM-DD.
             nights: Number of nights.
             refundable: Refundable rate (deadline = check-in minus 2 days)
@@ -172,9 +168,11 @@ class TravelDataGenerator:
 
     @keyword("Generate Car Damage Claim")
     def generate_car_damage_claim(self) -> dict:
-        """
-        Generates a rental car damage claim (no monetary estimate —
+        """Generates a rental car damage claim (no monetary estimate —
         assessment is an adjuster's job).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with claim_id, panel, severity, photo_count and status.

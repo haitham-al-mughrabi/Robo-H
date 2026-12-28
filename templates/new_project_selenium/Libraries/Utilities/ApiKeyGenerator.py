@@ -26,10 +26,9 @@ class ApiKeyGenerator:
     @keyword("Generate API Key")
     def generate_api_key(self, prefix: str = "sk", env: str = "test",
                          length: int = 32) -> str:
-        """
-        Generates an API key in the style ``sk_test_<random>``.
+        """Generates an API key in the style ``sk_test_<random>``.
 
-        Args:
+        Arguments:
             prefix: Key prefix (e.g. ``sk``, ``pk``, ``api``).
             env: Environment segment (``test`` or ``live``).
             length: Random part length.
@@ -46,10 +45,9 @@ class ApiKeyGenerator:
 
     @keyword("Generate Bearer Token")
     def generate_bearer_token(self, with_scheme: bool = True, length: int = 32) -> str:
-        """
-        Generates a random URL-safe bearer token.
+        """Generates a random URL-safe bearer token.
 
-        Args:
+        Arguments:
             with_scheme: Prepend the ``Bearer `` scheme.
             length: Approximate random part length.
 
@@ -64,10 +62,9 @@ class ApiKeyGenerator:
 
     @keyword("Generate Hex Token")
     def generate_hex_token(self, bytes_length: int = 16) -> str:
-        """
-        Generates a random hex token (e.g. webhook secrets, salts).
+        """Generates a random hex token (e.g. webhook secrets, salts).
 
-        Args:
+        Arguments:
             bytes_length: Random bytes (hex string is twice as long).
 
         Returns:
@@ -81,10 +78,9 @@ class ApiKeyGenerator:
     @keyword("Generate Basic Auth Header")
     def generate_basic_auth_header(self, username: str = "admin",
                                    password: str = None) -> str:
-        """
-        Builds a ``Basic base64(user:pass)`` authorization header value.
+        """Builds a ``Basic base64(user:pass)`` authorization header value.
 
-        Args:
+        Arguments:
             username: Basic-auth username.
             password: Password (random one is generated if omitted).
 
@@ -100,10 +96,9 @@ class ApiKeyGenerator:
 
     @keyword("Generate Client Credentials")
     def generate_client_credentials(self, client_id_prefix: str = "client") -> dict:
-        """
-        Generates an OAuth-style client id/secret pair.
+        """Generates an OAuth-style client id/secret pair.
 
-        Args:
+        Arguments:
             client_id_prefix: Prefix for the client id.
 
         Returns:
@@ -120,9 +115,11 @@ class ApiKeyGenerator:
 
     @keyword("Generate JWT Like Token")
     def generate_jwt_like_token(self) -> str:
-        """
-        Generates a structurally JWT-shaped (header.payload.signature)
+        """Generates a structurally JWT-shaped (header.payload.signature)
         unsigned test token. The payload is NOT signed — test use only.
+
+        Arguments:
+        No arguments.
 
         Returns:
             JWT-shaped string.
@@ -149,11 +146,10 @@ class ApiKeyGenerator:
     @keyword("Generate Test JWT")
     def generate_test_jwt(self, subject: str = None, roles=None,
                           expiry_hours: int = 1) -> str:
-        """
-        Generates an unsigned JWT-shaped test token with custom claims
+        """Generates an unsigned JWT-shaped test token with custom claims
         for RBAC testing (NOT signed — test use only).
 
-        Args:
+        Arguments:
             subject: Subject claim (random id when omitted).
             roles: Role list or single role (random subset when omitted).
             expiry_hours: Hours until exp claim.
@@ -188,10 +184,9 @@ class ApiKeyGenerator:
 
     @keyword("Generate License Key")
     def generate_license_key(self, segments: int = 5, segment_length: int = 5) -> str:
-        """
-        Generates a software license key (XXXXX-XXXXX-... groups).
+        """Generates a software license key (XXXXX-XXXXX-... groups).
 
-        Args:
+        Arguments:
             segments: Number of dash-separated groups.
             segment_length: Characters per group.
 
@@ -207,10 +202,9 @@ class ApiKeyGenerator:
 
     @keyword("Sign Webhook Payload")
     def sign_webhook_payload(self, secret: str, payload) -> str:
-        """
-        Signs a webhook payload with HMAC-SHA256 (hex digest).
+        """Signs a webhook payload with HMAC-SHA256 (hex digest).
 
-        Args:
+        Arguments:
             secret: Shared webhook secret.
             payload: Payload string (or bytes).
 
@@ -227,10 +221,9 @@ class ApiKeyGenerator:
 
     @keyword("Verify Webhook Signature")
     def verify_webhook_signature(self, secret: str, payload, signature: str) -> bool:
-        """
-        Verifies a webhook HMAC-SHA256 signature with a timing-safe compare.
+        """Verifies a webhook HMAC-SHA256 signature with a timing-safe compare.
 
-        Args:
+        Arguments:
             secret: Shared webhook secret.
             payload: Payload string (or bytes) as received.
             signature: Presented hex signature.

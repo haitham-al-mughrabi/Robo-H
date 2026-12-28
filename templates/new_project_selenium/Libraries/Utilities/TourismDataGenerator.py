@@ -44,17 +44,49 @@ class TourismDataGenerator:
 
     @keyword("Get Tourism Cities")
     def get_tourism_cities(self):
-        """Returns supported tourism cities."""
+        """Returns supported tourism cities.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Tourism Cities |
+        """
         return list(self.CITIES)
 
     @keyword("Get Attraction Types")
     def get_attraction_types(self):
-        """Returns supported attraction types."""
+        """Returns supported attraction types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Attraction Types |
+        """
         return list(self.ATTRACTION_TYPES)
 
     @keyword("Generate Attraction")
     def generate_attraction(self, city=None, attraction_type=None, name=None):
-        """Generates a tourist attraction profile."""
+        """Generates a tourist attraction profile.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``attraction_type`` (default ``None``): Optional attraction type override; a realistic value is chosen when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+
+        Returns:
+        Dictionary with keys: ``attraction_id``, ``name``, ``city``, ``type``, ``description``, ``opening_hours``, ``entry_fee``, ``currency``, ``rating``, ``family_friendly``, ``guided_tours``.
+
+        Example:
+        | ${result}= | Generate Attraction |
+        """
         city = city or random.choice(self.CITIES)
         attraction_type = attraction_type or random.choice(self.ATTRACTION_TYPES)
         names = self.ATTRACTION_NAMES.get(city, [f"{city} Landmark"])
@@ -80,7 +112,20 @@ class TourismDataGenerator:
         attractions=None,
         price=None,
     ):
-        """Generates a tour package with duration, inclusions and price."""
+        """Generates a tour package with duration, inclusions and price.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``package_type`` (default ``None``): Optional package type override; a realistic value is chosen when omitted.
+        - ``attractions`` (default ``None``): Optional attractions value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``package_id``, ``name``, ``city``, ``package_type``, ``duration_hours``, ``attractions``, ``price``, ``currency``, ``transport``, ``languages``, ``max_group_size``, ``includes_meal``, ``includes_hotel``, ``status``.
+
+        Example:
+        | ${result}= | Generate Tour Package |
+        """
         city = city or random.choice(self.CITIES)
         package_type = package_type or random.choice(self.PACKAGE_TYPES)
         if attractions is None:
@@ -105,7 +150,18 @@ class TourismDataGenerator:
 
     @keyword("Generate Tour Guide")
     def generate_tour_guide(self, city=None, languages=None):
-        """Generates a tour guide profile."""
+        """Generates a tour guide profile.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``languages`` (default ``None``): Optional languages value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``guide_id``, ``name``, ``city``, ``languages``, ``specialties``, ``rating``, ``experience_years``, ``license_number``, ``available``, ``price_per_day``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Tour Guide |
+        """
         city = city or random.choice(self.CITIES)
         return {
             "guide_id": f"gd_{secrets.token_hex(4)}",
@@ -129,7 +185,20 @@ class TourismDataGenerator:
         travelers=None,
         status=None,
     ):
-        """Generates a tour booking with consistent traveler pricing."""
+        """Generates a tour booking with consistent traveler pricing.
+
+        Arguments:
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``guide`` (default ``None``): Optional guide value; the default or a generated value is used when omitted.
+        - ``travelers`` (default ``None``): Optional travelers value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``booking_id``, ``booking_reference``, ``package_id``, ``package_name``, ``city``, ``guide_id``, ``traveler_name``, ``travelers``, ``tour_date``, ``unit_price``, ``subtotal``, ``vat_amount``, ``total``, ``currency``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Tour Booking |
+        """
         package = package or self.generate_tour_package()
         guide = guide or self.generate_tour_guide(city=package.get("city"))
         travelers = int(travelers) if travelers is not None else random.randint(1, 8)
@@ -158,7 +227,18 @@ class TourismDataGenerator:
 
     @keyword("Generate Visitor Ticket")
     def generate_visitor_ticket(self, attraction=None, quantity=None):
-        """Generates an attraction entry ticket."""
+        """Generates an attraction entry ticket.
+
+        Arguments:
+        - ``attraction`` (default ``None``): Optional attraction value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``ticket_id``, ``ticket_number``, ``attraction_id``, ``attraction_name``, ``visit_date``, ``quantity``, ``unit_price``, ``total``, ``currency``, ``channel``, ``status``.
+
+        Example:
+        | ${result}= | Generate Visitor Ticket |
+        """
         attraction = attraction or self.generate_attraction()
         quantity = int(quantity) if quantity is not None else random.randint(1, 10)
         unit_price = float(attraction.get("entry_fee", 50.0))
@@ -178,7 +258,18 @@ class TourismDataGenerator:
 
     @keyword("Generate Tour Review")
     def generate_tour_review(self, package=None, rating=None):
-        """Generates a tourist review for a tour package."""
+        """Generates a tourist review for a tour package.
+
+        Arguments:
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``package_id``, ``package_name``, ``reviewer_name``, ``rating``, ``title``, ``comment``, ``recommended``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Tour Review |
+        """
         package = package or self.generate_tour_package()
         rating = int(rating) if rating is not None else random.choice(self.REVIEW_RATINGS)
         return {

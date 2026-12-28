@@ -51,22 +51,65 @@ class CeramicsDataGenerator:
 
     @keyword("Get Clay Types")
     def get_clay_types(self):
-        """Returns supported clay types."""
+        """Returns supported clay types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Clay Types |
+        """
         return list(self.CLAY_TYPES)
 
     @keyword("Get Glaze Types")
     def get_glaze_types(self):
-        """Returns supported glaze types."""
+        """Returns supported glaze types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Glaze Types |
+        """
         return list(self.GLAZE_TYPES)
 
     @keyword("Get Kiln Types")
     def get_kiln_types(self):
-        """Returns supported kiln types."""
+        """Returns supported kiln types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Kiln Types |
+        """
         return list(self.KILN_TYPES)
 
     @keyword("Generate Clay Batch")
     def generate_clay_batch(self, clay_type=None, weight_kg=None, supplier=None, status=None):
-        """Generates a clay batch with moisture, shrinkage, weight and cost."""
+        """Generates a clay batch with moisture, shrinkage, weight and cost.
+
+        Arguments:
+        - ``clay_type`` (default ``None``): Optional clay type override; a realistic value is chosen when omitted.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``clay_type``, ``weight_kg``, ``remaining_kg``, ``moisture_percent``, ``shrinkage_percent``, ``plasticity``, ``grog_percent``, ``supplier``, ``cost_per_kg``, ``total_cost``, ``currency``, ``mixed_date``, ``age_days``, ``wedged``, ``recycled``, ``location``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Clay Batch |
+        """
         clay_type = clay_type or random.choice(self.CLAY_TYPES)
         if clay_type not in self.CLAY_TYPES:
             raise ValueError(f"Unsupported clay_type '{clay_type}'")
@@ -98,7 +141,22 @@ class CeramicsDataGenerator:
 
     @keyword("Generate Pottery Piece")
     def generate_pottery_piece(self, name=None, form=None, clay_type=None, glaze=None, method=None, status=None):
-        """Generates a pottery piece with clay, glaze, dimensions, stage and price."""
+        """Generates a pottery piece with clay, glaze, dimensions, stage and price.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``form`` (default ``None``): Optional form value; the default or a generated value is used when omitted.
+        - ``clay_type`` (default ``None``): Optional clay type override; a realistic value is chosen when omitted.
+        - ``glaze`` (default ``None``): Optional glaze value; the default or a generated value is used when omitted.
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``piece_id``, ``piece_code``, ``name``, ``form``, ``method``, ``clay_type``, ``glaze_type``, ``glaze_color``, ``dimensions_cm``, ``weight_g``, ``wall_thickness_mm``, ``stage``, ``firing_cone``, ``food_safe``, ``dishwasher_safe``, ``microwave_safe``, ``artist``, ``studio``, ``created_date``, ``price``, ``cost``, ``currency``, ``edition_number``, ``unique_piece``, ``for_sale``, ``status``, ``notes``, ``height``, ``diameter``, ``width``.
+
+        Example:
+        | ${result}= | Generate Pottery Piece |
+        """
         form = form or random.choice(self.FORMS)
         if form not in self.FORMS:
             raise ValueError(f"Unsupported form '{form}'")
@@ -145,7 +203,20 @@ class CeramicsDataGenerator:
 
     @keyword("Generate Kiln Firing")
     def generate_kiln_firing(self, kiln_type=None, pieces=None, cone=None, status=None):
-        """Generates a kiln firing with schedule, temperatures, pieces and result."""
+        """Generates a kiln firing with schedule, temperatures, pieces and result.
+
+        Arguments:
+        - ``kiln_type`` (default ``None``): Optional kiln type override; a realistic value is chosen when omitted.
+        - ``pieces`` (default ``None``): Optional pieces value; the default or a generated value is used when omitted.
+        - ``cone`` (default ``None``): Optional cone value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``firing_id``, ``firing_number``, ``kiln_name``, ``kiln_type``, ``firing_type``, ``cone``, ``target_temperature_c``, ``peak_temperature_c``, ``ramp_schedule``, ``hold_minutes``, ``started_at``, ``ended_at``, ``firing_hours``, ``cooling_hours``, ``pieces``, ``pieces_count``, ``successful_pieces``, ``defects``, ``result``, ``energy_kwh``, ``operator``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Kiln Firing |
+        """
         kiln_type = kiln_type or random.choice(self.KILN_TYPES)
         if kiln_type not in self.KILN_TYPES:
             raise ValueError(f"Unsupported kiln_type '{kiln_type}'")
@@ -187,7 +258,21 @@ class CeramicsDataGenerator:
 
     @keyword("Generate Glaze Recipe")
     def generate_glaze_recipe(self, name=None, glaze_type=None, base_glaze=None, firing_cone=None, status=None):
-        """Generates a glaze recipe with materials, colorants, firing cone and test result."""
+        """Generates a glaze recipe with materials, colorants, firing cone and test result.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``glaze_type`` (default ``None``): Optional glaze type override; a realistic value is chosen when omitted.
+        - ``base_glaze`` (default ``None``): Optional base glaze value; the default or a generated value is used when omitted.
+        - ``firing_cone`` (default ``None``): Optional firing cone value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``recipe_id``, ``recipe_code``, ``name``, ``glaze_type``, ``surface``, ``color``, ``base_glaze``, ``materials``, ``colorants``, ``firing_cone``, ``firing_temperature_c``, ``atmosphere``, ``food_safe``, ``lead_free``, ``test_tile_result``, ``layer_thickness``, ``application``, ``status``, ``created_by``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Glaze Recipe |
+        """
         glaze_type = glaze_type or random.choice(self.GLAZE_TYPES)
         if glaze_type not in self.GLAZE_TYPES:
             raise ValueError(f"Unsupported glaze_type '{glaze_type}'")
@@ -231,7 +316,22 @@ class CeramicsDataGenerator:
 
     @keyword("Generate Pottery Class")
     def generate_pottery_class(self, title=None, instructor_name=None, level=None, capacity=None, fee=None, status=None):
-        """Generates a pottery class with schedule, enrollment, fee and studio details."""
+        """Generates a pottery class with schedule, enrollment, fee and studio details.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``instructor_name`` (default ``None``): Optional instructor name override; a realistic value is chosen when omitted.
+        - ``level`` (default ``None``): Optional level value; the default or a generated value is used when omitted.
+        - ``capacity`` (default ``None``): Optional capacity override.
+        - ``fee`` (default ``None``): Optional fee value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``class_id``, ``class_code``, ``title``, ``level``, ``instructor_name``, ``studio``, ``city``, ``start_date``, ``end_date``, ``sessions``, ``session_duration_minutes``, ``day_of_week``, ``time_slot``, ``capacity``, ``enrolled``, ``spots_available``, ``waitlist_count``, ``fee``, ``currency``, ``materials_included``, ``firing_included``, ``age_group``, ``language``, ``description``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Pottery Class |
+        """
         level = level or random.choice(self.LEVELS)
         if level not in self.LEVELS:
             level = "Beginner"
@@ -272,7 +372,19 @@ class CeramicsDataGenerator:
 
     @keyword("Generate Studio Inventory Item")
     def generate_studio_inventory_item(self, item_name=None, category=None, quantity=None):
-        """Generates a pottery studio inventory record with stock, reorder level and supplier."""
+        """Generates a pottery studio inventory record with stock, reorder level and supplier.
+
+        Arguments:
+        - ``item_name`` (default ``None``): Optional item name override; a realistic value is chosen when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``inventory_id``, ``item_code``, ``item_name``, ``category``, ``unit``, ``quantity_on_hand``, ``quantity_reserved``, ``quantity_available``, ``reorder_level``, ``reorder_needed``, ``unit_cost``, ``total_value``, ``currency``, ``supplier``, ``location``, ``last_restock_date``, ``expiry_date``, ``status``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Studio Inventory Item |
+        """
         if item_name:
             entry = next((item for item in self.INVENTORY_ITEMS if item_name.lower() in item[0].lower()), None)
             item = entry or (item_name, category or "Tools", "piece")
@@ -308,7 +420,20 @@ class CeramicsDataGenerator:
 
     @keyword("Generate Ceramic Sale Order")
     def generate_ceramic_sale_order(self, customer_name=None, pieces=None, city=None, status=None):
-        """Generates a ceramic sale order with piece lines, shipping, VAT and total."""
+        """Generates a ceramic sale order with piece lines, shipping, VAT and total.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``pieces`` (default ``None``): Optional pieces value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``city``, ``delivery_address``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``shipping_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``gift_wrap``, ``packaging``, ``delivery_date``, ``status``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Ceramic Sale Order |
+        """
         if pieces:
             piece_list = list(pieces)
         else:

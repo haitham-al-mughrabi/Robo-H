@@ -45,10 +45,9 @@ class LogisticsDataGenerator:
 
     @keyword("Generate Multi Stop Route")
     def generate_multi_stop_route(self, city: str = None, stops: int = 4) -> dict:
-        """
-        Generates a depot-based route ordered by greedy nearest-neighbor.
+        """Generates a depot-based route ordered by greedy nearest-neighbor.
 
-        Args:
+        Arguments:
             city: Saudi city (random when omitted).
             stops: Number of delivery stops.
 
@@ -93,11 +92,10 @@ class LogisticsDataGenerator:
 
     @keyword("Generate Delivery Attempt")
     def generate_delivery_attempt(self, tracking: str = None) -> dict:
-        """
-        Generates a delivery attempt with workflow-consistent status
+        """Generates a delivery attempt with workflow-consistent status
         (Delivered / In Transit + next attempt / Returned to Sender).
 
-        Args:
+        Arguments:
             tracking: Tracking number (random when omitted).
 
         Returns:
@@ -124,10 +122,9 @@ class LogisticsDataGenerator:
 
     @keyword("Reconcile COD")
     def reconcile_cod(self, expected, collected) -> dict:
-        """
-        Reconciles cash-on-delivery collection against the expected amount.
+        """Reconciles cash-on-delivery collection against the expected amount.
 
-        Args:
+        Arguments:
             expected: Expected COD amount.
             collected: Actually collected amount.
 
@@ -152,10 +149,9 @@ class LogisticsDataGenerator:
 
     @keyword("Generate Handoff Scans")
     def generate_handoff_scans(self, tracking: str = None, count: int = 5) -> dict:
-        """
-        Generates an ascending tracking timeline across facilities.
+        """Generates an ascending tracking timeline across facilities.
 
-        Args:
+        Arguments:
             tracking: Tracking number (random when omitted).
             count: Number of scan events (minimum 3).
 
@@ -186,11 +182,10 @@ class LogisticsDataGenerator:
     @keyword("Check Cold Chain")
     def check_cold_chain(self, readings: list, min_temp: float = 2.0,
                          max_temp: float = 8.0) -> dict:
-        """
-        Checks temperature readings against a cold-chain window
+        """Checks temperature readings against a cold-chain window
         (default pharma 2-8 C).
 
-        Args:
+        Arguments:
             readings: List of temperature readings.
             min_temp: Minimum allowed temperature.
             max_temp: Maximum allowed temperature.

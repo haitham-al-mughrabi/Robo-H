@@ -51,13 +51,12 @@ class TextDataGenerator:
     def generate_random_text(self, length=12, use_lower: bool = True,
                              use_upper: bool = False, use_digits: bool = False,
                              use_special: bool = False, prefix: str = "") -> str:
-        """
-        Generates a random text string from the selected character sets.
+        """Generates a random text string from the selected character sets.
 
         At least one character set must be enabled. When several sets are
         enabled, the result is guaranteed to contain each of them.
 
-        Args:
+        Arguments:
             length: Total length of the generated text.
             use_lower: Include lowercase letters.
             use_upper: Include uppercase letters.
@@ -98,10 +97,9 @@ class TextDataGenerator:
     @keyword("Generate Username")
     def generate_username(self, prefix: str = "user", separator: str = "_",
                           unique: bool = True, max_length: Optional[int] = None) -> str:
-        """
-        Generates a username safe for registration forms.
+        """Generates a username safe for registration forms.
 
-        Args:
+        Arguments:
             prefix: Username prefix.
             separator: Separator between prefix and the random suffix.
             unique: Append a timestamp suffix to avoid collisions.
@@ -124,10 +122,9 @@ class TextDataGenerator:
 
     @keyword("Generate Slug")
     def generate_slug(self, text: Optional[str] = None, word_count: int = 3) -> str:
-        """
-        Generates a URL-friendly slug, either from the given text or randomly.
+        """Generates a URL-friendly slug, either from the given text or randomly.
 
-        Args:
+        Arguments:
             text: Optional source text (Arabic letters are stripped).
             word_count: Words used when generating a random slug.
 
@@ -154,10 +151,9 @@ class TextDataGenerator:
 
     @keyword("Generate Lorem Sentence")
     def generate_lorem_sentence(self, language: str = "en") -> str:
-        """
-        Generates one random lorem ipsum sentence.
+        """Generates one random lorem ipsum sentence.
 
-        Args:
+        Arguments:
             language: ``en`` for English, ``ar`` for Arabic.
 
         Returns:
@@ -173,10 +169,9 @@ class TextDataGenerator:
 
     @keyword("Generate Lorem Paragraph")
     def generate_lorem_paragraph(self, language: str = "en", sentences=3) -> str:
-        """
-        Generates a paragraph of random lorem ipsum sentences.
+        """Generates a paragraph of random lorem ipsum sentences.
 
-        Args:
+        Arguments:
             language: ``en`` for English, ``ar`` for Arabic.
             sentences: Number of sentences in the paragraph.
 
@@ -193,10 +188,9 @@ class TextDataGenerator:
 
     @keyword("Generate Multiple Usernames")
     def generate_multiple_usernames(self, count=5, prefix: str = "user") -> List[str]:
-        """
-        Generates multiple unique usernames.
+        """Generates multiple unique usernames.
 
-        Args:
+        Arguments:
             count: How many usernames to generate.
             prefix: Username prefix.
 
@@ -211,11 +205,10 @@ class TextDataGenerator:
     @keyword("Generate Text With Byte Length")
     def generate_text_with_byte_length(self, max_bytes: int = 255,
                                        language: str = "en") -> str:
-        """
-        Generates random text that fits within a byte budget — useful for
+        """Generates random text that fits within a byte budget — useful for
         varchar/column boundary testing (Arabic chars take 2 bytes in UTF-8).
 
-        Args:
+        Arguments:
             max_bytes: Maximum UTF-8 byte length.
             language: ``en`` for Latin, ``ar`` for Arabic characters.
 
@@ -246,11 +239,10 @@ class TextDataGenerator:
     @keyword("Generate Sentence With Word Count")
     def generate_sentence_with_word_count(self, word_count: int = 10,
                                          language: str = "en") -> str:
-        """
-        Generates a sentence with an exact word count — useful for
+        """Generates a sentence with an exact word count — useful for
         min/max length form validation testing.
 
-        Args:
+        Arguments:
             word_count: Exact number of words.
             language: ``en`` for English, ``ar`` for Arabic.
 
@@ -275,10 +267,9 @@ class TextDataGenerator:
 
     @keyword("Generate Passphrase")
     def generate_passphrase(self, word_count: int = 4, separator: str = "-") -> str:
-        """
-        Generates a memorable diceware-style passphrase from English words.
+        """Generates a memorable diceware-style passphrase from English words.
 
-        Args:
+        Arguments:
             word_count: Number of words.
             separator: Word separator.
 
@@ -293,10 +284,9 @@ class TextDataGenerator:
 
     @keyword("Generate Filename")
     def generate_filename(self, extension: str = None, separator: str = "_") -> str:
-        """
-        Generates an upload-safe filename (slug + allowed extension).
+        """Generates an upload-safe filename (slug + allowed extension).
 
-        Args:
+        Arguments:
             extension: File extension (random common one when omitted).
             separator: Word separator.
 
@@ -318,11 +308,10 @@ class TextDataGenerator:
     @keyword("Generate SMS Message")
     def generate_sms_message(self, max_segments: int = 1,
                              language: str = "en") -> dict:
-        """
-        Generates an SMS fitting in N segments (GSM-7 approx: ASCII text
+        """Generates an SMS fitting in N segments (GSM-7 approx: ASCII text
         is 160/153 chars per segment; other scripts use UCS-2 70/67).
 
-        Args:
+        Arguments:
             max_segments: Maximum concatenated segments.
             language: ``en`` (GSM-7) or ``ar`` (UCS-2).
 
@@ -363,10 +352,9 @@ class TextDataGenerator:
     @keyword("Truncate Text")
     def truncate_text(self, text: str, max_length: int = 100,
                       suffix: str = "...") -> str:
-        """
-        Truncates text for max-length UI display testing.
+        """Truncates text for max-length UI display testing.
 
-        Args:
+        Arguments:
             text: Source text.
             max_length: Maximum characters including the suffix.
             suffix: Ellipsis appended when truncated.
@@ -389,10 +377,9 @@ class TextDataGenerator:
 
     @keyword("Detect Text Script")
     def detect_text_script(self, text) -> str:
-        """
-        Detects the script of a text (arabic, latin, mixed or other).
+        """Detects the script of a text (arabic, latin, mixed or other).
 
-        Args:
+        Arguments:
             text: Text string to inspect.
 
         Returns:
@@ -417,10 +404,9 @@ class TextDataGenerator:
 
     @keyword("Generate Acronym")
     def generate_acronym(self, phrase: str, length: int = None) -> str:
-        """
-        Builds an acronym from a phrase's initial letters.
+        """Builds an acronym from a phrase's initial letters.
 
-        Args:
+        Arguments:
             phrase: Source phrase (e.g. ``Saudi Arabia``).
             length: Max letters (all initials when omitted).
 
@@ -440,12 +426,11 @@ class TextDataGenerator:
 
     @keyword("Detect Text Language")
     def detect_text_language(self, text: str) -> dict:
-        """
-        Guesses the language from script detection. Latin script maps to
+        """Guesses the language from script detection. Latin script maps to
         English as a documented heuristic (it cannot distinguish other
         Latin-script languages); Arabic script maps to Arabic.
 
-        Args:
+        Arguments:
             text: Text string to inspect.
 
         Returns:
@@ -465,11 +450,10 @@ class TextDataGenerator:
 
     @keyword("Mask Email")
     def mask_email(self, email: str) -> str:
-        """
-        Masks an email's local part for safe logs (keeps the first
+        """Masks an email's local part for safe logs (keeps the first
         character, e.g. ``user@example.com`` becomes ``u***@example.com``).
 
-        Args:
+        Arguments:
             email: Email address to mask.
 
         Returns:
@@ -488,12 +472,11 @@ class TextDataGenerator:
 
     @keyword("Strip Arabic Diacritics")
     def strip_arabic_diacritics(self, text: str) -> str:
-        """
-        Removes Arabic diacritics (tashkeel U+064B-U+065F, superscript
+        """Removes Arabic diacritics (tashkeel U+064B-U+065F, superscript
         alef U+0670) and tatweel (U+0640), e.g. ``مَرْحَبًا`` becomes
         ``مرحبا``.
 
-        Args:
+        Arguments:
             text: Arabic text to clean.
 
         Returns:
@@ -507,11 +490,10 @@ class TextDataGenerator:
 
     @keyword("Estimate Reading Time")
     def estimate_reading_time(self, text: str, wpm: int = 200) -> dict:
-        """
-        Estimates reading time at words-per-minute pace
+        """Estimates reading time at words-per-minute pace
         (minutes rounded up, minimum 1).
 
-        Args:
+        Arguments:
             text: Text to measure.
             wpm: Reading speed (default 200).
 
@@ -531,11 +513,10 @@ class TextDataGenerator:
 
     @keyword("Validate Slug")
     def validate_slug(self, slug) -> bool:
-        """
-        Validates a URL slug (lowercase alphanumerics joined by
+        """Validates a URL slug (lowercase alphanumerics joined by
         single dashes, no leading/trailing dash).
 
-        Args:
+        Arguments:
             slug: Slug string to validate.
 
         Returns:

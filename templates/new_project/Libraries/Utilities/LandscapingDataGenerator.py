@@ -52,17 +52,53 @@ class LandscapingDataGenerator:
 
     @keyword("Get Landscape Plant Types")
     def get_landscape_plant_types(self):
-        """Returns supported plant categories."""
+        """Returns supported plant categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Landscape Plant Types |
+        """
         return list(self.PLANT_TYPES)
 
     @keyword("Get Landscape Project Types")
     def get_landscape_project_types(self):
-        """Returns supported landscape project types."""
+        """Returns supported landscape project types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Landscape Project Types |
+        """
         return list(self.PROJECT_TYPES)
 
     @keyword("Generate Landscape Project")
     def generate_landscape_project(self, project_name=None, project_type=None, client_name=None, area_sqm=None, budget=None, city=None, status=None):
-        """Generates a landscape project with area, budget, timeline and progress."""
+        """Generates a landscape project with area, budget, timeline and progress.
+
+        Arguments:
+        - ``project_name`` (default ``None``): Optional project name override.
+        - ``project_type`` (default ``None``): Optional project type override; a realistic value is chosen when omitted.
+        - ``client_name`` (default ``None``): Optional client name override; a realistic value is chosen when omitted.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``budget`` (default ``None``): Optional budget value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``project_id``, ``project_code``, ``project_name``, ``project_type``, ``client_name``, ``client_phone``, ``city``, ``site_address``, ``area_sqm``, ``style``, ``designer``, ``start_date``, ``end_date``, ``duration_days``, ``progress_percent``, ``budget``, ``amount_spent``, ``remaining_budget``, ``currency``, ``irrigation_type``, ``lawn_area_sqm``, ``hardscape_area_sqm``, ``plant_count_planned``, ``water_source``, ``sustainability_features``, ``permit_required``, ``warranty_months``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Landscape Project |
+        """
         project_type = project_type or random.choice(self.PROJECT_TYPES)
         if project_type not in self.PROJECT_TYPES:
             raise ValueError(f"Unsupported project_type '{project_type}'")
@@ -106,7 +142,20 @@ class LandscapingDataGenerator:
 
     @keyword("Generate Plant Catalog Item")
     def generate_plant_catalog_item(self, plant_name=None, plant_type=None, price=None, stock_quantity=None):
-        """Generates a plant catalog item with size, water/sun needs, price and stock."""
+        """Generates a plant catalog item with size, water/sun needs, price and stock.
+
+        Arguments:
+        - ``plant_name`` (default ``None``): Optional plant name override; a realistic value is chosen when omitted.
+        - ``plant_type`` (default ``None``): Optional plant type override; a realistic value is chosen when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``plant_id``, ``sku``, ``common_name``, ``scientific_name``, ``plant_type``, ``local_name``, ``mature_height_m``, ``mature_spread_m``, ``pot_size``, ``sun_requirement``, ``water_requirement``, ``drought_tolerant``, ``salt_tolerant``, ``climate_zone``, ``growth_rate``, ``flowering``, ``flower_color``, ``fragrant``, ``attracts_pollinators``, ``price``, ``currency``, ``stock_quantity``, ``reorder_level``, ``supplier``, ``status``.
+
+        Example:
+        | ${result}= | Generate Plant Catalog Item |
+        """
         if plant_name:
             found = next((p for p in self.PLANT_NAMES if plant_name.lower() in p[0].lower()), None)
             common, scientific, ptype = found or (plant_name, plant_name, plant_type or random.choice(self.PLANT_TYPES))
@@ -147,7 +196,20 @@ class LandscapingDataGenerator:
 
     @keyword("Generate Planting Plan")
     def generate_planting_plan(self, project=None, zones=None, plant_count=None, approval_status=None):
-        """Generates a planting plan with zones, plant selections, quantities and cost."""
+        """Generates a planting plan with zones, plant selections, quantities and cost.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``zones`` (default ``None``): Optional zones value; the default or a generated value is used when omitted.
+        - ``plant_count`` (default ``None``): Optional number of plant items; randomized when omitted.
+        - ``approval_status`` (default ``None``): Optional approval status override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``plan_id``, ``plan_number``, ``project_id``, ``project_name``, ``zones_count``, ``zones``, ``total_plants``, ``plant_cost``, ``hardscape_cost``, ``irrigation_cost``, ``labor_cost``, ``currency``, ``water_usage_liters_day``, ``native_plant_percent``, ``designer``, ``version``, ``approval_status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Planting Plan |
+        """
         project = project or self.generate_landscape_project()
         zone_count = int(zones) if zones is not None else random.randint(1, 6)
         zone_names = random.sample(["Front Yard", "Back Yard", "Entrance", "Side Border", "Pool Area", "Driveway Edge", "Patio", "Walkway", "Boundary Hedge", "Shaded Corner"], k=min(zone_count, 10))
@@ -190,7 +252,20 @@ class LandscapingDataGenerator:
 
     @keyword("Generate Irrigation Zone")
     def generate_irrigation_zone(self, project=None, zone_name=None, zone_type=None, head_count=None):
-        """Generates an irrigation zone with heads, flow, schedule, water usage and status."""
+        """Generates an irrigation zone with heads, flow, schedule, water usage and status.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``zone_name`` (default ``None``): Optional zone name override; a realistic value is chosen when omitted.
+        - ``zone_type`` (default ``None``): Optional zone type override; a realistic value is chosen when omitted.
+        - ``head_count`` (default ``None``): Optional number of head items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``zone_id``, ``zone_number``, ``zone_name``, ``project_id``, ``project_name``, ``irrigation_type``, ``heads_count``, ``nozzle_type``, ``valve_number``, ``controller``, ``flow_lpm``, ``operating_pressure_bar``, ``run_minutes``, ``start_time``, ``days``, ``water_usage_liters_week``, ``soil_moisture_sensor``, ``rain_sensor_connected``, ``leak_detected``, ``status``, ``installed_date``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Irrigation Zone |
+        """
         project = project or self.generate_landscape_project()
         zone_type = zone_type or random.choice(self.IRRIGATION_TYPES)
         if zone_type not in self.IRRIGATION_TYPES:
@@ -226,7 +301,20 @@ class LandscapingDataGenerator:
 
     @keyword("Generate Landscape Maintenance Visit")
     def generate_landscape_maintenance_visit(self, project=None, visit_type=None, days_ahead=None, crew_size=None):
-        """Generates a maintenance visit with date, crew, tasks, cost and status."""
+        """Generates a maintenance visit with date, crew, tasks, cost and status.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``visit_type`` (default ``None``): Optional visit type override; a realistic value is chosen when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``crew_size`` (default ``None``): Optional number of crew members.
+
+        Returns:
+        Dictionary with keys: ``visit_id``, ``visit_number``, ``project_id``, ``project_name``, ``project_type``, ``city``, ``visit_type``, ``visit_date``, ``start_time``, ``duration_hours``, ``crew_size``, ``crew_lead``, ``tasks``, ``materials_used``, ``labor_cost``, ``materials_cost``, ``total_cost``, ``currency``, ``irrigation_checked``, ``issue_found``, ``photos_count``, ``follow_up_required``, ``customer_signature``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Landscape Maintenance Visit |
+        """
         project = project or self.generate_landscape_project()
         visit_type = visit_type or random.choice(self.MAINTENANCE_TYPES)
         if visit_type not in self.MAINTENANCE_TYPES:
@@ -268,7 +356,20 @@ class LandscapingDataGenerator:
 
     @keyword("Generate Landscape Quote")
     def generate_landscape_quote(self, project=None, client_name=None, discount_percent=None, validity_days=None):
-        """Generates a landscape quotation with cost breakdown, VAT and validity."""
+        """Generates a landscape quotation with cost breakdown, VAT and validity.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``client_name`` (default ``None``): Optional client name override; a realistic value is chosen when omitted.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``validity_days`` (default ``None``): Optional day offset/value for validity days; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``quote_number``, ``project_id``, ``project_name``, ``client_name``, ``lines``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_schedule``, ``warranty_months``, ``issue_date``, ``valid_until``, ``validity_days``, ``status``, ``prepared_by``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Landscape Quote |
+        """
         project = project or self.generate_landscape_project()
         area = float(project.get("area_sqm", 500))
         lines = [
@@ -312,7 +413,21 @@ class LandscapingDataGenerator:
 
     @keyword("Generate Hardscape Material Order")
     def generate_hardscape_material_order(self, project=None, material=None, supplier=None, quantity=None, status=None):
-        """Generates a hardscape/landscape material purchase order with delivery and totals."""
+        """Generates a hardscape/landscape material purchase order with delivery and totals.
+
+        Arguments:
+        - ``project`` (default ``None``): Optional project value; the default or a generated value is used when omitted.
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``project_id``, ``project_name``, ``material``, ``supplier``, ``quantity``, ``unit``, ``unit_price``, ``subtotal``, ``delivery_fee``, ``vat``, ``total``, ``currency``, ``delivery_address``, ``order_date``, ``expected_delivery_date``, ``payment_terms``, ``payment_status``, ``delivery_method``, ``sample_approved``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Hardscape Material Order |
+        """
         project = project or self.generate_landscape_project()
         material = material or random.choice(self.MATERIALS)
         if material not in self.MATERIALS:

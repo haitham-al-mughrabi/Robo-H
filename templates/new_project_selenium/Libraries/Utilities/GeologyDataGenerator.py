@@ -57,17 +57,51 @@ class GeologyDataGenerator:
 
     @keyword("Get Rock Types")
     def get_rock_types(self):
-        """Returns supported rock types."""
+        """Returns supported rock types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Rock Types |
+        """
         return list(self.ROCK_TYPES)
 
     @keyword("Get Mineral Types")
     def get_mineral_types(self):
-        """Returns supported minerals/commodities."""
+        """Returns supported minerals/commodities.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Mineral Types |
+        """
         return list(self.MINERALS)
 
     @keyword("Generate Geological Site")
     def generate_geological_site(self, name=None, site_type=None, region=None, mineral=None, status=None):
-        """Generates a geological/exploration site with location, geology, area and status."""
+        """Generates a geological/exploration site with location, geology, area and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``site_type`` (default ``None``): Optional site type override; a realistic value is chosen when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``mineral`` (default ``None``): Optional mineral value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``site_id``, ``site_code``, ``name``, ``site_type``, ``region``, ``latitude``, ``longitude``, ``altitude_m``, ``area_hectares``, ``primary_mineral``, ``secondary_minerals``, ``main_rock_type``, ``geological_formation``, ``alteration_type``, ``estimated_reserve_tonnes``, ``average_ore_grade``, ``grade_unit``, ``strip_ratio``, ``depth_to_ore_m``, ``license_number``, ``license_owner``, ``license_expiry``, ``environmental_study_done``, ``access_road``, ``water_source_distance_km``, ``nearest_city``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Geological Site |
+        """
         region = region or random.choice(self.REGIONS)
         site_type = site_type or random.choice(self.SITE_TYPES)
         if site_type not in self.SITE_TYPES:
@@ -110,7 +144,20 @@ class GeologyDataGenerator:
 
     @keyword("Generate Rock Sample")
     def generate_rock_sample(self, site=None, sample_type=None, rock_type=None, depth_m=None):
-        """Generates a rock sample with field description, location, depth and lab tests."""
+        """Generates a rock sample with field description, location, depth and lab tests.
+
+        Arguments:
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``sample_type`` (default ``None``): Optional sample type override; a realistic value is chosen when omitted.
+        - ``rock_type`` (default ``None``): Optional rock type override; a realistic value is chosen when omitted.
+        - ``depth_m`` (default ``None``): Optional depth m value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``sample_id``, ``sample_number``, ``site_id``, ``site_name``, ``region``, ``latitude``, ``longitude``, ``sample_type``, ``rock_type``, ``formation``, ``alteration``, ``color``, ``grain_size``, ``texture``, ``minerals_observed``, ``depth_m``, ``weight_kg``, ``collected_at``, ``collected_date``, ``collected_by``, ``weathering``, ``oxidation``, ``vein_present``, ``vein_mineral``, ``description``, ``photo_reference``, ``storage_location``, ``status``.
+
+        Example:
+        | ${result}= | Generate Rock Sample |
+        """
         site = site or self.generate_geological_site()
         sample_type = sample_type or random.choice(["Outcrop Grab", "Chip Sample", "Core Sample", "Grab Sample", "Channel Sample", "Soil Sample", "Stream Sediment"])
         rock_type = rock_type or site.get("main_rock_type", random.choice(self.ROCK_TYPES))
@@ -151,7 +198,21 @@ class GeologyDataGenerator:
 
     @keyword("Generate Borehole")
     def generate_borehole(self, site=None, borehole_name=None, drill_method=None, target_depth_m=None, status=None):
-        """Generates a borehole with collar coordinates, planned/actual depth, casing and status."""
+        """Generates a borehole with collar coordinates, planned/actual depth, casing and status.
+
+        Arguments:
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``borehole_name`` (default ``None``): Optional borehole name override; a realistic value is chosen when omitted.
+        - ``drill_method`` (default ``None``): Optional drill method value; the default or a generated value is used when omitted.
+        - ``target_depth_m`` (default ``None``): Optional target depth m value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``borehole_id``, ``borehole_id_code``, ``site_id``, ``site_name``, ``region``, ``latitude``, ``longitude``, ``elevation_m``, ``azimuth_deg``, ``dip_deg``, ``drill_method``, ``rig_name``, ``planned_depth_m``, ``actual_depth_m``, ``progress_percent``, ``casing_diameter_mm``, ``casing_depth_m``, ``core_diameter_mm``, ``core_recovery_percent``, ``water_strike_depth_m``, ``water_flow_lpm``, ``start_date``, ``end_date``, ``drill_crew``, ``supervisor``, ``survey_done``, ``logged``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Borehole |
+        """
         site = site or self.generate_geological_site()
         drill_method = drill_method or random.choice(self.DRILL_METHODS)
         if drill_method not in self.DRILL_METHODS:
@@ -193,7 +254,21 @@ class GeologyDataGenerator:
 
     @keyword("Generate Core Log Interval")
     def generate_core_log_interval(self, borehole=None, sample=None, from_depth_m=None, to_depth_m=None, geologist_name=None):
-        """Generates a core log interval with lithology, alteration, recovery, RQD and description."""
+        """Generates a core log interval with lithology, alteration, recovery, RQD and description.
+
+        Arguments:
+        - ``borehole`` (default ``None``): Optional borehole value; the default or a generated value is used when omitted.
+        - ``sample`` (default ``None``): Optional sample value; the default or a generated value is used when omitted.
+        - ``from_depth_m`` (default ``None``): Optional from depth m value; the default or a generated value is used when omitted.
+        - ``to_depth_m`` (default ``None``): Optional to depth m value; the default or a generated value is used when omitted.
+        - ``geologist_name`` (default ``None``): Optional geologist name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``log_id``, ``borehole_id``, ``borehole_code``, ``site_id``, ``from_depth_m``, ``to_depth_m``, ``interval_length_m``, ``rock_type``, ``weathering``, ``alteration``, ``structure``, ``mineralization_type``, ``minerals``, ``rock_color``, ``grain_size``, ``recovery_m``, ``recovery_percent``, ``rqd_m``, ``rqd_percent``, ``core_quality``, ``fractures_per_m``, ``oxidation_percent``, ``contacts``, ``description``, ``logged_by``, ``logged_date``, ``photos_count``, ``status``.
+
+        Example:
+        | ${result}= | Generate Core Log Interval |
+        """
         borehole = borehole or self.generate_borehole(status="completed")
         total_depth = float(borehole.get("actual_depth_m", 100))
         start = float(from_depth_m) if from_depth_m is not None else round(random.uniform(0, max(0.0, total_depth - 2)), 1)
@@ -234,7 +309,21 @@ class GeologyDataGenerator:
 
     @keyword("Generate Mineral Assay")
     def generate_mineral_assay(self, sample=None, borehole=None, mineral=None, lab_name=None, status=None):
-        """Generates a mineral assay result with grades, detection limit, lab and QA status."""
+        """Generates a mineral assay result with grades, detection limit, lab and QA status.
+
+        Arguments:
+        - ``sample`` (default ``None``): Optional sample value; the default or a generated value is used when omitted.
+        - ``borehole`` (default ``None``): Optional borehole value; the default or a generated value is used when omitted.
+        - ``mineral`` (default ``None``): Optional mineral value; the default or a generated value is used when omitted.
+        - ``lab_name`` (default ``None``): Optional lab name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``assay_id``, ``assay_number``, ``sample_id``, ``sample_number``, ``site_id``, ``borehole_id``, ``from_depth_m``, ``to_depth_m``, ``mineral``, ``grade_value``, ``grade_unit``, ``grade_classification``, ``detection_limit``, ``upper_detection``, ``method``, ``lab_name``, ``lab_accreditation``, ``submitted_date``, ``received_date``, ``reported_date``, ``prepared_by``, ``reviewed_by``, ``qa_qc_passed``, ``standard_reference_used``, ``duplicate_check_percent``, ``over_limit``, ``reassay_required``, ``currency``, ``cost_per_sample``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Mineral Assay |
+        """
         sample = sample or self.generate_rock_sample()
         borehole = borehole or None
         mineral = mineral or random.choice(self.MINERALS)
@@ -280,7 +369,21 @@ class GeologyDataGenerator:
 
     @keyword("Generate Seismic Survey")
     def generate_seismic_survey(self, site=None, method=None, area_km2=None, lines_count=None, status=None):
-        """Generates a seismic/geophysical survey with coverage, lines, acquisition and processing."""
+        """Generates a seismic/geophysical survey with coverage, lines, acquisition and processing.
+
+        Arguments:
+        - ``site`` (default ``None``): Optional site value; the default or a generated value is used when omitted.
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+        - ``area_km2`` (default ``None``): Optional area km2 value; the default or a generated value is used when omitted.
+        - ``lines_count`` (default ``None``): Optional number of lines items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``survey_id``, ``survey_code``, ``site_id``, ``site_name``, ``region``, ``method``, ``survey_type``, ``area_km2``, ``total_line_km``, ``lines_count``, ``line_spacing_m``, ``station_spacing_m``, ``source_type``, ``receiver_type``, ``channels_count``, ``record_length_s``, ``sample_rate_ms``, ``contractor``, ``crew_count``, ``start_date``, ``end_date``, ``progress_percent``, ``data_volume_gb``, ``processing_status``, ``interpretation_available``, ``anomalies_detected``, ``target_depth_m``, ``currency``, ``budget``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Seismic Survey |
+        """
         site = site or self.generate_geological_site()
         method = method or random.choice(self.SURVEY_METHODS)
         if method not in self.SURVEY_METHODS:

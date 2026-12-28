@@ -36,17 +36,49 @@ class WasteManagementDataGenerator:
 
     @keyword("Get Waste Types")
     def get_waste_types(self):
-        """Returns supported waste types."""
+        """Returns supported waste types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Waste Types |
+        """
         return list(self.WASTE_TYPES)
 
     @keyword("Get Bin Statuses")
     def get_bin_statuses(self):
-        """Returns supported bin statuses."""
+        """Returns supported bin statuses.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Bin Statuses |
+        """
         return list(self.BIN_STATUSES)
 
     @keyword("Generate Waste Bin")
     def generate_waste_bin(self, waste_type=None, city=None, district=None):
-        """Generates a waste bin with capacity and fill level."""
+        """Generates a waste bin with capacity and fill level.
+
+        Arguments:
+        - ``waste_type`` (default ``None``): Optional waste type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``district`` (default ``None``): Optional district value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``bin_id``, ``rfid_tag``, ``waste_type``, ``capacity_liters``, ``fill_level_percent``, ``city``, ``district``, ``location``, ``status``, ``last_emptied_at``, ``lat``, ``lon``.
+
+        Example:
+        | ${result}= | Generate Waste Bin |
+        """
         waste_type = waste_type or random.choice(self.WASTE_TYPES)
         if waste_type not in self.WASTE_TYPES:
             raise ValueError(f"Unsupported waste_type '{waste_type}'")
@@ -68,7 +100,19 @@ class WasteManagementDataGenerator:
 
     @keyword("Generate Collection Route")
     def generate_collection_route(self, city=None, waste_type=None, stop_count=None):
-        """Generates a waste-collection route with ordered stops."""
+        """Generates a waste-collection route with ordered stops.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``waste_type`` (default ``None``): Optional waste type override; a realistic value is chosen when omitted.
+        - ``stop_count`` (default ``None``): Optional number of stop items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``route_id``, ``route_code``, ``city``, ``waste_type``, ``stops``, ``stop_count``, ``distance_km``, ``estimated_duration_minutes``, ``assigned_truck``, ``start_time``, ``status``.
+
+        Example:
+        | ${result}= | Generate Collection Route |
+        """
         city = city or random.choice(self.CITIES)
         waste_type = waste_type or random.choice(self.WASTE_TYPES)
         count = int(stop_count) if stop_count is not None else random.randint(5, 30)
@@ -96,7 +140,19 @@ class WasteManagementDataGenerator:
 
     @keyword("Generate Collection Event")
     def generate_collection_event(self, waste_bin=None, route=None, status=None):
-        """Generates a bin collection/pickup event with weight."""
+        """Generates a bin collection/pickup event with weight.
+
+        Arguments:
+        - ``waste_bin`` (default ``None``): Optional waste bin value; the default or a generated value is used when omitted.
+        - ``route`` (default ``None``): Optional route value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``pickup_id``, ``bin_id``, ``route_id``, ``waste_type``, ``scheduled_at``, ``collected_at``, ``status``, ``weight_kg``, ``truck_id``, ``driver``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Collection Event |
+        """
         waste_bin = waste_bin or self.generate_waste_bin()
         route = route or self.generate_collection_route(city=waste_bin.get("city"))
         status = status or random.choice(self.COLLECTION_STATUSES)
@@ -119,7 +175,18 @@ class WasteManagementDataGenerator:
 
     @keyword("Generate Recycling Record")
     def generate_recycling_record(self, facility=None, material=None):
-        """Generates a recycling intake/sorting record."""
+        """Generates a recycling intake/sorting record.
+
+        Arguments:
+        - ``facility`` (default ``None``): Optional storage facility dictionary used to link fields.
+        - ``material`` (default ``None``): Optional recyclable material override.
+
+        Returns:
+        Dictionary with keys: ``recycling_id``, ``facility_id``, ``material``, ``received_weight_kg``, ``contamination_percent``, ``recovered_weight_kg``, ``residue_weight_kg``, ``revenue``, ``currency``, ``received_at``.
+
+        Example:
+        | ${result}= | Generate Recycling Record |
+        """
         facility = facility or self.generate_disposal_facility(facility_type="Recycling Center")
         weight = round(random.uniform(50, 15000), 1)
         contamination = round(random.uniform(0, 18), 1)
@@ -139,7 +206,19 @@ class WasteManagementDataGenerator:
 
     @keyword("Generate Disposal Facility")
     def generate_disposal_facility(self, name=None, facility_type=None, city=None):
-        """Generates a waste disposal/recycling facility."""
+        """Generates a waste disposal/recycling facility.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``facility_type`` (default ``None``): Optional facility type override.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``facility_id``, ``name``, ``facility_type``, ``city``, ``address``, ``daily_capacity_tons``, ``current_throughput_tons``, ``accepted_waste_types``, ``license_expiry``, ``status``.
+
+        Example:
+        | ${result}= | Generate Disposal Facility |
+        """
         facility_type = facility_type or random.choice(self.FACILITY_TYPES)
         city = city or random.choice(self.CITIES)
         capacity = random.randint(50000, 5000000)
@@ -158,7 +237,19 @@ class WasteManagementDataGenerator:
 
     @keyword("Generate Waste Complaint")
     def generate_waste_complaint(self, bin=None, category=None, status=None):
-        """Generates a citizen waste-service complaint."""
+        """Generates a citizen waste-service complaint.
+
+        Arguments:
+        - ``bin`` (default ``None``): Optional bin value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``complaint_id``, ``reference``, ``category``, ``district``, ``bin_id``, ``reporter_phone``, ``status``, ``created_at``, ``resolved_at``, ``sla_due_at``, ``priority``.
+
+        Example:
+        | ${result}= | Generate Waste Complaint |
+        """
         bin = bin or self.generate_waste_bin()
         created = self._now() - timedelta(hours=random.randint(1, 120))
         category = category or random.choice(self.COMPLAINT_CATEGORIES)

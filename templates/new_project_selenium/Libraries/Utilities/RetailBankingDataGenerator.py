@@ -36,17 +36,48 @@ class RetailBankingDataGenerator:
 
     @keyword("Get Banks")
     def get_banks(self):
-        """Returns sample bank names."""
+        """Returns sample bank names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Banks |
+        """
         return list(self.BANKS)
 
     @keyword("Get Account Types")
     def get_retail_account_types(self):
-        """Returns supported retail account types."""
+        """Returns supported retail account types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Account Types |
+        """
         return list(self.ACCOUNT_TYPES)
 
     @keyword("Generate Bank Branch")
     def generate_bank_branch(self, bank=None, city=None):
-        """Generates a bank branch record."""
+        """Generates a bank branch record.
+
+        Arguments:
+        - ``bank`` (default ``None``): Optional bank value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``branch_id``, ``branch_code``, ``bank``, ``name``, ``city``, ``address``, ``phone``, ``opening_hours``, ``services``, ``status``.
+
+        Example:
+        | ${result}= | Generate Bank Branch |
+        """
         bank = bank or random.choice(self.BANKS)
         city = city or random.choice(self.CITIES)
         return {
@@ -64,7 +95,19 @@ class RetailBankingDataGenerator:
 
     @keyword("Generate Bank Customer")
     def generate_bank_customer(self, name=None, customer_type=None, branch=None):
-        """Generates a retail bank customer/KYC profile."""
+        """Generates a retail bank customer/KYC profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``customer_type`` (default ``None``): Optional customer type override; a realistic value is chosen when omitted.
+        - ``branch`` (default ``None``): Optional branch value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``customer_id``, ``customer_number``, ``name``, ``customer_type``, ``national_id``, ``email``, ``mobile``, ``branch_id``, ``kyc_status``, ``risk_rating``, ``occupation``, ``monthly_income``, ``currency``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Bank Customer |
+        """
         branch = branch or self.generate_bank_branch()
         customer_type = customer_type or random.choice(self.CUSTOMER_TYPES)
         return {
@@ -86,7 +129,20 @@ class RetailBankingDataGenerator:
 
     @keyword("Generate Bank Account")
     def generate_bank_account(self, customer=None, account_type=None, status=None, balance=None):
-        """Generates a bank account with IBAN and balance."""
+        """Generates a bank account with IBAN and balance.
+
+        Arguments:
+        - ``customer`` (default ``None``): Optional customer value; the default or a generated value is used when omitted.
+        - ``account_type`` (default ``None``): Optional account type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``balance`` (default ``None``): Optional balance override; calculated when omitted.
+
+        Returns:
+        Dictionary with keys: ``account_id``, ``account_number``, ``iban``, ``customer_id``, ``account_type``, ``status``, ``balance``, ``available_balance``, ``currency``, ``branch_id``, ``opened_date``, ``monthly_fee``, ``is_primary``.
+
+        Example:
+        | ${result}= | Generate Bank Account |
+        """
         customer = customer or self.generate_bank_customer()
         account_type = account_type or random.choice(self.ACCOUNT_TYPES)
         if account_type not in self.ACCOUNT_TYPES:
@@ -110,7 +166,20 @@ class RetailBankingDataGenerator:
 
     @keyword("Generate Bank Transaction")
     def generate_bank_transaction(self, account=None, transaction_type=None, amount=None, status=None):
-        """Generates a bank account transaction with direction and fee."""
+        """Generates a bank account transaction with direction and fee.
+
+        Arguments:
+        - ``account`` (default ``None``): Optional account value; the default or a generated value is used when omitted.
+        - ``transaction_type`` (default ``None``): Optional transaction type override; a realistic value is chosen when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``transaction_id``, ``reference``, ``account_id``, ``account_number_masked``, ``type``, ``direction``, ``amount``, ``fee``, ``total``, ``currency``, ``status``, ``channel``, ``counterparty``, ``description``, ``occurred_at``, ``balance_after``.
+
+        Example:
+        | ${result}= | Generate Bank Transaction |
+        """
         account = account or self.generate_bank_account()
         transaction_type = transaction_type or random.choice(self.TRANSACTION_TYPES)
         if transaction_type not in self.TRANSACTION_TYPES:
@@ -141,7 +210,19 @@ class RetailBankingDataGenerator:
 
     @keyword("Generate Direct Debit Mandate")
     def generate_direct_debit_mandate(self, customer=None, account=None, status=None):
-        """Generates a direct-debit/scheduled payment mandate."""
+        """Generates a direct-debit/scheduled payment mandate.
+
+        Arguments:
+        - ``customer`` (default ``None``): Optional customer value; the default or a generated value is used when omitted.
+        - ``account`` (default ``None``): Optional account value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``mandate_id``, ``reference``, ``customer_id``, ``account_id``, ``creditor``, ``amount_limit``, ``frequency``, ``status``, ``created_at``, ``next_collection_date``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Direct Debit Mandate |
+        """
         customer = customer or self.generate_bank_customer()
         account = account or self.generate_bank_account(customer=customer)
         return {
@@ -160,7 +241,19 @@ class RetailBankingDataGenerator:
 
     @keyword("Generate Cheque")
     def generate_cheque(self, account=None, amount=None, status=None):
-        """Generates a cheque deposit/issue record."""
+        """Generates a cheque deposit/issue record.
+
+        Arguments:
+        - ``account`` (default ``None``): Optional account value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``cheque_id``, ``cheque_number``, ``account_id``, ``bank``, ``payee``, ``amount``, ``currency``, ``issue_date``, ``due_date``, ``status``, ``clearing_bank``, ``cleared_at``.
+
+        Example:
+        | ${result}= | Generate Cheque |
+        """
         account = account or self.generate_bank_account()
         issued = date.today() - timedelta(days=random.randint(0, 60))
         return {

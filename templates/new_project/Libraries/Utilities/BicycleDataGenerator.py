@@ -47,17 +47,51 @@ class BicycleDataGenerator:
 
     @keyword("Get Bicycle Types")
     def get_bicycle_types(self):
-        """Returns supported bicycle types."""
+        """Returns supported bicycle types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Bicycle Types |
+        """
         return list(self.BIKE_TYPES)
 
     @keyword("Get Bicycle Accessories")
     def get_bicycle_accessories(self):
-        """Returns supported bicycle accessories with base prices."""
+        """Returns supported bicycle accessories with base prices.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``accessory``, ``price``, ``currency``.
+
+        Example:
+        | ${values}= | Get Bicycle Accessories |
+        """
         return [{"accessory": name, "price": price, "currency": "SAR"} for name, price in self.ACCESSORIES]
 
     @keyword("Generate Bicycle Model")
     def generate_bicycle_model(self, name=None, bike_type=None, frame_material=None, price=None, stock_quantity=None):
-        """Generates a bicycle model with specs, components, price and stock."""
+        """Generates a bicycle model with specs, components, price and stock.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``bike_type`` (default ``None``): Optional bike type override; a realistic value is chosen when omitted.
+        - ``frame_material`` (default ``None``): Optional frame material value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``bike_id``, ``sku``, ``name``, ``brand``, ``bike_type``, ``frame_material``, ``frame_size``, ``wheel_size``, ``weight_kg``, ``gears``, ``brake_type``, ``suspension``, ``tire_width_mm``, ``electric``, ``motor_watts``, ``battery_wh``, ``range_km``, ``frame_color``, ``price``, ``cost``, ``currency``, ``daily_rental_rate``, ``stock_quantity``, ``available_for_rent``, ``rental_units``, ``warranty_months``, ``year``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Bicycle Model |
+        """
         bike_type = bike_type or random.choice(self.BIKE_TYPES)
         if bike_type not in self.BIKE_TYPES:
             raise ValueError(f"Unsupported bike_type '{bike_type}'")
@@ -100,7 +134,21 @@ class BicycleDataGenerator:
 
     @keyword("Generate Rental Station")
     def generate_rental_station(self, name=None, city=None, station_type=None, docks=None, status=None):
-        """Generates a bike rental station with docks, availability, features and status."""
+        """Generates a bike rental station with docks, availability, features and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``station_type`` (default ``None``): Optional station type override; a realistic value is chosen when omitted.
+        - ``docks`` (default ``None``): Optional docks value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``station_id``, ``station_code``, ``name``, ``city``, ``address``, ``latitude``, ``longitude``, ``station_type``, ``total_docks``, ``available_bikes``, ``available_e_bikes``, ``empty_docks``, ``broken_docks``, ``opening_time``, ``closing_time``, ``pricing_single_ride``, ``pricing_hourly``, ``pricing_day``, ``payment_methods``, ``has_repair_stand``, ``has_helmet_vending``, ``shelter``, ``security_camera``, ``last_rebalance_time``, ``bikes_needed_rebalance``, ``status``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Rental Station |
+        """
         city = city or random.choice(self.CITIES)
         station_type = station_type or random.choice(["Self-Service", "Staffed", "Automated Kiosk", "Hotels/Resort", "Park Station", "Campus"])
         total_docks = int(docks) if docks is not None else random.randint(8, 40)
@@ -137,7 +185,22 @@ class BicycleDataGenerator:
 
     @keyword("Generate Bicycle Rental")
     def generate_bicycle_rental(self, customer_name=None, bike=None, station=None, days_from_now=None, hours=None, status=None):
-        """Generates a bicycle rental with bike, station, duration, fees, deposit and status."""
+        """Generates a bicycle rental with bike, station, duration, fees, deposit and status.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``bike`` (default ``None``): Optional bike value; the default or a generated value is used when omitted.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``hours`` (default ``None``): Optional hours value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``rental_id``, ``rental_number``, ``customer_name``, ``customer_phone``, ``customer_id_number``, ``bike_id``, ``bike_name``, ``bike_type``, ``station_id``, ``station_name``, ``city``, ``pickup_date``, ``pickup_time``, ``pickup_at``, ``expected_return_at``, ``actual_return_at``, ``duration_hours``, ``hourly_rate``, ``base_fee``, ``extras``, ``extras_total``, ``subtotal``, ``vat``, ``total``, ``deposit``, ``deposit_refunded``, ``currency``, ``payment_method``, ``payment_status``, ``helmet_provided``, ``damage_reported``, ``damage_notes``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Bicycle Rental |
+        """
         bike = bike or self.generate_bicycle_model()
         station = station or self.generate_rental_station(city=random.choice(self.CITIES))
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([0, 0, 1, 2, 3, 5, 7]))
@@ -198,7 +261,21 @@ class BicycleDataGenerator:
 
     @keyword("Generate Bicycle Repair Job")
     def generate_bicycle_repair_job(self, customer_name=None, bike=None, repair_type=None, days_from_now=None, status=None):
-        """Generates a bicycle repair job with diagnosis, parts, labor, VAT and ready date."""
+        """Generates a bicycle repair job with diagnosis, parts, labor, VAT and ready date.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``bike`` (default ``None``): Optional bike value; the default or a generated value is used when omitted.
+        - ``repair_type`` (default ``None``): Optional repair type override; a realistic value is chosen when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``repair_id``, ``repair_number``, ``customer_name``, ``customer_phone``, ``bike_id``, ``bike_name``, ``bike_type``, ``repair_type``, ``reported_issue``, ``diagnosis``, ``received_date``, ``estimated_ready_date``, ``days_required``, ``completed_date``, ``lines``, ``parts_cost``, ``labor_cost``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``mechanic``, ``status``, ``replacement_bike_provided``, ``warranty_days``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Bicycle Repair Job |
+        """
         bike = bike or self.generate_bicycle_model()
         repair_type = repair_type or random.choice(self.REPAIR_TYPES)
         if repair_type not in self.REPAIR_TYPES:
@@ -247,7 +324,19 @@ class BicycleDataGenerator:
 
     @keyword("Generate Bicycle Accessory Order")
     def generate_bicycle_accessory_order(self, customer_name=None, items_count=None, status=None):
-        """Generates an accessory order with items, VAT, payment and delivery."""
+        """Generates an accessory order with items, VAT, payment and delivery.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``fulfillment``, ``delivery_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Bicycle Accessory Order |
+        """
         customer_name = customer_name or self._person()
         count = int(items_count) if items_count is not None else random.randint(1, 4)
         lines = []
@@ -285,7 +374,20 @@ class BicycleDataGenerator:
 
     @keyword("Generate Bicycle Maintenance Record")
     def generate_bicycle_maintenance_record(self, bike=None, maintenance_type=None, service_date=None, mechanic_name=None):
-        """Generates a maintenance record with checklist, findings, cost and next service."""
+        """Generates a maintenance record with checklist, findings, cost and next service.
+
+        Arguments:
+        - ``bike`` (default ``None``): Optional bike value; the default or a generated value is used when omitted.
+        - ``maintenance_type`` (default ``None``): Optional maintenance type override.
+        - ``service_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``mechanic_name`` (default ``None``): Optional mechanic name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``maintenance_id``, ``maintenance_number``, ``bike_id``, ``bike_name``, ``bike_type``, ``maintenance_type``, ``service_date``, ``odometer_km``, ``hours_ridden``, ``mechanic_name``, ``checks``, ``checks_count``, ``issues_found``, ``parts_replaced``, ``labor_minutes``, ``cost``, ``currency``, ``test_ride_done``, ``next_service_date``, ``next_service_km``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Bicycle Maintenance Record |
+        """
         bike = bike or self.generate_bicycle_model()
         maintenance_type = maintenance_type or random.choice(self.MAINTENANCE_TYPES)
         if maintenance_type not in self.MAINTENANCE_TYPES:

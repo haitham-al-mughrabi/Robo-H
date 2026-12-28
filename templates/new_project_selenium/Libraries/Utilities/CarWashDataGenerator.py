@@ -49,17 +49,50 @@ class CarWashDataGenerator:
 
     @keyword("Get Car Wash Packages")
     def get_car_wash_packages(self):
-        """Returns supported wash packages with base price and duration."""
+        """Returns supported wash packages with base price and duration.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``package``, ``price``, ``duration_minutes``, ``currency``.
+
+        Example:
+        | ${values}= | Get Car Wash Packages |
+        """
         return [{"package": name, "price": price, "duration_minutes": minutes, "currency": "SAR"} for name, price, minutes in self.PACKAGES]
 
     @keyword("Get Vehicle Types")
     def get_vehicle_types(self):
-        """Returns supported vehicle types."""
+        """Returns supported vehicle types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Vehicle Types |
+        """
         return list(self.VEHICLE_TYPES)
 
     @keyword("Generate Wash Package")
     def generate_wash_package(self, package_name=None, package_type=None, price=None, duration_minutes=None):
-        """Generates a car wash package with included services, price and duration."""
+        """Generates a car wash package with included services, price and duration.
+
+        Arguments:
+        - ``package_name`` (default ``None``): Optional package name override; a realistic value is chosen when omitted.
+        - ``package_type`` (default ``None``): Optional package type override; a realistic value is chosen when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+
+        Returns:
+        Dictionary with keys: ``package_id``, ``package_code``, ``name``, ``package_type``, ``description``, ``services_included``, ``services_count``, ``duration_minutes``, ``price``, ``cost``, ``currency``, ``vehicle_types``, ``suitable_for_suv``, ``suv_extra_fee``, ``uses_water_liters``, ``eco_wash``, ``wax_included``, ``interior_included``, ``active``, ``popular``.
+
+        Example:
+        | ${result}= | Generate Wash Package |
+        """
         if package_name:
             found = next((p for p in self.PACKAGES if package_name.lower() in p[0].lower()), None)
             name, base_price, base_duration = found or (package_name, price or random.uniform(40, 400), duration_minutes or random.randint(20, 120))
@@ -96,7 +129,21 @@ class CarWashDataGenerator:
 
     @keyword("Generate Vehicle Profile")
     def generate_vehicle_profile(self, owner_name=None, vehicle_type=None, make=None, model=None, plate_number=None):
-        """Generates a vehicle profile with plate, color, year, VIN, size category and notes."""
+        """Generates a vehicle profile with plate, color, year, VIN, size category and notes.
+
+        Arguments:
+        - ``owner_name`` (default ``None``): Optional owner name override.
+        - ``vehicle_type`` (default ``None``): Optional vehicle type override; a realistic value is chosen when omitted.
+        - ``make`` (default ``None``): Optional vehicle make override.
+        - ``model`` (default ``None``): Optional model override.
+        - ``plate_number`` (default ``None``): Optional plate number value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``vehicle_id``, ``plate_number``, ``plate_type``, ``make``, ``model``, ``year``, ``vehicle_type``, ``color``, ``vin``, ``engine_size``, ``fuel_type``, ``seats``, ``size_category``, ``owner_name``, ``owner_phone``, ``insurance_expiry``, ``registration_expiry``, ``has_scratches``, ``has_dents``, ``interior_condition``, ``exterior_condition``, ``special_notes``, ``last_washed_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Vehicle Profile |
+        """
         vehicle_type = vehicle_type or random.choice(self.VEHICLE_TYPES)
         if vehicle_type not in self.VEHICLE_TYPES:
             vehicle_type = "Sedan"
@@ -132,7 +179,22 @@ class CarWashDataGenerator:
 
     @keyword("Generate Car Wash Order")
     def generate_car_wash_order(self, customer_name=None, vehicle=None, package=None, days_ahead=None, time=None, status=None):
-        """Generates a car wash order with vehicle, package, extras, VAT and status."""
+        """Generates a car wash order with vehicle, package, extras, VAT and status.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``vehicle`` (default ``None``): Optional training vehicle dictionary used to link fields.
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``time`` (default ``None``): Optional time value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``vehicle_id``, ``plate_number``, ``vehicle_description``, ``vehicle_type``, ``package_id``, ``package_name``, ``services_included``, ``extras``, ``extras_total``, ``service_date``, ``start_time``, ``start_at``, ``duration_minutes``, ``estimated_completion_at``, ``bay``, ``attendant``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``membership_used``, ``waiting_customer``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Car Wash Order |
+        """
         vehicle = vehicle or self.generate_vehicle_profile()
         package = package or self.generate_wash_package()
         day = date.today() + timedelta(days=int(days_ahead) if days_ahead is not None else random.choice([0, 0, 1, 2, 3, 5, 7]))
@@ -186,7 +248,20 @@ class CarWashDataGenerator:
 
     @keyword("Generate Service Bay")
     def generate_service_bay(self, bay_number=None, bay_type=None, location=None, status=None):
-        """Generates a car wash service bay with equipment, current vehicle and status."""
+        """Generates a car wash service bay with equipment, current vehicle and status.
+
+        Arguments:
+        - ``bay_number`` (default ``None``): Optional bay number value; the default or a generated value is used when omitted.
+        - ``bay_type`` (default ``None``): Optional bay type override; a realistic value is chosen when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``bay_id``, ``bay_number``, ``bay_type``, ``location``, ``status``, ``capacity``, ``water_recycling``, ``pressure_washer``, ``foam_cannon``, ``vacuum_station``, ``drying_area``, ``lift_available``, ``current_plate``, ``current_order_id``, ``assigned_attendant``, ``queue_count``, ``average_wash_minutes``, ``last_cleaned_at``, ``temperature_c``, ``water_usage_liters_day``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Service Bay |
+        """
         bay_type = bay_type or random.choice(self.BAY_TYPES)
         number = str(bay_number) if bay_number is not None else str(random.randint(1, 12))
         return {
@@ -215,7 +290,21 @@ class CarWashDataGenerator:
 
     @keyword("Generate Car Wash Membership")
     def generate_car_wash_membership(self, customer_name=None, vehicle=None, plan=None, start_days_ago=None, status=None):
-        """Generates a car wash membership with plan, washes, discount and expiry."""
+        """Generates a car wash membership with plan, washes, discount and expiry.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``vehicle`` (default ``None``): Optional training vehicle dictionary used to link fields.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``membership_id``, ``membership_number``, ``customer_name``, ``customer_phone``, ``vehicle_id``, ``plate_number``, ``plan``, ``monthly_fee``, ``washes_included``, ``washes_used``, ``washes_remaining``, ``unlimited``, ``discount_percent``, ``start_date``, ``end_date``, ``days_until_expiry``, ``auto_renew``, ``payment_method``, ``currency``, ``home_branch``, ``saved_amount``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Car Wash Membership |
+        """
         vehicle = vehicle or self.generate_vehicle_profile()
         plan = plan or random.choice(list(self.MEMBERSHIP_PLANS.keys()))
         if plan not in self.MEMBERSHIP_PLANS:
@@ -252,7 +341,20 @@ class CarWashDataGenerator:
 
     @keyword("Generate Car Wash Inspection")
     def generate_car_wash_inspection(self, order=None, inspector_name=None, score=None, status=None):
-        """Generates a wash quality inspection with scores, issues and rework status."""
+        """Generates a wash quality inspection with scores, issues and rework status.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``inspector_name`` (default ``None``): Optional inspector name override.
+        - ``score`` (default ``None``): Optional score value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``inspection_number``, ``order_id``, ``order_number``, ``plate_number``, ``package_name``, ``inspector_name``, ``inspection_time``, ``items``, ``overall_score``, ``passed``, ``issues``, ``photos_count``, ``customer_present``, ``rework_required``, ``rework_minutes``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Car Wash Inspection |
+        """
         order = order or self.generate_car_wash_order()
         overall = int(score) if score is not None else random.randint(70, 100)
         checklist = [
@@ -286,7 +388,19 @@ class CarWashDataGenerator:
 
     @keyword("Generate Car Wash Review")
     def generate_car_wash_review(self, customer_name=None, rating=None, order=None):
-        """Generates a car wash customer review with ratings, comment and response."""
+        """Generates a car wash customer review with ratings, comment and response.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``customer_name``, ``order_id``, ``plate_number``, ``package_name``, ``rating``, ``wash_quality_rating``, ``service_rating``, ``wait_time_rating``, ``value_rating``, ``comment``, ``recommended``, ``would_return``, ``created_at``, ``response``, ``helpful_count``, ``status``.
+
+        Example:
+        | ${result}= | Generate Car Wash Review |
+        """
         rating = int(rating) if rating is not None else random.choice([2, 3, 4, 4, 5, 5, 5])
         order = order or self.generate_car_wash_order()
         comments = {

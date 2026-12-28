@@ -43,17 +43,51 @@ class CoworkingDataGenerator:
 
     @keyword("Get Coworking Plans")
     def get_coworking_plans(self):
-        """Returns supported membership plans with pricing and inclusions."""
+        """Returns supported membership plans with pricing and inclusions.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Coworking Plans |
+        """
         return [{"plan": name, "price": price, "duration_days": days, "seats": seats, "category": cat, "currency": "SAR"} for name, price, days, seats, cat in self.PLAN_TYPES]
 
     @keyword("Get Coworking Amenities")
     def get_coworking_amenities(self):
-        """Returns supported workspace amenities."""
+        """Returns supported workspace amenities.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Coworking Amenities |
+        """
         return list(self.AMENITIES)
 
     @keyword("Generate Coworking Space")
     def generate_coworking_space(self, name=None, location_name=None, city=None, area_sqm=None, status=None):
-        """Generates a coworking location with floors, desks, offices, rooms, amenities and pricing."""
+        """Generates a coworking location with floors, desks, offices, rooms, amenities and pricing.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``location_name`` (default ``None``): Optional location name suffix override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``space_id``, ``space_code``, ``name``, ``brand``, ``city``, ``district``, ``address``, ``building``, ``floor``, ``floors_count``, ``area_sqm``, ``hot_desks``, ``dedicated_desks``, ``private_offices``, ``meeting_rooms``, ``event_space``, ``phone_booths``, ``total_desks``, ``current_occupancy_percent``, ``members_count``, ``amenities``, ``wifi_speed_mbps``, ``wifi_ssid``, ``printing_included_pages``, ``coffee_included``, ``snacks_available``, ``access_hours``, ``access_system``, ``security_24h``, ``parking_spaces``, ``bike_parking``, ``accessible``, ``pet_friendly``, ``opening_hours``, ``day_pass_price``, ``hot_desk_price``, ``dedicated_desk_price``, ``private_office_price``, ``meeting_room_hourly``, ``currency``, ``rating``, ``reviews_count``, ``opened_year``, ``status``.
+
+        Example:
+        | ${result}= | Generate Coworking Space |
+        """
         city = city or random.choice(self.CITIES)
         name = name or f"{random.choice(self.SPACE_NAMES)} {location_name or city}"
         area = float(area_sqm) if area_sqm is not None else round(random.uniform(300, 8000), 1)
@@ -108,7 +142,22 @@ class CoworkingDataGenerator:
 
     @keyword("Generate Coworking Member")
     def generate_coworking_member(self, name=None, company_name=None, plan=None, start_days_ago=None, city=None, status=None):
-        """Generates a coworking member with plan, seats, price, billing, dates and status."""
+        """Generates a coworking member with plan, seats, price, billing, dates and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``company_name`` (default ``None``): Optional company name override.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``member_id``, ``member_number``, ``name``, ``company_name``, ``job_title``, ``email``, ``phone``, ``city``, ``plan``, ``plan_category``, ``seats_included``, ``price``, ``currency``, ``billing_cycle``, ``start_date``, ``end_date``, ``renewal_date``, ``auto_renew``, ``discount_percent``, ``promo_code``, ``payment_method``, ``payment_status``, ``meeting_room_hours_included``, ``printing_pages_included``, ``day_passes_remaining``, ``guest_passes``, ``locker_assigned``, ``mail_handling``, ``company_registration_discount``, ``referral_source``, ``loyalty_points``, ``created_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Coworking Member |
+        """
         if plan:
             found = next((p for p in self.PLAN_TYPES if str(plan).lower() in p[0].lower() or str(plan).lower() == p[4].lower()), None)
             plan_name, price, duration_days, seats, category = found or (str(plan), random.uniform(300, 5000), 30, 1, "Hot Desk")
@@ -156,7 +205,21 @@ class CoworkingDataGenerator:
 
     @keyword("Generate Desk")
     def generate_desk(self, space=None, desk_type=None, zone=None, number=None, status=None):
-        """Generates a desk workspace with location, type, equipment, availability and assignment."""
+        """Generates a desk workspace with location, type, equipment, availability and assignment.
+
+        Arguments:
+        - ``space`` (default ``None``): Optional coworking space dictionary used to link fields.
+        - ``desk_type`` (default ``None``): Optional desk type override.
+        - ``zone`` (default ``None``): Optional desk zone override.
+        - ``number`` (default ``None``): Optional desk/screen number override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``desk_id``, ``desk_code``, ``desk_number``, ``space_id``, ``space_name``, ``city``, ``floor``, ``zone``, ``desk_type``, ``near_window``, ``standing_capable``, ``monitor_available``, ``monitor_arm``, ``docking_station``, ``chair_type``, ``power_outlets``, ``usb_ports``, ``ethernet_port``, ``locker_included``, ``width_cm``, ``seats``, ``price_per_day``, ``price_per_month_hot``, ``price_per_month_dedicated``, ``currency``, ``assigned_member_id``, ``assignment_start_date``, ``current_user``, ``out_of_service``, ``status``.
+
+        Example:
+        | ${result}= | Generate Desk |
+        """
         space = space or self.generate_coworking_space()
         desk_type = desk_type or random.choice(self.DESK_TYPES)
         if desk_type not in self.DESK_TYPES:
@@ -199,7 +262,21 @@ class CoworkingDataGenerator:
 
     @keyword("Generate Private Office")
     def generate_private_office(self, space=None, office_type=None, capacity=None, monthly_price=None, status=None):
-        """Generates a private office/suite with capacity, rooms, equipment and pricing."""
+        """Generates a private office/suite with capacity, rooms, equipment and pricing.
+
+        Arguments:
+        - ``space`` (default ``None``): Optional coworking space dictionary used to link fields.
+        - ``office_type`` (default ``None``): Optional office type override.
+        - ``capacity`` (default ``None``): Optional capacity override.
+        - ``monthly_price`` (default ``None``): Optional monthly price override (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``office_id``, ``office_code``, ``name``, ``space_id``, ``space_name``, ``city``, ``floor``, ``office_type``, ``capacity_people``, ``area_sqm``, ``private_bathroom``, ``balcony``, ``window_view``, ``furnished``, ``desks_count``, ``chairs_count``, ``meeting_table``, ``sofa``, ``whiteboard``, ``tv_screen``, ``lockable``, ``kitchenette``, ``phone_line``, ``printer_credit_pages``, ``meeting_room_hours_included``, ``monthly_price``, ``annual_discount_percent``, ``deposit_months``, ``minimum_term_months``, ``currency``, ``assigned_company``, ``assigned_member_id``, ``contract_end_date``, ``occupancy_percent``, ``status``.
+
+        Example:
+        | ${result}= | Generate Private Office |
+        """
         space = space or self.generate_coworking_space()
         office_type = office_type or random.choice(self.OFFICE_TYPES)
         if office_type not in self.OFFICE_TYPES:
@@ -247,7 +324,23 @@ class CoworkingDataGenerator:
 
     @keyword("Generate Meeting Room Booking")
     def generate_meeting_room_booking(self, member=None, space=None, room=None, days_from_now=None, start_time=None, duration_hours=None, status=None):
-        """Generates a meeting room booking with date, time, attendees, AV, cost and status."""
+        """Generates a meeting room booking with date, time, attendees, AV, cost and status.
+
+        Arguments:
+        - ``member`` (default ``None``): Optional coworking member dictionary used to link fields.
+        - ``space`` (default ``None``): Optional coworking space dictionary used to link fields.
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``start_time`` (default ``None``): Optional start time override (``HH:MM``).
+        - ``duration_hours`` (default ``None``): Optional duration in hours.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``booking_id``, ``booking_reference``, ``member_id``, ``member_name``, ``company_name``, ``space_id``, ``space_name``, ``city``, ``room_id``, ``room_name``, ``room_type``, ``room_capacity``, ``booking_date``, ``start_time``, ``start_at``, ``end_at``, ``duration_hours``, ``attendees_count``, ``title``, ``AV_equipment``, ``catering_requested``, ``catering_budget``, ``room_setup``, ``hourly_rate``, ``base_cost``, ``included_in_plan``, ``total``, ``vat``, ``payable``, ``currency``, ``payment_method``, ``payment_status``, ``recurring``, ``checked_in``, ``check_in_at``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Meeting Room Booking |
+        """
         member = member or self.generate_coworking_member()
         space = space or self.generate_coworking_space(city=member.get("city"))
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([0, 0, 1, 2, 3, 5, 7]))
@@ -306,7 +399,21 @@ class CoworkingDataGenerator:
 
     @keyword("Generate Coworking Day Pass")
     def generate_coworking_day_pass(self, visitor_name=None, space=None, visit_date=None, addons_count=None, status=None):
-        """Generates a day pass with date, desk, add-ons, total, QR and status."""
+        """Generates a day pass with date, desk, add-ons, total, QR and status.
+
+        Arguments:
+        - ``visitor_name`` (default ``None``): Optional visitor name override.
+        - ``space`` (default ``None``): Optional coworking space dictionary used to link fields.
+        - ``visit_date`` (default ``None``): Optional visit date override (ISO date).
+        - ``addons_count`` (default ``None``): Optional number of day-pass add-ons.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``day_pass_id``, ``pass_number``, ``visitor_name``, ``visitor_phone``, ``company_name``, ``space_id``, ``space_name``, ``city``, ``visit_date``, ``valid_from``, ``valid_until``, ``access_area``, ``addons``, ``addons_total``, ``subtotal``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``qr_code``, ``checked_in``, ``checked_in_at``, ``wifi_code``, ``orientation_given``, ``converted_to_membership``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Coworking Day Pass |
+        """
         visitor_name = visitor_name or self._person()
         space = space or self.generate_coworking_space()
         day = date.fromisoformat(str(visit_date)[:10]) if visit_date else date.today() + timedelta(days=random.choice([0, 0, 1, 2, 3]))
@@ -351,7 +458,22 @@ class CoworkingDataGenerator:
 
     @keyword("Generate Coworking Invoice")
     def generate_coworking_invoice(self, member=None, plan=None, period_start=None, plan_days="monthly", discount_percent=None, status=None):
-        """Generates a coworking invoice with plan fee, add-ons, discounts, VAT and payment."""
+        """Generates a coworking invoice with plan fee, add-ons, discounts, VAT and payment.
+
+        Arguments:
+        - ``member`` (default ``None``): Optional coworking member dictionary used to link fields.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``period_start`` (default ``None``): Optional start date of the billing/report period (ISO date).
+        - ``plan_days`` (default ``'monthly'``): Optional billing period label for the invoice.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``member_id``, ``member_name``, ``company_name``, ``plan``, ``period_start``, ``period_end``, ``lines``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``total``, ``currency``, ``issue_date``, ``due_date``, ``payment_method``, ``payment_status``, ``auto_charged``, ``late_fee``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Coworking Invoice |
+        """
         member = member or self.generate_coworking_member(plan=plan)
         plan_fee = float(member.get("price", 950))
         start = date.fromisoformat(str(period_start)[:10]) if period_start else date.today().replace(day=1)
@@ -394,7 +516,21 @@ class CoworkingDataGenerator:
 
     @keyword("Generate Coworking Tour Booking")
     def generate_tour_booking(self, visitor_name=None, space=None, tour_days_from_now=None, tour_type=None, status=None):
-        """Generates a workspace tour booking with date/time, host, attendees and follow-up."""
+        """Generates a workspace tour booking with date/time, host, attendees and follow-up.
+
+        Arguments:
+        - ``visitor_name`` (default ``None``): Optional visitor name override.
+        - ``space`` (default ``None``): Optional coworking space dictionary used to link fields.
+        - ``tour_days_from_now`` (default ``None``): Optional day offset from today for the tour date.
+        - ``tour_type`` (default ``None``): Optional tour type value used to override the generated default; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tour_id``, ``tour_number``, ``visitor_name``, ``visitor_phone``, ``company_name``, ``space_id``, ``space_name``, ``city``, ``tour_date``, ``tour_time``, ``duration_minutes``, ``tour_type``, ``party_size``, ``interest``, ``budget_per_month``, ``host_name``, ``amenities_shown``, ``converted_to_member``, ``follow_up_sent``, ``next_follow_up_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Coworking Tour Booking |
+        """
         visitor_name = visitor_name or self._person()
         space = space or self.generate_coworking_space()
         day = date.today() + timedelta(days=int(tour_days_from_now) if tour_days_from_now is not None else random.choice([0, 0, 1, 2, 3, 5, 7]))

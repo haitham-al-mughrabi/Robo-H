@@ -38,17 +38,48 @@ class CreditBureauDataGenerator:
 
     @keyword("Get Credit Bureaus")
     def get_credit_bureaus(self):
-        """Returns supported credit bureaus."""
+        """Returns supported credit bureaus.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Credit Bureaus |
+        """
         return list(self.BUREAUS)
 
     @keyword("Get Account Types")
     def get_account_types(self):
-        """Returns supported credit account types."""
+        """Returns supported credit account types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Account Types |
+        """
         return list(self.ACCOUNT_TYPES)
 
     @keyword("Generate Credit Report")
     def generate_credit_report(self, bureau=None, score=None):
-        """Generates a credit report header with score, band and summary."""
+        """Generates a credit report header with score, band and summary.
+
+        Arguments:
+        - ``bureau`` (default ``None``): Optional bureau value; the default or a generated value is used when omitted.
+        - ``score`` (default ``None``): Optional score value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``bureau``, ``subject_id``, ``full_name``, ``national_id``, ``score``, ``score_band``, ``score_model``, ``report_date``, ``total_accounts``, ``open_accounts``, ``total_debt``, ``credit_limit_total``, ``utilization_percent``, ``delinquencies``, ``hard_inquiries_12m``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Credit Report |
+        """
         bureau = (bureau or random.choice(self.BUREAUS))
         if bureau not in self.BUREAUS:
             raise ValueError(f"Unsupported bureau '{bureau}'")
@@ -85,7 +116,19 @@ class CreditBureauDataGenerator:
 
     @keyword("Generate Tradeline")
     def generate_tradeline(self, report=None, account_type=None, status=None):
-        """Generates a credit tradeline/account entry."""
+        """Generates a credit tradeline/account entry.
+
+        Arguments:
+        - ``report`` (default ``None``): Optional report value; the default or a generated value is used when omitted.
+        - ``account_type`` (default ``None``): Optional account type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tradeline_id``, ``report_id``, ``creditor``, ``account_type``, ``account_number_masked``, ``status``, ``opened_date``, ``credit_limit``, ``current_balance``, ``monthly_payment``, ``payment_status``, ``days_past_due``, ``last_payment_date``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Tradeline |
+        """
         report = report or self.generate_credit_report()
         account_type = account_type or random.choice(self.ACCOUNT_TYPES)
         if account_type not in self.ACCOUNT_TYPES:
@@ -113,7 +156,19 @@ class CreditBureauDataGenerator:
 
     @keyword("Generate Credit Inquiry")
     def generate_credit_inquiry(self, report=None, inquiry_type=None, purpose=None):
-        """Generates a credit inquiry record."""
+        """Generates a credit inquiry record.
+
+        Arguments:
+        - ``report`` (default ``None``): Optional report value; the default or a generated value is used when omitted.
+        - ``inquiry_type`` (default ``None``): Optional inquiry type override; a realistic value is chosen when omitted.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``inquiry_id``, ``report_id``, ``inquirer``, ``inquiry_type``, ``purpose``, ``inquiry_date``, ``affects_score``.
+
+        Example:
+        | ${result}= | Generate Credit Inquiry |
+        """
         report = report or self.generate_credit_report()
         inquiry_type = inquiry_type or random.choice(self.INQUIRY_TYPES)
         if inquiry_type not in self.INQUIRY_TYPES:
@@ -130,7 +185,17 @@ class CreditBureauDataGenerator:
 
     @keyword("Generate Score Factors")
     def generate_score_factors(self, report=None):
-        """Generates score factor ratings that explain a credit score."""
+        """Generates score factor ratings that explain a credit score.
+
+        Arguments:
+        - ``report`` (default ``None``): Optional report value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``factors_id``, ``report_id``, ``score``, ``factors``.
+
+        Example:
+        | ${result}= | Generate Score Factors |
+        """
         report = report or self.generate_credit_report()
         factors = []
         for name in self.SCORE_FACTOR_DESCRIPTIONS:
@@ -151,7 +216,20 @@ class CreditBureauDataGenerator:
 
     @keyword("Generate Credit Dispute")
     def generate_credit_dispute(self, report=None, tradeline=None, reason=None, status=None):
-        """Generates a credit report dispute/correction request."""
+        """Generates a credit report dispute/correction request.
+
+        Arguments:
+        - ``report`` (default ``None``): Optional report value; the default or a generated value is used when omitted.
+        - ``tradeline`` (default ``None``): Optional tradeline value; the default or a generated value is used when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``dispute_id``, ``report_id``, ``tradeline_id``, ``bureau``, ``creditor``, ``reason``, ``description``, ``status``, ``submitted_at``, ``due_date``, ``resolved_at``, ``outcome``, ``supporting_documents``.
+
+        Example:
+        | ${result}= | Generate Credit Dispute |
+        """
         report = report or self.generate_credit_report()
         tradeline = tradeline or self.generate_tradeline(report)
         submitted = date.today() - timedelta(days=random.randint(0, 45))
@@ -173,7 +251,18 @@ class CreditBureauDataGenerator:
 
     @keyword("Generate Credit Report Bundle")
     def generate_credit_report_bundle(self, tradeline_count=None, inquiry_count=None):
-        """Generates a full report with tradelines, inquiries, factors and score."""
+        """Generates a full report with tradelines, inquiries, factors and score.
+
+        Arguments:
+        - ``tradeline_count`` (default ``None``): Optional number of tradeline items; randomized when omitted.
+        - ``inquiry_count`` (default ``None``): Optional number of inquiry items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``report``, ``tradelines``, ``inquiries``, ``score_factors``.
+
+        Example:
+        | ${result}= | Generate Credit Report Bundle |
+        """
         report = self.generate_credit_report()
         count = int(tradeline_count) if tradeline_count is not None else random.randint(2, 8)
         inquiries = [self.generate_credit_inquiry(report) for _ in range(int(inquiry_count) if inquiry_count is not None else random.randint(0, 4))]

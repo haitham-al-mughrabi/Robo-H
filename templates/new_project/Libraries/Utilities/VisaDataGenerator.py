@@ -31,10 +31,9 @@ class VisaDataGenerator:
 
     @keyword("Generate Visa Application")
     def generate_visa_application(self, visa_type: str = None) -> dict:
-        """
-        Generates a complete visa application dictionary.
+        """Generates a complete visa application dictionary.
 
-        Args:
+        Arguments:
             visa_type: Force a type or omit for random.
 
         Returns:
@@ -63,8 +62,10 @@ class VisaDataGenerator:
 
     @keyword("Get Visa Types")
     def get_visa_types(self) -> list:
-        """
-        Returns the supported Saudi visa types.
+        """Returns the supported Saudi visa types.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of visa type names.

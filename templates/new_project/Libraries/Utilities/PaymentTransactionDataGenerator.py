@@ -34,12 +34,32 @@ class PaymentTransactionDataGenerator:
 
     @keyword("Get Payment Statuses")
     def get_payment_statuses(self):
-        """Returns supported payment intent/transaction statuses."""
+        """Returns supported payment intent/transaction statuses.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Payment Statuses |
+        """
         return list(self.STATUSES)
 
     @keyword("Get Payment Methods")
     def get_payment_methods(self):
-        """Returns supported payment method types."""
+        """Returns supported payment method types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Payment Methods |
+        """
         return list(self.METHODS)
 
     @keyword("Generate Payment Intent")
@@ -53,11 +73,25 @@ class PaymentTransactionDataGenerator:
         description=None,
         three_ds_required=None,
     ):
-        """
-        Generates a payment intent dictionary.
+        """Generates a payment intent dictionary.
 
         Returns keys: payment_intent_id, client_secret, amount, currency, method,
         status, customer_id, description, three_ds_required, created_at, metadata.
+
+        Arguments:
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``customer_id`` (default ``None``): Optional customer identifier; generated when omitted.
+        - ``description`` (default ``None``): Optional description text override.
+        - ``three_ds_required`` (default ``None``): Optional three ds required value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``payment_intent_id``, ``client_secret``, ``amount``, ``currency``, ``method``, ``status``, ``customer_id``, ``description``, ``three_ds_required``, ``created_at``, ``metadata``, ``environment``, ``order_id``.
+
+        Example:
+        | ${result}= | Generate Payment Intent |
         """
         amount = round(float(amount), 2) if amount is not None else round(random.uniform(5, 2500), 2)
         method = method or random.choice(self.METHODS)
@@ -80,7 +114,18 @@ class PaymentTransactionDataGenerator:
 
     @keyword("Generate Payment Transaction")
     def generate_payment_transaction(self, payment_intent=None, method=None):
-        """Generates a completed/attempted payment transaction for an intent."""
+        """Generates a completed/attempted payment transaction for an intent.
+
+        Arguments:
+        - ``payment_intent`` (default ``None``): Optional payment intent value; the default or a generated value is used when omitted.
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``transaction_id``, ``payment_intent_id``, ``amount``, ``fee_amount``, ``net_amount``, ``currency``, ``method``, ``brand``, ``last4``, ``status``, ``authorization_code``, ``captured_at``.
+
+        Example:
+        | ${result}= | Generate Payment Transaction |
+        """
         intent = payment_intent or self.generate_payment_intent()
         amount = round(float(intent.get("amount", 0.0)), 2)
         fee = round(amount * 0.029 + 1.0, 2)
@@ -103,7 +148,20 @@ class PaymentTransactionDataGenerator:
 
     @keyword("Generate Refund")
     def generate_refund(self, transaction=None, amount=None, reason=None, status=None):
-        """Generates a refund request/result for a payment transaction."""
+        """Generates a refund request/result for a payment transaction.
+
+        Arguments:
+        - ``transaction`` (default ``None``): Optional transaction value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``refund_id``, ``transaction_id``, ``payment_intent_id``, ``amount``, ``currency``, ``reason``, ``status``, ``is_partial``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Refund |
+        """
         transaction = transaction or self.generate_payment_transaction()
         max_amount = float(transaction.get("amount", 100.0))
         refund_amount = round(float(amount), 2) if amount is not None else round(random.uniform(1, max(1.0, max_amount)), 2)
@@ -121,7 +179,20 @@ class PaymentTransactionDataGenerator:
 
     @keyword("Generate Chargeback")
     def generate_chargeback(self, transaction=None, amount=None, reason=None, status=None):
-        """Generates a chargeback/dispute record."""
+        """Generates a chargeback/dispute record.
+
+        Arguments:
+        - ``transaction`` (default ``None``): Optional transaction value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``chargeback_id``, ``transaction_id``, ``payment_intent_id``, ``amount``, ``currency``, ``reason``, ``status``, ``opened_at``, ``response_due_date``.
+
+        Example:
+        | ${result}= | Generate Chargeback |
+        """
         transaction = transaction or self.generate_payment_transaction()
         opened = self._now() - timedelta(days=random.randint(1, 20))
         return {
@@ -138,7 +209,20 @@ class PaymentTransactionDataGenerator:
 
     @keyword("Generate Payout")
     def generate_payout(self, amount=None, currency="SAR", status=None, destination_last4=None):
-        """Generates a merchant payout record."""
+        """Generates a merchant payout record.
+
+        Arguments:
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``destination_last4`` (default ``None``): Optional destination last4 value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``payout_id``, ``amount``, ``currency``, ``status``, ``method``, ``destination_last4``, ``arrival_date``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Payout |
+        """
         return {
             "payout_id": f"po_{secrets.token_hex(8)}",
             "amount": round(float(amount), 2) if amount is not None else round(random.uniform(100, 25000), 2),
@@ -157,7 +241,19 @@ class PaymentTransactionDataGenerator:
         currency="SAR",
         transaction_count=None,
     ):
-        """Generates a settlement report with internally consistent totals."""
+        """Generates a settlement report with internally consistent totals.
+
+        Arguments:
+        - ``merchant_id`` (default ``None``): Optional merchant identifier; generated when omitted.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+        - ``transaction_count`` (default ``None``): Optional number of transaction items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``merchant_id``, ``period_start``, ``period_end``, ``currency``, ``transaction_count``, ``gross_amount``, ``refund_amount``, ``fee_amount``, ``net_amount``, ``generated_at``.
+
+        Example:
+        | ${result}= | Generate Settlement Report |
+        """
         count = int(transaction_count) if transaction_count is not None else random.randint(5, 60)
         gross = round(random.uniform(1000, 100000), 2)
         refunds = round(gross * random.uniform(0.0, 0.12), 2)
@@ -180,7 +276,18 @@ class PaymentTransactionDataGenerator:
 
     @keyword("Generate Three DS Challenge")
     def generate_three_ds_challenge(self, payment_intent=None, status=None):
-        """Generates a 3-D Secure authentication/challenge result."""
+        """Generates a 3-D Secure authentication/challenge result.
+
+        Arguments:
+        - ``payment_intent`` (default ``None``): Optional payment intent value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``challenge_id``, ``payment_intent_id``, ``version``, ``status``, ``eci``, ``cavv``, ``xid``, ``completed_at``.
+
+        Example:
+        | ${result}= | Generate Three DS Challenge |
+        """
         intent = payment_intent or self.generate_payment_intent()
         status = status or random.choice(["challenge_required", "authenticated", "authenticated", "failed"])
         return {
@@ -196,7 +303,18 @@ class PaymentTransactionDataGenerator:
 
     @keyword("Generate Payment Batch")
     def generate_payment_batch(self, count=3, currency="SAR"):
-        """Generates a list of payment intents."""
+        """Generates a list of payment intents.
+
+        Arguments:
+        - ``count`` (default ``3``): Number of items to generate or process.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+
+        Returns:
+        List of generated values.
+
+        Example:
+        | ${result}= | Generate Payment Batch |
+        """
         return [
             self.generate_payment_intent(currency=currency)
             for _ in range(int(count))

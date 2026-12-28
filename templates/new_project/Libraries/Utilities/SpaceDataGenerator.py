@@ -36,17 +36,50 @@ class SpaceDataGenerator:
 
     @keyword("Get Mission Types")
     def get_mission_types(self):
-        """Returns supported space mission types."""
+        """Returns supported space mission types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Mission Types |
+        """
         return list(self.MISSION_TYPES)
 
     @keyword("Get Orbit Classes")
     def get_orbit_classes(self):
-        """Returns supported orbit classes."""
+        """Returns supported orbit classes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Orbit Classes |
+        """
         return list(self.ORBIT_CLASSES)
 
     @keyword("Generate Space Mission")
     def generate_space_mission(self, name=None, mission_type=None, agency=None, status=None):
-        """Generates a space mission profile."""
+        """Generates a space mission profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``mission_type`` (default ``None``): Optional mission type override; a realistic value is chosen when omitted.
+        - ``agency`` (default ``None``): Optional agency value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``mission_id``, ``name``, ``mission_type``, ``lead_agency``, ``partner_agencies``, ``status``, ``start_date``, ``launch_date``, ``objective``, ``budget_musd``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Space Mission |
+        """
         mission_type = mission_type or random.choice(self.MISSION_TYPES)
         if mission_type not in self.MISSION_TYPES:
             raise ValueError(f"Unsupported mission_type '{mission_type}'")
@@ -67,7 +100,19 @@ class SpaceDataGenerator:
 
     @keyword("Generate Satellite")
     def generate_satellite(self, mission=None, orbit_class=None, status=None):
-        """Generates a satellite record with mass, power and payload."""
+        """Generates a satellite record with mass, power and payload.
+
+        Arguments:
+        - ``mission`` (default ``None``): Optional mission value; the default or a generated value is used when omitted.
+        - ``orbit_class`` (default ``None``): Optional orbit class value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``satellite_id``, ``name``, ``mission_id``, ``mission_type``, ``orbit_class``, ``payload_type``, ``mass_kg``, ``power_watts``, ``design_life_years``, ``status``, ``launch_date``, ``operator``, ``norad_id``.
+
+        Example:
+        | ${result}= | Generate Satellite |
+        """
         mission = mission or self.generate_space_mission()
         orbit_class = orbit_class or random.choice(self.ORBIT_CLASSES)
         if orbit_class not in self.ORBIT_CLASSES:
@@ -90,7 +135,19 @@ class SpaceDataGenerator:
 
     @keyword("Generate Launch Event")
     def generate_launch_event(self, mission=None, satellite=None, status=None):
-        """Generates a launch event with vehicle, site and window."""
+        """Generates a launch event with vehicle, site and window.
+
+        Arguments:
+        - ``mission`` (default ``None``): Optional mission value; the default or a generated value is used when omitted.
+        - ``satellite`` (default ``None``): Optional satellite value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``launch_id``, ``mission_id``, ``satellite_id``, ``launch_vehicle``, ``launch_site``, ``launch_provider``, ``scheduled_at``, ``actual_at``, ``window_minutes``, ``pad``, ``status``, ``outcome``, ``payload_mass_kg``.
+
+        Example:
+        | ${result}= | Generate Launch Event |
+        """
         mission = mission or self.generate_space_mission()
         satellite = satellite or self.generate_satellite(mission=mission)
         launch_time = self._now() + timedelta(days=random.randint(-60, 90), hours=random.randint(0, 12))
@@ -113,7 +170,18 @@ class SpaceDataGenerator:
 
     @keyword("Generate Orbit")
     def generate_orbit(self, satellite=None, orbit_class=None):
-        """Generates orbital parameters for a satellite."""
+        """Generates orbital parameters for a satellite.
+
+        Arguments:
+        - ``satellite`` (default ``None``): Optional satellite value; the default or a generated value is used when omitted.
+        - ``orbit_class`` (default ``None``): Optional orbit class value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``orbit_id``, ``satellite_id``, ``orbit_class``, ``altitude_km``, ``inclination_deg``, ``eccentricity``, ``period_minutes``, ``raan_deg``, ``argument_of_perigee_deg``, ``epoch``.
+
+        Example:
+        | ${result}= | Generate Orbit |
+        """
         satellite = satellite or self.generate_satellite()
         orbit_class = orbit_class or satellite.get("orbit_class", random.choice(self.ORBIT_CLASSES))
         altitude_ranges = {
@@ -138,7 +206,18 @@ class SpaceDataGenerator:
 
     @keyword("Generate Ground Station Pass")
     def generate_ground_station_pass(self, satellite=None, station=None):
-        """Generates a ground-station contact/pass record."""
+        """Generates a ground-station contact/pass record.
+
+        Arguments:
+        - ``satellite`` (default ``None``): Optional satellite value; the default or a generated value is used when omitted.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``pass_id``, ``satellite_id``, ``satellite_name``, ``station``, ``aos``, ``los``, ``duration_seconds``, ``max_elevation_deg``, ``azimuth_start_deg``, ``azimuth_end_deg``, ``data_volume_mb``, ``link_status``.
+
+        Example:
+        | ${result}= | Generate Ground Station Pass |
+        """
         satellite = satellite or self.generate_satellite()
         station = station or random.choice(["Riyadh Ground Station", "Jeddah Ground Station", "AlUla Ground Station", "Svalbard Station", "Punta Arenas Station"])
         aos = self._now() + timedelta(minutes=random.randint(5, 600))
@@ -160,7 +239,18 @@ class SpaceDataGenerator:
 
     @keyword("Generate Payload Product")
     def generate_payload_product(self, satellite=None, product_type=None):
-        """Generates an Earth-observation/data product record."""
+        """Generates an Earth-observation/data product record.
+
+        Arguments:
+        - ``satellite`` (default ``None``): Optional satellite value; the default or a generated value is used when omitted.
+        - ``product_type`` (default ``None``): Optional product type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``product_id``, ``satellite_id``, ``product_type``, ``acquired_at``, ``cloud_cover_percent``, ``resolution_m``, ``bounding_box``, ``size_mb``, ``license``, ``url``, ``status``, ``north``, ``south``, ``east``, ``west``.
+
+        Example:
+        | ${result}= | Generate Payload Product |
+        """
         satellite = satellite or self.generate_satellite()
         return {
             "product_id": f"prd_{secrets.token_hex(5)}",

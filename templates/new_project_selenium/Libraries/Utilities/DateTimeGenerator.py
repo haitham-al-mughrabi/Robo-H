@@ -37,10 +37,9 @@ class DateTimeGenerator:
     @keyword("Generate Past Date")
     def generate_past_date(self, days_back=30, max_days_back: Optional[int] = None,
                            format: str = 'yyyy-mm-dd') -> str:
-        """
-        Generates a random past date.
+        """Generates a random past date.
 
-        Args:
+        Arguments:
             days_back: Exact days back, or upper bound when max_days_back is omitted.
                 A random 1..days_back range is used when max_days_back is omitted.
             max_days_back: Optional upper bound; a random date between
@@ -63,10 +62,9 @@ class DateTimeGenerator:
     @keyword("Generate Random Date In Range")
     def generate_random_date_in_range(self, start_date: str, end_date: str,
                                       format: str = 'yyyy-mm-dd') -> str:
-        """
-        Generates a random date between two dates (inclusive).
+        """Generates a random date between two dates (inclusive).
 
-        Args:
+        Arguments:
             start_date: Range start (any of the supported formats).
             end_date: Range end (any of the supported formats).
             format: Output format.
@@ -97,10 +95,9 @@ class DateTimeGenerator:
 
     @keyword("Generate Random Time")
     def generate_random_time(self, with_seconds: bool = True, hour_24: bool = True) -> str:
-        """
-        Generates a random time of day.
+        """Generates a random time of day.
 
-        Args:
+        Arguments:
             with_seconds: Include seconds.
             hour_24: 24-hour clock (False gives 12-hour with AM/PM).
 
@@ -123,10 +120,9 @@ class DateTimeGenerator:
     @keyword("Generate Random DateTime")
     def generate_random_datetime(self, days_back=365, days_forward=365,
                                  format: str = 'yyyy-mm-dd') -> str:
-        """
-        Generates a random datetime around today.
+        """Generates a random datetime around today.
 
-        Args:
+        Arguments:
             days_back: How far back the range extends.
             days_forward: How far forward the range extends.
             format: Date part format (time is appended as HH:MM:SS).
@@ -146,10 +142,9 @@ class DateTimeGenerator:
 
     @keyword("Generate Timestamp")
     def generate_timestamp(self, unit: str = "seconds") -> int:
-        """
-        Generates the current timestamp, optionally shifted randomly.
+        """Generates the current timestamp, optionally shifted randomly.
 
-        Args:
+        Arguments:
             unit: ``seconds``, ``milliseconds`` or ``microseconds``.
 
         Returns:
@@ -170,10 +165,9 @@ class DateTimeGenerator:
 
     @keyword("Generate Weekday Date")
     def generate_weekday_date(self, days_forward=30, format: str = 'yyyy-mm-dd') -> str:
-        """
-        Generates a random upcoming Monday-Friday date.
+        """Generates a random upcoming Monday-Friday date.
 
-        Args:
+        Arguments:
             days_forward: Search window in days.
             format: Output format.
 
@@ -192,10 +186,9 @@ class DateTimeGenerator:
 
     @keyword("Generate Weekend Date")
     def generate_weekend_date(self, days_forward=30, format: str = 'yyyy-mm-dd') -> str:
-        """
-        Generates a random upcoming Saturday/Sunday date.
+        """Generates a random upcoming Saturday/Sunday date.
 
-        Args:
+        Arguments:
             days_forward: Search window in days.
             format: Output format.
 
@@ -214,10 +207,9 @@ class DateTimeGenerator:
 
     @keyword("Get Day Of Week")
     def get_day_of_week(self, date_str: str, language: str = "en") -> str:
-        """
-        Returns the weekday name for a date string.
+        """Returns the weekday name for a date string.
 
-        Args:
+        Arguments:
             date_str: Date in any supported format.
             language: ``en`` or ``ar`` weekday name.
 
@@ -240,10 +232,9 @@ class DateTimeGenerator:
     @keyword("Generate Multiple Dates In Range")
     def generate_multiple_dates_in_range(self, start_date: str, end_date: str,
                                          count=5, format: str = 'yyyy-mm-dd') -> List[str]:
-        """
-        Generates multiple random dates within a range (duplicates allowed).
+        """Generates multiple random dates within a range (duplicates allowed).
 
-        Args:
+        Arguments:
             start_date: Range start.
             end_date: Range end.
             count: How many dates to generate.
@@ -261,10 +252,9 @@ class DateTimeGenerator:
     @keyword("Generate Random Duration")
     def generate_random_duration(self, min_seconds: int = 60,
                                  max_seconds: int = 7200) -> dict:
-        """
-        Generates a random duration (e.g. for timeouts, SLAs, token TTLs).
+        """Generates a random duration (e.g. for timeouts, SLAs, token TTLs).
 
-        Args:
+        Arguments:
             min_seconds: Lower bound in seconds.
             max_seconds: Upper bound in seconds.
 
@@ -303,10 +293,9 @@ class DateTimeGenerator:
 
     @keyword("Generate ISO Timestamp")
     def generate_iso_timestamp(self, with_millis: bool = True, utc_offset: str = "Z") -> str:
-        """
-        Generates an ISO-8601 timestamp for API payloads/assertions.
+        """Generates an ISO-8601 timestamp for API payloads/assertions.
 
-        Args:
+        Arguments:
             with_millis: Include milliseconds.
             utc_offset: ``Z`` for UTC or ``+03:00`` style offset.
 
@@ -334,9 +323,11 @@ class DateTimeGenerator:
 
     @keyword("Generate Cron Expression")
     def generate_cron_expression(self) -> str:
-        """
-        Generates a valid 5-field cron expression (day-of-month capped
+        """Generates a valid 5-field cron expression (day-of-month capped
         at 28 to stay valid in every month).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Cron string (minute hour dom month dow).
@@ -349,10 +340,9 @@ class DateTimeGenerator:
 
     @keyword("Is Business Time")
     def is_business_time(self, datetime_str: str) -> bool:
-        """
-        Checks Saudi business time: Sunday-Thursday, 08:00-18:00.
+        """Checks Saudi business time: Sunday-Thursday, 08:00-18:00.
 
-        Args:
+        Arguments:
             datetime_str: ``YYYY-MM-DD HH:MM`` (24h) datetime string.
 
         Returns:
@@ -372,11 +362,10 @@ class DateTimeGenerator:
 
     @keyword("Get Weekend Days")
     def get_weekend_days(self, country: str = "SA") -> list:
-        """
-        Returns the weekend days for a country (Saudi/Gulf: Friday-Saturday,
+        """Returns the weekend days for a country (Saudi/Gulf: Friday-Saturday,
         most others: Saturday-Sunday) for calendar-logic testing.
 
-        Args:
+        Arguments:
             country: ISO2 country code.
 
         Returns:
@@ -392,10 +381,9 @@ class DateTimeGenerator:
 
     @keyword("Get ISO Week")
     def get_iso_week(self, date_str: str) -> dict:
-        """
-        Returns the ISO-8601 week date (year can differ near January 1st).
+        """Returns the ISO-8601 week date (year can differ near January 1st).
 
-        Args:
+        Arguments:
             date_str: Date in any supported format.
 
         Returns:
@@ -410,10 +398,9 @@ class DateTimeGenerator:
 
     @keyword("Days Until")
     def days_until(self, target_date: str) -> int:
-        """
-        Days from today until a date (negative when past).
+        """Days from today until a date (negative when past).
 
-        Args:
+        Arguments:
             target_date: Date in any supported format.
 
         Returns:
@@ -426,11 +413,10 @@ class DateTimeGenerator:
 
     @keyword("Is Leap Year")
     def is_leap_year(self, year: int) -> bool:
-        """
-        Checks Gregorian leap-year rules (divisible by 4, except
+        """Checks Gregorian leap-year rules (divisible by 4, except
         centuries unless divisible by 400).
 
-        Args:
+        Arguments:
             year: Year integer.
 
         Returns:
@@ -444,10 +430,9 @@ class DateTimeGenerator:
 
     @keyword("Generate Quarter")
     def generate_quarter(self, year: int = None) -> dict:
-        """
-        Generates a calendar quarter with exact start/end dates.
+        """Generates a calendar quarter with exact start/end dates.
 
-        Args:
+        Arguments:
             year: Year (current year when omitted).
 
         Returns:
@@ -472,11 +457,10 @@ class DateTimeGenerator:
 
     @keyword("Get Fiscal Quarter")
     def get_fiscal_quarter(self, year: int, month: int, start_month: int = 1) -> dict:
-        """
-        Fiscal quarter for a year/month given the fiscal year start month
+        """Fiscal quarter for a year/month given the fiscal year start month
         (e.g. April for UK/Japan-style fiscal years).
 
-        Args:
+        Arguments:
             year: Calendar year.
             month: Calendar month 1-12.
             start_month: Fiscal year start month (1-12).
@@ -513,10 +497,9 @@ class DateTimeGenerator:
 
     @keyword("Get Nth Weekday")
     def get_nth_weekday(self, year: int, month: int, weekday: int, occurrence: int) -> dict:
-        """
-        Finds the nth weekday of a month (e.g. 3rd Friday; Monday=0).
+        """Finds the nth weekday of a month (e.g. 3rd Friday; Monday=0).
 
-        Args:
+        Arguments:
             year: Year integer.
             month: Month 1-12.
             weekday: Weekday 0=Monday .. 6=Sunday.
@@ -545,10 +528,9 @@ class DateTimeGenerator:
 
     @keyword("Parse Duration")
     def parse_duration(self, duration: str) -> int:
-        """
-        Parses an ISO-8601 duration (``PT#H#M#S``) into total seconds.
+        """Parses an ISO-8601 duration (``PT#H#M#S``) into total seconds.
 
-        Args:
+        Arguments:
             duration: Duration string (e.g. ``PT2H15M30S``).
 
         Returns:
@@ -571,11 +553,10 @@ class DateTimeGenerator:
 
     @keyword("Count Business Days")
     def count_business_days(self, start_date: str, end_date: str) -> int:
-        """
-        Counts business days in [start_date, end_date], skipping
+        """Counts business days in [start_date, end_date], skipping
         Friday/Saturday weekends.
 
-        Args:
+        Arguments:
             start_date: Range start (YYYY-MM-DD).
             end_date: Range end (YYYY-MM-DD).
 
@@ -601,10 +582,9 @@ class DateTimeGenerator:
 
     @keyword("Add Business Days")
     def add_business_days(self, start_date: str, days: int) -> str:
-        """
-        Adds N business days to a date, skipping Friday/Saturday weekends.
+        """Adds N business days to a date, skipping Friday/Saturday weekends.
 
-        Args:
+        Arguments:
             start_date: Start date (YYYY-MM-DD).
             days: Number of business days to add (>= 0).
 
@@ -630,12 +610,11 @@ class DateTimeGenerator:
 
     @keyword("Validate Cron Expression")
     def validate_cron_expression(self, expression: str) -> bool:
-        """
-        Validates a 5-field cron expression (minute hour dom month dow):
+        """Validates a 5-field cron expression (minute hour dom month dow):
         ``*``, steps (``*/15``), ranges (``1-5``), range steps
         (``0-30/5``) and comma lists, with month/day names accepted.
 
-        Args:
+        Arguments:
             expression: Cron expression string to validate.
 
         Returns:
@@ -700,11 +679,10 @@ class DateTimeGenerator:
 
     @keyword("Get Easter Date")
     def get_easter_date(self, year: int) -> str:
-        """
-        Computes Western Easter Sunday (Anonymous Gregorian computus,
+        """Computes Western Easter Sunday (Anonymous Gregorian computus,
         valid for all Gregorian years).
 
-        Args:
+        Arguments:
             year: Year integer (e.g. 2026 gives ``2026-04-05``).
 
         Returns:
@@ -731,11 +709,10 @@ class DateTimeGenerator:
 
     @keyword("Get Last Business Day")
     def get_last_business_day(self, year: int, month: int) -> str:
-        """
-        Finds the last business day of a month, skipping
+        """Finds the last business day of a month, skipping
         Friday/Saturday weekends (e.g. January 2026 gives ``2026-01-29``).
 
-        Args:
+        Arguments:
             year: Year integer.
             month: Month 1-12.
 
@@ -758,11 +735,10 @@ class DateTimeGenerator:
 
     @keyword("Get Next Business Day")
     def get_next_business_day(self, date_str: str) -> str:
-        """
-        Finds the next business day after a date, skipping
+        """Finds the next business day after a date, skipping
         Friday/Saturday weekends (e.g. Thursday gives Sunday).
 
-        Args:
+        Arguments:
             date_str: Date in YYYY-MM-DD format.
 
         Returns:
@@ -783,11 +759,10 @@ class DateTimeGenerator:
 
     @keyword("Add Months")
     def add_months(self, date_str: str, months: int) -> str:
-        """
-        Adds calendar months, clamping the day to the target month
+        """Adds calendar months, clamping the day to the target month
         (e.g. Jan 31 + 1 month gives Feb 28/29).
 
-        Args:
+        Arguments:
             date_str: Date in YYYY-MM-DD format.
             months: Months to add (may be negative).
 
@@ -811,11 +786,10 @@ class DateTimeGenerator:
 
     @keyword("Diff In Months")
     def diff_in_months(self, start_date: str, end_date: str) -> int:
-        """
-        Counts full calendar months from start to end
+        """Counts full calendar months from start to end
         (partial months do not count; negative when reversed).
 
-        Args:
+        Arguments:
             start_date: Range start (YYYY-MM-DD).
             end_date: Range end (YYYY-MM-DD).
 
@@ -841,11 +815,10 @@ class DateTimeGenerator:
 
     @keyword("Add Years")
     def add_years(self, date_str: str, years: int) -> str:
-        """
-        Adds calendar years, clamping Feb 29 to Feb 28 outside
+        """Adds calendar years, clamping Feb 29 to Feb 28 outside
         leap years (e.g. 2024-02-29 + 1 year gives 2025-02-28).
 
-        Args:
+        Arguments:
             date_str: Date in YYYY-MM-DD format.
             years: Years to add (may be negative).
 
@@ -867,12 +840,11 @@ class DateTimeGenerator:
 
     @keyword("Format Time Ago")
     def format_time_ago(self, past: str, now: str = None) -> str:
-        """
-        Humanizes a past timestamp relative to now
+        """Humanizes a past timestamp relative to now
         (just now / N minutes / N hours / N days / N weeks /
         N months / N years, e.g. ``3 days ago``).
 
-        Args:
+        Arguments:
             past: Past datetime ``YYYY-MM-DD HH:MM``.
             now: Reference datetime (defaults to current time).
 
@@ -913,11 +885,10 @@ class DateTimeGenerator:
 
     @keyword("Diff In Years")
     def diff_in_years(self, start_date: str, end_date: str) -> int:
-        """
-        Counts full calendar years from start to end (partial
+        """Counts full calendar years from start to end (partial
         years do not count; negative when reversed).
 
-        Args:
+        Arguments:
             start_date: Range start (YYYY-MM-DD).
             end_date: Range end (YYYY-MM-DD).
 

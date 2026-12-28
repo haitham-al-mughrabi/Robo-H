@@ -30,10 +30,9 @@ class JobApplicationDataGenerator:
 
     @keyword("Generate Job Application")
     def generate_job_application(self, language: str = "en") -> dict:
-        """
-        Generates a complete job application dictionary.
+        """Generates a complete job application dictionary.
 
-        Args:
+        Arguments:
             language: ``en`` or ``ar`` name/title language.
 
         Returns:
@@ -62,10 +61,9 @@ class JobApplicationDataGenerator:
 
     @keyword("Generate Interview")
     def generate_interview(self, round_number: int = 1) -> dict:
-        """
-        Generates an interview slot (future weekday, interviewer, round).
+        """Generates an interview slot (future weekday, interviewer, round).
 
-        Args:
+        Arguments:
             round_number: Hiring round (1-3).
 
         Returns:
@@ -93,11 +91,10 @@ class JobApplicationDataGenerator:
 
     @keyword("Generate References")
     def generate_references(self, count: int = 2) -> list:
-        """
-        Generates professional references (name, title, company,
+        """Generates professional references (name, title, company,
         relationship, phone and email).
 
-        Args:
+        Arguments:
             count: Number of references.
 
         Returns:

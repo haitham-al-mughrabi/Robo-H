@@ -33,10 +33,9 @@ class BookingDataGenerator:
 
     @keyword("Generate Flight Booking")
     def generate_flight_booking(self, saudi_only: bool = False) -> dict:
-        """
-        Generates a complete flight booking with passenger, trip and contact.
+        """Generates a complete flight booking with passenger, trip and contact.
 
-        Args:
+        Arguments:
             saudi_only: Domestic Saudi trip only.
 
         Returns:
@@ -66,10 +65,9 @@ class BookingDataGenerator:
 
     @keyword("Generate Hotel Booking")
     def generate_hotel_booking(self, city: str = None, nights: int = 2) -> dict:
-        """
-        Generates a complete hotel booking with hotel, dates and guests.
+        """Generates a complete hotel booking with hotel, dates and guests.
 
-        Args:
+        Arguments:
             city: Saudi city (random when omitted).
             nights: Length of stay.
 
@@ -103,11 +101,10 @@ class BookingDataGenerator:
 
     @keyword("Generate Round Trip")
     def generate_round_trip(self, saudi_only: bool = False) -> dict:
-        """
-        Generates an outbound + return trip pair between the same
+        """Generates an outbound + return trip pair between the same
         two cities (swapped direction, fresh flight/seat/PNR each leg).
 
-        Args:
+        Arguments:
             saudi_only: Domestic Saudi trip only.
 
         Returns:
@@ -126,11 +123,10 @@ class BookingDataGenerator:
 
     @keyword("Generate Car Rental")
     def generate_car_rental(self, rental_days: int = None) -> dict:
-        """
-        Generates a car-rental booking with reconciled totals
+        """Generates a car-rental booking with reconciled totals
         (total = days x daily_rate).
 
-        Args:
+        Arguments:
             rental_days: Rental length in days (random 1-14 when omitted).
 
         Returns:

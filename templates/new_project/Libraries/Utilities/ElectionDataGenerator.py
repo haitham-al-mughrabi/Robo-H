@@ -43,17 +43,51 @@ class ElectionDataGenerator:
 
     @keyword("Get Election Types")
     def get_election_types(self):
-        """Returns supported election types."""
+        """Returns supported election types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Election Types |
+        """
         return list(self.ELECTION_TYPES)
 
     @keyword("Get Election Positions")
     def get_election_positions(self):
-        """Returns supported contest positions."""
+        """Returns supported contest positions.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Election Positions |
+        """
         return list(self.POSITIONS)
 
     @keyword("Generate Election")
     def generate_election(self, name=None, election_type=None, region=None, days_from_now=None, status=None):
-        """Generates an election with type, dates, eligible voters, stations and turnout."""
+        """Generates an election with type, dates, eligible voters, stations and turnout.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``election_type`` (default ``None``): Optional election type override; a realistic value is chosen when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``election_id``, ``election_code``, ``name``, ``election_type``, ``region``, ``scope``, ``description``, ``voting_date``, ``registration_deadline``, ``candidate_nomination_start``, ``candidate_nomination_end``, ``campaign_period_start``, ``campaign_period_end``, ``polling_hours_start``, ``polling_hours_end``, ``eligible_voters``, ``registered_voters``, ``candidates_count``, ``positions_count``, ``polling_stations_count``, ``expected_turnout_percent``, ``actual_turnout_percent``, ``votes_cast``, ``invalid_votes``, ``international_observers``, ``local_observers``, ``authority``, ``electronic_voting``, ``remote_voting``, ``mandatory_voting``, ``budget``, ``currency``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Election |
+        """
         election_type = election_type or random.choice(self.ELECTION_TYPES)
         if election_type not in self.ELECTION_TYPES:
             raise ValueError(f"Unsupported election_type '{election_type}'")
@@ -101,7 +135,21 @@ class ElectionDataGenerator:
 
     @keyword("Generate Candidate")
     def generate_candidate(self, election=None, name=None, position=None, party=None, status=None):
-        """Generates a candidate with position, party, bio, votes and result status."""
+        """Generates a candidate with position, party, bio, votes and result status.
+
+        Arguments:
+        - ``election`` (default ``None``): Optional election value; the default or a generated value is used when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``position`` (default ``None``): Optional position value; the default or a generated value is used when omitted.
+        - ``party`` (default ``None``): Optional party value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``candidate_id``, ``candidate_number``, ``name``, ``election_id``, ``election_name``, ``region``, ``position``, ``party``, ``party_list``, ``gender``, ``age``, ``national_id``, ``occupation``, ``education``, ``biography``, ``slogan``, ``nomination_accepted``, ``campaign_spend``, ``currency``, ``votes_received``, ``vote_share_percent``, ``rank``, ``elected``, ``won``, ``withdrew``, ``disqualified``, ``status``.
+
+        Example:
+        | ${result}= | Generate Candidate |
+        """
         election = election or self.generate_election()
         position = position or random.choice(self.POSITIONS)
         if position not in self.POSITIONS:
@@ -141,7 +189,22 @@ class ElectionDataGenerator:
 
     @keyword("Generate Polling Station")
     def generate_polling_station(self, station_name=None, station_type=None, region=None, district=None, capacity=None, status=None):
-        """Generates a polling station with location, capacity, staff, equipment and accessibility."""
+        """Generates a polling station with location, capacity, staff, equipment and accessibility.
+
+        Arguments:
+        - ``station_name`` (default ``None``): Optional station name override; a realistic value is chosen when omitted.
+        - ``station_type`` (default ``None``): Optional station type override; a realistic value is chosen when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``district`` (default ``None``): Optional district value; the default or a generated value is used when omitted.
+        - ``capacity`` (default ``None``): Optional capacity override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``station_id``, ``station_code``, ``name``, ``station_type``, ``region``, ``district``, ``address``, ``latitude``, ``longitude``, ``capacity``, ``registered_voters``, ``voters_assigned``, ``booths_count``, ``staff_count``, ``station_manager``, ``deputy_manager``, ``observers_expected``, ``security_officers``, ``opening_time``, ``closing_time``, ``accessible``, ``parking_available``, ``shaded_queue``, ``separate_women_section``, ``equipment``, ``power_backup``, ``network_coverage``, ``ballot_papers_received``, ``ballot_papers_used``, ``turnout_percent``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Polling Station |
+        """
         region = region or random.choice(self.REGIONS)
         district = district or random.choice(self.DISTRICTS)
         station_type = station_type or random.choice(self.STATION_TYPES)
@@ -186,7 +249,21 @@ class ElectionDataGenerator:
 
     @keyword("Generate Voter")
     def generate_voter(self, election=None, region=None, district=None, name=None, status=None):
-        """Generates a voter registration record with district, station, eligibility and status."""
+        """Generates a voter registration record with district, station, eligibility and status.
+
+        Arguments:
+        - ``election`` (default ``None``): Optional election value; the default or a generated value is used when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+        - ``district`` (default ``None``): Optional district value; the default or a generated value is used when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``voter_id``, ``voter_number``, ``name``, ``name_ar``, ``gender``, ``birth_date``, ``age``, ``national_id``, ``nationality``, ``eligible``, ``region``, ``district``, ``address``, ``polling_station_id``, ``polling_station_code``, ``registered``, ``registration_date``, ``registration_channel``, ``voted``, ``voted_at``, ``voting_method``, ``contact_phone``, ``email``, ``assistance_required``, ``status``.
+
+        Example:
+        | ${result}= | Generate Voter |
+        """
         election = election or self.generate_election()
         region = region or election.get("region", random.choice(self.REGIONS))
         district = district or random.choice(self.DISTRICTS)
@@ -227,7 +304,20 @@ class ElectionDataGenerator:
 
     @keyword("Generate Ballot Batch")
     def generate_ballot_batch(self, election=None, station=None, ballots_count=None, status=None):
-        """Generates a ballot paper batch with serial range, distribution, reconciliation and status."""
+        """Generates a ballot paper batch with serial range, distribution, reconciliation and status.
+
+        Arguments:
+        - ``election`` (default ``None``): Optional election value; the default or a generated value is used when omitted.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``ballots_count`` (default ``None``): Optional number of ballots items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``election_id``, ``election_name``, ``station_id``, ``station_code``, ``station_name``, ``ballot_type``, ``quantity``, ``serial_from``, ``serial_to``, ``printed_date``, ``delivered_date``, ``delivered_by``, ``received_by``, ``seal_number``, ``ballots_issued``, ``ballots_used``, ``ballots_spoiled``, ``ballots_remaining``, ``ballots_counted``, ``reconciliation_ok``, ``reconciliation_difference``, ``custody_chain``, ``transport_vehicle``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Ballot Batch |
+        """
         election = election or self.generate_election()
         station = station or self.generate_polling_station(region=election.get("region"))
         count = int(ballots_count) if ballots_count is not None else int(station.get("registered_voters", 1000)) + random.randint(50, 500)
@@ -268,7 +358,20 @@ class ElectionDataGenerator:
 
     @keyword("Generate Election Result")
     def generate_election_result(self, election=None, station=None, candidates_count=None, status=None):
-        """Generates election results with candidate votes, shares, turnout and winner."""
+        """Generates election results with candidate votes, shares, turnout and winner.
+
+        Arguments:
+        - ``election`` (default ``None``): Optional election value; the default or a generated value is used when omitted.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``candidates_count`` (default ``None``): Optional number of candidates items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``result_id``, ``result_number``, ``election_id``, ``election_name``, ``station_id``, ``station_code``, ``region``, ``district``, ``counting_date``, ``counting_time``, ``registered_voters``, ``ballots_cast``, ``valid_votes``, ``invalid_votes``, ``turnout_percent``, ``candidates``, ``candidates_count``, ``winner_name``, ``winner_votes``, ``margin_votes``, ``margin_percent``, ``provisional``, ``final``, ``recount_requested``, ``recount_completed``, ``observers_present``, ``signed_by_station_manager``, ``signed_by_observers``, ``complaints_count``, ``status``.
+
+        Example:
+        | ${result}= | Generate Election Result |
+        """
         election = election or self.generate_election()
         station = station or None
         count = int(candidates_count) if candidates_count is not None else random.randint(2, 8)
@@ -324,7 +427,21 @@ class ElectionDataGenerator:
 
     @keyword("Generate Election Observer")
     def generate_election_observer(self, election=None, station=None, name=None, observer_type=None, status=None):
-        """Generates an election observer accreditation with organization, station and findings."""
+        """Generates an election observer accreditation with organization, station and findings.
+
+        Arguments:
+        - ``election`` (default ``None``): Optional election value; the default or a generated value is used when omitted.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``observer_type`` (default ``None``): Optional observer type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``observer_id``, ``badge_number``, ``name``, ``observer_type``, ``organization``, ``election_id``, ``election_name``, ``station_id``, ``station_code``, ``accreditation_number``, ``accredited``, ``nationality``, ``phone``, ``check_in_time``, ``check_out_time``, ``station_opened_on_time``, ``station_closed_on_time``, ``voting_process_assessed``, ``ballot_secrecy``, ``intimidation_observed``, ``irregularities``, ``accessibility_rating``, ``recommendations``, ``report_submitted``, ``report_submitted_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Election Observer |
+        """
         election = election or self.generate_election()
         station = station or self.generate_polling_station(region=election.get("region"))
         observer_type = observer_type or random.choice(["Local Observer", "International Observer", "Party Agent", "Media", "Citizen Observer"])

@@ -41,22 +41,66 @@ class TextileDataGenerator:
 
     @keyword("Get Fabric Types")
     def get_fabric_types(self):
-        """Returns supported fabric types."""
+        """Returns supported fabric types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Fabric Types |
+        """
         return list(self.FABRIC_TYPES)
 
     @keyword("Get Yarn Types")
     def get_yarn_types(self):
-        """Returns supported yarn types."""
+        """Returns supported yarn types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Yarn Types |
+        """
         return list(self.YARN_TYPES)
 
     @keyword("Get Dye Types")
     def get_dye_types(self):
-        """Returns supported textile dye classes."""
+        """Returns supported textile dye classes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Dye Types |
+        """
         return list(self.DYE_TYPES)
 
     @keyword("Generate Fabric Roll")
     def generate_fabric_roll(self, fabric_type=None, color=None, width_cm=None, length_m=None, supplier=None):
-        """Generates a fabric roll with composition, GSM, width, length, shade and quality."""
+        """Generates a fabric roll with composition, GSM, width, length, shade and quality.
+
+        Arguments:
+        - ``fabric_type`` (default ``None``): Optional fabric type override; a realistic value is chosen when omitted.
+        - ``color`` (default ``None``): Optional color value; the default or a generated value is used when omitted.
+        - ``width_cm`` (default ``None``): Optional width cm value; the default or a generated value is used when omitted.
+        - ``length_m`` (default ``None``): Optional length m value; the default or a generated value is used when omitted.
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``roll_id``, ``roll_number``, ``lot_number``, ``fabric_type``, ``composition``, ``weave_type``, ``gsm``, ``width_cm``, ``length_m``, ``weight_kg``, ``color``, ``color_code``, ``dye_lot``, ``shade``, ``defect_count``, ``defects``, ``defect_points``, ``quality_grade``, ``supplier``, ``warehouse``, ``location``, ``received_date``, ``price_per_meter``, ``currency``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Fabric Roll |
+        """
         fabric_type = fabric_type or random.choice(self.FABRIC_TYPES)
         if fabric_type not in self.FABRIC_TYPES:
             raise ValueError(f"Unsupported fabric_type '{fabric_type}'")
@@ -98,7 +142,21 @@ class TextileDataGenerator:
 
     @keyword("Generate Yarn Lot")
     def generate_yarn_lot(self, yarn_type=None, color=None, weight_kg=None, count=None, supplier=None):
-        """Generates a yarn lot with count/Ne, fiber, spools, weight and certificate."""
+        """Generates a yarn lot with count/Ne, fiber, spools, weight and certificate.
+
+        Arguments:
+        - ``yarn_type`` (default ``None``): Optional yarn type override; a realistic value is chosen when omitted.
+        - ``color`` (default ``None``): Optional color value; the default or a generated value is used when omitted.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+        - ``count`` (default ``None``): Number of items to generate or process.
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``lot_id``, ``lot_number``, ``yarn_type``, ``count_ne``, ``fiber``, ``color``, ``color_code``, ``weight_kg``, ``spool_count``, ``spool_weight_kg``, ``moisture_percent``, ``tenacity_cn_tex``, ``hairiness``, ``evenness``, ``supplier``, ``price_per_kg``, ``total_cost``, ``currency``, ``certificate_number``, ``received_date``, ``warehouse_location``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Yarn Lot |
+        """
         yarn_type = yarn_type or random.choice(self.YARN_TYPES)
         if yarn_type not in self.YARN_TYPES:
             raise ValueError(f"Unsupported yarn_type '{yarn_type}'")
@@ -134,7 +192,21 @@ class TextileDataGenerator:
 
     @keyword("Generate Textile Production Order")
     def generate_textile_production_order(self, buyer=None, fabric_type=None, quantity_m=None, style=None, status=None):
-        """Generates a textile production order with buyer, specs, pricing and stage."""
+        """Generates a textile production order with buyer, specs, pricing and stage.
+
+        Arguments:
+        - ``buyer`` (default ``None``): Optional commodity buyer override.
+        - ``fabric_type`` (default ``None``): Optional fabric type override; a realistic value is chosen when omitted.
+        - ``quantity_m`` (default ``None``): Optional quantity m value; the default or a generated value is used when omitted.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``po_number``, ``buyer``, ``style``, ``garment_type``, ``fabric_type``, ``composition``, ``gsm``, ``color``, ``quantity_m``, ``quantity_pieces``, ``unit_price``, ``subtotal``, ``vat``, ``total``, ``currency``, ``order_date``, ``due_date``, ``days_until_due``, ``production_stage``, ``progress_percent``, ``assigned_factory``, ``machines_assigned``, ``qc_required``, ``sample_approved``, ``priority``, ``status``, ``merchandiser``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Textile Production Order |
+        """
         fabric_type = fabric_type or random.choice(self.FABRIC_TYPES)
         buyer = buyer or random.choice(self.BUYERS)
         quantity = float(quantity_m) if quantity_m is not None else random.choice([500, 1000, 3000, 5000, 10000, 25000])
@@ -179,7 +251,20 @@ class TextileDataGenerator:
 
     @keyword("Generate Dye Batch")
     def generate_dye_batch(self, fabric_type=None, color=None, dye_type=None, temperature_c=None):
-        """Generates a dye batch with recipe chemicals, shade standard, approval and status."""
+        """Generates a dye batch with recipe chemicals, shade standard, approval and status.
+
+        Arguments:
+        - ``fabric_type`` (default ``None``): Optional fabric type override; a realistic value is chosen when omitted.
+        - ``color`` (default ``None``): Optional color value; the default or a generated value is used when omitted.
+        - ``dye_type`` (default ``None``): Optional dye type override; a realistic value is chosen when omitted.
+        - ``temperature_c`` (default ``None``): Optional temperature c value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``fabric_type``, ``fabric_weight_kg``, ``color``, ``color_code``, ``dye_type``, ``recipe_chemicals``, ``liquor_ratio``, ``temperature_c``, ``duration_minutes``, ``ph``, ``shade_standard``, ``lab_dip_approved``, ``shade_result``, ``colorfastness_wash``, ``colorfastness_rub``, ``operator``, ``machine``, ``started_at``, ``finished_at``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Dye Batch |
+        """
         fabric_type = fabric_type or random.choice(self.FABRIC_TYPES)
         color = color or random.choice(self.COLORS)
         dye_type = dye_type or random.choice(self.DYE_TYPES)
@@ -221,7 +306,19 @@ class TextileDataGenerator:
 
     @keyword("Generate Weaving Machine")
     def generate_weaving_machine(self, machine_type=None, machine_number=None, status=None):
-        """Generates a weaving machine record with speed, efficiency, beam and maintenance."""
+        """Generates a weaving machine record with speed, efficiency, beam and maintenance.
+
+        Arguments:
+        - ``machine_type`` (default ``None``): Optional machine type override; a realistic value is chosen when omitted.
+        - ``machine_number`` (default ``None``): Optional machine number value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``machine_id``, ``machine_number``, ``machine_type``, ``model``, ``manufacturer``, ``year_installed``, ``width_cm``, ``speed_rpm``, ``efficiency_percent``, ``current_fabric``, ``current_order``, ``warp_beam``, ``warp_remaining_m``, ``shift``, ``operator``, ``running_hours``, ``last_maintenance_date``, ``next_maintenance_date``, ``power_kw``, ``status``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Weaving Machine |
+        """
         machine_type = machine_type or random.choice(self.MACHINE_TYPES)
         if machine_type not in self.MACHINE_TYPES:
             raise ValueError(f"Unsupported machine_type '{machine_type}'")
@@ -253,7 +350,20 @@ class TextileDataGenerator:
 
     @keyword("Generate Textile Quality Inspection")
     def generate_textile_quality_inspection(self, order=None, roll=None, inspector_name=None, status=None):
-        """Generates a textile quality inspection with defect points, grade and decision."""
+        """Generates a textile quality inspection with defect points, grade and decision.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``roll`` (default ``None``): Optional roll value; the default or a generated value is used when omitted.
+        - ``inspector_name`` (default ``None``): Optional inspector name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``inspection_number``, ``order_id``, ``order_number``, ``roll_id``, ``roll_number``, ``fabric_type``, ``color``, ``inspected_length_m``, ``inspected_width_cm``, ``defects``, ``defect_count``, ``defect_points``, ``max_allowed_points``, ``points_per_100_sqm``, ``grade``, ``passed``, ``decision``, ``shrinkage_percent``, ``colorfastness``, ``fabric_hand``, ``inspector_name``, ``inspected_at``, ``status``, ``remarks``.
+
+        Example:
+        | ${result}= | Generate Textile Quality Inspection |
+        """
         roll = roll or self.generate_fabric_roll()
         order = order or self.generate_textile_production_order(fabric_type=roll.get("fabric_type"))
         defect_list = random.sample([d for d in self.DEFECTS if d != "None"], k=random.randint(0, 3))
@@ -291,7 +401,21 @@ class TextileDataGenerator:
 
     @keyword("Generate Garment Sample")
     def generate_garment_sample(self, buyer=None, style=None, fabric_type=None, size=None, status=None):
-        """Generates a garment sample/prototype with size, color, approval and due date."""
+        """Generates a garment sample/prototype with size, color, approval and due date.
+
+        Arguments:
+        - ``buyer`` (default ``None``): Optional commodity buyer override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``fabric_type`` (default ``None``): Optional fabric type override; a realistic value is chosen when omitted.
+        - ``size`` (default ``None``): Optional size override or crew size depending on the keyword.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``sample_id``, ``sample_number``, ``buyer``, ``style``, ``garment_type``, ``size``, ``color``, ``fabric_type``, ``fabric_gsm``, ``sample_type``, ``quantity``, ``requested_date``, ``due_date``, ``days_until_due``, ``patterns_made``, ``trims_included``, ``measurements_checked``, ``approved``, ``approved_by``, ``revision_number``, ``comments``, ``status``, ``currency``, ``sample_cost``.
+
+        Example:
+        | ${result}= | Generate Garment Sample |
+        """
         buyer = buyer or random.choice(self.BUYERS)
         style = style or f"{random.choice(['Classic', 'Modern', 'Slim', 'Premium', 'Signature'])} {random.choice(['Thobe', 'Abaya', 'Shirt', 'Dress', 'Jacket', 'Uniform'])}"
         fabric_type = fabric_type or random.choice(self.FABRIC_TYPES)

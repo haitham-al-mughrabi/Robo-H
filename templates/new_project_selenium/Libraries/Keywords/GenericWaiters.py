@@ -25,22 +25,82 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Visible")
     def generic_wait_for_element_visible(self, element_locator, timeout=None):
+        """Waits for element visible.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Visible | //div |
+        """
         return self._wait_for_state(element_locator, "visible", timeout)
 
     @keyword("Generic Wait For Element Hidden")
     def generic_wait_for_element_hidden(self, element_locator, timeout=None):
+        """Waits for element hidden.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Hidden | //div |
+        """
         return self._wait_for_state(element_locator, "hidden", timeout)
 
     @keyword("Generic Wait For Element Detached")
     def generic_wait_for_element_detached(self, element_locator, timeout=None):
+        """Waits for element detached.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Detached | //div |
+        """
         return self._wait_for_state(element_locator, "detached", timeout)
 
     @keyword("Generic Wait For Element Enabled")
     def generic_wait_for_element_enabled(self, element_locator, timeout=None):
+        """Waits for element enabled.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Enabled | //div |
+        """
         return self._wait_for_state(element_locator, "enabled", timeout)
 
     @keyword("Generic Wait For Element Disabled")
     def generic_wait_for_element_disabled(self, element_locator, timeout=None):
+        """Waits for element disabled.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Disabled | //div |
+        """
         return self._wait_for_state(element_locator, "disabled", timeout)
 
     @keyword("Generic Wait For Text")
@@ -52,6 +112,21 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
+        """Waits for text.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``match_mode`` (default ``'contains'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Text | //div | Welcome |
+        """
         locator = self._strip_locator(element_locator)
         script = (
             "(elements,arg)=>{ if (!elements) { return ''; } "
@@ -80,6 +155,22 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
+        """Waits for attribute value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Attribute Value | //div | data-testid | annual |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -100,6 +191,20 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
+        """Waits for URL.
+
+        Arguments:
+        - ``expected_url`` (required): Expected URL value.
+        - ``match_mode`` (default ``'contains'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For URL | https://example.com/home |
+        """
         def predicate():
             actual = self.web.get_location()
             return actual if self._match_text(actual, expected_url, match_mode, ignore_case) else False
@@ -118,6 +223,20 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
+        """Waits for title.
+
+        Arguments:
+        - ``expected_title`` (required): Expected page or element title.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Title | Home |
+        """
         def predicate():
             actual = self.web.get_title()
             return actual if self._match_text(actual, expected_title, match_mode, ignore_case) else False
@@ -136,6 +255,20 @@ class GenericWaiters(GenericSupport):
         operator="==",
         timeout=None,
     ):
+        """Waits for element count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_count`` (required): Expected number of matching elements.
+        - ``operator`` (default ``'=='``): Optional operator value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Count | //div | 2 |
+        """
         locator = self._strip_locator(element_locator)
         expected = int(expected_count)
 
@@ -151,11 +284,35 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Load State")
     def generic_wait_for_load_state(self, state="load", timeout=None):
+        """Waits for load state.
+
+        Arguments:
+        - ``state`` (default ``'load'``): Optional state value; the default or a generated value is used when omitted.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Load State |
+        """
         self.web.wait_for_load_state(state, self._timeout(timeout))
         return True
 
     @keyword("Generic Wait For Javascript Condition")
     def generic_wait_for_javascript_condition(self, javascript_expression, timeout=None):
+        """Waits for javascript condition.
+
+        Arguments:
+        - ``javascript_expression`` (required): JavaScript expression evaluated in the browser context.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Javascript Condition | document.title |
+        """
         script = (
             "(elements,arg)=>{ try { "
             "return Boolean((new Function('return (' + arg[0] + ')'))()); "
@@ -178,12 +335,36 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Clickable")
     def generic_wait_for_element_clickable(self, element_locator, timeout=None):
+        """Waits for element clickable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Clickable | //div |
+        """
         self._wait_for_state(element_locator, "visible", timeout)
         self._wait_for_state(element_locator, "enabled", timeout)
         return True
 
     @keyword("Generic Wait For Element In Viewport")
     def generic_wait_for_element_in_viewport(self, element_locator, timeout=None):
+        """Waits for element in viewport.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element In Viewport | //div |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -213,6 +394,20 @@ class GenericWaiters(GenericSupport):
         interval="0.2s",
         stable_rounds=2,
     ):
+        """Waits for element stable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``interval`` (default ``'0.2s'``): Optional interval value; the default or a generated value is used when omitted.
+        - ``stable_rounds`` (default ``2``): Optional stable rounds value; the default or a generated value is used when omitted.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Stable | //div |
+        """
         locator = self._strip_locator(element_locator)
         try:
             interval_seconds = float(str(interval).replace("s", ""))
@@ -256,6 +451,21 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
+        """Waits for element value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Value | //div | annual |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -270,6 +480,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element To Have Class")
     def generic_wait_for_element_to_have_class(self, element_locator, class_name, timeout=None):
+        """Waits for element to have class.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_name`` (required): CSS class name to match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element To Have Class | //div | active |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -291,6 +514,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Attribute Present")
     def generic_wait_for_attribute_present(self, element_locator, attribute_name, timeout=None):
+        """Waits for attribute present.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Attribute Present | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -312,6 +548,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Attribute Missing")
     def generic_wait_for_attribute_missing(self, element_locator, attribute_name, timeout=None):
+        """Waits for attribute missing.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Attribute Missing | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -333,6 +582,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Text To Be Empty")
     def generic_wait_for_text_to_be_empty(self, element_locator, timeout=None):
+        """Waits for text to be empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Text To Be Empty | //div |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -353,6 +614,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Text To Change")
     def generic_wait_for_text_to_change(self, element_locator, previous_text, timeout=None):
+        """Waits for text to change.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``previous_text`` (required): Previously observed text used to detect change.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Text To Change | //div | Loading |
+        """
         locator = self._strip_locator(element_locator)
         script = (
             "(elements,arg)=>{ if (!elements) { return ''; } "
@@ -371,6 +645,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Count At Least")
     def generic_wait_for_element_count_at_least(self, element_locator, minimum_count, timeout=None):
+        """Waits for element count at least.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``minimum_count`` (required): Minimum number of focusable elements required.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Count At Least | //div | 1 |
+        """
         locator = self._strip_locator(element_locator)
         minimum = int(minimum_count)
 
@@ -386,6 +673,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Any Element Visible")
     def generic_wait_for_any_element_visible(self, element_locators, timeout=None):
+        """Waits for any element visible.
+
+        Arguments:
+        - ``element_locators`` (required): List of element locators.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Any Element Visible | ${ELEMENT_LOCATORS} |
+        """
         if isinstance(element_locators, str):
             locators = [item.strip() for item in element_locators.splitlines() if item.strip()]
         else:
@@ -410,6 +709,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Focused")
     def generic_wait_for_element_focused(self, element_locator, timeout=None):
+        """Waits for element focused.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Focused | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_until(
             lambda: bool(self.web.evaluate_javascript(
@@ -424,6 +735,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Blurred")
     def generic_wait_for_element_blurred(self, element_locator, timeout=None):
+        """Waits for element blurred.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Blurred | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_until(
             lambda: bool(self.web.evaluate_javascript(
@@ -438,6 +761,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Editable")
     def generic_wait_for_element_editable(self, element_locator, timeout=None):
+        """Waits for element editable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Editable | //div |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -458,6 +793,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Scrollable")
     def generic_wait_for_element_scrollable(self, element_locator, timeout=None):
+        """Waits for element scrollable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Scrollable | //div |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -484,6 +831,20 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
+        """Waits for page text.
+
+        Arguments:
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``match_mode`` (default ``'contains'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Page Text | Welcome |
+        """
         def predicate():
             actual = self.web.evaluate_javascript(
                 "html",
@@ -500,11 +861,34 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Network Idle")
     def generic_wait_for_network_idle(self, timeout=None):
+        """Waits for network idle.
+
+        Arguments:
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Network Idle |
+        """
         self.web.wait_for_load_state("networkidle", self._timeout(timeout))
         return True
 
     @keyword("Generic Wait For Element Count To Be Zero")
     def generic_wait_for_element_count_to_be_zero(self, element_locator, timeout=None):
+        """Waits for element count to be zero.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Count To Be Zero | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_until(
             lambda: int(self.web.get_element_count(locator)) == 0,
@@ -523,6 +907,22 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
+        """Waits for select option.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``option`` (required): Option label/value to select.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Select Option | //div | Option 1 |
+        """
         locator = self._strip_locator(element_locator)
         script = (
             "(elements,arg)=>{ if (!elements || elements.tagName !== 'SELECT') { return []; } "
@@ -544,6 +944,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For URL To Change")
     def generic_wait_for_url_to_change(self, previous_url, timeout=None):
+        """Waits for URL to change.
+
+        Arguments:
+        - ``previous_url`` (required): Previously observed URL used to detect change.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For URL To Change | https://example.com/login |
+        """
         def predicate():
             current = self.web.get_location()
             return current if current != str(previous_url) else False
@@ -556,6 +968,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Cookie")
     def generic_wait_for_cookie(self, cookie_name, timeout=None):
+        """Waits for cookie.
+
+        Arguments:
+        - ``cookie_name`` (required): Name of the cookie.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Cookie | session_id |
+        """
         def predicate():
             cookie = self.web.get_cookie(cookie_name)
             return cookie if cookie is not None else False
@@ -573,6 +997,19 @@ class GenericWaiters(GenericSupport):
         minimum_count,
         timeout=None,
     ):
+        """Waits for visible element count at least.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``minimum_count`` (required): Minimum number of focusable elements required.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Visible Element Count At Least | //div | 1 |
+        """
         locator = self._strip_locator(element_locator)
         minimum = int(minimum_count)
         script = (
@@ -597,6 +1034,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Text Not Empty")
     def generic_wait_for_text_not_empty(self, element_locator, timeout=None):
+        """Waits for text not empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Text Not Empty | //div |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -617,6 +1066,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Cookie Removed")
     def generic_wait_for_cookie_removed(self, cookie_name, timeout=None):
+        """Waits for cookie removed.
+
+        Arguments:
+        - ``cookie_name`` (required): Name of the cookie.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Cookie Removed | session_id |
+        """
         self._wait_until(
             lambda: self.web.get_cookie(cookie_name) is None,
             timeout,
@@ -626,10 +1087,35 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Attached")
     def generic_wait_for_element_attached(self, element_locator, timeout=None):
+        """Waits for element attached.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Attached | //div |
+        """
         return self._wait_for_state(element_locator, "attached", timeout)
 
     @keyword("Generic Wait For Class Removed")
     def generic_wait_for_class_removed(self, element_locator, class_name, timeout=None):
+        """Waits for class removed.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_name`` (required): CSS class name to match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Class Removed | //div | active |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_until(
             lambda: not bool(self.web.evaluate_javascript(
@@ -645,6 +1131,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Title To Change")
     def generic_wait_for_title_to_change(self, previous_title, timeout=None):
+        """Waits for title to change.
+
+        Arguments:
+        - ``previous_title`` (required): Previously observed title used to detect change.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Title To Change | Loading |
+        """
         def predicate():
             current = self.web.get_title()
             return current if current != str(previous_title) else False
@@ -657,6 +1155,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Class Added")
     def generic_wait_for_class_added(self, element_locator, class_name, timeout=None):
+        """Waits for class added.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_name`` (required): CSS class name to match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Class Added | //div | active |
+        """
         return self.generic_wait_for_element_to_have_class(element_locator, class_name, timeout)
 
     @keyword("Generic Wait For Attribute Value To Change")
@@ -667,6 +1178,20 @@ class GenericWaiters(GenericSupport):
         previous_value,
         timeout=None,
     ):
+        """Waits for attribute value to change.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``previous_value`` (required): Previously observed value used to detect change.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Attribute Value To Change | //div | data-testid | 1 |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -687,7 +1212,20 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
-        """Waits until the page contains any text from a list."""
+        """Waits until the page contains any text from a list.
+
+        Arguments:
+        - ``expected_texts`` (required): List of texts expected to be present.
+        - ``match_mode`` (default ``'contains'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Any Text | value |
+        """
         if isinstance(expected_texts, str):
             texts = [item.strip() for item in expected_texts.splitlines() if item.strip()]
         else:
@@ -721,7 +1259,21 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
-        """Waits until the element text matches any value in a list."""
+        """Waits until the element text matches any value in a list.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_texts`` (required): List of texts expected to be present.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Text One Of | //div | value |
+        """
         if isinstance(expected_texts, str):
             texts = [item.strip() for item in expected_texts.splitlines() if item.strip()]
         else:
@@ -750,6 +1302,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Count To Change")
     def generic_wait_for_element_count_to_change(self, element_locator, previous_count, timeout=None):
+        """Waits for element count to change.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``previous_count`` (required): Previously observed count used to detect change.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Count To Change | //div | 0 |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -773,6 +1338,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For All Elements Visible")
     def generic_wait_for_all_elements_visible(self, element_locator, timeout=None):
+        """Waits for all elements visible.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For All Elements Visible | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_until(
             lambda: int(self.web.get_element_count(locator)) > 0 and self._visible_count(locator) == int(self.web.get_element_count(locator)),
@@ -783,6 +1360,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For All Elements Hidden")
     def generic_wait_for_all_elements_hidden(self, element_locator, timeout=None):
+        """Waits for all elements hidden.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For All Elements Hidden | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_until(
             lambda: self._visible_count(locator) == 0,
@@ -793,6 +1382,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Count At Most")
     def generic_wait_for_element_count_at_most(self, element_locator, maximum_count, timeout=None):
+        """Waits for element count at most.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``maximum_count`` (required): Maximum allowed count.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Count At Most | //div | 1 |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_until(
             lambda: int(self.web.get_element_count(locator)) <= int(maximum_count),
@@ -803,7 +1405,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For URL To Contain")
     def generic_wait_for_url_to_contain(self, expected_fragment, ignore_case=False, timeout=None):
-        """Waits until the current URL contains the expected fragment."""
+        """Waits until the current URL contains the expected fragment.
+
+        Arguments:
+        - ``expected_fragment`` (required): Substring expected in the value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For URL To Contain | active |
+        """
         fragment = str(expected_fragment)
         ignore = self._bool(ignore_case)
 
@@ -820,7 +1434,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Text To Disappear")
     def generic_wait_for_text_to_disappear(self, text, ignore_case=True, timeout=None):
-        """Waits until the page text no longer contains the given text."""
+        """Waits until the page text no longer contains the given text.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Text To Disappear | Welcome |
+        """
         expected = str(text)
         ignore = self._bool(ignore_case)
 
@@ -842,7 +1468,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Attribute Empty")
     def generic_wait_for_attribute_empty(self, element_locator, attribute_name, timeout=None):
-        """Waits until an element attribute is missing or empty."""
+        """Waits until an element attribute is missing or empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Attribute Empty | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -863,7 +1501,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Count Equal")
     def generic_wait_for_element_count_equal(self, element_locator, expected_count, timeout=None):
-        """Waits until the number of matching elements equals expected_count."""
+        """Waits until the number of matching elements equals expected_count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_count`` (required): Expected number of matching elements.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Count Equal | //div | 2 |
+        """
         locator = self._strip_locator(element_locator)
         expected = int(expected_count)
 
@@ -881,7 +1531,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For URL To Equal")
     def generic_wait_for_url_to_equal(self, expected_url, timeout=None, ignore_case=False):
-        """Waits until the current URL equals expected_url."""
+        """Waits until the current URL equals expected_url.
+
+        Arguments:
+        - ``expected_url`` (required): Expected URL value.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For URL To Equal | https://example.com/home |
+        """
         expected = str(expected_url)
         ignore = self._bool(ignore_case)
 
@@ -895,7 +1557,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Cookie Value")
     def generic_wait_for_cookie_value(self, cookie_name, expected_value, timeout=None):
-        """Waits until a cookie exists and has the expected value."""
+        """Waits until a cookie exists and has the expected value.
+
+        Arguments:
+        - ``cookie_name`` (required): Name of the cookie.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Cookie Value | session_id | annual |
+        """
         expected = str(expected_value)
 
         def predicate():
@@ -914,7 +1588,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Local Storage Item Value")
     def generic_wait_for_local_storage_item_value(self, key, expected_value, timeout=None):
-        """Waits until localStorage[key] equals the expected value."""
+        """Waits until localStorage[key] equals the expected value.
+
+        Arguments:
+        - ``key`` (required): Storage key name.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Local Storage Item Value | session_key | annual |
+        """
         expected = str(expected_value)
 
         def predicate():
@@ -936,7 +1622,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Title To Contain")
     def generic_wait_for_title_to_contain(self, expected_fragment, ignore_case=False, timeout=None):
-        """Waits until the page title contains the expected text."""
+        """Waits until the page title contains the expected text.
+
+        Arguments:
+        - ``expected_fragment`` (required): Substring expected in the value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Title To Contain | active |
+        """
         expected = str(expected_fragment)
         ignore = self._bool(ignore_case)
 
@@ -950,7 +1648,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Session Storage Item Value")
     def generic_wait_for_session_storage_item_value(self, key, expected_value, timeout=None):
-        """Waits until sessionStorage[key] equals the expected value."""
+        """Waits until sessionStorage[key] equals the expected value.
+
+        Arguments:
+        - ``key`` (required): Storage key name.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Session Storage Item Value | session_key | annual |
+        """
         expected = str(expected_value)
 
         def predicate():
@@ -971,7 +1681,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Text Length At Least")
     def generic_wait_for_element_text_length_at_least(self, element_locator, minimum_length, timeout=None):
-        """Waits until an element's trimmed text length reaches minimum_length."""
+        """Waits until an element's trimmed text length reaches minimum_length.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``minimum_length`` (required): Minimum required text/value length.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Length At Least | //div | 3 |
+        """
         locator = self._strip_locator(element_locator)
         minimum = int(minimum_length)
 
@@ -993,7 +1715,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Aria Expanded")
     def generic_wait_for_element_aria_expanded(self, element_locator, expected="true", timeout=None):
-        """Waits until an element's aria-expanded attribute matches expected."""
+        """Waits until an element's aria-expanded attribute matches expected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``'true'``): Expected boolean checked state.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Expanded | //div |
+        """
         locator = self._strip_locator(element_locator)
         expected_text = str(expected).strip().lower()
         if expected_text in ("yes", "1"):
@@ -1021,7 +1755,21 @@ class GenericWaiters(GenericSupport):
         ignore_case=False,
         timeout=None,
     ):
-        """Waits until a dropdown has a selected option matching expected_text."""
+        """Waits until a dropdown has a selected option matching expected_text.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``match_mode`` (default ``'exact'``): Optional match mode value; the default or a generated value is used when omitted.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Selected Dropdown Option | //div | Welcome |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -1044,7 +1792,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Form Valid")
     def generic_wait_for_form_valid(self, form_locator=None, timeout=None):
-        """Waits until a form passes HTML5 validity checks."""
+        """Waits until a form passes HTML5 validity checks.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Form Valid |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             "(elements,arg)=>{ let form = elements; if (form && form.tagName !== 'FORM') { form = (form.querySelector ? form.querySelector('form') : null) || (form.closest ? form.closest('form') : null); } "
@@ -1060,7 +1819,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For URL To Match Regex")
     def generic_wait_for_url_to_match_regex(self, pattern, ignore_case=False, timeout=None):
-        """Waits until the current URL matches a regular expression."""
+        """Waits until the current URL matches a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For URL To Match Regex | .* |
+        """
         flags = re.IGNORECASE if self._bool(ignore_case) else 0
 
         def predicate():
@@ -1073,7 +1844,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Readonly")
     def generic_wait_for_element_readonly(self, element_locator, timeout=None):
-        """Waits until an element becomes read-only."""
+        """Waits until an element becomes read-only.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Readonly | //div |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -1088,7 +1870,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Form Invalid")
     def generic_wait_for_form_invalid(self, form_locator=None, timeout=None):
-        """Waits until a form fails HTML5 validity checks."""
+        """Waits until a form fails HTML5 validity checks.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Form Invalid |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         script = (
             "(elements,arg)=>{ let form = elements; if (form && form.tagName !== 'FORM') { form = (form.querySelector ? form.querySelector('form') : null) || (form.closest ? form.closest('form') : null); } "
@@ -1104,7 +1897,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Not Readonly")
     def generic_wait_for_element_not_readonly(self, element_locator, timeout=None):
-        """Waits until an element becomes editable (no longer read-only)."""
+        """Waits until an element becomes editable (no longer read-only).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Element Not Readonly | //div |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -1119,7 +1923,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Selected Dropdown Value")
     def generic_wait_for_selected_dropdown_value(self, element_locator, expected_value, timeout=None):
-        """Waits until a dropdown has an option with the expected value selected."""
+        """Waits until a dropdown has an option with the expected value selected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Selected Dropdown Value | //div | annual |
+        """
         locator = self._strip_locator(element_locator)
         expected = str(expected_value)
 
@@ -1141,7 +1957,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Attribute Not Empty")
     def generic_wait_for_attribute_not_empty(self, element_locator, attribute_name, timeout=None):
-        """Waits until an element attribute exists and has a non-empty value."""
+        """Waits until an element attribute exists and has a non-empty value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Attribute Not Empty | //div | data-testid |
+        """
         locator = self._strip_locator(element_locator)
 
         def predicate():
@@ -1157,7 +1985,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Checkbox Checked")
     def generic_wait_for_checkbox_checked(self, element_locator, expected=True, timeout=None):
-        """Waits until a checkbox's checked state matches expected (true/false)."""
+        """Waits until a checkbox's checked state matches expected (true/false).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``True``): Expected boolean checked state.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Result of the wait once the condition is met (fails on timeout).
+
+        Example:
+        | ${result}= | Generic Wait For Checkbox Checked | //div |
+        """
         locator = self._strip_locator(element_locator)
         expected_state = self._bool(expected)
 
@@ -1179,7 +2019,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Local Storage Item Absent")
     def generic_wait_for_local_storage_item_absent(self, key, timeout=None):
-        """Waits until a localStorage key is absent."""
+        """Waits until a localStorage key is absent.
+
+        Arguments:
+        - ``key`` (required): Storage key name.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the localStorage key becomes absent before timeout.
+
+        Example:
+        | ${result}= | Generic Wait For Local Storage Item Absent | session_key |
+        """
         def predicate():
             present = self.web.evaluate_javascript(
                 "html",
@@ -1194,7 +2045,18 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Session Storage Item Absent")
     def generic_wait_for_session_storage_item_absent(self, key, timeout=None):
-        """Waits until a sessionStorage key is absent."""
+        """Waits until a sessionStorage key is absent.
+
+        Arguments:
+        - ``key`` (required): Storage key name.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the sessionStorage key becomes absent before timeout.
+
+        Example:
+        | ${result}= | Generic Wait For Session Storage Item Absent | session_key |
+        """
         def predicate():
             present = self.web.evaluate_javascript(
                 "html",
@@ -1210,7 +2072,19 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Selected Radio Button")
     def generic_wait_for_selected_radio_button(self, group_name, expected_value, timeout=None):
-        """Waits until a radio group has the expected value selected."""
+        """Waits until a radio group has the expected value selected.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group name attribute.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the radio group selects the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For Selected Radio Button | plan | annual |
+        """
         group = str(group_name)
         expected = str(expected_value)
 
@@ -1228,7 +2102,21 @@ class GenericWaiters(GenericSupport):
 
     @keyword("Generic Wait For Element Style Contains")
     def generic_wait_for_element_style_contains(self, element_locator, property_name, expected_value, ignore_case=False, timeout=None):
-        """Waits until a computed CSS property contains the expected substring."""
+        """Waits until a computed CSS property contains the expected substring.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``property_name`` (required): Computed CSS property name, for example ``display`` or ``color``.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the computed CSS property contains the expected substring.
+
+        Example:
+        | ${result}= | Generic Wait For Element Style Contains | //div | display | annual |
+        """
         locator = self._strip_locator(element_locator)
         expected = str(expected_value)
         ignore = self._bool(ignore_case)

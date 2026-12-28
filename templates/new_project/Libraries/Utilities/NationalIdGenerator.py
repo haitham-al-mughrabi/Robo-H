@@ -47,8 +47,10 @@ class NationalIdGenerator:
 
     @keyword("Generate Saudi National ID")
     def generate_saudi_national_id(self) -> str:
-        """
-        Generates a Luhn-valid 10-digit Saudi National ID (starts with 1).
+        """Generates a Luhn-valid 10-digit Saudi National ID (starts with 1).
+
+        Arguments:
+        No arguments.
 
         Returns:
             National ID string.
@@ -60,8 +62,10 @@ class NationalIdGenerator:
 
     @keyword("Generate Saudi Iqama Number")
     def generate_saudi_iqama_number(self) -> str:
-        """
-        Generates a Luhn-valid 10-digit Saudi Iqama number (starts with 2).
+        """Generates a Luhn-valid 10-digit Saudi Iqama number (starts with 2).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Iqama number string.
@@ -73,10 +77,9 @@ class NationalIdGenerator:
 
     @keyword("Generate Saudi ID Number")
     def generate_saudi_id_number(self, id_type: str = 'national_id') -> str:
-        """
-        Generates a Saudi ID number of the requested type.
+        """Generates a Saudi ID number of the requested type.
 
-        Args:
+        Arguments:
             id_type: ``national_id`` (starts with 1) or ``iqama`` (starts with 2).
 
         Returns:
@@ -94,10 +97,9 @@ class NationalIdGenerator:
 
     @keyword("Generate Multiple Saudi ID Numbers")
     def generate_multiple_saudi_id_numbers(self, count=5, id_type: str = 'national_id'):
-        """
-        Generates multiple unique Saudi ID numbers.
+        """Generates multiple unique Saudi ID numbers.
 
-        Args:
+        Arguments:
             count: How many IDs to generate.
             id_type: ``national_id`` or ``iqama``.
 
@@ -119,10 +121,9 @@ class NationalIdGenerator:
 
     @keyword("Validate Saudi ID Number")
     def validate_saudi_id_number(self, id_number, id_type: str = 'any') -> bool:
-        """
-        Validates format and Luhn checksum of a Saudi ID number.
+        """Validates format and Luhn checksum of a Saudi ID number.
 
-        Args:
+        Arguments:
             id_number: The 10-digit ID to validate.
             id_type: ``national_id``, ``iqama``, or ``any``.
 

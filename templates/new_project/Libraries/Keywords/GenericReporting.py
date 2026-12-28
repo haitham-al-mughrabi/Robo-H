@@ -13,10 +13,34 @@ class GenericReporting(GenericSupport):
 
     @keyword("Add Image Source To Logs")
     def add_image_source_to_logs(self, image_path, image_width="600px"):
+        """Adds image source to logs.
+
+        Arguments:
+        - ``image_path`` (required): Filesystem path of the image file.
+        - ``image_width`` (default ``'600px'``): Optional image width value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Add Image Source To Logs | /tmp/image.png |
+        """
         logger.info(f'<img src="{image_path}" width="{image_width}">', html=True)
 
     @keyword("Add Video Source To Logs")
     def add_video_source_to_logs(self, video_path, video_width=600):
+        """Adds video source to logs.
+
+        Arguments:
+        - ``video_path`` (required): Filesystem path of the video file.
+        - ``video_width`` (default ``600``): Optional video width value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Add Video Source To Logs | /tmp/video.mp4 |
+        """
         logger.info(
             f'<video width="{video_width}" controls>'
             f'<source src="{video_path}" type="video/webm">Execution</video>',
@@ -25,6 +49,17 @@ class GenericReporting(GenericSupport):
 
     @keyword("Add Multiple Video Sources To Logs")
     def add_multiple_video_sources_to_logs(self, directory_path):
+        """Adds multiple video sources to logs.
+
+        Arguments:
+        - ``directory_path`` (required): Filesystem directory path.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Add Multiple Video Sources To Logs | /tmp/output |
+        """
         if not os.path.isdir(directory_path):
             raise AssertionError(f"Directory does not exist: {directory_path}")
         for name in sorted(os.listdir(directory_path)):
@@ -34,6 +69,19 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Step Message")
     def generic_log_step_message(self, message, level="INFO", highlight=False):
+        """Logs step message.
+
+        Arguments:
+        - ``message`` (required): Message text to log, display or validate.
+        - ``level`` (default ``'INFO'``): Optional level value; the default or a generated value is used when omitted.
+        - ``highlight`` (default ``False``): Optional highlight value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Step Message | Step completed |
+        """
         text = str(message)
         if self._bool(highlight):
             text = f"<b>{text}</b>"
@@ -58,6 +106,22 @@ class GenericReporting(GenericSupport):
         duration="2s",
         take_screenshot=False,
     ):
+        """Performs the highlight element keyword.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``color`` (default ``'red'``): Optional color value; the default or a generated value is used when omitted.
+        - ``thickness`` (default ``'3px'``): Optional thickness value; the default or a generated value is used when omitted.
+        - ``offset`` (default ``'2px'``): Optional offset value; the default or a generated value is used when omitted.
+        - ``duration`` (default ``'2s'``): Optional duration value; the default or a generated value is used when omitted.
+        - ``take_screenshot`` (default ``False``): Optional take screenshot value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Highlight Element | //div |
+        """
         from robot.utils import timestr_to_secs
 
         try:
@@ -88,6 +152,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach File To Logs")
     def generic_attach_file_to_logs(self, file_path, label=None):
+        """Attaches file to logs.
+
+        Arguments:
+        - ``file_path`` (required): Path to the file whose content should be read or uploaded.
+        - ``label`` (default ``None``): Visible label text used to locate the field.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach File To Logs | /tmp/data.yaml |
+        """
         import os
         from pathlib import Path as _Path
 
@@ -104,7 +180,19 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Capture Screenshot")
     def generic_capture_screenshot(self, selector=None, full_page=True, log_screenshot=True):
-        """Captures a page or element screenshot and embeds it in the log."""
+        """Captures a page or element screenshot and embeds it in the log.
+
+        Arguments:
+        - ``selector`` (default ``None``): Optional selector value; the default or a generated value is used when omitted.
+        - ``full_page`` (default ``True``): Optional full page value; the default or a generated value is used when omitted.
+        - ``log_screenshot`` (default ``True``): Optional log screenshot value; the default or a generated value is used when omitted.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Screenshot |
+        """
         target = str(selector).replace("\n", "") if selector else None
         return self.web.take_screenshot(
             selector=target,
@@ -114,7 +202,17 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Page Info")
     def generic_log_page_info(self, message=""):
-        """Logs the current page title and URL (with an optional prefix)."""
+        """Logs the current page title and URL (with an optional prefix).
+
+        Arguments:
+        - ``message`` (default ``''``): Message text to log, display or validate.
+
+        Returns:
+        Dictionary with keys: ``title``, ``url``.
+
+        Example:
+        | ${result}= | Generic Log Page Info |
+        """
         title = self.web.get_title()
         url = self.web.get_location()
         prefix = f"{message} | " if message else ""
@@ -124,7 +222,17 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Element Info")
     def generic_log_element_info(self, element_locator):
-        """Logs tag, id, classes, bounding box and text of an element; returns the info dict."""
+        """Logs tag, id, classes, bounding box and text of an element; returns the info dict.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Element Info | //div |
+        """
         locator = str(element_locator).replace("\n", "")
         info = self.web.evaluate_javascript(
             locator,
@@ -144,7 +252,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach JSON To Logs")
     def generic_attach_json_to_logs(self, data, title=None):
-        """Logs a Python object as formatted JSON inside the report."""
+        """Logs a Python object as formatted JSON inside the report.
+
+        Arguments:
+        - ``data`` (required): Input payload or values passed to the keyword.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach JSON To Logs | ${DATA} |
+        """
         import json
 
         payload = json.dumps(data, indent=2, ensure_ascii=False, default=str)
@@ -154,7 +273,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Key Values")
     def generic_log_key_values(self, title, data):
-        """Logs a dictionary as a simple HTML key/value table and returns it."""
+        """Logs a dictionary as a simple HTML key/value table and returns it.
+
+        Arguments:
+        - ``title`` (required): Optional title shown for the attachment.
+        - ``data`` (required): Input payload or values passed to the keyword.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Key Values | Sample | ${DATA} |
+        """
         rows = "".join(
             f"<tr><td>{key}</td><td>{value}</td></tr>"
             for key, value in (data or {}).items()
@@ -167,7 +297,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach XML To Logs")
     def generic_attach_xml_to_logs(self, xml_text, title=None):
-        """Logs XML text in a preformatted block inside the report."""
+        """Logs XML text in a preformatted block inside the report.
+
+        Arguments:
+        - ``xml_text`` (required): XML text content to process.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach XML To Logs | <root/> |
+        """
         import html as _html
 
         escaped = _html.escape(str(xml_text or ""))
@@ -177,14 +318,37 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach HTML To Logs")
     def generic_attach_html_to_logs(self, html_content, title=None):
-        """Logs raw HTML snippet into the report."""
+        """Logs raw HTML snippet into the report.
+
+        Arguments:
+        - ``html_content`` (required): HTML content to inject, compare or capture.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach HTML To Logs | <div>Hello</div> |
+        """
         heading = f"<b>{title}</b>" if title else ""
         logger.info(f"{heading}{html_content}", html=True)
         return html_content
 
     @keyword("Generic Log Table")
     def generic_log_table(self, data, headers=None, title=None):
-        """Logs a list of rows (or list of dicts) as an HTML table."""
+        """Logs a list of rows (or list of dicts) as an HTML table.
+
+        Arguments:
+        - ``data`` (required): Input payload or values passed to the keyword.
+        - ``headers`` (default ``None``): Optional headers value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Table | ${DATA} |
+        """
         import html as _html
 
         rows = list(data or [])
@@ -205,7 +369,19 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach CSV To Logs")
     def generic_attach_csv_to_logs(self, rows, headers=None, title=None):
-        """Logs rows as CSV inside a preformatted block in the report."""
+        """Logs rows as CSV inside a preformatted block in the report.
+
+        Arguments:
+        - ``rows`` (required): Row data or row index list.
+        - ``headers`` (default ``None``): Optional headers value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach CSV To Logs | 1 |
+        """
         import csv
         import io
         import html as _html
@@ -226,7 +402,17 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Browser Info")
     def generic_log_browser_info(self, message=""):
-        """Logs current URL, title, readyState and viewport size; returns the info dict."""
+        """Logs current URL, title, readyState and viewport size; returns the info dict.
+
+        Arguments:
+        - ``message`` (default ``''``): Message text to log, display or validate.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Browser Info |
+        """
         info = {
             "url": self.web.get_location(),
             "title": self.web.get_title(),
@@ -249,7 +435,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach Text To Logs")
     def generic_attach_text_to_logs(self, text, title=None):
-        """Attaches plain text to the Robot log, optionally with a title."""
+        """Attaches plain text to the Robot log, optionally with a title.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach Text To Logs | Welcome |
+        """
         content = str(text)
         if title:
             logger.info(f"<b>{title}</b>", html=True)
@@ -258,7 +455,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach Markdown To Logs")
     def generic_attach_markdown_to_logs(self, markdown_text, expanded=True):
-        """Attaches Markdown content to the Robot log inside a collapsible block."""
+        """Attaches Markdown content to the Robot log inside a collapsible block.
+
+        Arguments:
+        - ``markdown_text`` (required): Markdown-formatted text.
+        - ``expanded`` (default ``True``): Optional expanded value; the default or a generated value is used when omitted.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Attach Markdown To Logs | ${MARKDOWN_TEXT} |
+        """
         import html as html_lib
         content = html_lib.escape(str(markdown_text))
         open_attr = " open" if self._bool(expanded) else ""
@@ -270,14 +478,34 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Current URL")
     def generic_log_current_url(self):
-        """Logs and returns the current page URL."""
+        """Logs and returns the current page URL.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Current URL |
+        """
         url = str(self.web.get_location() or "")
         logger.info(f"Current URL: {url}")
         return url
 
     @keyword("Generic Log Storage Snapshot")
     def generic_log_storage_snapshot(self):
-        """Logs and returns current localStorage and sessionStorage contents."""
+        """Logs and returns current localStorage and sessionStorage contents.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Storage Snapshot |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const dump = (store) => { const out = {}; for (let i = 0; i < store.length; i++) { "
@@ -292,7 +520,17 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Performance Summary")
     def generic_log_performance_summary(self):
-        """Logs and returns navigation timing metrics for the current page."""
+        """Logs and returns navigation timing metrics for the current page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Performance Summary |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; "
@@ -312,7 +550,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach Text File To Logs")
     def generic_attach_text_file_to_logs(self, file_path, title=None):
-        """Reads a text file and attaches its content to the Robot log."""
+        """Reads a text file and attaches its content to the Robot log.
+
+        Arguments:
+        - ``file_path`` (required): Path to the file whose content should be read or uploaded.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach Text File To Logs | /tmp/data.yaml |
+        """
         path = str(file_path)
         if not os.path.isfile(path):
             self._fail(f"Text file does not exist: {path}")
@@ -325,7 +574,17 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Element Box")
     def generic_log_element_box(self, element_locator):
-        """Logs and returns the bounding box (position and size) of an element."""
+        """Logs and returns the bounding box (position and size) of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Element Box | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -340,7 +599,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach JSON File To Logs")
     def generic_attach_json_file_to_logs(self, file_path, title=None):
-        """Reads a JSON file, validates it and attaches it to the Robot log."""
+        """Reads a JSON file, validates it and attaches it to the Robot log.
+
+        Arguments:
+        - ``file_path`` (required): Path to the file whose content should be read or uploaded.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach JSON File To Logs | /tmp/data.yaml |
+        """
         import json
         path = str(file_path)
         if not os.path.isfile(path):
@@ -355,7 +625,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach CSV File To Logs")
     def generic_attach_csv_file_to_logs(self, file_path, title=None):
-        """Reads a CSV file and attaches its content to the Robot log."""
+        """Reads a CSV file and attaches its content to the Robot log.
+
+        Arguments:
+        - ``file_path`` (required): Path to the file whose content should be read or uploaded.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach CSV File To Logs | /tmp/data.yaml |
+        """
         path = str(file_path)
         if not os.path.isfile(path):
             self._fail(f"CSV file does not exist: {path}")
@@ -368,7 +649,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach XML File To Logs")
     def generic_attach_xml_file_to_logs(self, file_path, title=None):
-        """Reads and validates an XML file, then attaches it to the Robot log."""
+        """Reads and validates an XML file, then attaches it to the Robot log.
+
+        Arguments:
+        - ``file_path`` (required): Path to the file whose content should be read or uploaded.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach XML File To Logs | /tmp/data.yaml |
+        """
         import xml.etree.ElementTree as ET
         path = str(file_path)
         if not os.path.isfile(path):
@@ -387,7 +679,17 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Log Environment Info")
     def generic_log_environment_info(self):
-        """Logs and returns browser environment details (user agent, locale, timezone, viewport)."""
+        """Logs and returns browser environment details (user agent, locale, timezone, viewport).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Log Environment Info |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return { user_agent: navigator.userAgent || '', platform: navigator.platform || '', "
@@ -406,7 +708,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach HTML File To Logs")
     def generic_attach_html_file_to_logs(self, file_path, title=None):
-        """Reads an HTML file and attaches its content to the Robot log."""
+        """Reads an HTML file and attaches its content to the Robot log.
+
+        Arguments:
+        - ``file_path`` (required): Path to the file whose content should be read or uploaded.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        None. Performs the reporting/logging action.
+
+        Example:
+        | ${result}= | Generic Attach HTML File To Logs | /tmp/data.yaml |
+        """
         path = str(file_path)
         if not os.path.isfile(path):
             self._fail(f"HTML file does not exist: {path}")
@@ -420,7 +733,18 @@ class GenericReporting(GenericSupport):
 
     @keyword("Generic Attach YAML File To Logs")
     def generic_attach_yaml_file_to_logs(self, file_path, title=None):
-        """Reads a YAML/text file and attaches its content to the Robot log."""
+        """Reads a YAML/text file and attaches its content to the Robot log.
+
+        Arguments:
+        - ``file_path`` (required): Path to the file whose content should be read or uploaded.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        The attached file content as a string.
+
+        Example:
+        | ${result}= | Generic Attach YAML File To Logs | /tmp/data.yaml |
+        """
         path = str(file_path)
         if not os.path.isfile(path):
             self._fail(f"YAML file does not exist: {path}")

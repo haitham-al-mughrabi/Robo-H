@@ -48,17 +48,50 @@ class YogaDataGenerator:
 
     @keyword("Get Yoga Styles")
     def get_yoga_styles(self):
-        """Returns supported yoga styles."""
+        """Returns supported yoga styles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Yoga Styles |
+        """
         return list(self.STYLES)
 
     @keyword("Get Yoga Levels")
     def get_yoga_levels(self):
-        """Returns supported class levels."""
+        """Returns supported class levels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Yoga Levels |
+        """
         return list(self.LEVELS)
 
     @keyword("Generate Yoga Pose")
     def generate_yoga_pose(self, name=None, sanskrit_name=None, category=None, difficulty=None):
-        """Generates a yoga pose with Sanskrit name, category, difficulty, benefits and cues."""
+        """Generates a yoga pose with Sanskrit name, category, difficulty, benefits and cues.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``sanskrit_name`` (default ``None``): Optional sanskrit name override; a realistic value is chosen when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``difficulty`` (default ``None``): Optional difficulty value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``pose_id``, ``name``, ``sanskrit_name``, ``category``, ``difficulty``, ``duration_seconds``, ``instructions``, ``breath_guide``, ``benefits``, ``contraindications``, ``modifications``, ``props``, ``warmup_required``, ``safe_for_prenatal``, ``photo_url``, ``tags``.
+
+        Example:
+        | ${result}= | Generate Yoga Pose |
+        """
         if name:
             found = next((p for p in self.POSE_NAMES if name.lower() in p[0].lower()), None)
             pose_name, sanskrit = found or (name, sanskrit_name or name)
@@ -89,7 +122,21 @@ class YogaDataGenerator:
 
     @keyword("Generate Yoga Instructor")
     def generate_yoga_instructor(self, name=None, style=None, experience_years=None, city=None, status=None):
-        """Generates a yoga instructor with style, certifications, specialties and schedule."""
+        """Generates a yoga instructor with style, certifications, specialties and schedule.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``instructor_id``, ``employee_number``, ``name``, ``primary_style``, ``styles``, ``experience_years``, ``teaching_years``, ``certifications``, ``specialties``, ``city``, ``phone``, ``email``, ``hourly_rate``, ``private_session_rate``, ``currency``, ``availability``, ``languages``, ``instagram_followers``, ``rating``, ``students_count``, ``bio``, ``status``.
+
+        Example:
+        | ${result}= | Generate Yoga Instructor |
+        """
         style = style or random.choice(self.STYLES)
         if style not in self.STYLES:
             style = random.choice(self.STYLES)
@@ -122,7 +169,23 @@ class YogaDataGenerator:
 
     @keyword("Generate Yoga Class")
     def generate_yoga_class(self, name=None, style=None, level=None, instructor=None, days_from_now=None, duration_minutes=None, status=None):
-        """Generates a yoga class with style, level, schedule, instructor, capacity and price."""
+        """Generates a yoga class with style, level, schedule, instructor, capacity and price.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``level`` (default ``None``): Optional level value; the default or a generated value is used when omitted.
+        - ``instructor`` (default ``None``): Optional instructor dictionary used to link fields.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``class_id``, ``class_code``, ``name``, ``style``, ``level``, ``instructor_id``, ``instructor_name``, ``day_of_week``, ``class_date``, ``start_time``, ``duration_minutes``, ``studio_room``, ``capacity``, ``enrolled``, ``spots_available``, ``waitlist``, ``price_drop_in``, ``currency``, ``temperature``, ``props_provided``, ``theme``, ``music_style``, ``beginner_friendly``, ``carried``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Yoga Class |
+        """
         style = style or random.choice(self.STYLES)
         if style not in self.STYLES:
             style = random.choice(self.STYLES)
@@ -166,7 +229,21 @@ class YogaDataGenerator:
 
     @keyword("Generate Yoga Student")
     def generate_yoga_student(self, name=None, experience=None, goal=None, city=None, status=None):
-        """Generates a yoga student profile with experience, goals, preferences and medical notes."""
+        """Generates a yoga student profile with experience, goals, preferences and medical notes.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``experience`` (default ``None``): Optional experience value; the default or a generated value is used when omitted.
+        - ``goal`` (default ``None``): Optional goal value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``student_id``, ``student_number``, ``name``, ``gender``, ``age``, ``phone``, ``email``, ``city``, ``experience_level``, ``years_practice``, ``preferred_styles``, ``goals``, ``preferred_times``, ``preferred_instructor``, ``medical_notes``, ``injuries``, ``pregnant``, ``attendance_percent``, ``classes_attended``, ``favorite_pose``, ``loyalty_tier``, ``loyalty_points``, ``total_spent``, ``currency``, ``referral_source``, ``status``.
+
+        Example:
+        | ${result}= | Generate Yoga Student |
+        """
         name = name or self._person()
         experience = experience or random.choice(["new", "beginner", "beginner", "intermediate", "advanced"])
         return {
@@ -200,7 +277,20 @@ class YogaDataGenerator:
 
     @keyword("Generate Yoga Membership")
     def generate_yoga_membership(self, student=None, plan=None, start_days_ago=None, status=None):
-        """Generates a yoga membership with plan, validity, classes included, price and status."""
+        """Generates a yoga membership with plan, validity, classes included, price and status.
+
+        Arguments:
+        - ``student`` (default ``None``): Optional student value; the default or a generated value is used when omitted.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``membership_id``, ``membership_number``, ``student_id``, ``student_name``, ``plan``, ``price``, ``currency``, ``classes_included``, ``unlimited``, ``duration_months``, ``start_date``, ``end_date``, ``days_until_expiry``, ``classes_remaining``, ``auto_renew``, ``freeze_allowed``, ``guest_passes``, ``discount_percent``, ``payment_method``, ``payment_status``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Yoga Membership |
+        """
         student = student or self.generate_yoga_student()
         plan = plan or random.choice(list(self.MEMBERSHIP_PLANS.keys()))
         if plan not in self.MEMBERSHIP_PLANS:
@@ -241,7 +331,23 @@ class YogaDataGenerator:
 
     @keyword("Generate Yoga Retreat")
     def generate_yoga_retreat(self, name=None, destination=None, instructor=None, days_ahead=None, nights=None, price=None, status=None):
-        """Generates a yoga retreat with destination, dates, itinerary, inclusions and pricing."""
+        """Generates a yoga retreat with destination, dates, itinerary, inclusions and pricing.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``destination`` (default ``None``): Optional destination value; the default or a generated value is used when omitted.
+        - ``instructor`` (default ``None``): Optional instructor dictionary used to link fields.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``nights`` (default ``None``): Optional nights value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``retreat_id``, ``retreat_code``, ``name``, ``destination``, ``venue``, ``style``, ``theme``, ``lead_instructor``, ``instructors``, ``start_date``, ``end_date``, ``nights``, ``capacity``, ``booked``, ``spots_available``, ``price_per_person``, ``single_room_supplement``, ``deposit_required``, ``currency``, ``includes``, ``excludes``, ``room_type``, ``meals``, ``daily_schedule``, ``language``, ``rating``, ``reviews_count``, ``early_bird_deadline``, ``status``, ``notes``, ``time``, ``activity``.
+
+        Example:
+        | ${result}= | Generate Yoga Retreat |
+        """
         destination = destination or random.choice(self.RETREAT_DESTINATIONS)
         instructor = instructor or self.generate_yoga_instructor()
         day = date.today() + timedelta(days=int(days_ahead) if days_ahead is not None else random.choice([14, 30, 60, 90, 120, 180]))
@@ -284,7 +390,23 @@ class YogaDataGenerator:
 
     @keyword("Generate Yoga Workshop")
     def generate_yoga_workshop(self, title=None, topic=None, instructor=None, days_from_now=None, duration_hours=None, price=None, status=None):
-        """Generates a yoga workshop with topic, date, duration, capacity and pricing."""
+        """Generates a yoga workshop with topic, date, duration, capacity and pricing.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``topic`` (default ``None``): Optional topic value; the default or a generated value is used when omitted.
+        - ``instructor`` (default ``None``): Optional instructor dictionary used to link fields.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``duration_hours`` (default ``None``): Optional duration in hours.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``workshop_id``, ``workshop_code``, ``title``, ``topic``, ``level``, ``instructor_name``, ``workshop_date``, ``start_time``, ``duration_hours``, ``venue``, ``capacity``, ``booked``, ``spots_available``, ``price``, ``member_price``, ``currency``, ``includes_materials``, ``certificate``, ``props_provided``, ``outline``, ``recording_available``, ``early_bird_price``, ``registration_deadline``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Yoga Workshop |
+        """
         topic = topic or random.choice(["Arm Balances", "Handstands", "Backbends", "Hip Openers", "Pranayama", "Meditation", "Yoga Philosophy", "Anatomy for Yoga", "Restorative Yoga", "Yoga for Stress", "Yin Yoga", "Aerial Yoga"])
         instructor = instructor or self.generate_yoga_instructor()
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([3, 7, 14, 30, 45, 60]))

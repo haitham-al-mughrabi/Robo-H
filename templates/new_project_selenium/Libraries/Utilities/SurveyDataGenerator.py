@@ -33,17 +33,50 @@ class SurveyDataGenerator:
 
     @keyword("Get Question Types")
     def get_question_types(self):
-        """Returns supported survey question types."""
+        """Returns supported survey question types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Question Types |
+        """
         return list(self.QUESTION_TYPES)
 
     @keyword("Get Survey Channels")
     def get_survey_channels(self):
-        """Returns supported survey distribution channels."""
+        """Returns supported survey distribution channels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Survey Channels |
+        """
         return list(self.CHANNELS)
 
     @keyword("Generate Survey")
     def generate_survey(self, title=None, channel=None, status=None, question_count=None):
-        """Generates a survey definition with question count and metadata."""
+        """Generates a survey definition with question count and metadata.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``channel`` (default ``None``): Optional channel value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``question_count`` (default ``None``): Optional number of question items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``survey_id``, ``title``, ``description``, ``status``, ``channel``, ``segment``, ``language``, ``anonymous``, ``question_count``, ``estimated_minutes``, ``start_date``, ``end_date``, ``owner``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Survey |
+        """
         count = int(question_count) if question_count is not None else random.randint(3, 12)
         start = date.today() - timedelta(days=random.randint(0, 20))
         return {
@@ -65,7 +98,19 @@ class SurveyDataGenerator:
 
     @keyword("Generate Survey Question")
     def generate_survey_question(self, survey=None, question_type=None, required=None):
-        """Generates a survey question with type-appropriate options."""
+        """Generates a survey question with type-appropriate options.
+
+        Arguments:
+        - ``survey`` (default ``None``): Optional survey value; the default or a generated value is used when omitted.
+        - ``question_type`` (default ``None``): Optional question type override; a realistic value is chosen when omitted.
+        - ``required`` (default ``None``): Optional required value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``question_id``, ``survey_id``, ``order``, ``type``, ``text``, ``options``, ``required``, ``scale``.
+
+        Example:
+        | ${result}= | Generate Survey Question |
+        """
         survey = survey or self.generate_survey()
         question_type = question_type or random.choice(self.QUESTION_TYPES)
         if question_type not in self.QUESTION_TYPES:
@@ -100,7 +145,19 @@ class SurveyDataGenerator:
 
     @keyword("Generate Survey Response")
     def generate_survey_response(self, survey=None, respondent_id=None, question_count=None):
-        """Generates a full survey response with answers for each question."""
+        """Generates a full survey response with answers for each question.
+
+        Arguments:
+        - ``survey`` (default ``None``): Optional survey value; the default or a generated value is used when omitted.
+        - ``respondent_id`` (default ``None``): Optional respondent identifier; generated when omitted.
+        - ``question_count`` (default ``None``): Optional number of question items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``response_id``, ``survey_id``, ``respondent_id``, ``channel``, ``answers``, ``completed``, ``submitted_at``, ``duration_seconds``, ``device``.
+
+        Example:
+        | ${result}= | Generate Survey Response |
+        """
         survey = survey or self.generate_survey()
         count = int(question_count) if question_count is not None else int(survey.get("question_count", 5))
         answers = []
@@ -137,7 +194,19 @@ class SurveyDataGenerator:
 
     @keyword("Generate Survey Invitation")
     def generate_survey_invitation(self, survey=None, recipient_email=None, status=None):
-        """Generates a survey invitation/reminder record."""
+        """Generates a survey invitation/reminder record.
+
+        Arguments:
+        - ``survey`` (default ``None``): Optional survey value; the default or a generated value is used when omitted.
+        - ``recipient_email`` (default ``None``): Optional recipient email value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invitation_id``, ``survey_id``, ``recipient_email``, ``recipient_name``, ``channel``, ``token``, ``sent_at``, ``status``, ``reminder_count``, ``link``.
+
+        Example:
+        | ${result}= | Generate Survey Invitation |
+        """
         survey = survey or self.generate_survey()
         return {
             "invitation_id": f"inv_{secrets.token_hex(5)}",
@@ -154,7 +223,18 @@ class SurveyDataGenerator:
 
     @keyword("Generate NPS Summary")
     def generate_nps_summary(self, response_count=None, nps_score=None):
-        """Generates an NPS summary with promoters/passives/detractors and score."""
+        """Generates an NPS summary with promoters/passives/detractors and score.
+
+        Arguments:
+        - ``response_count`` (default ``None``): Optional number of response items; randomized when omitted.
+        - ``nps_score`` (default ``None``): Optional nps score value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``summary_id``, ``period``, ``responses``, ``promoters``, ``passives``, ``detractors``, ``nps_score``, ``promoter_percent``, ``detractor_percent``, ``benchmark``, ``computed_at``.
+
+        Example:
+        | ${result}= | Generate NPS Summary |
+        """
         count = int(response_count) if response_count is not None else random.randint(50, 5000)
         promoters = int(count * random.uniform(0.25, 0.65))
         detractors = int(count * random.uniform(0.05, 0.35))
@@ -176,7 +256,17 @@ class SurveyDataGenerator:
 
     @keyword("Generate CSAT Summary")
     def generate_csat_summary(self, response_count=None):
-        """Generates a CSAT summary from 1-5 ratings."""
+        """Generates a CSAT summary from 1-5 ratings.
+
+        Arguments:
+        - ``response_count`` (default ``None``): Optional number of response items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``summary_id``, ``responses``, ``satisfied``, ``neutral``, ``dissatisfied``, ``csat_percent``, ``average_rating``, ``computed_at``.
+
+        Example:
+        | ${result}= | Generate CSAT Summary |
+        """
         count = int(response_count) if response_count is not None else random.randint(20, 2000)
         satisfied = int(count * random.uniform(0.55, 0.95))
         neutral = int((count - satisfied) * random.uniform(0.2, 0.6))

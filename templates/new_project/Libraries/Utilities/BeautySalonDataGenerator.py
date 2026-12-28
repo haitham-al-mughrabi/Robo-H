@@ -48,12 +48,32 @@ class BeautySalonDataGenerator:
 
     @keyword("Get Salon Services")
     def get_salon_services(self):
-        """Returns supported salon services with category."""
+        """Returns supported salon services with category.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name``, ``category``.
+
+        Example:
+        | ${values}= | Get Salon Services |
+        """
         return [{"name": name, "category": category} for name, category in self.SERVICES]
 
     @keyword("Get Salon Membership Tiers")
     def get_salon_membership_tiers(self):
-        """Returns available membership tiers with monthly fee and discount."""
+        """Returns available membership tiers with monthly fee and discount.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``tier``, ``monthly_fee``, ``discount_percent``.
+
+        Example:
+        | ${values}= | Get Salon Membership Tiers |
+        """
         return [
             {"tier": tier, "monthly_fee": fee, "discount_percent": discount}
             for tier, (fee, discount) in self.MEMBERSHIP_TIERS.items()
@@ -61,7 +81,20 @@ class BeautySalonDataGenerator:
 
     @keyword("Generate Salon Service")
     def generate_salon_service(self, name=None, category=None, duration_minutes=None, price=None):
-        """Generates a salon service with duration, price, deposit and availability."""
+        """Generates a salon service with duration, price, deposit and availability.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``service_id``, ``service_code``, ``name``, ``category``, ``description``, ``duration_minutes``, ``price``, ``cost``, ``currency``, ``deposit_required``, ``deposit_amount``, ``gender``, ``requires_patch_test``, ``aftercare_required``, ``loyalty_points``, ``active``, ``popular``.
+
+        Example:
+        | ${result}= | Generate Salon Service |
+        """
         if name:
             found = next((s for s in self.SERVICES if name.lower() in s[0].lower()), None)
             svc_name, svc_category = found or (name, category or "Beauty")
@@ -94,7 +127,20 @@ class BeautySalonDataGenerator:
 
     @keyword("Generate Salon Stylist")
     def generate_salon_stylist(self, name=None, specialty=None, experience_years=None, status=None):
-        """Generates a stylist profile with specialties, rating, commission and schedule."""
+        """Generates a stylist profile with specialties, rating, commission and schedule.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``specialty`` (default ``None``): Optional technician/artist specialty override.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``stylist_id``, ``name``, ``employee_number``, ``specialty``, ``specialties``, ``experience_years``, ``level``, ``rating``, ``reviews_count``, ``commission_percent``, ``hourly_rate``, ``phone``, ``email``, ``chair_number``, ``work_days``, ``shift_start``, ``shift_end``, ``certifications``, ``status``.
+
+        Example:
+        | ${result}= | Generate Salon Stylist |
+        """
         specialty = specialty or random.choice(self.STYLIST_SPECIALTIES)
         if specialty not in self.STYLIST_SPECIALTIES:
             specialty = random.choice(self.STYLIST_SPECIALTIES)
@@ -124,7 +170,20 @@ class BeautySalonDataGenerator:
 
     @keyword("Generate Salon Client Profile")
     def generate_salon_client_profile(self, name=None, gender=None, phone=None, city=None):
-        """Generates a salon client profile with loyalty, preferences and visit history."""
+        """Generates a salon client profile with loyalty, preferences and visit history.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``phone`` (default ``None``): Phone number value.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``client_id``, ``full_name``, ``gender``, ``phone``, ``email``, ``city``, ``birthday``, ``loyalty_tier``, ``loyalty_points``, ``visits_count``, ``total_spent``, ``currency``, ``last_visit_date``, ``preferred_stylist``, ``preferred_services``, ``skin_type``, ``hair_type``, ``allergies``, ``patch_test_done``, ``marketing_consent``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Salon Client Profile |
+        """
         gender = gender or random.choice(["female", "female", "male"])
         first = random.choice(self.FIRST_NAMES)
         last = random.choice(self.LAST_NAMES)
@@ -158,7 +217,22 @@ class BeautySalonDataGenerator:
 
     @keyword("Generate Salon Appointment")
     def generate_salon_appointment(self, client=None, service=None, stylist=None, days_ahead=None, status=None, start_time=None):
-        """Generates a salon appointment with date/time, duration, price and deposit."""
+        """Generates a salon appointment with date/time, duration, price and deposit.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``stylist`` (default ``None``): Optional stylist value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``start_time`` (default ``None``): Optional start time override (``HH:MM``).
+
+        Returns:
+        Dictionary with keys: ``appointment_id``, ``booking_reference``, ``client_id``, ``client_name``, ``client_phone``, ``service_id``, ``service_name``, ``stylist_id``, ``stylist_name``, ``appointment_date``, ``start_time``, ``start_at``, ``end_at``, ``duration_minutes``, ``price``, ``deposit_paid``, ``balance_due``, ``currency``, ``status``, ``reminder_sent``, ``patch_test_completed``, ``add_ons``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Salon Appointment |
+        """
         client = client or self.generate_salon_client_profile()
         service = service or self.generate_salon_service()
         stylist = stylist or self.generate_salon_stylist(specialty=service.get("category"))
@@ -198,7 +272,20 @@ class BeautySalonDataGenerator:
 
     @keyword("Generate Salon Invoice")
     def generate_salon_invoice(self, appointment=None, client=None, discount_percent=None, tip=None):
-        """Generates a salon invoice with service lines, discount, VAT, tip and total."""
+        """Generates a salon invoice with service lines, discount, VAT, tip and total.
+
+        Arguments:
+        - ``appointment`` (default ``None``): Optional appointment dictionary used to link fields.
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``tip`` (default ``None``): Optional tip value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``appointment_id``, ``client_name``, ``client_phone``, ``stylist_name``, ``service_name``, ``lines``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``tip``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``loyalty_points_earned``, ``issue_date``, ``status``, ``notes``, ``description``, ``amount``.
+
+        Example:
+        | ${result}= | Generate Salon Invoice |
+        """
         appointment = appointment or self.generate_salon_appointment()
         client = client or {"client_name": appointment.get("client_name"), "phone": appointment.get("client_phone")}
         base_price = float(appointment.get("price", 200))
@@ -235,7 +322,19 @@ class BeautySalonDataGenerator:
 
     @keyword("Generate Salon Product")
     def generate_salon_product(self, name=None, category=None, brand=None):
-        """Generates a salon retail/back-bar product with price, stock and expiry."""
+        """Generates a salon retail/back-bar product with price, stock and expiry.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``brand`` (default ``None``): Optional brand override.
+
+        Returns:
+        Dictionary with keys: ``product_id``, ``sku``, ``name``, ``brand``, ``category``, ``size_ml``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``reorder_level``, ``reorder_needed``, ``is_retail``, ``is_backbar``, ``expiry_date``, ``batch_number``, ``supplier``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Salon Product |
+        """
         category = category or random.choice(self.PRODUCT_CATEGORIES)
         if category not in self.PRODUCT_CATEGORIES:
             category = random.choice(self.PRODUCT_CATEGORIES)
@@ -268,7 +367,19 @@ class BeautySalonDataGenerator:
 
     @keyword("Generate Salon Membership")
     def generate_salon_membership(self, client=None, tier=None, start_days_ago=None):
-        """Generates a salon membership with fee, discount, allowances and renewal."""
+        """Generates a salon membership with fee, discount, allowances and renewal.
+
+        Arguments:
+        - ``client`` (default ``None``): Optional client dictionary used to link fields.
+        - ``tier`` (default ``None``): Optional tier value; the default or a generated value is used when omitted.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+
+        Returns:
+        Dictionary with keys: ``membership_id``, ``membership_number``, ``client_id``, ``client_name``, ``tier``, ``monthly_fee``, ``annual_fee``, ``discount_percent``, ``services_included``, ``free_services_per_month``, ``points_multiplier``, ``start_date``, ``end_date``, ``days_until_expiry``, ``auto_renew``, ``currency``, ``payment_method``, ``status``, ``created_at``, ``Bronze``, ``Silver``, ``Gold``, ``Platinum``.
+
+        Example:
+        | ${result}= | Generate Salon Membership |
+        """
         client = client or self.generate_salon_client_profile()
         tier = tier or random.choice(list(self.MEMBERSHIP_TIERS.keys()))
         if tier not in self.MEMBERSHIP_TIERS:
@@ -301,7 +412,19 @@ class BeautySalonDataGenerator:
 
     @keyword("Generate Salon Shift Schedule")
     def generate_salon_shift_schedule(self, stylist=None, shift_date=None, shift=None):
-        """Generates a stylist shift with hours, chair, bookings and status."""
+        """Generates a stylist shift with hours, chair, bookings and status.
+
+        Arguments:
+        - ``stylist`` (default ``None``): Optional stylist value; the default or a generated value is used when omitted.
+        - ``shift_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``shift`` (default ``None``): Optional shift value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``shift_id``, ``shift_date``, ``day_of_week``, ``stylist_id``, ``stylist_name``, ``chair_number``, ``shift``, ``start_time``, ``end_time``, ``break_minutes``, ``scheduled_appointments``, ``expected_revenue``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Salon Shift Schedule |
+        """
         stylist = stylist or self.generate_salon_stylist()
         day = date.fromisoformat(str(shift_date)[:10]) if shift_date else date.today() + timedelta(days=random.randint(0, 14))
         shift = shift or random.choice(["Morning", "Evening", "Full Day"])

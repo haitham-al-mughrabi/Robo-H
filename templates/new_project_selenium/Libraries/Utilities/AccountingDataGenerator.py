@@ -60,12 +60,35 @@ class AccountingDataGenerator:
 
     @keyword("Get Accounting Account Types")
     def get_accounting_account_types(self):
-        """Returns supported accounting account types."""
+        """Returns supported accounting account types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Accounting Account Types |
+        """
         return list(self.ACCOUNT_TYPES)
 
     @keyword("Generate Chart Of Accounts Entry")
     def generate_chart_of_accounts_entry(self, account_type=None, subtype=None, account_name=None, code=None):
-        """Generates a chart-of-accounts entry with code, type, normal balance and tax flags."""
+        """Generates a chart-of-accounts entry with code, type, normal balance and tax flags.
+
+        Arguments:
+        - ``account_type`` (default ``None``): Optional account type override; a realistic value is chosen when omitted.
+        - ``subtype`` (default ``None``): Optional subtype value; the default or a generated value is used when omitted.
+        - ``account_name`` (default ``None``): Optional account name override; a realistic value is chosen when omitted.
+        - ``code`` (default ``None``): Optional code value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``account_id``, ``account_code``, ``account_name``, ``account_type``, ``account_subtype``, ``normal_balance``, ``parent_account``, ``currency``, ``is_bank_account``, ``is_control_account``, ``tax_relevant``, ``reconciliation_required``, ``budget_tracked``, ``opening_balance``, ``opening_balance_date``, ``description``, ``active``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Chart Of Accounts Entry |
+        """
         account_type = account_type or random.choice(self.ACCOUNT_TYPES)
         if account_type not in self.ACCOUNT_TYPES:
             raise ValueError(f"Unsupported account_type '{account_type}'")
@@ -100,7 +123,21 @@ class AccountingDataGenerator:
 
     @keyword("Generate Journal Entry")
     def generate_journal_entry(self, entry_date=None, description=None, lines_count=None, amount=None, status=None):
-        """Generates a balanced journal entry with debit/credit lines and posting metadata."""
+        """Generates a balanced journal entry with debit/credit lines and posting metadata.
+
+        Arguments:
+        - ``entry_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``description`` (default ``None``): Optional description text override.
+        - ``lines_count`` (default ``None``): Optional number of lines items; randomized when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``journal_id``, ``entry_number``, ``entry_date``, ``posting_period``, ``description``, ``reference``, ``lines``, ``lines_count``, ``total_debit``, ``total_credit``, ``balanced``, ``currency``, ``posted``, ``posted_at``, ``prepared_by``, ``approved_by``, ``recurring``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Journal Entry |
+        """
         day = date.fromisoformat(str(entry_date)[:10]) if entry_date else date.today() - timedelta(days=random.randint(0, 60))
         count = int(lines_count) if lines_count is not None else random.choice([2, 2, 2, 3, 4])
         base_amount = round(float(amount), 2) if amount is not None else round(random.uniform(50, 50000), 2)
@@ -156,7 +193,21 @@ class AccountingDataGenerator:
 
     @keyword("Generate Accounting Invoice")
     def generate_accounting_invoice(self, customer_name=None, items_count=None, issue_days_ago=None, due_days=None, status=None):
-        """Generates a sales invoice with line items, discount, VAT, payments and aging."""
+        """Generates a sales invoice with line items, discount, VAT, payments and aging.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``issue_days_ago`` (default ``None``): Optional day offset/value for issue days ago; derived from today when omitted.
+        - ``due_days`` (default ``None``): Optional day offset/value for due days; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``customer_name``, ``customer_vat``, ``issue_date``, ``due_date``, ``payment_terms``, ``items``, ``items_count``, ``subtotal``, ``discount``, ``vat``, ``total``, ``amount_paid``, ``balance_due``, ``currency``, ``payment_status``, ``days_overdue``, ``aging_bucket``, ``payment_method``, ``last_payment_date``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Accounting Invoice |
+        """
         customer_name = customer_name or random.choice(self.CUSTOMERS)
         count = int(items_count) if items_count is not None else random.randint(1, 5)
         issued = date.today() - timedelta(days=int(issue_days_ago) if issue_days_ago is not None else random.randint(0, 45))
@@ -208,7 +259,19 @@ class AccountingDataGenerator:
 
     @keyword("Generate Bank Reconciliation")
     def generate_bank_reconciliation(self, bank_account="1010 - Bank - Main Account", statement_date=None, status=None):
-        """Generates a bank reconciliation with balances, timing differences and status."""
+        """Generates a bank reconciliation with balances, timing differences and status.
+
+        Arguments:
+        - ``bank_account`` (default ``'1010 - Bank - Main Account'``): Optional bank account value; the default or a generated value is used when omitted.
+        - ``statement_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``reconciliation_id``, ``reconciliation_number``, ``bank_account``, ``bank_name``, ``statement_date``, ``statement_number``, ``opening_balance``, ``statement_closing_balance``, ``book_balance``, ``deposits_in_transit``, ``outstanding_cheques``, ``bank_charges``, ``interest_earned``, ``adjusted_book_balance``, ``adjusted_bank_balance``, ``difference``, ``unmatched_transactions``, ``matched_transactions``, ``is_balanced``, ``currency``, ``prepared_by``, ``reviewed_by``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Bank Reconciliation |
+        """
         statement_day = date.fromisoformat(str(statement_date)[:10]) if statement_date else date.today() - timedelta(days=random.randint(0, 10))
         book_balance = round(random.uniform(50000, 2000000), 2)
         deposits_transit = round(random.uniform(0, 80000), 2)
@@ -249,7 +312,21 @@ class AccountingDataGenerator:
 
     @keyword("Generate Fixed Asset")
     def generate_fixed_asset(self, asset_name=None, category=None, cost=None, useful_life_years=None, status=None):
-        """Generates a fixed asset with cost, depreciation schedule and net book value."""
+        """Generates a fixed asset with cost, depreciation schedule and net book value.
+
+        Arguments:
+        - ``asset_name`` (default ``None``): Optional asset name override; a realistic value is chosen when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``cost`` (default ``None``): Optional cost override; calculated when omitted.
+        - ``useful_life_years`` (default ``None``): Optional duration/value for useful life years; generated when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``asset_id``, ``asset_tag``, ``asset_name``, ``category``, ``serial_number``, ``purchase_date``, ``capitalization_date``, ``cost``, ``salvage_value``, ``useful_life_years``, ``depreciation_method``, ``annual_depreciation``, ``accumulated_depreciation``, ``net_book_value``, ``depreciation_through``, ``fully_depreciated``, ``currency``, ``location``, ``department``, ``custodian``, ``supplier``, ``warranty_expiry``, ``insurance_policy``, ``last_verification_date``, ``disposal_planned``, ``status``.
+
+        Example:
+        | ${result}= | Generate Fixed Asset |
+        """
         category = category or random.choice(self.ASSET_CATEGORIES)
         if category not in self.ASSET_CATEGORIES:
             category = random.choice(self.ASSET_CATEGORIES)
@@ -293,7 +370,21 @@ class AccountingDataGenerator:
 
     @keyword("Generate Budget")
     def generate_budget(self, budget_name=None, department=None, period=None, accounts_count=None, status=None):
-        """Generates a department budget with account lines, actuals, variance and approval."""
+        """Generates a department budget with account lines, actuals, variance and approval.
+
+        Arguments:
+        - ``budget_name`` (default ``None``): Optional budget name override; a realistic value is chosen when omitted.
+        - ``department`` (default ``None``): Optional department value; the default or a generated value is used when omitted.
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+        - ``accounts_count`` (default ``None``): Optional number of accounts items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``budget_id``, ``budget_code``, ``name``, ``department``, ``period``, ``start_date``, ``end_date``, ``quarter``, ``lines``, ``accounts_count``, ``total_budget``, ``total_actual``, ``variance``, ``variance_percent``, ``budget_utilization_percent``, ``over_budget``, ``currency``, ``owner``, ``approved_by``, ``revision``, ``status``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Budget |
+        """
         department = department or random.choice(["Finance", "IT", "Operations", "Marketing", "Sales", "HR", "Facilities", "Logistics", "Legal"])
         today = date.today()
         period = period or f"FY{today.year}"
@@ -338,7 +429,21 @@ class AccountingDataGenerator:
 
     @keyword("Generate Expense Claim")
     def generate_expense_claim(self, employee_name=None, department=None, items_count=None, submitted_days_ago=None, status=None):
-        """Generates an expense claim with receipts, categories, VAT and approval status."""
+        """Generates an expense claim with receipts, categories, VAT and approval status.
+
+        Arguments:
+        - ``employee_name`` (default ``None``): Optional employee name override; a realistic value is chosen when omitted.
+        - ``department`` (default ``None``): Optional department value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``submitted_days_ago`` (default ``None``): Optional day offset/value for submitted days ago; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``claim_id``, ``claim_number``, ``employee_name``, ``employee_number``, ``department``, ``cost_center``, ``submitted_date``, ``lines``, ``items_count``, ``receipts_count``, ``subtotal``, ``vat_amount``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``advance_taken``, ``advance_amount``, ``manager_approval``, ``finance_approval``, ``approved_by``, ``approval_date``, ``reimbursable``, ``policy_violation``, ``policy_notes``, ``status``.
+
+        Example:
+        | ${result}= | Generate Expense Claim |
+        """
         employee_name = employee_name or self._person()
         department = department or random.choice(["Finance", "IT", "Operations", "Marketing", "Sales", "HR", "Facilities", "Logistics", "Legal"])
         count = int(items_count) if items_count is not None else random.randint(1, 5)
@@ -385,7 +490,19 @@ class AccountingDataGenerator:
 
     @keyword("Generate Trial Balance")
     def generate_trial_balance(self, period=None, accounts_count=None, status=None):
-        """Generates a trial balance with account debit/credit balances and totals."""
+        """Generates a trial balance with account debit/credit balances and totals.
+
+        Arguments:
+        - ``period`` (default ``None``): Optional quota period label; a current period is chosen when omitted.
+        - ``accounts_count`` (default ``None``): Optional number of accounts items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``trial_balance_id``, ``report_number``, ``period``, ``as_of_date``, ``lines``, ``accounts_count``, ``total_debit``, ``total_credit``, ``balanced``, ``difference``, ``currency``, ``prepared_by``, ``reviewed_by``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Trial Balance |
+        """
         today = date.today()
         period = period or f"{today.year}-{today.month:02d}"
         count = int(accounts_count) if accounts_count is not None else random.randint(5, 12)

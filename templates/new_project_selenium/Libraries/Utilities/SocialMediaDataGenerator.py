@@ -36,17 +36,50 @@ class SocialMediaDataGenerator:
 
     @keyword("Get Social Platforms")
     def get_social_platforms(self):
-        """Returns supported social platforms."""
+        """Returns supported social platforms.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Social Platforms |
+        """
         return list(self.PLATFORMS)
 
     @keyword("Get Post Types")
     def get_post_types(self):
-        """Returns supported post types."""
+        """Returns supported post types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Post Types |
+        """
         return list(self.POST_TYPES)
 
     @keyword("Generate Social Post")
     def generate_social_post(self, platform=None, post_type=None, status=None, author_id=None):
-        """Generates a social post with content, hashtags and engagement metrics."""
+        """Generates a social post with content, hashtags and engagement metrics.
+
+        Arguments:
+        - ``platform`` (default ``None``): Optional platform value; the default or a generated value is used when omitted.
+        - ``post_type`` (default ``None``): Optional post type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``author_id`` (default ``None``): Optional author identifier; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``post_id``, ``platform``, ``post_type``, ``author_id``, ``text``, ``language``, ``hashtags``, ``mentions``, ``media_urls``, ``visibility``, ``status``, ``scheduled_at``, ``published_at``, ``impressions``, ``likes``, ``comments_count``, ``shares``, ``saves``, ``engagement_rate_percent``.
+
+        Example:
+        | ${result}= | Generate Social Post |
+        """
         platform = platform or random.choice(self.PLATFORMS)
         if platform not in self.PLATFORMS:
             raise ValueError(f"Unsupported platform '{platform}'")
@@ -82,7 +115,18 @@ class SocialMediaDataGenerator:
 
     @keyword("Generate Social Comment")
     def generate_social_comment(self, post=None, sentiment=None):
-        """Generates a comment on a social post."""
+        """Generates a comment on a social post.
+
+        Arguments:
+        - ``post`` (default ``None``): Optional post value; the default or a generated value is used when omitted.
+        - ``sentiment`` (default ``None``): Optional sentiment value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``comment_id``, ``post_id``, ``platform``, ``author_id``, ``text``, ``language``, ``sentiment``, ``likes``, ``reply_count``, ``is_reply``, ``created_at``, ``status``.
+
+        Example:
+        | ${result}= | Generate Social Comment |
+        """
         post = post or self.generate_social_post()
         return {
             "comment_id": f"cmt_{secrets.token_hex(5)}",
@@ -108,7 +152,17 @@ class SocialMediaDataGenerator:
 
     @keyword("Generate Reaction Summary")
     def generate_reaction_summary(self, post=None):
-        """Generates a reaction breakdown for a post."""
+        """Generates a reaction breakdown for a post.
+
+        Arguments:
+        - ``post`` (default ``None``): Optional post value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``reaction_id``, ``post_id``, ``platform``, ``total_reactions``, ``breakdown``, ``sentiment``, ``captured_at``.
+
+        Example:
+        | ${result}= | Generate Reaction Summary |
+        """
         post = post or self.generate_social_post()
         total = int(post.get("likes", random.randint(10, 5000)))
         weights = [random.random() for _ in self.REACTION_TYPES]
@@ -126,7 +180,18 @@ class SocialMediaDataGenerator:
 
     @keyword("Generate Hashtag Trend")
     def generate_hashtag_trend(self, hashtag=None, platform=None):
-        """Generates a hashtag trend snapshot."""
+        """Generates a hashtag trend snapshot.
+
+        Arguments:
+        - ``hashtag`` (default ``None``): Optional hashtag value; the default or a generated value is used when omitted.
+        - ``platform`` (default ``None``): Optional platform value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``trend_id``, ``hashtag``, ``platform``, ``mentions_24h``, ``mentions_7d``, ``growth_percent``, ``sentiment``, ``top_countries``, ``is_trending``, ``captured_at``.
+
+        Example:
+        | ${result}= | Generate Hashtag Trend |
+        """
         tag = hashtag or random.choice(self.HASHTAGS)
         if not str(tag).startswith("#"):
             tag = "#" + str(tag)
@@ -145,7 +210,19 @@ class SocialMediaDataGenerator:
 
     @keyword("Generate Social Mention")
     def generate_social_mention(self, brand="Al Noor", platform=None, sentiment=None):
-        """Generates a brand mention record."""
+        """Generates a brand mention record.
+
+        Arguments:
+        - ``brand`` (default ``'Al Noor'``): Optional brand override.
+        - ``platform`` (default ``None``): Optional platform value; the default or a generated value is used when omitted.
+        - ``sentiment`` (default ``None``): Optional sentiment value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``mention_id``, ``brand``, ``platform``, ``author_handle``, ``text``, ``language``, ``sentiment``, ``reach``, ``is_verified_author``, ``mentioned_at``, ``requires_response``.
+
+        Example:
+        | ${result}= | Generate Social Mention |
+        """
         return {
             "mention_id": f"mnt_{secrets.token_hex(5)}",
             "brand": brand,
@@ -162,7 +239,18 @@ class SocialMediaDataGenerator:
 
     @keyword("Generate Story")
     def generate_story(self, platform=None, author_id=None):
-        """Generates a social story with expiry and view metrics."""
+        """Generates a social story with expiry and view metrics.
+
+        Arguments:
+        - ``platform`` (default ``None``): Optional platform value; the default or a generated value is used when omitted.
+        - ``author_id`` (default ``None``): Optional author identifier; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``story_id``, ``platform``, ``author_id``, ``media_type``, ``media_url``, ``caption``, ``created_at``, ``expires_at``, ``views``, ``replies``, ``taps_forward``, ``taps_back``, ``exits``, ``status``.
+
+        Example:
+        | ${result}= | Generate Story |
+        """
         platform = platform or random.choice(self.PLATFORMS)
         created = self._now() - timedelta(hours=random.randint(1, 20))
         return {

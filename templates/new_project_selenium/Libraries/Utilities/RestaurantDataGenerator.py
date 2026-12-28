@@ -49,17 +49,50 @@ class RestaurantDataGenerator:
 
     @keyword("Get Restaurant Cuisines")
     def get_restaurant_cuisines(self):
-        """Returns supported restaurant cuisines."""
+        """Returns supported restaurant cuisines.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Restaurant Cuisines |
+        """
         return list(self.CUISINES)
 
     @keyword("Get Restaurant Menu Categories")
     def get_restaurant_menu_categories(self):
-        """Returns supported restaurant menu categories."""
+        """Returns supported restaurant menu categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Restaurant Menu Categories |
+        """
         return list(self.MENU_CATEGORIES)
 
     @keyword("Generate Restaurant Menu Item")
     def generate_restaurant_menu_item(self, name=None, category=None, cuisine=None, price=None):
-        """Generates a restaurant menu item with price, cost, allergens and availability."""
+        """Generates a restaurant menu item with price, cost, allergens and availability.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``cuisine`` (default ``None``): Optional cuisine value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``item_id``, ``sku``, ``name``, ``category``, ``cuisine``, ``description``, ``price``, ``cost``, ``currency``, ``calories``, ``preparation_minutes``, ``allergens``, ``dietary_tags``, ``spice_level``, ``is_new``, ``is_featured``, ``available``, ``stock_remaining``, ``station``, ``image_url``.
+
+        Example:
+        | ${result}= | Generate Restaurant Menu Item |
+        """
         category = category or random.choice(self.MENU_CATEGORIES)
         cuisine = cuisine or random.choice(self.CUISINES)
         dish = name or random.choice(self.DISHES)
@@ -89,7 +122,20 @@ class RestaurantDataGenerator:
 
     @keyword("Generate Restaurant Table")
     def generate_restaurant_table(self, table_number=None, capacity=None, zone=None, status=None):
-        """Generates a restaurant table with capacity, zone, server and QR code."""
+        """Generates a restaurant table with capacity, zone, server and QR code.
+
+        Arguments:
+        - ``table_number`` (default ``None``): Optional table number value; the default or a generated value is used when omitted.
+        - ``capacity`` (default ``None``): Optional capacity override.
+        - ``zone`` (default ``None``): Optional desk zone override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``table_id``, ``table_number``, ``qr_code``, ``capacity``, ``min_guests``, ``zone``, ``shape``, ``smoking``, ``window_view``, ``accessible``, ``high_chair_available``, ``status``, ``current_guests``, ``assigned_server``, ``reservation_id``, ``last_cleaned_at``.
+
+        Example:
+        | ${result}= | Generate Restaurant Table |
+        """
         number = str(table_number) if table_number is not None else f"T{random.randint(1, 120)}"
         cap = int(capacity) if capacity is not None else random.choice([2, 2, 4, 4, 4, 6, 8, 10, 12])
         return {
@@ -113,7 +159,23 @@ class RestaurantDataGenerator:
 
     @keyword("Generate Table Reservation")
     def generate_table_reservation(self, customer_name=None, party_size=None, days_from_today=None, time="19:30", table=None, status=None, occasion=None):
-        """Generates a table reservation with date/time, party size, table and deposit."""
+        """Generates a table reservation with date/time, party size, table and deposit.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``party_size`` (default ``None``): Optional party size value; the default or a generated value is used when omitted.
+        - ``days_from_today`` (default ``None``): Optional days from today value; the default or a generated value is used when omitted.
+        - ``time`` (default ``'19:30'``): Optional time value; the default or a generated value is used when omitted.
+        - ``table`` (default ``None``): Optional table value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``occasion`` (default ``None``): Optional occasion value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``reservation_id``, ``confirmation_code``, ``customer_name``, ``customer_phone``, ``party_size``, ``table_id``, ``table_number``, ``zone``, ``reservation_date``, ``reservation_time``, ``start_at``, ``estimated_end_at``, ``duration_minutes``, ``occasion``, ``high_chair_needed``, ``special_requests``, ``deposit_required``, ``deposit_amount``, ``currency``, ``status``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Table Reservation |
+        """
         table = table or self.generate_restaurant_table()
         party = int(party_size) if party_size is not None else random.randint(1, int(table.get("capacity", 4)))
         day = date.today() + timedelta(days=int(days_from_today) if days_from_today is not None else random.choice([0, 1, 2, 3, 7, 14]))
@@ -148,7 +210,22 @@ class RestaurantDataGenerator:
 
     @keyword("Generate Restaurant Order")
     def generate_restaurant_order(self, table=None, items_count=None, order_type=None, status=None, customer_name=None, waiter_name=None):
-        """Generates a restaurant order with menu items, service charge, VAT and total."""
+        """Generates a restaurant order with menu items, service charge, VAT and total.
+
+        Arguments:
+        - ``table`` (default ``None``): Optional table value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``order_type`` (default ``None``): Optional order type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``waiter_name`` (default ``None``): Optional waiter name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``order_type``, ``table_id``, ``table_number``, ``customer_name``, ``customer_phone``, ``waiter_name``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``service_charge``, ``delivery_fee``, ``discount``, ``promo_code``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``status``, ``order_time``, ``estimated_ready_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Restaurant Order |
+        """
         table = table or self.generate_restaurant_table()
         order_type = order_type or random.choice(self.ORDER_TYPES)
         if order_type not in self.ORDER_TYPES:
@@ -208,7 +285,19 @@ class RestaurantDataGenerator:
 
     @keyword("Generate Kitchen Order Ticket")
     def generate_kitchen_order_ticket(self, order=None, station=None, priority=None):
-        """Generates a kitchen ticket with items, due time, chef and status."""
+        """Generates a kitchen ticket with items, due time, chef and status.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``ticket_id``, ``ticket_number``, ``order_id``, ``order_number``, ``order_type``, ``table_number``, ``station``, ``priority``, ``items``, ``items_count``, ``fired_at``, ``due_at``, ``target_minutes``, ``chef``, ``status``, ``recall_reason``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Kitchen Order Ticket |
+        """
         order = order or self.generate_restaurant_order()
         priority = priority or random.choice(["normal", "normal", "high", "rush"])
         fired = self._now() - timedelta(minutes=random.randint(0, 15))
@@ -235,7 +324,19 @@ class RestaurantDataGenerator:
 
     @keyword("Generate Restaurant Review")
     def generate_restaurant_review(self, customer_name=None, rating=None, order=None):
-        """Generates a restaurant review with category ratings, comment and response."""
+        """Generates a restaurant review with category ratings, comment and response.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``order_id``, ``customer_name``, ``rating``, ``food_rating``, ``service_rating``, ``ambiance_rating``, ``value_rating``, ``headline``, ``comment``, ``recommended``, ``verified_order``, ``visit_date``, ``created_at``, ``restaurant_response``, ``helpful_count``, ``status``.
+
+        Example:
+        | ${result}= | Generate Restaurant Review |
+        """
         rating = int(rating) if rating is not None else random.choice([1, 2, 3, 4, 4, 5, 5, 5])
         comment_pool = {
             1: ["Very disappointing service and cold food.", "Long wait and wrong order.", "Will not return."],
@@ -267,7 +368,20 @@ class RestaurantDataGenerator:
 
     @keyword("Generate Restaurant Shift Schedule")
     def generate_restaurant_shift_schedule(self, staff_name=None, role=None, shift_date=None, shift=None):
-        """Generates a restaurant staff shift with hours, section and estimated tips."""
+        """Generates a restaurant staff shift with hours, section and estimated tips.
+
+        Arguments:
+        - ``staff_name`` (default ``None``): Optional staff name override; a realistic value is chosen when omitted.
+        - ``role`` (default ``None``): ARIA role or element role to match.
+        - ``shift_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``shift`` (default ``None``): Optional shift value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``shift_id``, ``shift_date``, ``day_of_week``, ``staff_name``, ``role``, ``employee_number``, ``shift``, ``start_time``, ``end_time``, ``break_minutes``, ``expected_hours``, ``section``, ``hourly_rate``, ``estimated_tips``, ``currency``, ``overtime_approved``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Restaurant Shift Schedule |
+        """
         role = role or random.choice(self.STAFF_ROLES)
         if role not in self.STAFF_ROLES:
             role = "Waiter"

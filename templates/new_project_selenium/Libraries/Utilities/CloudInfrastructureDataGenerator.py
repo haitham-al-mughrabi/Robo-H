@@ -40,19 +40,49 @@ class CloudInfrastructureDataGenerator:
 
     @keyword("Get Cloud Providers")
     def get_cloud_providers(self):
-        """Returns supported cloud providers."""
+        """Returns supported cloud providers.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Cloud Providers |
+        """
         return list(self.PROVIDERS)
 
     @keyword("Get Cloud Regions")
     def get_cloud_regions(self, provider=None):
-        """Returns regions for a provider (or all regions)."""
+        """Returns regions for a provider (or all regions).
+
+        Arguments:
+        - ``provider`` (default ``None``): Optional provider value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Cloud Regions |
+        """
         if provider:
             return list(self.REGIONS.get(str(provider).lower(), []))
         return sorted({region for values in self.REGIONS.values() for region in values})
 
     @keyword("Get Instance Types")
     def get_instance_types(self):
-        """Returns supported compute instance sizes."""
+        """Returns supported compute instance sizes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Instance Types |
+        """
         return list(self.INSTANCE_TYPES)
 
     @keyword("Generate Compute Instance")
@@ -63,7 +93,20 @@ class CloudInfrastructureDataGenerator:
         environment=None,
         region=None,
     ):
-        """Generates a compute instance with a consistent monthly cost estimate."""
+        """Generates a compute instance with a consistent monthly cost estimate.
+
+        Arguments:
+        - ``provider`` (default ``None``): Optional provider value; the default or a generated value is used when omitted.
+        - ``instance_type`` (default ``None``): Optional instance type override; a realistic value is chosen when omitted.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+        - ``region`` (default ``None``): Optional region value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``resource_id``, ``provider``, ``resource_type``, ``instance_type``, ``region``, ``availability_zone``, ``environment``, ``state``, ``hourly_rate_usd``, ``monthly_cost_usd``, ``private_ip``, ``tags``, ``created_at``, ``env``, ``owner``.
+
+        Example:
+        | ${result}= | Generate Compute Instance |
+        """
         provider = (provider or random.choice(self.PROVIDERS)).lower()
         if provider not in self.PROVIDERS:
             raise ValueError(f"Unsupported provider '{provider}'")
@@ -91,7 +134,18 @@ class CloudInfrastructureDataGenerator:
 
     @keyword("Generate Storage Bucket")
     def generate_storage_bucket(self, provider=None, environment=None):
-        """Generates an object-storage bucket resource."""
+        """Generates an object-storage bucket resource.
+
+        Arguments:
+        - ``provider`` (default ``None``): Optional provider value; the default or a generated value is used when omitted.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``resource_id``, ``provider``, ``resource_type``, ``name``, ``region``, ``environment``, ``versioning``, ``encryption``, ``public_access``, ``size_gb``, ``object_count``, ``monthly_cost_usd``, ``tags``, ``env``.
+
+        Example:
+        | ${result}= | Generate Storage Bucket |
+        """
         provider = (provider or random.choice(self.PROVIDERS)).lower()
         env = environment or random.choice(self.ENVIRONMENTS)
         bucket = f"{env}-{random.choice(['assets', 'logs', 'backups', 'uploads', 'reports'])}-{secrets.token_hex(3)}"
@@ -113,7 +167,18 @@ class CloudInfrastructureDataGenerator:
 
     @keyword("Generate IAM Role")
     def generate_iam_role(self, provider=None, environment=None):
-        """Generates an IAM role with attached policy names."""
+        """Generates an IAM role with attached policy names.
+
+        Arguments:
+        - ``provider`` (default ``None``): Optional provider value; the default or a generated value is used when omitted.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``resource_id``, ``provider``, ``resource_type``, ``name``, ``environment``, ``trusted_principal``, ``policies``, ``max_session_duration``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate IAM Role |
+        """
         provider = (provider or random.choice(self.PROVIDERS)).lower()
         env = environment or random.choice(self.ENVIRONMENTS)
         role_name = f"{env}-{random.choice(['app', 'deploy', 'readonly', 'admin', 'ci'])}-{secrets.token_hex(2)}"
@@ -135,7 +200,19 @@ class CloudInfrastructureDataGenerator:
 
     @keyword("Generate Deployment")
     def generate_deployment(self, service=None, environment=None, version=None):
-        """Generates a deployment record with stages and rollback info."""
+        """Generates a deployment record with stages and rollback info.
+
+        Arguments:
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+        - ``version`` (default ``None``): Optional version value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``deployment_id``, ``service``, ``environment``, ``version``, ``previous_version``, ``status``, ``commit_sha``, ``triggered_by``, ``started_at``, ``duration_seconds``, ``rollback_available``, ``stages``, ``stage``.
+
+        Example:
+        | ${result}= | Generate Deployment |
+        """
         env = environment or random.choice(self.ENVIRONMENTS)
         service = service or random.choice(["web-api", "auth-service", "billing", "notifications", "frontend"])
         version = version or f"v{random.randint(1, 9)}.{random.randint(0, 20)}.{random.randint(0, 30)}"
@@ -163,7 +240,18 @@ class CloudInfrastructureDataGenerator:
 
     @keyword("Generate Cloud Event")
     def generate_cloud_event(self, resource=None, event_type=None):
-        """Generates a cloud audit/event record for a resource."""
+        """Generates a cloud audit/event record for a resource.
+
+        Arguments:
+        - ``resource`` (default ``None``): Optional resource value; the default or a generated value is used when omitted.
+        - ``event_type`` (default ``None``): Optional event type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``event_id``, ``timestamp``, ``provider``, ``resource_id``, ``resource_type``, ``event_type``, ``actor``, ``source_ip``, ``region``, ``status``.
+
+        Example:
+        | ${result}= | Generate Cloud Event |
+        """
         resource = resource or self.generate_compute_instance()
         return {
             "event_id": f"evt-{secrets.token_hex(6)}",
@@ -182,7 +270,19 @@ class CloudInfrastructureDataGenerator:
 
     @keyword("Generate Cost Report")
     def generate_cost_report(self, provider=None, month=None, resource_count=None):
-        """Generates a monthly cloud cost report with provider breakdown."""
+        """Generates a monthly cloud cost report with provider breakdown.
+
+        Arguments:
+        - ``provider`` (default ``None``): Optional provider value; the default or a generated value is used when omitted.
+        - ``month`` (default ``None``): Optional month value; the default or a generated value is used when omitted.
+        - ``resource_count`` (default ``None``): Optional number of resource items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``provider``, ``month``, ``resource_count``, ``currency``, ``breakdown``, ``total_usd``, ``generated_at``, ``compute``, ``storage``, ``network``, ``support``.
+
+        Example:
+        | ${result}= | Generate Cost Report |
+        """
         provider = (provider or random.choice(self.PROVIDERS)).lower()
         count = int(resource_count) if resource_count is not None else random.randint(5, 200)
         compute = round(count * random.uniform(15, 180), 2)
@@ -209,7 +309,19 @@ class CloudInfrastructureDataGenerator:
 
     @keyword("Generate Cloud Resource Batch")
     def generate_cloud_resource_batch(self, count=3, provider=None, environment=None):
-        """Generates a mixed batch of compute instances, buckets and IAM roles."""
+        """Generates a mixed batch of compute instances, buckets and IAM roles.
+
+        Arguments:
+        - ``count`` (default ``3``): Number of items to generate or process.
+        - ``provider`` (default ``None``): Optional provider value; the default or a generated value is used when omitted.
+        - ``environment`` (default ``None``): Optional environment value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of generated values.
+
+        Example:
+        | ${result}= | Generate Cloud Resource Batch |
+        """
         provider = (provider or random.choice(self.PROVIDERS)).lower()
         env = environment or random.choice(self.ENVIRONMENTS)
         makers = [

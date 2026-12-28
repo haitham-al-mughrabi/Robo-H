@@ -46,10 +46,9 @@ class CheckoutDataGenerator:
 
     @keyword("Generate Cart Item")
     def generate_cart_item(self, category: str = None) -> dict:
-        """
-        Generates a single cart item with SKU, EAN, price and quantity.
+        """Generates a single cart item with SKU, EAN, price and quantity.
 
-        Args:
+        Arguments:
             category: Catalog category (random when omitted).
 
         Returns:
@@ -78,10 +77,9 @@ class CheckoutDataGenerator:
     @keyword("Generate Checkout Order")
     def generate_checkout_order(self, item_count: int = 2, card_type: str = "random_card",
                                 vat_rate: float = VAT_RATE) -> dict:
-        """
-        Generates a complete checkout order with consistent totals.
+        """Generates a complete checkout order with consistent totals.
 
-        Args:
+        Arguments:
             item_count: Number of distinct cart items.
             card_type: ``mada``, ``visa``, ``mastercard`` or ``random_card``.
             vat_rate: VAT percent applied to the subtotal.
@@ -113,8 +111,10 @@ class CheckoutDataGenerator:
 
     @keyword("Get Product Categories")
     def get_product_categories(self) -> List[str]:
-        """
-        Returns the product catalog categories.
+        """Returns the product catalog categories.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of category names.
@@ -126,10 +126,9 @@ class CheckoutDataGenerator:
 
     @keyword("Generate Order Tracking Number")
     def generate_tracking_number(self, carrier: str = "SMSA") -> str:
-        """
-        Generates a format-plausible carrier tracking number for an order.
+        """Generates a format-plausible carrier tracking number for an order.
 
-        Args:
+        Arguments:
             carrier: Carrier code (SMSA, ARAMEX, DHL, FEDEX, UPS, SPL).
 
         Returns:
@@ -145,9 +144,11 @@ class CheckoutDataGenerator:
 
     @keyword("Generate Product Review")
     def generate_product_review(self) -> dict:
-        """
-        Generates a product review (weighted 4-5 stars, title, body,
+        """Generates a product review (weighted 4-5 stars, title, body,
         verified flag, helpful votes).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with stars, title, body, verified_purchase
@@ -173,10 +174,9 @@ class CheckoutDataGenerator:
 
     @keyword("Generate Return Request")
     def generate_return_request(self, reason: str = None) -> dict:
-        """
-        Generates a product return/RMA request dictionary.
+        """Generates a product return/RMA request dictionary.
 
-        Args:
+        Arguments:
             reason: Force a reason (Defective, Wrong item, Damaged in
                 shipping, Changed mind, Late delivery) or omit for random.
 
@@ -204,11 +204,10 @@ class CheckoutDataGenerator:
 
     @keyword("Generate Pickup Order")
     def generate_pickup_order(self, item_count: int = 2) -> dict:
-        """
-        Generates a buy-online-pickup-in-store (BOPIS) order: cart +
+        """Generates a buy-online-pickup-in-store (BOPIS) order: cart +
         totals + pickup store, slot and code.
 
-        Args:
+        Arguments:
             item_count: Number of distinct cart items.
 
         Returns:

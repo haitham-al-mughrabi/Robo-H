@@ -57,17 +57,53 @@ class CleaningServicesDataGenerator:
 
     @keyword("Get Cleaning Service Types")
     def get_cleaning_service_types(self):
-        """Returns supported cleaning service types."""
+        """Returns supported cleaning service types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Cleaning Service Types |
+        """
         return list(self.SERVICE_TYPES)
 
     @keyword("Get Cleaning Team Roles")
     def get_cleaning_team_roles(self):
-        """Returns supported cleaning team roles."""
+        """Returns supported cleaning team roles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Cleaning Team Roles |
+        """
         return list(self.TEAM_ROLES)
 
     @keyword("Generate Cleaning Job")
     def generate_cleaning_job(self, customer_name=None, service_type=None, property_type=None, area_sqm=None, city=None, days_ahead=None, status=None):
-        """Generates a cleaning job with property details, duration, price, team and status."""
+        """Generates a cleaning job with property details, duration, price, team and status.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``property_type`` (default ``None``): Optional property type override.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``job_id``, ``job_number``, ``customer_name``, ``customer_phone``, ``service_type``, ``property_type``, ``area_sqm``, ``bedrooms``, ``bathrooms``, ``city``, ``address``, ``scheduled_date``, ``start_time``, ``estimated_duration_hours``, ``frequency``, ``extras``, ``price``, ``discount``, ``currency``, ``payment_method``, ``payment_status``, ``team_size``, ``team_lead``, ``supplies_included``, ``customer_supplies``, ``keys_handover``, ``pet_at_home``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Cleaning Job |
+        """
         service_type = service_type or random.choice(self.SERVICE_TYPES)
         if service_type not in self.SERVICE_TYPES:
             raise ValueError(f"Unsupported service_type '{service_type}'")
@@ -115,7 +151,22 @@ class CleaningServicesDataGenerator:
 
     @keyword("Generate Cleaning Team")
     def generate_cleaning_team(self, team_name=None, team_lead=None, members_count=None, service_types=None, city=None, status=None):
-        """Generates a cleaning team with members, roles, equipment and rating."""
+        """Generates a cleaning team with members, roles, equipment and rating.
+
+        Arguments:
+        - ``team_name`` (default ``None``): Optional team name override; a realistic value is chosen when omitted.
+        - ``team_lead`` (default ``None``): Optional team lead value; the default or a generated value is used when omitted.
+        - ``members_count`` (default ``None``): Optional number of members items; randomized when omitted.
+        - ``service_types`` (default ``None``): Optional service types value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``team_id``, ``team_name``, ``team_lead``, ``members_count``, ``members``, ``service_types``, ``city``, ``vehicle``, ``equipment``, ``supplies_loaded``, ``rating``, ``jobs_completed``, ``on_time_percent``, ``shift``, ``availability``, ``daily_capacity``, ``status``, ``phone``.
+
+        Example:
+        | ${result}= | Generate Cleaning Team |
+        """
         name = team_name or f"Team {random.choice(['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Falcon', 'Oasis'])} {random.randint(1, 20)}"
         count = int(members_count) if members_count is not None else random.randint(2, 6)
         lead = team_lead or self._person()
@@ -145,7 +196,20 @@ class CleaningServicesDataGenerator:
 
     @keyword("Generate Cleaning Checklist")
     def generate_cleaning_checklist(self, job=None, area=None, completion_percent=None, supervisor_name=None):
-        """Generates a cleaning checklist for a job area with task completion and sign-off."""
+        """Generates a cleaning checklist for a job area with task completion and sign-off.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``area`` (default ``None``): Optional area value; the default or a generated value is used when omitted.
+        - ``completion_percent`` (default ``None``): Optional completion percent value; the default or a generated value is used when omitted.
+        - ``supervisor_name`` (default ``None``): Optional supervisor name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``checklist_id``, ``job_id``, ``job_number``, ``service_type``, ``area``, ``tasks``, ``tasks_count``, ``completed_count``, ``completion_percent``, ``photos_before``, ``photos_after``, ``supervisor_name``, ``inspected``, ``customer_approved``, ``status``, ``notes``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Cleaning Checklist |
+        """
         job = job or self.generate_cleaning_job()
         if area:
             areas = [area] if isinstance(area, str) else list(area)
@@ -187,7 +251,20 @@ class CleaningServicesDataGenerator:
 
     @keyword("Generate Cleaning Supplies Order")
     def generate_cleaning_supplies_order(self, supplier=None, items_count=None, delivery_days=None, status=None):
-        """Generates a cleaning supplies purchase order with items, VAT and delivery."""
+        """Generates a cleaning supplies purchase order with items, VAT and delivery.
+
+        Arguments:
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``delivery_days`` (default ``None``): Optional day offset/value for delivery days; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``po_number``, ``supplier``, ``supplier_phone``, ``items``, ``items_count``, ``subtotal``, ``delivery_fee``, ``vat``, ``total``, ``currency``, ``order_date``, ``expected_delivery_date``, ``delivery_location``, ``payment_terms``, ``payment_status``, ``eco_friendly``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Cleaning Supplies Order |
+        """
         supplier = supplier or random.choice(["Gulf Cleaning Supplies", "Saudi Hygiene Co.", "EcoClean Arabia", "Pro Facility Supplies", "Local Wholesaler"])
         count = int(items_count) if items_count is not None else random.randint(1, 5)
         lines = []
@@ -226,7 +303,22 @@ class CleaningServicesDataGenerator:
 
     @keyword("Generate Cleaning Quote")
     def generate_cleaning_quote(self, customer_name=None, service_type=None, area_sqm=None, property_type=None, discount_percent=None, validity_days=None):
-        """Generates a cleaning quotation with line items, discount, VAT and validity."""
+        """Generates a cleaning quotation with line items, discount, VAT and validity.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``property_type`` (default ``None``): Optional property type override.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``validity_days`` (default ``None``): Optional day offset/value for validity days; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``quote_number``, ``customer_name``, ``customer_phone``, ``service_type``, ``property_type``, ``area_sqm``, ``estimated_duration_hours``, ``lines``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``total``, ``currency``, ``valid_until``, ``validity_days``, ``status``, ``prepared_by``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Cleaning Quote |
+        """
         service_type = service_type or random.choice(self.SERVICE_TYPES)
         area = float(area_sqm) if area_sqm is not None else round(random.uniform(50, 600), 1)
         base = round(area * random.uniform(1.0, 2.4) + random.uniform(80, 400), 2)
@@ -268,7 +360,22 @@ class CleaningServicesDataGenerator:
 
     @keyword("Generate Recurring Cleaning Schedule")
     def generate_recurring_cleaning_schedule(self, customer_name=None, frequency=None, service_type=None, days=None, start_days_from_now=None, status=None):
-        """Generates a recurring cleaning schedule with visits, next date and per-visit price."""
+        """Generates a recurring cleaning schedule with visits, next date and per-visit price.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``frequency`` (default ``None``): Optional frequency value; the default or a generated value is used when omitted.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``days`` (default ``None``): Optional days value; the default or a generated value is used when omitted.
+        - ``start_days_from_now`` (default ``None``): Optional day offset/value for start days from now; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``schedule_id``, ``schedule_number``, ``customer_name``, ``customer_phone``, ``service_type``, ``frequency``, ``days``, ``preferred_time``, ``start_date``, ``next_visit_date``, ``interval_days``, ``visits_per_month``, ``price_per_visit``, ``monthly_value``, ``currency``, ``assigned_team``, ``same_cleaner_preferred``, ``contract_months``, ``auto_renew``, ``skipped_visits``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Recurring Cleaning Schedule |
+        """
         frequency = frequency or random.choice(self.FREQUENCIES[1:])
         if frequency not in self.FREQUENCIES:
             frequency = "Weekly"
@@ -305,7 +412,20 @@ class CleaningServicesDataGenerator:
 
     @keyword("Generate Cleaning Inspection")
     def generate_cleaning_inspection(self, job=None, inspector_name=None, score=None, status=None):
-        """Generates a post-cleaning inspection with area scores, issues and rework flag."""
+        """Generates a post-cleaning inspection with area scores, issues and rework flag.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``inspector_name`` (default ``None``): Optional inspector name override.
+        - ``score`` (default ``None``): Optional score value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``inspection_number``, ``job_id``, ``job_number``, ``customer_name``, ``service_type``, ``inspector_name``, ``inspection_date``, ``inspection_time``, ``areas``, ``areas_inspected``, ``overall_score``, ``passed``, ``issues``, ``photos_count``, ``customer_present``, ``customer_signature``, ``rework_required``, ``rework_deadline``, ``currency``, ``rework_cost``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Cleaning Inspection |
+        """
         job = job or self.generate_cleaning_job()
         overall = int(score) if score is not None else random.randint(65, 100)
         areas = {}

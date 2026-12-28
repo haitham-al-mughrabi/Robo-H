@@ -59,7 +59,17 @@ class SaudiDateTimeDataGenerator:
 
     @staticmethod
     def gregorian_to_hijri(gregorian):
-        """Converts a Gregorian date to a tabular (arithmetic) Hijri date."""
+        """Converts a Gregorian date to a tabular (arithmetic) Hijri date.
+
+        Arguments:
+        - ``gregorian`` (required): Gregorian value.
+
+        Returns:
+        Dictionary with keys: ``year``, ``month``, ``day``.
+
+        Example:
+        | ${result}= | Gregorian To Hijri | ${GREGORIAN} |
+        """
         gy = gregorian.year
         gm = gregorian.month
         gd = gregorian.day
@@ -87,7 +97,19 @@ class SaudiDateTimeDataGenerator:
 
     @staticmethod
     def hijri_to_gregorian(hy, hm, hd):
-        """Converts a tabular Hijri date back to a Gregorian date."""
+        """Converts a tabular Hijri date back to a Gregorian date.
+
+        Arguments:
+        - ``hy`` (required): Hy value.
+        - ``hm`` (required): Hm value.
+        - ``hd`` (required): Hd value.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Hijri To Gregorian | ${HY} | ${HM} | ${HD} |
+        """
         hy, hm, hd = int(hy), int(hm), int(hd)
         if not 1 <= hm <= 12:
             raise ValueError(f"Invalid Hijri month '{hm}'")
@@ -111,12 +133,35 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Get Saudi Timezone Name")
     def get_saudi_timezone_name(self):
-        """Returns the Saudi timezone identifier."""
+        """Returns the Saudi timezone identifier.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Supported value(s) returned by the keyword.
+
+        Example:
+        | ${values}= | Get Saudi Timezone Name |
+        """
         return "Asia/Riyadh"
 
     @keyword("Generate Current Saudi DateTime")
     def generate_current_saudi_datetime(self, offset_days=0, offset_hours=0, offset_minutes=0, iso=True):
-        """Returns the current Saudi datetime with optional offsets, dynamic per call."""
+        """Returns the current Saudi datetime with optional offsets, dynamic per call.
+
+        Arguments:
+        - ``offset_days`` (default ``0``): Optional day offset/value for offset days; derived from today when omitted.
+        - ``offset_hours`` (default ``0``): Optional duration/value for offset hours; generated when omitted.
+        - ``offset_minutes`` (default ``0``): Optional duration/value for offset minutes; generated when omitted.
+        - ``iso`` (default ``True``): Optional iso value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Current Saudi DateTime |
+        """
         value = self._now_saudi() + timedelta(
             days=int(offset_days), hours=int(offset_hours), minutes=int(offset_minutes)
         )
@@ -126,13 +171,36 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Generate Current Saudi Date")
     def generate_current_saudi_date(self, offset_days=0, format="iso"):
-        """Returns today's date in Saudi (UTC+3) with optional offset and format."""
+        """Returns today's date in Saudi (UTC+3) with optional offset and format.
+
+        Arguments:
+        - ``offset_days`` (default ``0``): Optional day offset/value for offset days; derived from today when omitted.
+        - ``format`` (default ``'iso'``): Optional screening format override.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Current Saudi Date |
+        """
         value = (self._now_saudi() + timedelta(days=int(offset_days))).date()
         return self.format_saudi_date(value, locale="ar" if format == "arabic" else "en", style=format if format != "arabic" else "long")
 
     @keyword("Generate Saudi Timestamp")
     def generate_saudi_timestamp(self, offset_days=0, offset_hours=0, offset_minutes=0):
-        """Returns an ISO-8601 Saudi timestamp with +03:00 offset."""
+        """Returns an ISO-8601 Saudi timestamp with +03:00 offset.
+
+        Arguments:
+        - ``offset_days`` (default ``0``): Optional day offset/value for offset days; derived from today when omitted.
+        - ``offset_hours`` (default ``0``): Optional duration/value for offset hours; generated when omitted.
+        - ``offset_minutes`` (default ``0``): Optional duration/value for offset minutes; generated when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Saudi Timestamp |
+        """
         value = self._now_saudi() + timedelta(
             days=int(offset_days), hours=int(offset_hours), minutes=int(offset_minutes)
         )
@@ -148,7 +216,22 @@ class SaudiDateTimeDataGenerator:
         base_date=None,
         format="iso",
     ):
-        """Adds/subtracts dynamic days, weeks, months and years from a base date."""
+        """Adds/subtracts dynamic days, weeks, months and years from a base date.
+
+        Arguments:
+        - ``days`` (default ``0``): Optional days value; the default or a generated value is used when omitted.
+        - ``weeks`` (default ``0``): Optional weeks value; the default or a generated value is used when omitted.
+        - ``months`` (default ``0``): Optional months value; the default or a generated value is used when omitted.
+        - ``years`` (default ``0``): Optional years value; the default or a generated value is used when omitted.
+        - ``base_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``format`` (default ``'iso'``): Optional screening format override.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Relative Saudi Date |
+        """
         base = self._parse_date(base_date)
         total_days = int(days) + int(weeks) * 7
         month_index = base.year * 12 + (base.month - 1) + int(months)
@@ -169,7 +252,21 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Format Saudi Date")
     def format_saudi_date(self, value=None, locale="en", style="long", with_weekday=False, with_digits=False):
-        """Formats a date in English or Arabic (long/medium/short/numeric)."""
+        """Formats a date in English or Arabic (long/medium/short/numeric).
+
+        Arguments:
+        - ``value`` (default ``None``): Value to use or validate.
+        - ``locale`` (default ``'en'``): Optional locale value; the default or a generated value is used when omitted.
+        - ``style`` (default ``'long'``): Optional style override for the artist or design.
+        - ``with_weekday`` (default ``False``): Boolean flag controlling with weekday.
+        - ``with_digits`` (default ``False``): Boolean flag controlling with digits.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Format Saudi Date |
+        """
         d = self._parse_date(value)
         if str(locale).lower().startswith("ar"):
             month = self.GREGORIAN_MONTHS_AR[d.month - 1]
@@ -198,7 +295,19 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Convert Gregorian To Hijri")
     def convert_gregorian_to_hijri(self, value=None, format="dict", with_digits=False):
-        """Converts a Gregorian date to Hijri (dict, iso, arabic or short)."""
+        """Converts a Gregorian date to Hijri (dict, iso, arabic or short).
+
+        Arguments:
+        - ``value`` (default ``None``): Value to use or validate.
+        - ``format`` (default ``'dict'``): Optional screening format override.
+        - ``with_digits`` (default ``False``): Boolean flag controlling with digits.
+
+        Returns:
+        Dictionary with keys: ``year``, ``month``, ``day``, ``month_name``, ``formatted``.
+
+        Example:
+        | ${result}= | Convert Gregorian To Hijri |
+        """
         d = self._parse_date(value)
         hijri = self.gregorian_to_hijri(d)
         if format == "dict":
@@ -218,7 +327,20 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Convert Hijri To Gregorian")
     def convert_hijri_to_gregorian(self, hijri_year, hijri_month, hijri_day, format="iso"):
-        """Converts a Hijri date (year, month, day) to Gregorian."""
+        """Converts a Hijri date (year, month, day) to Gregorian.
+
+        Arguments:
+        - ``hijri_year`` (required): Hijri year value.
+        - ``hijri_month`` (required): Hijri month value.
+        - ``hijri_day`` (required): Hijri day value.
+        - ``format`` (default ``'iso'``): Optional screening format override.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Convert Hijri To Gregorian | ${HIJRI_YEAR} | ${HIJRI_MONTH} | ${HIJRI_DAY} |
+        """
         value = self.hijri_to_gregorian(hijri_year, hijri_month, hijri_day)
         if format == "iso":
             return value.isoformat()
@@ -226,13 +348,37 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Generate Hijri Date")
     def generate_hijri_date(self, offset_days=0, base_date=None, format="dict", with_digits=False):
-        """Generates a dynamic Hijri date relative to today (or base_date)."""
+        """Generates a dynamic Hijri date relative to today (or base_date).
+
+        Arguments:
+        - ``offset_days`` (default ``0``): Optional day offset/value for offset days; derived from today when omitted.
+        - ``base_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``format`` (default ``'dict'``): Optional screening format override.
+        - ``with_digits`` (default ``False``): Boolean flag controlling with digits.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Hijri Date |
+        """
         base = self._parse_date(base_date) + timedelta(days=int(offset_days))
         return self.convert_gregorian_to_hijri(base, format=format, with_digits=with_digits)
 
     @keyword("Add Saudi Business Days")
     def add_saudi_business_days(self, value=None, business_days=1):
-        """Moves a date forward/backward by Saudi business days (skips Fri & Sat)."""
+        """Moves a date forward/backward by Saudi business days (skips Fri & Sat).
+
+        Arguments:
+        - ``value`` (default ``None``): Value to use or validate.
+        - ``business_days`` (default ``1``): Optional day offset/value for business days; derived from today when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Add Saudi Business Days |
+        """
         d = self._parse_date(value)
         remaining = int(business_days)
         step = 1 if remaining >= 0 else -1
@@ -245,7 +391,18 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Count Saudi Business Days Between")
     def count_saudi_business_days_between(self, start_date, end_date):
-        """Counts working days (Sun-Thu) between two dates inclusive."""
+        """Counts working days (Sun-Thu) between two dates inclusive.
+
+        Arguments:
+        - ``start_date`` (required): Start date value (ISO date).
+        - ``end_date`` (required): End date value (ISO date).
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Count Saudi Business Days Between | 2026-01-01 | 2026-01-31 |
+        """
         start = self._parse_date(start_date)
         end = self._parse_date(end_date)
         if end < start:
@@ -260,7 +417,19 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Generate Saudi Business Date")
     def generate_saudi_business_date(self, offset_business_days=0, base_date=None, format="iso"):
-        """Returns a Saudi working date (never Friday/Saturday)."""
+        """Returns a Saudi working date (never Friday/Saturday).
+
+        Arguments:
+        - ``offset_business_days`` (default ``0``): Optional day offset/value for offset business days; derived from today when omitted.
+        - ``base_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``format`` (default ``'iso'``): Optional screening format override.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Saudi Business Date |
+        """
         result = self.add_saudi_business_days(base_date or date.today().isoformat(), offset_business_days)
         if format == "iso":
             return result
@@ -268,7 +437,18 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Generate Age From Birth Date")
     def generate_age_from_birth_date(self, birth_date, as_of_date=None):
-        """Computes age in years/months/days from a birth date (dynamic as_of)."""
+        """Computes age in years/months/days from a birth date (dynamic as_of).
+
+        Arguments:
+        - ``birth_date`` (required): Date value for birth date (ISO ``YYYY-MM-DD``).
+        - ``as_of_date`` (default ``None``): Reference date for the calculation (ISO date).
+
+        Returns:
+        Dictionary with keys: ``years``, ``months``, ``days``, ``total_days``.
+
+        Example:
+        | ${result}= | Generate Age From Birth Date | 2026-01-15 |
+        """
         birth = self._parse_date(birth_date)
         as_of = self._parse_date(as_of_date)
         if as_of < birth:
@@ -290,7 +470,19 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Generate Birth Date For Age")
     def generate_birth_date_for_age(self, age, as_of_date=None, jitter_days=None):
-        """Generates a valid birth date for a given age, dynamically relative to as_of."""
+        """Generates a valid birth date for a given age, dynamically relative to as_of.
+
+        Arguments:
+        - ``age`` (required): Optional age in years.
+        - ``as_of_date`` (default ``None``): Reference date for the calculation (ISO date).
+        - ``jitter_days`` (default ``None``): Optional day offset/value for jitter days; derived from today when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Birth Date For Age | ${AGE} |
+        """
         as_of = self._parse_date(as_of_date)
         years = max(0, int(age))
         jitter = int(jitter_days) if jitter_days is not None else random.randint(0, 364)
@@ -299,14 +491,36 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Generate Saudi Time")
     def generate_saudi_time(self, start_hour=8, end_hour=18, minutes=None):
-        """Generates a random time within a working hour range."""
+        """Generates a random time within a working hour range.
+
+        Arguments:
+        - ``start_hour`` (default ``8``): Optional start hour value; the default or a generated value is used when omitted.
+        - ``end_hour`` (default ``18``): Optional end hour value; the default or a generated value is used when omitted.
+        - ``minutes`` (default ``None``): Optional minutes value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Saudi Time |
+        """
         hour = random.randint(int(start_hour), int(end_hour))
         minute = int(minutes) if minutes is not None else random.choice([0, 15, 30, 45])
         return f"{hour:02d}:{minute:02d}"
 
     @keyword("Generate Relative Time Phrase")
     def generate_relative_time_phrase(self, locale="ar"):
-        """Generates a dynamic Arabic/English relative time expression."""
+        """Generates a dynamic Arabic/English relative time expression.
+
+        Arguments:
+        - ``locale`` (default ``'ar'``): Optional locale value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Relative Time Phrase |
+        """
         amount = random.randint(1, 12)
         unit = random.choice(["minute", "hour", "day", "week", "month"])
         if str(locale).lower().startswith("ar"):
@@ -335,7 +549,19 @@ class SaudiDateTimeDataGenerator:
 
     @keyword("Validate Saudi Business Hours")
     def validate_saudi_business_hours(self, time_value, start="09:00", end="17:00"):
-        """Returns True when a time falls inside Saudi business hours."""
+        """Returns True when a time falls inside Saudi business hours.
+
+        Arguments:
+        - ``time_value`` (required): Time value, typically ``HH:MM``.
+        - ``start`` (default ``'09:00'``): Optional start value; the default or a generated value is used when omitted.
+        - ``end`` (default ``'17:00'``): Optional end value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result.
+
+        Example:
+        | ${result}= | Validate Saudi Business Hours | 12:00 |
+        """
         value = self._parse_time(time_value)
         start_time = self._parse_time(start)
         end_time = self._parse_time(end)

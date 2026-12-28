@@ -44,17 +44,50 @@ class SelfStorageDataGenerator:
 
     @keyword("Get Storage Unit Sizes")
     def get_storage_unit_sizes(self):
-        """Returns supported storage unit sizes."""
+        """Returns supported storage unit sizes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Storage Unit Sizes |
+        """
         return list(self.UNIT_SIZES)
 
     @keyword("Get Storage Unit Types")
     def get_storage_unit_types(self):
-        """Returns supported storage unit types."""
+        """Returns supported storage unit types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Storage Unit Types |
+        """
         return list(self.UNIT_TYPES)
 
     @keyword("Generate Storage Facility")
     def generate_storage_facility(self, name=None, facility_type=None, city=None, status=None):
-        """Generates a storage facility with units, occupancy, security, access and revenue."""
+        """Generates a storage facility with units, occupancy, security, access and revenue.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``facility_type`` (default ``None``): Optional facility type override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``facility_id``, ``facility_code``, ``name``, ``facility_type``, ``operator``, ``city``, ``district``, ``address``, ``latitude``, ``longitude``, ``total_units``, ``occupied_units``, ``vacant_units``, ``occupancy_percent``, ``rentable_area_sqm``, ``floors``, ``unit_types``, ``unit_sizes``, ``drive_up_units``, ``climate_controlled_units``, ``elevators``, ``loading_docks``, ``trolleys_available``, ``access_hours``, ``gate_access``, ``unit_alarm``, ``cctv_24h``, ``security_guard``, ``on_site_manager``, ``insurance_available``, ``moving_supplies_shop``, ``free_trolley_use``, ``average_monthly_rate_sqm``, ``currency``, ``monthly_revenue``, ``rating``, ``reviews_count``, ``opened_year``, ``status``.
+
+        Example:
+        | ${result}= | Generate Storage Facility |
+        """
         city = city or random.choice(self.CITIES)
         name = name or f"{random.choice(self.FACILITY_NAMES)} {city}"
         facility_type = facility_type or random.choice(self.FACILITY_TYPES)
@@ -106,7 +139,20 @@ class SelfStorageDataGenerator:
 
     @keyword("Generate Storage Unit")
     def generate_storage_unit(self, facility=None, size=None, unit_type=None, status=None):
-        """Generates a storage unit with size, type, features, pricing and occupancy status."""
+        """Generates a storage unit with size, type, features, pricing and occupancy status.
+
+        Arguments:
+        - ``facility`` (default ``None``): Optional storage facility dictionary used to link fields.
+        - ``size`` (default ``None``): Optional size override or crew size depending on the keyword.
+        - ``unit_type`` (default ``None``): Optional storage unit type override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``unit_id``, ``unit_number``, ``facility_id``, ``facility_name``, ``city``, ``size``, ``size_m2``, ``unit_type``, ``floor``, ``indoor``, ``climate_controlled``, ``drive_up``, ``temperature_c``, ``humidity_percent``, ``door_type``, ``lock_required``, ``locker_included``, ``shelving``, ``lighting``, ``power_outlet``, ``sprinkler``, ``alarm_sensor``, ``monthly_price``, ``weekly_price``, ``daily_price``, ``admin_fee``, ``deposit``, ``currency``, ``current_tenant``, ``current_rental_id``, ``occupied_since``, ``occupancy_status``, ``out_of_service``, ``status``.
+
+        Example:
+        | ${result}= | Generate Storage Unit |
+        """
         facility = facility or self.generate_storage_facility()
         size = size or random.choice(facility.get("unit_sizes", self.UNIT_SIZES))
         if size not in self.UNIT_SIZES:
@@ -160,7 +206,20 @@ class SelfStorageDataGenerator:
 
     @keyword("Generate Storage Tenant")
     def generate_storage_tenant(self, name=None, tenant_type=None, city=None, status=None):
-        """Generates a storage tenant profile with contact, ID, billing and status."""
+        """Generates a storage tenant profile with contact, ID, billing and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``tenant_type`` (default ``None``): Optional tenant type value used to override the generated default; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tenant_id``, ``tenant_number``, ``name``, ``company_name``, ``tenant_type``, ``phone``, ``email``, ``national_id``, ``id_type``, ``address``, ``city``, ``emergency_contact_name``, ``emergency_contact_phone``, ``unit_id``, ``unit_size``, ``preferred_access_type``, ``autopay``, ``payment_method``, ``billing_day``, ``insurance_plan``, ``military_discount``, ``student_discount``, ``senior_discount``, ``loyalty_points``, ``referral_source``, ``status``.
+
+        Example:
+        | ${result}= | Generate Storage Tenant |
+        """
         name = name or self._person()
         tenant_type = tenant_type or random.choice(self.TENANT_TYPES)
         if tenant_type not in self.TENANT_TYPES:
@@ -196,7 +255,22 @@ class SelfStorageDataGenerator:
 
     @keyword("Generate Storage Rental")
     def generate_storage_rental(self, tenant=None, unit=None, facility=None, start_days_ago=None, plan=None, status=None):
-        """Generates a storage rental agreement with dates, plan, rent, deposit, payments and status."""
+        """Generates a storage rental agreement with dates, plan, rent, deposit, payments and status.
+
+        Arguments:
+        - ``tenant`` (default ``None``): Optional storage tenant dictionary used to link fields.
+        - ``unit`` (default ``None``): Optional storage unit dictionary used to link fields.
+        - ``facility`` (default ``None``): Optional storage facility dictionary used to link fields.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``rental_id``, ``rental_number``, ``tenant_id``, ``tenant_name``, ``tenant_phone``, ``unit_id``, ``unit_number``, ``unit_size``, ``unit_type``, ``facility_id``, ``facility_name``, ``city``, ``plan``, ``monthly_rent``, ``base_monthly_rent``, ``plan_discount_percent``, ``deposit_paid``, ``admin_fee``, ``total_due_at_move_in``, ``currency``, ``start_date``, ``end_date``, ``autopay``, ``payment_method``, ``billing_day``, ``next_due_date``, ``amount_due``, ``late_fees``, ``paid_current``, ``access_type``, ``access_code``, ``unit_alarm_enabled``, ``insurance_plan``, ``declared_contents_value``, ``estimated_contents``, ``lock_provided``, ``move_in_completed``, ``move_out_date``, ``transfer_allowed``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Storage Rental |
+        """
         unit = unit or self.generate_storage_unit(facility=facility)
         tenant = tenant or self.generate_storage_tenant()
         plan = plan or random.choice(list(self.PLANS.keys()))
@@ -258,7 +332,22 @@ class SelfStorageDataGenerator:
 
     @keyword("Generate Storage Access Log")
     def generate_storage_access_log(self, rental=None, tenant=None, unit=None, access_days_ago=None, access_type=None, status=None):
-        """Generates a storage facility access log entry with gate/unit events and validation."""
+        """Generates a storage facility access log entry with gate/unit events and validation.
+
+        Arguments:
+        - ``rental`` (default ``None``): Optional storage rental dictionary used to link fields.
+        - ``tenant`` (default ``None``): Optional storage tenant dictionary used to link fields.
+        - ``unit`` (default ``None``): Optional storage unit dictionary used to link fields.
+        - ``access_days_ago`` (default ``None``): Optional number of days before today for the access event.
+        - ``access_type`` (default ``None``): Optional access type value used to override the generated default; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``log_id``, ``access_reference``, ``facility_id``, ``facility_name``, ``tenant_id``, ``tenant_name``, ``unit_id``, ``unit_number``, ``access_time``, ``access_type``, ``direction``, ``gate``, ``keypad_code_used``, ``keycard_used``, ``mobile_app_used``, ``granted``, ``denial_reason``, ``duration_minutes``, ``accompanied_by``, ``vehicle_plate``, ``alarm_triggered``, ``cctv_clip_available``, ``operator``, ``status``.
+
+        Example:
+        | ${result}= | Generate Storage Access Log |
+        """
         access_time = self._now() - timedelta(days=int(access_days_ago) if access_days_ago is not None else random.randint(0, 30), hours=random.randint(1, 12))
         return {
             "log_id": f"ssal_{secrets.token_hex(4)}",
@@ -289,7 +378,20 @@ class SelfStorageDataGenerator:
 
     @keyword("Generate Storage Inventory Record")
     def generate_storage_inventory_record(self, rental=None, items_count=None, inspection_date=None, status=None):
-        """Generates a storage unit contents inventory record with categories, value and condition."""
+        """Generates a storage unit contents inventory record with categories, value and condition.
+
+        Arguments:
+        - ``rental`` (default ``None``): Optional storage rental dictionary used to link fields.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``inspection_date`` (default ``None``): Optional inspection date override (ISO date).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inventory_id``, ``inventory_number``, ``rental_id``, ``rental_number``, ``tenant_name``, ``unit_number``, ``unit_size``, ``inspection_date``, ``inspected_by``, ``items``, ``items_count``, ``estimated_total_value``, ``currency``, ``occupancy_check``, ``cleanliness``, ``pest_signs``, ``damage_noted``, ``photos_count``, ``compliant_with_rules``, ``prohibited_items_observed``, ``status``.
+
+        Example:
+        | ${result}= | Generate Storage Inventory Record |
+        """
         rental = rental or self.generate_storage_rental()
         count = int(items_count) if items_count is not None else random.randint(4, 15)
         items = []
@@ -325,7 +427,21 @@ class SelfStorageDataGenerator:
 
     @keyword("Generate Storage Invoice")
     def generate_storage_invoice(self, rental=None, tenant=None, period_start=None, discount_percent=None, status=None):
-        """Generates a storage invoice with rent, fees, late charges, discount, VAT and payment."""
+        """Generates a storage invoice with rent, fees, late charges, discount, VAT and payment.
+
+        Arguments:
+        - ``rental`` (default ``None``): Optional storage rental dictionary used to link fields.
+        - ``tenant`` (default ``None``): Optional storage tenant dictionary used to link fields.
+        - ``period_start`` (default ``None``): Optional start date of the billing/report period (ISO date).
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``rental_id``, ``rental_number``, ``tenant_name``, ``tenant_phone``, ``unit_number``, ``unit_size``, ``period_start``, ``period_end``, ``lines``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``total``, ``amount_paid``, ``balance_due``, ``currency``, ``issue_date``, ``due_date``, ``payment_method``, ``autopay_processed``, ``payment_status``, ``late_fee``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Storage Invoice |
+        """
         rental = rental or self.generate_storage_rental()
         tenant = tenant or {"name": rental.get("tenant_name"), "phone": rental.get("tenant_phone")}
         start = date.fromisoformat(str(period_start)[:10]) if period_start else date.today().replace(day=1)
@@ -374,7 +490,20 @@ class SelfStorageDataGenerator:
 
     @keyword("Generate Unit Auction Notice")
     def generate_unit_auction_notice(self, rental=None, unit=None, auction_date_days_from_now=None, status=None):
-        """Generates a lien/unit auction notice with outstanding balance, key date and status."""
+        """Generates a lien/unit auction notice with outstanding balance, key date and status.
+
+        Arguments:
+        - ``rental`` (default ``None``): Optional storage rental dictionary used to link fields.
+        - ``unit`` (default ``None``): Optional storage unit dictionary used to link fields.
+        - ``auction_date_days_from_now`` (default ``None``): Optional day offset from today for the auction date.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``auction_id``, ``auction_number``, ``rental_id``, ``rental_number``, ``tenant_name``, ``tenant_phone``, ``unit_id``, ``unit_number``, ``unit_size``, ``facility_name``, ``notice_date``, ``overdue_since``, ``outstanding_balance``, ``outstanding_rent``, ``outstanding_fees``, ``currency``, ``notice_methods``, ``notice_acknowledged``, ``auction_date``, ``auction_time``, ``auction_location``, ``auctioneer``, ``minimum_bid``, ``estimated_contents_value``, ``deposit_required``, ``paid_to_stop``, ``payment_received``, ``auction_cancelled``, ``sale_proceeds``, ``surplus_to_tenant``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Unit Auction Notice |
+        """
         rental = rental or self.generate_storage_rental(status="pre_lien")
         unit = unit or {"unit_id": rental.get("unit_id"), "unit_number": rental.get("unit_number"), "size": rental.get("unit_size")}
         auction_day = date.today() + timedelta(days=int(auction_date_days_from_now) if auction_date_days_from_now is not None else random.choice([14, 21, 30, 45]))

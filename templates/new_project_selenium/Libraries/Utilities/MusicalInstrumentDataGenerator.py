@@ -55,17 +55,52 @@ class MusicalInstrumentDataGenerator:
 
     @keyword("Get Instrument Families")
     def get_instrument_families(self):
-        """Returns supported instrument families."""
+        """Returns supported instrument families.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Instrument Families |
+        """
         return list(self.FAMILIES)
 
     @keyword("Get Instrument Types")
     def get_instrument_types(self):
-        """Returns supported instrument types with family."""
+        """Returns supported instrument types with family.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``instrument``, ``family``.
+
+        Example:
+        | ${values}= | Get Instrument Types |
+        """
         return [{"instrument": name, "family": family} for name, family in self.INSTRUMENTS]
 
     @keyword("Generate Musical Instrument")
     def generate_musical_instrument(self, instrument_name=None, family=None, brand=None, condition=None, price=None, stock_quantity=None):
-        """Generates a musical instrument with family, specs, condition, price and stock."""
+        """Generates a musical instrument with family, specs, condition, price and stock.
+
+        Arguments:
+        - ``instrument_name`` (default ``None``): Optional instrument name override; a realistic value is chosen when omitted.
+        - ``family`` (default ``None``): Optional family value; the default or a generated value is used when omitted.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``condition`` (default ``None``): Optional condition value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``instrument_id``, ``sku``, ``name``, ``brand``, ``model``, ``serial_number``, ``family``, ``subtype``, ``material``, ``color``, ``finish``, ``condition``, ``year``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``reorder_level``, ``rental_available``, ``daily_rental_rate``, ``includes_case``, ``includes_stand``, ``warranty_months``, ``setup_done``, ``battery_required``, ``weight_kg``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Musical Instrument |
+        """
         if instrument_name:
             found = next((i for i in self.INSTRUMENTS if instrument_name.lower() in i[0].lower()), None)
             name, instrument_family = found or (instrument_name, family or random.choice(self.FAMILIES))
@@ -114,7 +149,21 @@ class MusicalInstrumentDataGenerator:
 
     @keyword("Generate Instrument Rental")
     def generate_instrument_rental(self, customer_name=None, instrument=None, days=None, start_days_from_now=None, status=None):
-        """Generates an instrument rental with duration, fees, deposit, insurance and status."""
+        """Generates an instrument rental with duration, fees, deposit, insurance and status.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``instrument`` (default ``None``): Optional instrument value; the default or a generated value is used when omitted.
+        - ``days`` (default ``None``): Optional days value; the default or a generated value is used when omitted.
+        - ``start_days_from_now`` (default ``None``): Optional day offset/value for start days from now; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``rental_id``, ``rental_number``, ``instrument_id``, ``instrument_name``, ``brand``, ``family``, ``condition_on_pickup``, ``customer_name``, ``customer_phone``, ``customer_id_number``, ``start_date``, ``end_date``, ``days``, ``daily_rate``, ``rental_fee``, ``insurance_fee``, ``deposit``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``pickup_branch``, ``includes_case``, ``includes_accessories``, ``student_rental``, ``rent_to_own``, ``condition_on_return``, ``damage_reported``, ``damage_charges``, ``deposit_refunded``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Instrument Rental |
+        """
         instrument = instrument or self.generate_musical_instrument()
         customer_name = customer_name or self._person()
         start = date.today() + timedelta(days=int(start_days_from_now) if start_days_from_now is not None else random.choice([0, 0, 1, 2, 3, 5, 7]))
@@ -163,7 +212,22 @@ class MusicalInstrumentDataGenerator:
 
     @keyword("Generate Instrument Repair Order")
     def generate_instrument_repair_order(self, customer_name=None, instrument=None, issue=None, service=None, days_from_now=None, status=None):
-        """Generates an instrument repair order with diagnosis, labor, parts, VAT and ready date."""
+        """Generates an instrument repair order with diagnosis, labor, parts, VAT and ready date.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``instrument`` (default ``None``): Optional instrument value; the default or a generated value is used when omitted.
+        - ``issue`` (default ``None``): Optional issue description override.
+        - ``service`` (default ``None``): Optional service value; the default or a generated value is used when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``repair_id``, ``repair_number``, ``customer_name``, ``customer_phone``, ``instrument_id``, ``instrument_name``, ``brand``, ``family``, ``serial_number``, ``reported_issue``, ``service_type``, ``diagnosis``, ``received_date``, ``estimated_ready_date``, ``days_required``, ``completed_date``, ``lines``, ``parts_cost``, ``labor_cost``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``deposit_paid``, ``technician``, ``parts_ordered``, ``loaner_instrument``, ``warranty_days``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Instrument Repair Order |
+        """
         instrument = instrument or self.generate_musical_instrument()
         customer_name = customer_name or self._person()
         issue = issue or random.choice(self.REPAIR_ISSUES)
@@ -218,7 +282,23 @@ class MusicalInstrumentDataGenerator:
 
     @keyword("Generate Music Lesson")
     def generate_music_lesson(self, instrument_name=None, student_name=None, teacher_name=None, level=None, days_ahead=None, duration_minutes=None, status=None):
-        """Generates a music lesson booking with instrument, teacher, level, date/time and rate."""
+        """Generates a music lesson booking with instrument, teacher, level, date/time and rate.
+
+        Arguments:
+        - ``instrument_name`` (default ``None``): Optional instrument name override; a realistic value is chosen when omitted.
+        - ``student_name`` (default ``None``): Optional student name override; a realistic value is chosen when omitted.
+        - ``teacher_name`` (default ``None``): Optional teacher name override; a realistic value is chosen when omitted.
+        - ``level`` (default ``None``): Optional level value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``lesson_id``, ``lesson_number``, ``instrument``, ``student_name``, ``student_age``, ``teacher_name``, ``teacher_certification``, ``level``, ``lesson_type``, ``lesson_date``, ``start_time``, ``duration_minutes``, ``location``, ``rate``, ``currency``, ``package_sessions``, ``payment_status``, ``own_instrument``, ``rental_needed``, ``method_book``, ``homework``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Music Lesson |
+        """
         instrument_name = instrument_name or random.choice([i[0] for i in self.INSTRUMENTS])
         level = level or random.choice(self.LESSON_LEVELS)
         if level not in self.LESSON_LEVELS:
@@ -255,7 +335,19 @@ class MusicalInstrumentDataGenerator:
 
     @keyword("Generate Instrument Accessory Order")
     def generate_instrument_accessory_order(self, customer_name=None, items_count=None, status=None):
-        """Generates an instrument accessory order with items, VAT, payment and delivery."""
+        """Generates an instrument accessory order with items, VAT, payment and delivery.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``items``, ``items_count``, ``total_quantity``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``fulfillment``, ``delivery_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Instrument Accessory Order |
+        """
         customer_name = customer_name or self._person()
         count = int(items_count) if items_count is not None else random.randint(1, 4)
         lines = []
@@ -293,7 +385,20 @@ class MusicalInstrumentDataGenerator:
 
     @keyword("Generate Instrument Consignment")
     def generate_instrument_consignment(self, instrument=None, seller_name=None, commission_percent=None, status=None):
-        """Generates a consignment listing with asking price, commission, payout and expiry."""
+        """Generates a consignment listing with asking price, commission, payout and expiry.
+
+        Arguments:
+        - ``instrument`` (default ``None``): Optional instrument value; the default or a generated value is used when omitted.
+        - ``seller_name`` (default ``None``): Optional seller name override; a realistic value is chosen when omitted.
+        - ``commission_percent`` (default ``None``): Optional commission percent value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``consignment_id``, ``agreement_number``, ``seller_name``, ``seller_phone``, ``instrument_id``, ``instrument_name``, ``brand``, ``serial_number``, ``condition``, ``asking_price``, ``minimum_price``, ``commission_percent``, ``commission_amount``, ``seller_payout``, ``currency``, ``listed_date``, ``expiry_date``, ``days_remaining``, ``storage_fee``, ``inspection_done``, ``listed_online``, ``views_count``, ``inquiries_count``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Instrument Consignment |
+        """
         instrument = instrument or self.generate_musical_instrument()
         seller_name = seller_name or self._person()
         commission = float(commission_percent) if commission_percent is not None else random.choice([15, 20, 25, 30])
@@ -331,7 +436,19 @@ class MusicalInstrumentDataGenerator:
 
     @keyword("Generate Instrument Appraisal")
     def generate_instrument_appraisal(self, instrument=None, appraiser_name=None, purpose=None):
-        """Generates an instrument appraisal with market/replacement values and authenticity."""
+        """Generates an instrument appraisal with market/replacement values and authenticity.
+
+        Arguments:
+        - ``instrument`` (default ``None``): Optional instrument value; the default or a generated value is used when omitted.
+        - ``appraiser_name`` (default ``None``): Optional appraiser name override; a realistic value is chosen when omitted.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``appraisal_id``, ``appraisal_number``, ``purpose``, ``instrument_id``, ``instrument_name``, ``brand``, ``model``, ``serial_number``, ``year``, ``condition_grade``, ``market_value``, ``replacement_value``, ``liquidation_value``, ``currency``, ``authenticity_verified``, ``original_parts``, ``repairs_noted``, ``playability``, ``appraiser_name``, ``appraiser_certification``, ``appraisal_date``, ``valid_until``, ``photos_count``, ``remarks``, ``status``.
+
+        Example:
+        | ${result}= | Generate Instrument Appraisal |
+        """
         instrument = instrument or self.generate_musical_instrument()
         appraiser_name = appraiser_name or self._person()
         purpose = purpose or random.choice(["Insurance", "Resale", "Estate", "Purchase", "Authentication", "Consignment"])

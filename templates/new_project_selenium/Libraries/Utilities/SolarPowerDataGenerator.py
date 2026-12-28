@@ -45,17 +45,51 @@ class SolarPowerDataGenerator:
 
     @keyword("Get Solar Technologies")
     def get_solar_technologies(self):
-        """Returns supported solar PV cell technologies."""
+        """Returns supported solar PV cell technologies.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Solar Technologies |
+        """
         return list(self.TECHNOLOGIES)
 
     @keyword("Get Solar System Types")
     def get_solar_system_types(self):
-        """Returns supported solar installation types."""
+        """Returns supported solar installation types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Solar System Types |
+        """
         return list(self.SYSTEM_TYPES)
 
     @keyword("Generate Solar Panel")
     def generate_solar_panel(self, model=None, technology=None, brand=None, wattage=None, price=None):
-        """Generates a solar panel product with wattage, efficiency, dimensions, warranty and price."""
+        """Generates a solar panel product with wattage, efficiency, dimensions, warranty and price.
+
+        Arguments:
+        - ``model`` (default ``None``): Optional model override.
+        - ``technology`` (default ``None``): Optional solar panel technology override.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``wattage`` (default ``None``): Optional panel wattage in watts.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``panel_id``, ``sku``, ``brand``, ``model``, ``technology``, ``wattage_w``, ``efficiency_percent``, ``length_mm``, ``width_mm``, ``thickness_mm``, ``weight_kg``, ``cell_count``, ``bifacial``, ``bifaciality_factor``, ``temperature_coefficient_percent_c``, ``max_voltage_v``, ``max_current_a``, ``frame_material``, ``glass_type``, ``junction_box_ip_rating``, ``connector_type``, ``degradation_rate_percent_year``, ``performance_warranty_years``, ``product_warranty_years``, ``hail_resistance``, ``salt_mist_certified``, ``ammonia_resistant``, ``pid_resistant``, ``fire_rating``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``status``, ``datasheet_url``.
+
+        Example:
+        | ${result}= | Generate Solar Panel |
+        """
         technology = technology or random.choice(self.TECHNOLOGIES)
         if technology not in self.TECHNOLOGIES:
             raise ValueError(f"Unsupported technology '{technology}'")
@@ -103,7 +137,20 @@ class SolarPowerDataGenerator:
 
     @keyword("Generate Solar Inverter")
     def generate_solar_inverter(self, brand=None, inverter_type=None, capacity_kw=None, phase=None):
-        """Generates a solar inverter with capacity, MPPT, efficiency, protections and price."""
+        """Generates a solar inverter with capacity, MPPT, efficiency, protections and price.
+
+        Arguments:
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``inverter_type`` (default ``None``): Optional inverter type override.
+        - ``capacity_kw`` (default ``None``): Optional system capacity in kilowatts.
+        - ``phase`` (default ``None``): Optional phase value used to override the generated default; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inverter_id``, ``sku``, ``brand``, ``model``, ``inverter_type``, ``capacity_kw``, ``max_dc_input_kw``, ``mppt_count``, ``strings_per_mppt``, ``max_input_voltage_v``, ``efficiency_percent``, ``european_efficiency_percent``, ``phase``, ``nominal_grid_voltage_v``, ``frequency_hz``, ``protection_rating``, ``cooling``, ``battery_ready``, ``built_in_meter``, ``monitoring``, ``warranty_years``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``status``.
+
+        Example:
+        | ${result}= | Generate Solar Inverter |
+        """
         brand = brand or random.choice(self.INVERTER_BRANDS)
         inverter_type = inverter_type or random.choice(self.INVERTER_TYPES)
         if inverter_type not in self.INVERTER_TYPES:
@@ -142,7 +189,22 @@ class SolarPowerDataGenerator:
 
     @keyword("Generate Solar Installation")
     def generate_solar_installation(self, project_name=None, system_type=None, customer_name=None, capacity_kw=None, city=None, status=None):
-        """Generates a solar installation with capacity, panels, inverters, mounting, cost and status."""
+        """Generates a solar installation with capacity, panels, inverters, mounting, cost and status.
+
+        Arguments:
+        - ``project_name`` (default ``None``): Optional project name override.
+        - ``system_type`` (default ``None``): Optional solar system type override.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``capacity_kw`` (default ``None``): Optional system capacity in kilowatts.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``system_id``, ``system_code``, ``project_name``, ``system_type``, ``customer_name``, ``customer_type``, ``city``, ``address``, ``latitude``, ``longitude``, ``capacity_kwp``, ``panel_count``, ``panel_wattage``, ``panel_technology``, ``inverter_count``, ``inverter_capacity_kw``, ``inverter_type``, ``mounting_type``, ``tilt_angle_deg``, ``azimuth_deg``, ``array_orientation``, ``shading_loss_percent``, ``soiling_loss_percent``, ``temperature_loss_percent``, ``inverter_loss_percent``, ``dc_ac_ratio``, ``annual_production_kwh``, ``annual_yield_kwh_per_kwp``, ``performance_ratio``, ``co2_avoided_tons_year``, ``battery_capacity_kwh``, ``battery_type``, ``grid_connection_type``, ``export_limit_kw``, ``total_cost``, ``cost_per_kwp``, ``subsidy_amount``, ``payback_years``, ``currency``, ``epc_contractor``, ``designer``, ``start_date``, ``commissioning_date``, ``duration_days``, ``warranty_years``, ``permit_number``, ``permit_status``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Solar Installation |
+        """
         system_type = system_type or random.choice(self.SYSTEM_TYPES)
         if system_type not in self.SYSTEM_TYPES:
             system_type = random.choice(self.SYSTEM_TYPES)
@@ -212,7 +274,19 @@ class SolarPowerDataGenerator:
 
     @keyword("Generate Solar Production Reading")
     def generate_solar_production_reading(self, system=None, reading_date=None, status=None):
-        """Generates a solar production reading with generation, irradiance, PR, temperature and alerts."""
+        """Generates a solar production reading with generation, irradiance, PR, temperature and alerts.
+
+        Arguments:
+        - ``system`` (default ``None``): Optional solar system dictionary used to link production/maintenance/permit fields.
+        - ``reading_date`` (default ``None``): Optional reading date override (ISO date).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``reading_id``, ``system_id``, ``system_code``, ``system_name``, ``city``, ``capacity_kwp``, ``reading_date``, ``reading_time``, ``interval``, ``energy_kwh``, ``peak_power_kw``, ``capacity_factor_percent``, ``specific_yield_kwh_kwp``, ``irradiance_kwh_m2``, ``peak_sun_hours``, ``ambient_temperature_c``, ``module_temperature_c``, ``performance_ratio``, ``inverter_efficiency_percent``, ``self_consumption_kwh``, ``export_kwh``, ``import_kwh``, ``battery_charged_kwh``, ``battery_discharged_kwh``, ``battery_soc_percent``, ``grid_frequency_hz``, ``grid_voltage_v``, ``co2_avoided_kg``, ``savings_amount``, ``currency``, ``alerts``, ``alert_count``, ``communication_status``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Solar Production Reading |
+        """
         system = system or self.generate_solar_installation()
         day = date.fromisoformat(str(reading_date)[:10]) if reading_date else date.today() - timedelta(days=random.randint(0, 30))
         capacity = float(system.get("capacity_kwp", 50))
@@ -263,7 +337,20 @@ class SolarPowerDataGenerator:
 
     @keyword("Generate Solar Maintenance")
     def generate_solar_maintenance(self, system=None, maintenance_type=None, days_from_now=None, status=None):
-        """Generates a solar maintenance visit with tasks, findings, production loss and cost."""
+        """Generates a solar maintenance visit with tasks, findings, production loss and cost.
+
+        Arguments:
+        - ``system`` (default ``None``): Optional solar system dictionary used to link production/maintenance/permit fields.
+        - ``maintenance_type`` (default ``None``): Optional maintenance type override.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``maintenance_id``, ``work_order_number``, ``system_id``, ``system_code``, ``system_name``, ``city``, ``maintenance_type``, ``maintenance_date``, ``start_time``, ``duration_hours``, ``crew_size``, ``technician_name``, ``tasks``, ``panels_cleaned``, ``inverters_serviced``, ``findings``, ``faults_fixed``, ``panels_replaced``, ``production_loss_kwh``, ``production_loss_value``, ``scheduled_downtime_hours``, ``spare_parts_used``, ``labor_cost``, ``parts_cost``, ``total_cost``, ``currency``, ``completion_report``, ``next_maintenance_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Solar Maintenance |
+        """
         system = system or self.generate_solar_installation()
         maintenance_type = maintenance_type or random.choice(["Panel Cleaning", "Inverter Inspection", "Thermal Imaging", "String Testing", "Connector Check", "Vegetation Control", "Tracker Inspection", "Battery Check", "Electrical Audit", "Annual Preventive Maintenance", "Corrective Repair"])
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([-14, -3, 0, 1, 2, 5, 7, 14, 30]))
@@ -307,7 +394,20 @@ class SolarPowerDataGenerator:
 
     @keyword("Generate Solar Permit")
     def generate_solar_permit(self, system=None, authority=None, days_from_now=None, status=None):
-        """Generates a solar permit/application with authority, capacity, inspection and approval."""
+        """Generates a solar permit/application with authority, capacity, inspection and approval.
+
+        Arguments:
+        - ``system`` (default ``None``): Optional solar system dictionary used to link production/maintenance/permit fields.
+        - ``authority`` (default ``None``): Optional permit authority override.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``permit_id``, ``permit_number``, ``system_id``, ``system_code``, ``project_name``, ``city``, ``authority``, ``permit_type``, ``capacity_kwp``, ``application_date``, ``submitted_date``, ``target_date``, ``fee``, ``currency``, ``status``, ``approved``, ``approval_date``, ``valid_until``, ``inspection_required``, ``inspection_date``, ``documents``, ``missing_documents``, ``reviewer``, ``rejection_reason``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Solar Permit |
+        """
         system = system or self.generate_solar_installation()
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([-30, -7, 0, 3, 7, 14, 30]))
         authority = authority or random.choice(["Saudi Electricity Company", "Municipality", "Civil Defense", "Ministry of Energy", "Grid Operator", "Building Authority", "ZATCA"])
@@ -342,7 +442,19 @@ class SolarPowerDataGenerator:
 
     @keyword("Generate Solar Savings Report")
     def generate_solar_savings_report(self, system=None, period_days=None, report_date=None):
-        """Generates a solar savings/performance report with production, savings, payback and CO2."""
+        """Generates a solar savings/performance report with production, savings, payback and CO2.
+
+        Arguments:
+        - ``system`` (default ``None``): Optional solar system dictionary used to link production/maintenance/permit fields.
+        - ``period_days`` (default ``None``): Optional number of days covered by the report.
+        - ``report_date`` (default ``None``): Optional report date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``report_number``, ``system_id``, ``system_code``, ``project_name``, ``city``, ``period_start``, ``period_end``, ``period_days``, ``capacity_kwp``, ``production_kwh``, ``expected_production_kwh``, ``performance_ratio``, ``self_consumed_kwh``, ``exported_kwh``, ``imported_kwh``, ``grid_availability_percent``, ``availability_percent``, ``specific_yield_kwh_kwp``, ``tariff_per_kwh``, ``export_tariff_per_kwh``, ``savings_amount``, ``export_credit``, ``total_benefit``, ``currency``, ``co2_avoided_tons``, ``equivalent_trees_planted``, ``equivalent_car_km_avoided``, ``diesel_litres_avoided``, ``system_cost``, ``cumulative_savings_to_date``, ``payback_remaining_years``, ``degradation_percent``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Solar Savings Report |
+        """
         system = system or self.generate_solar_installation()
         days = int(period_days) if period_days is not None else random.choice([30, 90, 180, 365])
         end = date.fromisoformat(str(report_date)[:10]) if report_date else date.today()

@@ -47,8 +47,10 @@ class IdentityGenerator:
 
     @keyword("Generate UUID")
     def generate_uuid(self) -> str:
-        """
-        Generates a random UUID4 string.
+        """Generates a random UUID4 string.
+
+        Arguments:
+        No arguments.
 
         Returns:
             UUID string.
@@ -60,10 +62,9 @@ class IdentityGenerator:
 
     @keyword("Generate Unique ID")
     def generate_unique_id(self, prefix: str = "id") -> str:
-        """
-        Generates a timestamp-based unique ID, safe for test-run isolation.
+        """Generates a timestamp-based unique ID, safe for test-run isolation.
 
-        Args:
+        Arguments:
             prefix: Prefix for the generated ID.
 
         Returns:
@@ -78,10 +79,9 @@ class IdentityGenerator:
 
     @keyword("Generate OTP Code")
     def generate_otp_code(self, digits=6) -> str:
-        """
-        Generates a numeric one-time-passcode string.
+        """Generates a numeric one-time-passcode string.
 
-        Args:
+        Arguments:
             digits: Number of digits (default 6).
 
         Returns:
@@ -97,10 +97,9 @@ class IdentityGenerator:
 
     @keyword("Generate Random Full Name")
     def generate_random_full_name(self, language: str = "en") -> str:
-        """
-        Generates a random full name.
+        """Generates a random full name.
 
-        Args:
+        Arguments:
             language: ``en`` for English, ``ar`` for Arabic.
 
         Returns:
@@ -119,10 +118,9 @@ class IdentityGenerator:
     @keyword("Generate Random Person")
     def generate_random_person(self, language: str = "en",
                                id_type: str = "national_id") -> dict:
-        """
-        Generates a complete random person profile for form testing.
+        """Generates a complete random person profile for form testing.
 
-        Args:
+        Arguments:
             language: ``en`` or ``ar`` name language.
             id_type: ``national_id`` or ``iqama`` for the identity number.
 
@@ -163,10 +161,9 @@ class IdentityGenerator:
 
     @keyword("Generate Multiple Random Persons")
     def generate_multiple_random_persons(self, count=3, language: str = "en") -> List[dict]:
-        """
-        Generates multiple random person profiles.
+        """Generates multiple random person profiles.
 
-        Args:
+        Arguments:
             count: How many profiles to generate.
             language: ``en`` or ``ar`` name language.
 
@@ -181,10 +178,9 @@ class IdentityGenerator:
     @keyword("Generate Backup Codes")
     def generate_backup_codes(self, count: int = 10, groups: int = 2,
                               group_length: int = 4) -> List[str]:
-        """
-        Generates 2FA-style backup/recovery codes (e.g. ``X7K2-Q9MD``).
+        """Generates 2FA-style backup/recovery codes (e.g. ``X7K2-Q9MD``).
 
-        Args:
+        Arguments:
             count: How many codes to generate.
             groups: Dash-separated groups per code.
             group_length: Characters per group.
@@ -210,11 +206,10 @@ class IdentityGenerator:
 
     @keyword("Generate VCard")
     def generate_vcard(self, language: str = "en") -> dict:
-        """
-        Generates a vCard 3.0 contact card for a random person
+        """Generates a vCard 3.0 contact card for a random person
         (QR business-card / contact-import testing).
 
-        Args:
+        Arguments:
             language: ``en`` or ``ar`` name language.
 
         Returns:
@@ -259,8 +254,10 @@ class IdentityGenerator:
 
     @keyword("Generate TOTP Secret")
     def generate_totp_secret(self) -> str:
-        """
-        Generates a random Base32 TOTP secret (160-bit, authenticator-ready).
+        """Generates a random Base32 TOTP secret (160-bit, authenticator-ready).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Base32 secret string.
@@ -273,10 +270,9 @@ class IdentityGenerator:
 
     @keyword("Get Current TOTP Code")
     def get_current_totp_code(self, secret, digits: int = 6, period: int = 30) -> str:
-        """
-        Computes the current RFC 6238 TOTP code for a secret.
+        """Computes the current RFC 6238 TOTP code for a secret.
 
-        Args:
+        Arguments:
             secret: Base32 TOTP secret.
             digits: Code digits (usually 6).
             period: Time-step seconds (usually 30).
@@ -292,10 +288,9 @@ class IdentityGenerator:
     @keyword("Validate TOTP Code")
     def validate_totp_code(self, secret, code, digits: int = 6,
                            period: int = 30, window: int = 1) -> bool:
-        """
-        Validates a TOTP code against adjacent time windows (clock drift).
+        """Validates a TOTP code against adjacent time windows (clock drift).
 
-        Args:
+        Arguments:
             secret: Base32 TOTP secret.
             code: Code to validate.
             digits: Code digits.
@@ -318,8 +313,10 @@ class IdentityGenerator:
 
     @keyword("Generate Emergency Contact")
     def generate_emergency_contact(self) -> dict:
-        """
-        Generates an emergency-contact dictionary (name + relation + mobile).
+        """Generates an emergency-contact dictionary (name + relation + mobile).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with name, relationship and mobile keys.
@@ -348,11 +345,10 @@ class IdentityGenerator:
 
     @keyword("Get HOTP Code")
     def get_hotp_code(self, secret, counter: int, digits: int = 6) -> str:
-        """
-        Computes an RFC 4226 HOTP code for a counter value
+        """Computes an RFC 4226 HOTP code for a counter value
         (hardware-token style, no clock involved).
 
-        Args:
+        Arguments:
             secret: Base32 secret (see Generate TOTP Secret).
             counter: Counter value.
             digits: Code digits (usually 6).
@@ -368,10 +364,9 @@ class IdentityGenerator:
     @keyword("Validate HOTP Code")
     def validate_hotp_code(self, secret, code, counter: int,
                            window: int = 3) -> dict:
-        """
-        Validates an HOTP code against a forward counter window.
+        """Validates an HOTP code against a forward counter window.
 
-        Args:
+        Arguments:
             secret: Base32 secret.
             code: Code to validate.
             counter: Last known counter value.
@@ -397,9 +392,11 @@ class IdentityGenerator:
 
     @keyword("Generate UUIDv7")
     def generate_uuid_v7(self) -> str:
-        """
-        Generates a time-ordered UUIDv7 (RFC 9562): 48-bit millisecond
+        """Generates a time-ordered UUIDv7 (RFC 9562): 48-bit millisecond
         timestamp, version nibble 0111, variant bits 10, 74 random bits.
+
+        Arguments:
+        No arguments.
 
         Returns:
             UUIDv7 string (xxxxxxxx-xxxx-7xxx-yxxx-xxxxxxxxxxxx).
@@ -416,11 +413,10 @@ class IdentityGenerator:
 
     @keyword("Validate UUIDv7")
     def validate_uuid_v7(self, value) -> bool:
-        """
-        Validates UUIDv7 structure (parseable, version nibble 7,
+        """Validates UUIDv7 structure (parseable, version nibble 7,
         RFC 4122 variant).
 
-        Args:
+        Arguments:
             value: UUID string to validate.
 
         Returns:
@@ -438,10 +434,9 @@ class IdentityGenerator:
 
     @keyword("Validate UUID")
     def validate_uuid(self, value) -> bool:
-        """
-        Validates any RFC 4122 UUID version (1-8) by parsing it.
+        """Validates any RFC 4122 UUID version (1-8) by parsing it.
 
-        Args:
+        Arguments:
             value: UUID string to validate.
 
         Returns:
@@ -461,12 +456,11 @@ class IdentityGenerator:
 
     @keyword("Generate ULID")
     def generate_ulid(self, timestamp_ms: int = None) -> str:
-        """
-        Generates a ULID (48-bit millisecond timestamp + 80 random
+        """Generates a ULID (48-bit millisecond timestamp + 80 random
         bits, Crockford base32): lexicographically sortable, e.g.
         ``01ARZ3NDEKTSV4RRFFQ69G5FAV`` shaped.
 
-        Args:
+        Arguments:
             timestamp_ms: Millisecond timestamp (now when omitted).
 
         Returns:
@@ -493,11 +487,10 @@ class IdentityGenerator:
 
     @keyword("Decode ULID")
     def decode_ulid(self, ulid: str) -> dict:
-        """
-        Decodes a ULID to its millisecond timestamp (UTC ISO-8601
+        """Decodes a ULID to its millisecond timestamp (UTC ISO-8601
         included) and randomness hex.
 
-        Args:
+        Arguments:
             ulid: ULID string to decode.
 
         Returns:
@@ -523,10 +516,9 @@ class IdentityGenerator:
 
     @keyword("Validate ULID")
     def validate_ulid(self, value) -> bool:
-        """
-        Validates ULID structure (26 Crockford base32 chars).
+        """Validates ULID structure (26 Crockford base32 chars).
 
-        Args:
+        Arguments:
             value: ULID string to validate.
 
         Returns:
@@ -543,12 +535,11 @@ class IdentityGenerator:
 
     @keyword("Generate UUID v5")
     def generate_uuid_v5(self, name: str, namespace: str = "dns") -> str:
-        """
-        Generates a deterministic RFC 4122 version-5 UUID (SHA-1 of
+        """Generates a deterministic RFC 4122 version-5 UUID (SHA-1 of
         namespace + name), e.g. the DNS/python.org UUID is
         ``886313e1-3b8a-5372-9b90-0c9aee199e5d``.
 
-        Args:
+        Arguments:
             name: Name string (e.g. ``python.org``).
             namespace: ``dns``, ``url``, ``oid`` or ``x500`` (default dns).
 
@@ -568,11 +559,10 @@ class IdentityGenerator:
 
     @keyword("Mask Name")
     def mask_name(self, full_name: str) -> str:
-        """
-        Masks a personal name for safe logs (keeps the first and
+        """Masks a personal name for safe logs (keeps the first and
         last characters, e.g. ``Mohammed`` becomes ``M*******d``).
 
-        Args:
+        Arguments:
             full_name: Name to mask (each whitespace-separated part
                 masked separately).
 
@@ -597,11 +587,10 @@ class IdentityGenerator:
     def generate_totp_uri(self, account: str, issuer: str = "Robo-H",
                           secret: str = None, digits: int = 6,
                           period: int = 30) -> str:
-        """
-        Builds an ``otpauth://`` TOTP URI for authenticator apps
+        """Builds an ``otpauth://`` TOTP URI for authenticator apps
         (label ``issuer:account``, secret/issuer/digits/period params).
 
-        Args:
+        Arguments:
             account: Account name (e.g. user email).
             issuer: Provider name (default Robo-H).
             secret: Base32 secret (random when omitted).

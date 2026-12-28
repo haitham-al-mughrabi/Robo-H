@@ -41,10 +41,9 @@ class ColorDataGenerator:
 
     @keyword("Generate HEX Color")
     def generate_hex_color(self, brightness: str = "any", with_hash: bool = True) -> str:
-        """
-        Generates a random HEX color.
+        """Generates a random HEX color.
 
-        Args:
+        Arguments:
             brightness: ``light``, ``dark`` or ``any``.
             with_hash: Include the leading ``#``.
 
@@ -59,10 +58,9 @@ class ColorDataGenerator:
 
     @keyword("Generate RGB Color")
     def generate_rgb_color(self, brightness: str = "any") -> str:
-        """
-        Generates a random CSS ``rgb(r, g, b)`` color string.
+        """Generates a random CSS ``rgb(r, g, b)`` color string.
 
-        Args:
+        Arguments:
             brightness: ``light``, ``dark`` or ``any``.
 
         Returns:
@@ -76,10 +74,9 @@ class ColorDataGenerator:
 
     @keyword("Generate RGBA Color")
     def generate_rgba_color(self, brightness: str = "any") -> str:
-        """
-        Generates a random CSS ``rgba(r, g, b, a)`` color string.
+        """Generates a random CSS ``rgba(r, g, b, a)`` color string.
 
-        Args:
+        Arguments:
             brightness: ``light``, ``dark`` or ``any``.
 
         Returns:
@@ -93,8 +90,10 @@ class ColorDataGenerator:
 
     @keyword("Generate HSL Color")
     def generate_hsl_color(self) -> str:
-        """
-        Generates a random CSS ``hsl(h, s%, l%)`` color string.
+        """Generates a random CSS ``hsl(h, s%, l%)`` color string.
+
+        Arguments:
+        No arguments.
 
         Returns:
             HSL color string.
@@ -106,8 +105,10 @@ class ColorDataGenerator:
 
     @keyword("Generate CSS Color Name")
     def generate_css_color_name(self) -> str:
-        """
-        Generates a random CSS color name.
+        """Generates a random CSS color name.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Color name string.
@@ -119,9 +120,11 @@ class ColorDataGenerator:
 
     @keyword("Generate Contrasting Color Pair")
     def generate_contrasting_color_pair(self) -> dict:
-        """
-        Generates a light background + dark foreground HEX pair
+        """Generates a light background + dark foreground HEX pair
         for readability/theme testing.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with background and foreground HEX colors.
@@ -145,11 +148,10 @@ class ColorDataGenerator:
 
     @keyword("Calculate Contrast Ratio")
     def calculate_contrast_ratio(self, foreground: str, background: str) -> float:
-        """
-        Calculates the WCAG contrast ratio between two HEX colors
+        """Calculates the WCAG contrast ratio between two HEX colors
         (1.0 = no contrast, 21.0 = maximum).
 
-        Args:
+        Arguments:
             foreground: Foreground HEX color.
             background: Background HEX color.
 
@@ -166,10 +168,9 @@ class ColorDataGenerator:
     @keyword("Meets WCAG AA")
     def meets_wcag_aa(self, foreground: str, background: str,
                       large_text: bool = False) -> bool:
-        """
-        Checks WCAG 2.x AA contrast (4.5:1 normal text, 3:1 large text).
+        """Checks WCAG 2.x AA contrast (4.5:1 normal text, 3:1 large text).
 
-        Args:
+        Arguments:
             foreground: Foreground HEX color.
             background: Background HEX color.
             large_text: Apply the large-text threshold.
@@ -213,10 +214,9 @@ class ColorDataGenerator:
 
     @keyword("To Grayscale")
     def to_grayscale(self, hex_color: str) -> str:
-        """
-        Converts a HEX color to grayscale (Rec. 601 luma).
+        """Converts a HEX color to grayscale (Rec. 601 luma).
 
-        Args:
+        Arguments:
             hex_color: HEX color string.
 
         Returns:
@@ -231,11 +231,10 @@ class ColorDataGenerator:
 
     @keyword("Shade Color")
     def shade_color(self, hex_color: str, percent: float = -10.0) -> str:
-        """
-        Darkens (negative) or lightens (positive) a HEX color by mixing
+        """Darkens (negative) or lightens (positive) a HEX color by mixing
         toward black/white.
 
-        Args:
+        Arguments:
             hex_color: HEX color string.
             percent: -100 (black) to 100 (white).
 
@@ -255,11 +254,10 @@ class ColorDataGenerator:
 
     @keyword("Mix Hex Colors")
     def mix_hex_colors(self, hex_first: str, hex_second: str, ratio: float = 0.5) -> str:
-        """
-        Blends two HEX colors (linear channel interpolation;
+        """Blends two HEX colors (linear channel interpolation;
         ratio 0 gives the first color, 1 the second).
 
-        Args:
+        Arguments:
             hex_first: First HEX color.
             hex_second: Second HEX color.
             ratio: Blend ratio 0-1 (default 0.5).
@@ -279,11 +277,10 @@ class ColorDataGenerator:
 
     @keyword("Generate Color Palette")
     def generate_color_palette(self, count: int = 5) -> list:
-        """
-        Generates an analogous color palette (base hue +/- 30 degrees)
+        """Generates an analogous color palette (base hue +/- 30 degrees)
         for theme testing.
 
-        Args:
+        Arguments:
             count: Number of colors (uses even spread when not 5).
 
         Returns:

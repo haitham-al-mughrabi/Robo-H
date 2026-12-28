@@ -49,17 +49,51 @@ class RadioDataGenerator:
 
     @keyword("Get Radio Station Types")
     def get_radio_station_types(self):
-        """Returns supported radio station formats/types."""
+        """Returns supported radio station formats/types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Radio Station Types |
+        """
         return list(self.STATION_TYPES)
 
     @keyword("Get Radio Show Types")
     def get_radio_show_types(self):
-        """Returns supported radio show types."""
+        """Returns supported radio show types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Radio Show Types |
+        """
         return list(self.SHOW_TYPES)
 
     @keyword("Generate Radio Station")
     def generate_radio_station(self, name=None, station_type=None, city=None, frequency=None, status=None):
-        """Generates a radio station with frequency, format, staff, reach and status."""
+        """Generates a radio station with frequency, format, staff, reach and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``station_type`` (default ``None``): Optional station type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``frequency`` (default ``None``): Optional frequency value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``station_id``, ``station_code``, ``name``, ``station_type``, ``frequency``, ``band``, ``city``, ``country``, ``language``, ``genre``, ``owner``, ``established_year``, ``broadcast_hours_per_day``, ``office_address``, ``transmitter_location``, ``transmitter_power_kw``, ``signal_reach_km``, ``daily_listeners``, ``market_share_percent``, ``digital_streaming``, ``podcast_available``, ``web_url``, ``stream_url``, ``staff_count``, ``studios_count``, ``rating``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Radio Station |
+        """
         station_type = station_type or random.choice(self.STATION_TYPES)
         if station_type not in self.STATION_TYPES:
             raise ValueError(f"Unsupported station_type '{station_type}'")
@@ -98,7 +132,21 @@ class RadioDataGenerator:
 
     @keyword("Generate Radio Show")
     def generate_radio_show(self, station=None, name=None, show_type=None, presenter_name=None, status=None):
-        """Generates a radio show with schedule, host, duration, format and sponsors."""
+        """Generates a radio show with schedule, host, duration, format and sponsors.
+
+        Arguments:
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``show_type`` (default ``None``): Optional show type override; a realistic value is chosen when omitted.
+        - ``presenter_name`` (default ``None``): Optional presenter name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``show_id``, ``show_code``, ``name``, ``station_id``, ``station_name``, ``station_frequency``, ``show_type``, ``genre``, ``language``, ``presenter_name``, ``co_presenter_name``, ``producer_name``, ``days``, ``start_time``, ``end_time``, ``duration_hours``, ``live``, ``recorded``, ``studio``, ``format``, ``phone_in_segment``, ``guests_per_show``, ``music_tracks_per_hour``, ``ad_breaks_per_hour``, ``target_audience``, ``average_listeners``, ``rating_percent``, ``sponsors``, ``stream_available``, ``social_media_handles``, ``launch_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Radio Show |
+        """
         station = station or self.generate_radio_station()
         show_type = show_type or random.choice(self.SHOW_TYPES)
         if show_type not in self.SHOW_TYPES:
@@ -145,7 +193,20 @@ class RadioDataGenerator:
 
     @keyword("Generate Radio Playlist")
     def generate_radio_playlist(self, station=None, show=None, tracks_count=None, created_date=None):
-        """Generates a radio playlist with ordered tracks, artists, durations and rotation."""
+        """Generates a radio playlist with ordered tracks, artists, durations and rotation.
+
+        Arguments:
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``tracks_count`` (default ``None``): Optional number of tracks items; randomized when omitted.
+        - ``created_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+
+        Returns:
+        Dictionary with keys: ``playlist_id``, ``playlist_code``, ``name``, ``station_id``, ``station_name``, ``show_id``, ``show_name``, ``playlist_date``, ``tracks``, ``tracks_count``, ``total_duration_seconds``, ``total_duration_minutes``, ``local_content_percent``, ``saudi_content_percent``, ``new_releases_count``, ``listener_requests_count``, ``created_by``, ``approved``, ``status``.
+
+        Example:
+        | ${result}= | Generate Radio Playlist |
+        """
         station = station or self.generate_radio_station()
         count = int(tracks_count) if tracks_count is not None else random.randint(5, 20)
         day = date.fromisoformat(str(created_date)[:10]) if created_date else date.today()
@@ -193,7 +254,21 @@ class RadioDataGenerator:
 
     @keyword("Generate Radio Ad Campaign")
     def generate_radio_ad_campaign(self, advertiser=None, category=None, station=None, spots_count=None, status=None):
-        """Generates a radio advertising campaign with creative, spots, pricing and results."""
+        """Generates a radio advertising campaign with creative, spots, pricing and results.
+
+        Arguments:
+        - ``advertiser`` (default ``None``): Optional advertiser value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``spots_count`` (default ``None``): Optional number of spots items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``campaign_id``, ``campaign_code``, ``advertiser``, ``category``, ``station_id``, ``station_name``, ``campaign_name``, ``status``, ``spots_count``, ``spot_length_seconds``, ``spot_rate``, ``gross_cost``, ``discount``, ``net_cost``, ``agency_commission_percent``, ``currency``, ``start_date``, ``end_date``, ``time_slots``, ``days``, ``programs``, ``creative_script``, ``voice_talent``, ``music_bed``, ``production_included``, ``production_cost``, ``listener_impressions``, ``response_calls``, ``promo_code``, ``promo_redemptions``, ``payment_status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Radio Ad Campaign |
+        """
         station = station or self.generate_radio_station()
         category = category or random.choice(self.AD_CATEGORIES)
         advertiser = advertiser or f"{random.choice(['Nova', 'Oasis', 'Falcon', 'Desert', 'Gulf', 'Halo'])} {category}"
@@ -241,7 +316,21 @@ class RadioDataGenerator:
 
     @keyword("Generate Radio Presenter")
     def generate_radio_presenter(self, name=None, specialty=None, experience_years=None, city=None, status=None):
-        """Generates a radio presenter with on-air specialties, shift, following and salary."""
+        """Generates a radio presenter with on-air specialties, shift, following and salary.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``specialty`` (default ``None``): Optional technician/artist specialty override.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``presenter_id``, ``employee_number``, ``name``, ``stage_name``, ``specialty``, ``languages``, ``experience_years``, ``city``, ``phone``, ``email``, ``shift``, ``on_air_days``, ``monthly_salary``, ``freelance_rate_hour``, ``currency``, ``agency_represented``, ``social_followers``, ``rating``, ``awards``, ``voice_style``, ``vo_talent``, ``status``.
+
+        Example:
+        | ${result}= | Generate Radio Presenter |
+        """
         specialty = specialty or random.choice(["Breakfast Radio", "Drive Time", "News", "Sports", "Culture", "Music", "Talk/Call-in", "Kids", "Late Night"])
         years = int(experience_years) if experience_years is not None else random.randint(1, 25)
         name = name or self._person()
@@ -272,7 +361,20 @@ class RadioDataGenerator:
 
     @keyword("Generate Radio Listener Metrics")
     def generate_radio_listener_metrics(self, station=None, show=None, period_days=None, report_date=None):
-        """Generates radio audience metrics with reach, share, age groups and time-of-day listening."""
+        """Generates radio audience metrics with reach, share, age groups and time-of-day listening.
+
+        Arguments:
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``period_days`` (default ``None``): Optional number of days covered by the report.
+        - ``report_date`` (default ``None``): Optional report date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``metrics_id``, ``report_number``, ``station_id``, ``station_name``, ``station_frequency``, ``show_id``, ``show_name``, ``period_start``, ``period_end``, ``period_days``, ``daily_reach``, ``weekly_reach``, ``monthly_reach``, ``average_listeners_per_hour``, ``market_share_percent``, ``rating_percent``, ``average_listening_minutes``, ``time_spent_per_listener_minutes``, ``listening_by_time_of_day_percent``, ``age_groups_percent``, ``gender_split``, ``top_cities``, ``digital_stream_listeners``, ``podcast_downloads``, ``social_engagement``, ``compared_to_previous_period_percent``, ``ad_slots_sold_percent``, ``status``, ``male``, ``female``.
+
+        Example:
+        | ${result}= | Generate Radio Listener Metrics |
+        """
         station = station or self.generate_radio_station()
         days = int(period_days) if period_days is not None else random.choice([1, 7, 30, 90])
         end = date.fromisoformat(str(report_date)[:10]) if report_date else date.today()
@@ -316,7 +418,20 @@ class RadioDataGenerator:
 
     @keyword("Generate Radio Schedule Slot")
     def generate_radio_schedule_slot(self, station=None, show=None, slot_date=None, status=None):
-        """Generates a daily radio schedule slot with show, presenter, ads and status."""
+        """Generates a daily radio schedule slot with show, presenter, ads and status.
+
+        Arguments:
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+        - ``show`` (default ``None``): Optional show value; the default or a generated value is used when omitted.
+        - ``slot_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``slot_id``, ``slot_number``, ``station_id``, ``station_name``, ``show_id``, ``show_name``, ``presenter_name``, ``slot_date``, ``start_time``, ``end_time``, ``duration_minutes``, ``live``, ``studio``, ``music_minutes``, ``ad_breaks``, ``ad_spot_count``, ``news_bulletins``, ``traffic_updates``, ``guests_scheduled``, ``phone_lines_open``, ``producer_on_duty``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Radio Schedule Slot |
+        """
         station = station or self.generate_radio_station()
         show = show or self.generate_radio_show(station=station)
         day = date.fromisoformat(str(slot_date)[:10]) if slot_date else date.today() + timedelta(days=random.randint(0, 14))

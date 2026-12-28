@@ -43,17 +43,51 @@ class RecyclingDataGenerator:
 
     @keyword("Get Recycling Materials")
     def get_recycling_materials(self):
-        """Returns supported recyclable material categories."""
+        """Returns supported recyclable material categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Recycling Materials |
+        """
         return list(self.MATERIALS)
 
     @keyword("Get Recycling Center Types")
     def get_recycling_center_types(self):
-        """Returns supported recycling facility types."""
+        """Returns supported recycling facility types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Recycling Center Types |
+        """
         return list(self.CENTER_TYPES)
 
     @keyword("Generate Recycling Center")
     def generate_recycling_center(self, name=None, center_type=None, city=None, capacity_tons_day=None, status=None):
-        """Generates a recycling facility with capacity, accepted materials, equipment and status."""
+        """Generates a recycling facility with capacity, accepted materials, equipment and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``center_type`` (default ``None``): Optional recycling center type override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``capacity_tons_day`` (default ``None``): Optional facility throughput in tons per day.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``center_id``, ``center_code``, ``name``, ``center_type``, ``operator``, ``city``, ``address``, ``latitude``, ``longitude``, ``area_sqm``, ``capacity_tons_day``, ``current_throughput_tons_day``, ``accepted_materials``, ``unaccepted_materials``, ``processing_lines``, ``sorting_stations``, ``balers``, ``shredders``, ``trommels``, ``magnetic_separators``, ``eddy_current_separators``, ``optical_sorters``, ``forklifts``, ``weight_bridge``, ``baling_storage_capacity_tons``, ``recycling_rate_percent``, ``landfill_diversion_percent``, ``staff_count``, ``shifts``, ``operating_hours``, ``certifications``, ``monthly_revenue``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Recycling Center |
+        """
         city = city or random.choice(self.CITIES)
         center_type = center_type or random.choice(self.CENTER_TYPES)
         if center_type not in self.CENTER_TYPES:
@@ -98,7 +132,22 @@ class RecyclingDataGenerator:
 
     @keyword("Generate Collection Bin")
     def generate_collection_bin(self, bin_code=None, material=None, location_type=None, city=None, capacity_liters=None, status=None):
-        """Generates a recycling collection bin with fill level, material, location and pickup status."""
+        """Generates a recycling collection bin with fill level, material, location and pickup status.
+
+        Arguments:
+        - ``bin_code`` (default ``None``): Optional collection bin code override; generated when omitted.
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``location_type`` (default ``None``): Optional bin location type override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``capacity_liters`` (default ``None``): Optional bin capacity in litres.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``bin_id``, ``bin_code``, ``material``, ``material_color``, ``bin_type``, ``capacity_liters``, ``current_fill_percent``, ``current_weight_kg``, ``location_type``, ``site_name``, ``city``, ``district``, ``address``, ``latitude``, ``longitude``, ``smart_bin``, ``fill_sensor``, ``fire_sensor``, ``solar_powered``, ``compactor``, ``public_access``, ``accessible``, ``last_emptied_date``, ``last_emptied_weight_kg``, ``days_since_emptied``, ``pickup_frequency_per_week``, ``assigned_route``, ``contamination_percent``, ``full_threshold_percent``, ``needs_pickup``, ``damaged``, ``status``.
+
+        Example:
+        | ${result}= | Generate Collection Bin |
+        """
         material = material or random.choice(self.MATERIALS)
         if material not in self.MATERIALS:
             material = random.choice(self.MATERIALS)
@@ -143,7 +192,22 @@ class RecyclingDataGenerator:
 
     @keyword("Generate Pickup Request")
     def generate_pickup_request(self, customer_name=None, material=None, weight_kg=None, city=None, pickup_days_from_now=None, status=None):
-        """Generates a recycling pickup request with material, weight, address, schedule and status."""
+        """Generates a recycling pickup request with material, weight, address, schedule and status.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``pickup_days_from_now`` (default ``None``): Optional day offset from today for the pickup date.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``request_id``, ``request_number``, ``customer_type``, ``customer_name``, ``company_name``, ``customer_phone``, ``city``, ``address``, ``material``, ``estimated_weight_kg``, ``estimated_bags``, ``requires_bin``, ``bin_count``, ``pickup_date``, ``pickup_window``, ``pickup_type``, ``recurring``, ``frequency``, ``assigned_driver``, ``assigned_vehicle``, ``assigned_center``, ``estimated_payment_to_customer``, ``pickup_fee``, ``currency``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Pickup Request |
+        """
         customer_name = customer_name or self._person()
         material = material or random.choice(self.MATERIALS)
         if material not in self.MATERIALS:
@@ -183,7 +247,20 @@ class RecyclingDataGenerator:
 
     @keyword("Generate Material Batch")
     def generate_material_batch(self, center=None, material=None, weight_kg=None, status=None):
-        """Generates a received recyclable material batch with weight, contamination, value and status."""
+        """Generates a received recyclable material batch with weight, contamination, value and status.
+
+        Arguments:
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``center_id``, ``center_name``, ``city``, ``material``, ``source``, ``source_company``, ``received_date``, ``received_time``, ``vehicle``, ``gross_weight_kg``, ``tare_weight_kg``, ``net_weight_kg``, ``contamination_percent``, ``contaminants_found``, ``accepted_weight_kg``, ``rejected_weight_kg``, ``moisture_percent``, ``grade``, ``processing_method``, ``price_per_ton``, ``total_value``, ``payment_to_source``, ``currency``, ``storage_area``, ``bales_produced``, ``processing_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Material Batch |
+        """
         center = center or self.generate_recycling_center()
         material = material or random.choice(center.get("accepted_materials", self.MATERIALS))
         if material not in self.MATERIALS:
@@ -229,7 +306,19 @@ class RecyclingDataGenerator:
 
     @keyword("Generate Contamination Inspection")
     def generate_contamination_inspection(self, batch=None, inspector_name=None, status=None):
-        """Generates a material contamination inspection with categories, score and decision."""
+        """Generates a material contamination inspection with categories, score and decision.
+
+        Arguments:
+        - ``batch`` (default ``None``): Optional material batch dictionary used to link fields.
+        - ``inspector_name`` (default ``None``): Optional inspector name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inspection_id``, ``inspection_number``, ``batch_id``, ``batch_number``, ``center_name``, ``material``, ``inspector_name``, ``inspection_date``, ``inspection_time``, ``sample_weight_kg``, ``contamination_percent``, ``max_allowed_percent``, ``passed``, ``contamination_categories``, ``moisture_percent``, ``material_damage``, ``sorting_required``, ``decision``, ``penalty_percent``, ``penalty_amount``, ``currency``, ``photos_count``, ``supplier_notified``, ``supplier_feedback``, ``status``.
+
+        Example:
+        | ${result}= | Generate Contamination Inspection |
+        """
         batch = batch or self.generate_material_batch()
         contamination = round(random.uniform(0, 35), 1)
         categories = {}
@@ -266,7 +355,20 @@ class RecyclingDataGenerator:
 
     @keyword("Generate Processing Run")
     def generate_processing_run(self, center=None, batch=None, output_material=None, status=None):
-        """Generates a recycling processing run with input/output weights, yield, energy and cost."""
+        """Generates a recycling processing run with input/output weights, yield, energy and cost.
+
+        Arguments:
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``batch`` (default ``None``): Optional material batch dictionary used to link fields.
+        - ``output_material`` (default ``None``): Optional processed output material override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``run_id``, ``run_number``, ``center_id``, ``center_name``, ``batch_id``, ``batch_number``, ``input_material``, ``input_weight_kg``, ``output_material``, ``output_weight_kg``, ``residue_weight_kg``, ``yield_percent``, ``residue_percent``, ``residue_destination``, ``processing_line``, ``run_date``, ``start_time``, ``duration_hours``, ``operator``, ``energy_kwh``, ``water_liters``, ``machine_hours``, ``downtime_minutes``, ``quality_grade``, ``quality_checks_passed``, ``processing_cost``, ``output_value``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Processing Run |
+        """
         center = center or self.generate_recycling_center()
         batch = batch or self.generate_material_batch(center)
         input_weight = float(batch.get("accepted_weight_kg", round(random.uniform(500, 15000), 1)))
@@ -310,7 +412,21 @@ class RecyclingDataGenerator:
 
     @keyword("Generate Commodity Sale")
     def generate_commodity_sale(self, center=None, product=None, weight_tons=None, buyer=None, status=None):
-        """Generates a sale of recycled commodities with price, transport, VAT and revenue."""
+        """Generates a sale of recycled commodities with price, transport, VAT and revenue.
+
+        Arguments:
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``weight_tons`` (default ``None``): Optional weight in metric tons.
+        - ``buyer`` (default ``None``): Optional commodity buyer override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``sale_id``, ``sale_number``, ``center_id``, ``center_name``, ``product``, ``grade``, ``weight_tons``, ``price_per_ton``, ``subtotal``, ``transport_cost``, ``discount``, ``vat``, ``total``, ``currency``, ``buyer_name``, ``buyer_type``, ``destination_country``, ``incoterm``, ``port_of_loading``, ``delivery_term``, ``sale_date``, ``delivery_date``, ``invoice_number``, ``payment_terms``, ``payment_status``, ``shipping_containers``, ``certificate_of_recycling``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Commodity Sale |
+        """
         center = center or self.generate_recycling_center()
         product = product or random.choice(["PET Flakes", "HDPE Pellets", "Baled Cardboard", "Baled Aluminum", "Shredded Steel", "Crushed Glass", "Tire Crumb", "Paper Pulp", "E-Waste Fractions", "Compost"])
         weight = round(float(weight_tons), 2) if weight_tons is not None else round(random.uniform(5, 500), 2)
@@ -354,7 +470,19 @@ class RecyclingDataGenerator:
 
     @keyword("Generate Recycling Report")
     def generate_recycling_report(self, center=None, period_days=None, report_date=None):
-        """Generates a recycling performance report with intake, output, diversion rate and revenue."""
+        """Generates a recycling performance report with intake, output, diversion rate and revenue.
+
+        Arguments:
+        - ``center`` (default ``None``): Optional recycling center dictionary used to link fields.
+        - ``period_days`` (default ``None``): Optional number of days covered by the report.
+        - ``report_date`` (default ``None``): Optional report date override (ISO date).
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``report_number``, ``center_id``, ``center_name``, ``city``, ``period_start``, ``period_end``, ``period_days``, ``intake_tons``, ``recycled_tons``, ``residue_tons``, ``compost_tons``, ``diversion_rate_percent``, ``recycling_rate_percent``, ``contamination_rate_percent``, ``material_mix_percent``, ``pickups_completed``, ``pickups_missed``, ``energy_kwh``, ``water_liters``, ``fuel_liters``, ``co2_avoided_tons``, ``revenue``, ``operating_cost``, ``profit``, ``currency``, ``staff_hours``, ``safety_incidents``, ``landfill_cost_saved``, ``customer_participation``, ``status``.
+
+        Example:
+        | ${result}= | Generate Recycling Report |
+        """
         center = center or self.generate_recycling_center()
         days = int(period_days) if period_days is not None else random.choice([1, 7, 30, 90, 365])
         end = date.fromisoformat(str(report_date)[:10]) if report_date else date.today()

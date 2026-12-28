@@ -46,15 +46,35 @@ class TelemetryDataGenerator:
 
     @keyword("Get Telemetry Metrics")
     def get_telemetry_metrics(self):
-        """Returns the supported telemetry metric names."""
+        """Returns the supported telemetry metric names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Telemetry Metrics |
+        """
         return list(self.METRICS.keys())
 
     @keyword("Generate Sensor Reading")
     def generate_sensor_reading(self, metric=None, sensor_id=None, timestamp=None):
-        """
-        Generates a single sensor reading.
+        """Generates a single sensor reading.
 
         Returns keys: sensor_id, metric, value, unit, timestamp, quality.
+
+        Arguments:
+        - ``metric`` (default ``None``): Optional metric value; the default or a generated value is used when omitted.
+        - ``sensor_id`` (default ``None``): Optional sensor identifier; generated when omitted.
+        - ``timestamp`` (default ``None``): Optional timestamp value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``sensor_id``, ``metric``, ``value``, ``unit``, ``timestamp``, ``quality``.
+
+        Example:
+        | ${result}= | Generate Sensor Reading |
         """
         metric = metric or random.choice(list(self.METRICS.keys()))
         if metric not in self.METRICS:
@@ -74,16 +94,21 @@ class TelemetryDataGenerator:
 
     @keyword("Generate Telemetry Payload")
     def generate_telemetry_payload(self, device_id=None, metrics=None, timestamp=None):
-        """
-        Generates a telemetry payload with several metric readings.
+        """Generates a telemetry payload with several metric readings.
 
-        Args:
+        Arguments:
             device_id: Optional device identifier.
             metrics: Optional list of metric names; random subset when omitted.
             timestamp: Optional ISO timestamp.
 
         Returns keys: device_id, timestamp, firmware, battery_percent,
         signal_dbm, readings (list of sensor readings), metadata.
+
+        Returns:
+        Dictionary with keys: ``device_id``, ``timestamp``, ``firmware``, ``battery_percent``, ``signal_dbm``, ``readings``, ``metadata``, ``protocol``, ``environment``.
+
+        Example:
+        | ${result}= | Generate Telemetry Payload |
         """
         device_id = device_id or self._device_id()
         if metrics is None:
@@ -110,13 +135,38 @@ class TelemetryDataGenerator:
 
     @keyword("Generate MQTT Topic")
     def generate_mqtt_topic(self, tenant="acme", site="riyadh-01", device_id=None, direction="telemetry"):
-        """Generates an MQTT topic like ``acme/riyadh-01/DEV-1234ABCD/telemetry``."""
+        """Generates an MQTT topic like ``acme/riyadh-01/DEV-1234ABCD/telemetry``.
+
+        Arguments:
+        - ``tenant`` (default ``'acme'``): Optional storage tenant dictionary used to link fields.
+        - ``site`` (default ``'riyadh-01'``): Optional site value; the default or a generated value is used when omitted.
+        - ``device_id`` (default ``None``): Optional device identifier; generated when omitted.
+        - ``direction`` (default ``'telemetry'``): Optional direction value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate MQTT Topic |
+        """
         device = device_id or self._device_id()
         return f"{tenant}/{site}/{device}/{direction}"
 
     @keyword("Generate Device Registration")
     def generate_device_registration(self, device_type=None, tenant="acme", site="riyadh-01"):
-        """Generates a device registration payload with identity and connectivity details."""
+        """Generates a device registration payload with identity and connectivity details.
+
+        Arguments:
+        - ``device_type`` (default ``None``): Optional device type override; a realistic value is chosen when omitted.
+        - ``tenant`` (default ``'acme'``): Optional storage tenant dictionary used to link fields.
+        - ``site`` (default ``'riyadh-01'``): Optional site value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``device_id``, ``device_type``, ``model``, ``firmware``, ``serial_number``, ``tenant``, ``site``, ``mqtt_topic``, ``status``, ``registered_at``.
+
+        Example:
+        | ${result}= | Generate Device Registration |
+        """
         kind = device_type or random.choice(self.DEVICE_TYPES)
         device_id = self._device_id()
         return {
@@ -134,7 +184,19 @@ class TelemetryDataGenerator:
 
     @keyword("Generate Telemetry Batch")
     def generate_telemetry_batch(self, count=3, device_id=None, metrics=None):
-        """Generates multiple telemetry payloads for one device with increasing timestamps."""
+        """Generates multiple telemetry payloads for one device with increasing timestamps.
+
+        Arguments:
+        - ``count`` (default ``3``): Number of items to generate or process.
+        - ``device_id`` (default ``None``): Optional device identifier; generated when omitted.
+        - ``metrics`` (default ``None``): Optional metrics value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Telemetry Batch |
+        """
         device_id = device_id or self._device_id()
         base = datetime.now(timezone.utc).replace(microsecond=0)
         batch = []
@@ -147,7 +209,20 @@ class TelemetryDataGenerator:
 
     @keyword("Generate Threshold Alert")
     def generate_threshold_alert(self, metric=None, device_id=None, value=None, threshold=None):
-        """Generates a telemetry threshold-alert payload."""
+        """Generates a telemetry threshold-alert payload.
+
+        Arguments:
+        - ``metric`` (default ``None``): Optional metric value; the default or a generated value is used when omitted.
+        - ``device_id`` (default ``None``): Optional device identifier; generated when omitted.
+        - ``value`` (default ``None``): Value to use or validate.
+        - ``threshold`` (default ``None``): Optional threshold value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``alert_id``, ``device_id``, ``metric``, ``value``, ``threshold``, ``unit``, ``severity``, ``triggered_at``, ``message``.
+
+        Example:
+        | ${result}= | Generate Threshold Alert |
+        """
         metric = metric or random.choice(list(self.METRICS.keys()))
         unit, low, high = self.METRICS.get(metric, ("", 0.0, 100.0))
         threshold = float(threshold) if threshold is not None else round(float(high) * 0.85, 2)

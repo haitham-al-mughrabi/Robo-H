@@ -38,17 +38,50 @@ class LaundryDataGenerator:
 
     @keyword("Get Laundry Services")
     def get_laundry_services(self):
-        """Returns laundry service types in Arabic and English."""
+        """Returns laundry service types in Arabic and English.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name_ar``, ``name_en``.
+
+        Example:
+        | ${values}= | Get Laundry Services |
+        """
         return [{"name_ar": a, "name_en": b} for a, b in self.SERVICES]
 
     @keyword("Get Laundry Fabric Types")
     def get_laundry_fabric_types(self):
-        """Returns supported fabric types."""
+        """Returns supported fabric types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Laundry Fabric Types |
+        """
         return list(self.FABRICS)
 
     @keyword("Generate Laundry Item")
     def generate_laundry_item(self, order=None, garment_type=None, fabric=None, quantity=None):
-        """Generates a laundry order line item with fabric, color, stain and price."""
+        """Generates a laundry order line item with fabric, color, stain and price.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``garment_type`` (default ``None``): Optional garment type override; a realistic value is chosen when omitted.
+        - ``fabric`` (default ``None``): Optional fabric value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``item_id``, ``order_id``, ``garment_type``, ``fabric``, ``color``, ``pattern``, ``quantity``, ``unit_price``, ``line_total``, ``stain_type``, ``stain_location``, ``care_label``, ``wash_temperature_c``, ``special_instructions``, ``damage_noted_on_intake``, ``status``.
+
+        Example:
+        | ${result}= | Generate Laundry Item |
+        """
         garment_type = garment_type or random.choice(self.GARMENT_TYPES)
         fabric = fabric or random.choice(self.FABRICS)
         qty = int(quantity) if quantity is not None else random.randint(1, 5)
@@ -74,7 +107,22 @@ class LaundryDataGenerator:
 
     @keyword("Generate Laundry Order")
     def generate_laundry_order(self, customer_name=None, service_type=None, item_count=None, status=None, city=None, express=False):
-        """Generates a laundry order with items, weights, taxes and ready time."""
+        """Generates a laundry order with items, weights, taxes and ready time.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``item_count`` (default ``None``): Optional number of item items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``express`` (default ``False``): Optional express value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``city``, ``branch``, ``service_type``, ``service_type_en``, ``express``, ``items``, ``received_at``.
+
+        Example:
+        | ${result}= | Generate Laundry Order |
+        """
         if service_type:
             found = next((s for s in self.SERVICES if service_type in s), None)
             svc_ar, svc_en = found if found else (service_type, service_type)
@@ -128,7 +176,18 @@ class LaundryDataGenerator:
 
     @keyword("Generate Garment Tag")
     def generate_garment_tag(self, order=None, item=None):
-        """Generates a barcode garment tag with care symbols and ready date."""
+        """Generates a barcode garment tag with care symbols and ready date.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``tag_id``, ``tag_number``, ``barcode``, ``qr_code``, ``order_id``, ``order_number``, ``item_id``, ``garment_type``, ``fabric``, ``color``, ``sequence``, ``wash_temperature_c``, ``care_symbols``, ``ready_date``, ``branch``, ``status``, ``printed_at``.
+
+        Example:
+        | ${result}= | Generate Garment Tag |
+        """
         order = order or self.generate_laundry_order()
         item = item or (order.get("items") or [self.generate_laundry_item(order)])[0]
         ready = date.today() + timedelta(days=random.randint(1, 4))
@@ -154,7 +213,20 @@ class LaundryDataGenerator:
 
     @keyword("Generate Laundry Pickup Request")
     def generate_laundry_pickup_request(self, customer_name=None, city=None, address=None, slot_hours=None):
-        """Generates a laundry pickup request with time slot, driver and estimated weight."""
+        """Generates a laundry pickup request with time slot, driver and estimated weight.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``address`` (default ``None``): Optional address value; the default or a generated value is used when omitted.
+        - ``slot_hours`` (default ``None``): Optional duration/value for slot hours; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``request_id``, ``request_number``, ``customer_name``, ``customer_phone``, ``city``, ``address``, ``pickup_date``, ``slot_start``, ``slot_end``, ``slot_hours``, ``estimated_weight_kg``, ``estimated_items``, ``driver_name``, ``vehicle``, ``status``, ``collection_fee``, ``currency``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Laundry Pickup Request |
+        """
         city = city or random.choice(self.CITIES)
         slot = self._now() + timedelta(hours=int(slot_hours) if slot_hours is not None else random.randint(1, 48))
         duration = random.choice([1, 2, 3])
@@ -181,7 +253,19 @@ class LaundryDataGenerator:
 
     @keyword("Generate Laundry Machine Cycle")
     def generate_laundry_machine_cycle(self, machine_number=None, program=None, load_weight_kg=None):
-        """Generates a washing/drying machine cycle with program, temperature and timing."""
+        """Generates a washing/drying machine cycle with program, temperature and timing.
+
+        Arguments:
+        - ``machine_number`` (default ``None``): Optional machine number value; the default or a generated value is used when omitted.
+        - ``program`` (default ``None``): Optional program value; the default or a generated value is used when omitted.
+        - ``load_weight_kg`` (default ``None``): Optional load weight kg value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``cycle_id``, ``machine_number``, ``machine_type``, ``program``, ``temperature_c``, ``spin_rpm``, ``capacity_kg``, ``load_weight_kg``, ``detergent_ml``, ``water_litres``, ``power_kwh``, ``started_at``, ``ended_at``, ``duration_minutes``, ``operator``, ``status``, ``error_code``.
+
+        Example:
+        | ${result}= | Generate Laundry Machine Cycle |
+        """
         program = program or random.choice(self.MACHINE_PROGRAMS)
         start = self._now() - timedelta(minutes=random.randint(0, 300))
         duration = random.randint(20, 120)
@@ -208,7 +292,19 @@ class LaundryDataGenerator:
 
     @keyword("Generate Laundry Subscription")
     def generate_laundry_subscription(self, customer_name=None, plan=None, city=None):
-        """Generates a laundry subscription plan record with usage and renewal dates."""
+        """Generates a laundry subscription plan record with usage and renewal dates.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``subscription_id``, ``customer_name``, ``plan``, ``city``, ``price``, ``currency``, ``item_limit``, ``items_used``, ``items_remaining``, ``start_date``, ``end_date``, ``auto_renew``, ``pickup_days``, ``status``, ``payment_method``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Laundry Subscription |
+        """
         plan = plan or random.choice(self.PLANS)
         limits = {"Pay As You Go": 0, "Monthly Basic": 40, "Monthly Unlimited": 999, "Family Plan": 80, "Corporate Plan": 500}
         prices = {"Pay As You Go": 0, "Monthly Basic": 299, "Monthly Unlimited": 699, "Family Plan": 499, "Corporate Plan": 2499}
@@ -237,7 +333,19 @@ class LaundryDataGenerator:
 
     @keyword("Generate Laundry Damage Claim")
     def generate_laundry_damage_claim(self, order=None, item=None, issue=None):
-        """Generates a laundry damage/quality claim with compensation and status."""
+        """Generates a laundry damage/quality claim with compensation and status.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``issue`` (default ``None``): Optional issue description override.
+
+        Returns:
+        Dictionary with keys: ``claim_id``, ``claim_number``, ``order_id``, ``order_number``, ``item_id``, ``garment_type``, ``customer_name``, ``issue``, ``description``, ``claimed_amount``, ``approved_amount``, ``currency``, ``status``, ``resolution``, ``submitted_at``, ``resolved_at``, ``handled_by``, ``compensation_method``.
+
+        Example:
+        | ${result}= | Generate Laundry Damage Claim |
+        """
         order = order or self.generate_laundry_order()
         item = item or (order.get("items") or [self.generate_laundry_item(order)])[0]
         issue = issue or random.choice(self.CLAIM_ISSUES)

@@ -47,17 +47,52 @@ class CampingDataGenerator:
 
     @keyword("Get Campsite Types")
     def get_campsite_types(self):
-        """Returns supported campsite types."""
+        """Returns supported campsite types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Campsite Types |
+        """
         return list(self.CAMPSITE_TYPES)
 
     @keyword("Get Camping Gear Items")
     def get_camping_gear_items(self):
-        """Returns supported rental gear items with daily prices."""
+        """Returns supported rental gear items with daily prices.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``item``, ``daily_price``, ``currency``.
+
+        Example:
+        | ${values}= | Get Camping Gear Items |
+        """
         return [{"item": name, "daily_price": price, "currency": "SAR"} for name, price in self.GEAR_ITEMS]
 
     @keyword("Generate Campsite")
     def generate_campsite(self, name=None, campsite_type=None, city=None, capacity=None, price_per_night=None, status=None):
-        """Generates a campsite with capacity, amenities, pricing, coordinates and rules."""
+        """Generates a campsite with capacity, amenities, pricing, coordinates and rules.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``campsite_type`` (default ``None``): Optional campsite type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``capacity`` (default ``None``): Optional capacity override.
+        - ``price_per_night`` (default ``None``): Optional price per night value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``campsite_id``, ``campsite_code``, ``name``, ``campsite_type``, ``city``, ``region``, ``address``, ``latitude``, ``longitude``, ``altitude_m``, ``capacity_people``, ``capacity_tents``, ``capacity_vehicles``, ``area_sqm``, ``amenities``, ``has_electricity``, ``has_water``, ``has_toilets``, ``has_showers``, ``wifi_available``, ``pet_friendly``, ``family_section``, ``accessible``, ``isolation_level``, ``price_per_night``, ``weekend_price``, ``currency``, ``deposit``, ``check_in_time``, ``check_out_time``, ``quiet_hours_start``, ``quiet_hours_end``, ``campfire_allowed``, ``bbq_allowed``, ``generators_allowed``, ``rating``, ``reviews_count``, ``owner_name``, ``owner_phone``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Campsite |
+        """
         campsite_type = campsite_type or random.choice(self.CAMPSITE_TYPES)
         if campsite_type not in self.CAMPSITE_TYPES:
             raise ValueError(f"Unsupported campsite_type '{campsite_type}'")
@@ -110,7 +145,22 @@ class CampingDataGenerator:
 
     @keyword("Generate Camping Reservation")
     def generate_camping_reservation(self, customer_name=None, campsite=None, check_in_days=None, nights=None, guests=None, status=None):
-        """Generates a camping reservation with dates, guests, add-ons, deposit and totals."""
+        """Generates a camping reservation with dates, guests, add-ons, deposit and totals.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``campsite`` (default ``None``): Optional campsite value; the default or a generated value is used when omitted.
+        - ``check_in_days`` (default ``None``): Optional day offset/value for check in days; derived from today when omitted.
+        - ``nights`` (default ``None``): Optional nights value; the default or a generated value is used when omitted.
+        - ``guests`` (default ``None``): Optional guests value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``reservation_id``, ``confirmation_number``, ``customer_name``, ``customer_phone``, ``campsite_id``, ``campsite_name``, ``campsite_type``, ``city``, ``check_in_date``, ``check_in_time``, ``check_out_date``, ``check_out_time``, ``nights``, ``guests``, ``adults``, ``children``, ``vehicles``, ``tents``, ``pets``, ``rate_per_night``, ``base_total``, ``extras``, ``extras_total``, ``subtotal``, ``discount``, ``vat``, ``total``, ``deposit_paid``, ``balance_due``, ``currency``, ``payment_method``, ``payment_status``, ``arrival_method``, ``special_requests``, ``emergency_contact``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Camping Reservation |
+        """
         campsite = campsite or self.generate_campsite()
         check_in = date.today() + timedelta(days=int(check_in_days) if check_in_days is not None else random.choice([0, 1, 2, 3, 5, 7, 14, 30]))
         stay_nights = int(nights) if nights is not None else random.choice([1, 1, 2, 2, 3, 4, 7])
@@ -171,7 +221,21 @@ class CampingDataGenerator:
 
     @keyword("Generate Camping Gear Rental")
     def generate_camping_gear_rental(self, customer_name=None, items=None, pickup_days_from_now=None, days=None, status=None):
-        """Generates a camping gear rental with item lines, deposit, total and return."""
+        """Generates a camping gear rental with item lines, deposit, total and return.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``items`` (default ``None``): List of item texts/values to process.
+        - ``pickup_days_from_now`` (default ``None``): Optional day offset from today for the pickup date.
+        - ``days`` (default ``None``): Optional days value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``rental_id``, ``rental_number``, ``customer_name``, ``customer_phone``, ``pickup_date``, ``pickup_at``, ``return_date``, ``days``, ``items``, ``items_count``, ``total_units``, ``subtotal``, ``deposit``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``pickup_branch``, ``delivery_to_campsite``, ``delivery_fee``, ``condition_on_pickup``, ``damage_reported``, ``damage_notes``, ``deposit_refunded``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Camping Gear Rental |
+        """
         customer_name = customer_name or self._person()
         start = date.today() + timedelta(days=int(pickup_days_from_now) if pickup_days_from_now is not None else random.choice([0, 1, 2, 3, 5, 7]))
         days_count = int(days) if days is not None else random.choice([1, 2, 3, 4, 7])
@@ -223,7 +287,22 @@ class CampingDataGenerator:
 
     @keyword("Generate Camping Permit")
     def generate_camping_permit(self, applicant_name=None, area_name=None, permit_type=None, start_days_from_now=None, nights=None, status=None):
-        """Generates a camping/wilderness permit with area, dates, rules, fee and status."""
+        """Generates a camping/wilderness permit with area, dates, rules, fee and status.
+
+        Arguments:
+        - ``applicant_name`` (default ``None``): Optional applicant name override; a realistic value is chosen when omitted.
+        - ``area_name`` (default ``None``): Optional area name override; a realistic value is chosen when omitted.
+        - ``permit_type`` (default ``None``): Optional permit type override; a realistic value is chosen when omitted.
+        - ``start_days_from_now`` (default ``None``): Optional day offset/value for start days from now; derived from today when omitted.
+        - ``nights`` (default ``None``): Optional nights value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``permit_id``, ``permit_number``, ``applicant_name``, ``applicant_id``, ``applicant_phone``, ``area_name``, ``permit_type``, ``start_date``, ``end_date``, ``nights``, ``group_size``, ``vehicles_count``, ``fee_per_person``, ``total_fee``, ``currency``, ``payment_status``, ``rules``, ``emergency_contact_required``, ``gps_tracking_required``, ``guide_required``, ``fire_allowed``, ``issued_date``, ``issued_by``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Camping Permit |
+        """
         area_name = area_name or random.choice(["AlUla Desert Reserve", "Edge of the World", "Asir Highlands", "Wadi Disah", "Empty Quarter", "Red Sea Coast", "Taif Mountains", "Hail Desert"])
         permit_type = permit_type or random.choice(["Overnight Camping", "Day Visit", "Group Camping", "Backcountry Camping", "Off-Road Camping", "Photography Permit"])
         start = date.today() + timedelta(days=int(start_days_from_now) if start_days_from_now is not None else random.choice([1, 2, 3, 5, 7, 14, 30]))
@@ -262,7 +341,21 @@ class CampingDataGenerator:
 
     @keyword("Generate Hiking Trail")
     def generate_hiking_trail(self, name=None, city=None, difficulty=None, distance_km=None, elevation_gain_m=None):
-        """Generates a hiking trail with distance, elevation, duration, difficulty and features."""
+        """Generates a hiking trail with distance, elevation, duration, difficulty and features.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``difficulty`` (default ``None``): Optional difficulty value; the default or a generated value is used when omitted.
+        - ``distance_km`` (default ``None``): Optional distance km value; the default or a generated value is used when omitted.
+        - ``elevation_gain_m`` (default ``None``): Optional elevation gain m value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``trail_id``, ``trail_code``, ``name``, ``city``, ``region``, ``difficulty``, ``trail_type``, ``distance_km``, ``elevation_gain_m``, ``elevation_loss_m``, ``min_elevation_m``, ``max_elevation_m``, ``estimated_duration_minutes``, ``surface``, ``route_marked``, ``water_available``, ``shade_percent``, ``best_season``, ``sun_exposure``, ``mobile_signal``, ``features``, ``start_coordinates``, ``parking_available``, ``toilets_at_start``, ``family_friendly``, ``pet_friendly``, ``permit_required``, ``status``, ``rating``, ``lat``, ``lon``.
+
+        Example:
+        | ${result}= | Generate Hiking Trail |
+        """
         difficulty = difficulty or random.choice(self.TRAIL_DIFFICULTIES)
         if difficulty not in self.TRAIL_DIFFICULTIES:
             difficulty = "Moderate"
@@ -305,7 +398,20 @@ class CampingDataGenerator:
 
     @keyword("Generate Camping Weather Advisory")
     def generate_camping_weather_advisory(self, city=None, campsite=None, alert_type=None, days_ahead=None):
-        """Generates a camping weather advisory with temperatures, wind, alert level and advice."""
+        """Generates a camping weather advisory with temperatures, wind, alert level and advice.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``campsite`` (default ``None``): Optional campsite value; the default or a generated value is used when omitted.
+        - ``alert_type`` (default ``None``): Optional alert type override; a realistic value is chosen when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``advisory_id``, ``title``, ``city``, ``campsite_id``, ``advisory_date``, ``alert_type``, ``severity``, ``day_temperature_c``, ``night_temperature_c``, ``feels_like_c``, ``wind_speed_kmh``, ``wind_gust_kmh``, ``wind_direction``, ``humidity_percent``, ``rain_probability_percent``, ``visibility_km``, ``uv_index``, ``sunrise``, ``sunset``, ``fire_risk``, ``advice``, ``campfire_allowed``, ``recommended_to_camp``, ``valid_until``.
+
+        Example:
+        | ${result}= | Generate Camping Weather Advisory |
+        """
         city = city or (campsite or {}).get("city") or random.choice(self.CITIES)
         alert_type = alert_type or random.choice(self.ALERT_TYPES)
         if alert_type not in self.ALERT_TYPES:

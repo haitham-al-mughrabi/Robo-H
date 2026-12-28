@@ -18,6 +18,22 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field Element | //div | Hello |
+        """
         self._fill_impl(
             element_locator,
             text_to_fill,
@@ -35,6 +51,20 @@ class GenericFillers(GenericSupport):
         wait_for_element_state=True,
         take_screen_shot=False,
     ):
+        """Performs the unfilled input field element keyword.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Unfilled Input Field Element | //div |
+        """
         self._unfilled_impl(
             element_locator,
             scroll_to_element=scroll_to_element,
@@ -53,6 +83,23 @@ class GenericFillers(GenericSupport):
         action=None,
         take_screen_shot=False,
     ):
+        """Fills input field using javascript.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``trigger_action`` (default ``False``): Optional trigger action value; the default or a generated value is used when omitted.
+        - ``action`` (default ``None``): Optional action value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Fill Input Field Using Javascript | //div | Hello |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -82,6 +129,21 @@ class GenericFillers(GenericSupport):
         wait_for_element_state=True,
         take_screen_shot=False,
     ):
+        """Fills secret input field element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Secret Input Field Element | //div | Hello |
+        """
         self._fill_impl(
             element_locator,
             text_to_fill,
@@ -100,6 +162,21 @@ class GenericFillers(GenericSupport):
         wait_for_element_state=True,
         take_screen_shot=False,
     ):
+        """Appends text to input field.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text_to_append`` (required): Text to append value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Append Text To Input Field | //div |  extra |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -115,6 +192,21 @@ class GenericFillers(GenericSupport):
         scroll_to_element=True,
         take_screen_shot=False,
     ):
+        """Fills input field by label.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``exact_match`` (default ``True``): Boolean flag controlling exact match.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field By Label | Email | Hello |
+        """
         script = (
             "(elements,arg)=>{ const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim(); "
             "const value = arg[1]; const exact = arg[2]; "
@@ -149,11 +241,34 @@ class GenericFillers(GenericSupport):
 
     @keyword("Generic Press Key")
     def generic_press_key(self, key, element_locator=None):
+        """Presses key.
+
+        Arguments:
+        - ``key`` (required): Storage key name.
+        - ``element_locator`` (default ``None``): XPath or CSS selector for the target element.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Press Key | session_key |
+        """
         locator = self._strip_locator(element_locator) if element_locator is not None else None
         self.web.press_keys(locator, str(key))
 
     @keyword("Generic Press Key Sequence")
     def generic_press_key_sequence(self, element_locator, *keys):
+        """Presses key sequence.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Press Key Sequence | //div |
+        """
         locator = self._strip_locator(element_locator) if element_locator is not None else None
         if not keys:
             raise AssertionError("At least one key is required")
@@ -170,6 +285,23 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field by placeholder.
+
+        Arguments:
+        - ``placeholder`` (required): Placeholder text used to locate the input.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field By Placeholder | Search | Hello |
+        """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         locator = f"//{tag}[@placeholder={self._xpath_literal(placeholder)}]"
         self._fill_impl(
@@ -192,6 +324,23 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field by test ID.
+
+        Arguments:
+        - ``test_id`` (required): ``data-testid`` attribute value.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field By Test Id | submit | Hello |
+        """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         locator = f"//{tag}[@data-testid={self._xpath_literal(test_id)}]"
         self._fill_impl(
@@ -211,6 +360,20 @@ class GenericFillers(GenericSupport):
         scroll_to_element=True,
         take_screen_shot=False,
     ):
+        """Clears input field by label.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text.
+        - ``exact_match`` (default ``True``): Boolean flag controlling exact match.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Clear Input Field By Label | Email |
+        """
         self.generic_fill_input_field_by_label(
             label_text=label_text,
             text_to_fill="",
@@ -230,6 +393,23 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Types text with delay.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``delay`` (default ``'0.2s'``): Optional delay value; the default or a generated value is used when omitted.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Type Text With Delay | //div | Hello |
+        """
         self._fill_impl(
             element_locator,
             text_to_fill,
@@ -249,6 +429,21 @@ class GenericFillers(GenericSupport):
         wait_for_element_state=True,
         take_screen_shot=False,
     ):
+        """Fills content editable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Content Editable | //div | Hello |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -272,6 +467,19 @@ class GenericFillers(GenericSupport):
         scroll_to_element=True,
         wait_for_element_state=True,
     ):
+        """Clears content editable.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Clear Content Editable | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -295,6 +503,23 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field by name.
+
+        Arguments:
+        - ``name`` (required): Optional display name override.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field By Name | Sample | Hello |
+        """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         locator = f"//{tag}[@name={self._xpath_literal(name)}]"
         self._fill_impl(
@@ -317,6 +542,23 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field by ID.
+
+        Arguments:
+        - ``element_id`` (required): HTML ``id`` attribute of the element.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field By Id | login-button | Hello |
+        """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         locator = f"//{tag}[@id={self._xpath_literal(element_id)}]"
         self._fill_impl(
@@ -339,6 +581,23 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field by ARIA label.
+
+        Arguments:
+        - ``label`` (required): Visible label text used to locate the field.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field By Aria Label | Email | Hello |
+        """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         locator = f"//{tag}[@aria-label={self._xpath_literal(label)}]"
         self._fill_impl(
@@ -361,6 +620,23 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field by title.
+
+        Arguments:
+        - ``title`` (required): Optional title shown for the attachment.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field By Title | Sample | Hello |
+        """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         locator = f"//{tag}[@title={self._xpath_literal(title)}]"
         self._fill_impl(
@@ -381,6 +657,21 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field if visible.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Fill Input Field If Visible | //div | Hello |
+        """
         locator = self._strip_locator(element_locator)
         if not self._element_visible_js(locator):
             return False
@@ -403,6 +694,21 @@ class GenericFillers(GenericSupport):
         wait_for_element_state=True,
         take_screen_shot=False,
     ):
+        """Sets range input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``value`` (required): Value to use or validate.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Set Range Input | //div | 42 |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -428,6 +734,20 @@ class GenericFillers(GenericSupport):
         exact_match=True,
         scroll_to_element=True,
     ):
+        """Appends text by label.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text.
+        - ``text_to_append`` (required): Text to append value.
+        - ``exact_match`` (default ``True``): Boolean flag controlling exact match.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Append Text By Label | Email |  extra |
+        """
         script = (
             "(elements,arg)=>{ const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim(); "
             "const append = String(arg[1] ?? ''); const exact = arg[2]; "
@@ -468,6 +788,24 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
+        """Fills input field by attribute.
+
+        Arguments:
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``attribute_value`` (required): Expected or supplied HTML attribute value.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field By Attribute | data-testid | active | Hello |
+        """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         locator = f"//{tag}[@{attribute_name}={self._xpath_literal(attribute_value)}]"
         self._fill_impl(
@@ -481,8 +819,18 @@ class GenericFillers(GenericSupport):
 
     @keyword("Generic Fill OTP Inputs")
     def generic_fill_otp_inputs(self, otp_code, container_locator=None, input_selector=None):
-        """
-        Fills a multi-box OTP input group, dispatching input/change events per box.
+        """Fills a multi-box OTP input group, dispatching input/change events per box.
+
+        Arguments:
+        - ``otp_code`` (required): One-time password code value.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``input_selector`` (default ``None``): Selector for the input.
+
+        Returns:
+        None or boolean success flag after filling the fields.
+
+        Example:
+        | ${result}= | Generic Fill OTP Inputs | 123456 |
         """
         code = "".join(ch for ch in str(otp_code) if ch.isalnum())
         locator = self._strip_locator(container_locator) if container_locator else "body"
@@ -507,7 +855,18 @@ class GenericFillers(GenericSupport):
 
     @keyword("Generic Capture OTP Value")
     def generic_capture_otp_value(self, container_locator=None, input_selector=None):
-        """Reads and concatenates the current values of OTP input boxes."""
+        """Reads and concatenates the current values of OTP input boxes.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``input_selector`` (default ``None``): Selector for the input.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture OTP Value |
+        """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         script = (
             "(elements,arg)=>{ const root = elements || document; const selector = arg[0]; "
@@ -531,7 +890,22 @@ class GenericFillers(GenericSupport):
         secret_txt=False,
         take_screen_shot=False,
     ):
-        """Fills an input field and presses Enter in the same element."""
+        """Fills an input field and presses Enter in the same element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``secret_txt`` (default ``False``): Optional secret txt value; the default or a generated value is used when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        None. Performs the action and fails if it cannot complete.
+
+        Example:
+        | Generic Fill Input Field And Press Enter | //div | Hello |
+        """
         self._fill_impl(
             element_locator,
             text_to_fill,

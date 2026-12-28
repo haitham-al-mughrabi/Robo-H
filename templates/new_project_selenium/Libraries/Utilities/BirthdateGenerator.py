@@ -18,8 +18,7 @@ class BirthdateGenerator:
 
     @keyword("Generate Adult Birthdate")
     def generate_adult_birthdate(self, min_age=18, max_age=80, format='yyyy-mm-dd'):
-        """
-        Generates a random birthdate for a person with an age between min_age and max_age.
+        """Generates a random birthdate for a person with an age between min_age and max_age.
 
         Arguments:
         - min_age: Minimum age of the person (default: 18)
@@ -88,10 +87,9 @@ class BirthdateGenerator:
 
     @keyword("Calculate Age")
     def calculate_age(self, birthdate: str) -> int:
-        """
-        Calculates age in years for a birthdate in any supported format.
+        """Calculates age in years for a birthdate in any supported format.
 
-        Args:
+        Arguments:
             birthdate: Birthdate string (e.g. 2003-05-15 or 15/05/2003).
 
         Returns:
@@ -113,8 +111,10 @@ class BirthdateGenerator:
         return self._calculate_age(parsed)
 
     def get_available_date_formats(self):
-        """
-        Returns a list of all available date formats supported by the BirthdateGenerator.
+        """Returns a list of all available date formats supported by the BirthdateGenerator.
+
+        Arguments:
+        No arguments.
 
         Returns:
         - A list of strings representing the supported date formats
@@ -145,10 +145,9 @@ class BirthdateGenerator:
 
     @keyword("Generate Birth Year")
     def generate_birth_year(self, min_year: int = 1960, max_year: int = None) -> int:
-        """
-        Generates a birth year for dropdown testing.
+        """Generates a birth year for dropdown testing.
 
-        Args:
+        Arguments:
             min_year: Lower bound.
             max_year: Upper bound (defaults to current year minus 18).
 

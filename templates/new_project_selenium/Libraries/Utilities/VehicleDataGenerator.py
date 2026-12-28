@@ -71,8 +71,10 @@ class VehicleDataGenerator:
 
     @keyword("Generate VIN")
     def generate_vin(self) -> str:
-        """
-        Generates a 17-character VIN with a valid ISO 3779 check digit.
+        """Generates a 17-character VIN with a valid ISO 3779 check digit.
+
+        Arguments:
+        No arguments.
 
         Returns:
             VIN string.
@@ -90,10 +92,9 @@ class VehicleDataGenerator:
 
     @keyword("Validate VIN")
     def validate_vin(self, vin) -> bool:
-        """
-        Validates VIN structure and ISO 3779 check digit.
+        """Validates VIN structure and ISO 3779 check digit.
 
-        Args:
+        Arguments:
             vin: VIN string to validate.
 
         Returns:
@@ -109,11 +110,10 @@ class VehicleDataGenerator:
 
     @keyword("Generate Saudi Plate Number")
     def generate_saudi_plate_number(self, digits: int = 4) -> str:
-        """
-        Generates a format-plausible Saudi private plate number:
+        """Generates a format-plausible Saudi private plate number:
         3 Arabic letters + Western digits (e.g. ``ح م ر 4821``).
 
-        Args:
+        Arguments:
             digits: Number of digits on the plate (1-4).
 
         Returns:
@@ -131,8 +131,10 @@ class VehicleDataGenerator:
 
     @keyword("Generate Car Details")
     def generate_car_details(self) -> dict:
-        """
-        Generates a random car make/model/color/year/fuel combination.
+        """Generates a random car make/model/color/year/fuel combination.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with make, model, year, color, fuel_type, vin and plate_number.
@@ -153,10 +155,9 @@ class VehicleDataGenerator:
 
     @keyword("Generate Multiple VINs")
     def generate_multiple_vins(self, count=5) -> List[str]:
-        """
-        Generates multiple unique VINs.
+        """Generates multiple unique VINs.
 
-        Args:
+        Arguments:
             count: How many VINs to generate.
 
         Returns:
@@ -177,8 +178,7 @@ class VehicleDataGenerator:
 
     @keyword("Decode VIN Year")
     def decode_vin_year(self, vin) -> dict:
-        """
-        Decodes the model year from a VIN's 10th character using the
+        """Decodes the model year from a VIN's 10th character using the
         documented 2010-2039 cycle (ABCDEFGHJKLMNPRSTVWXY123456789;
         I, O, Q, U, Z and 0 are never used).
 
@@ -186,7 +186,7 @@ class VehicleDataGenerator:
         code like ``3`` means 2003 in the 1980-2009 cycle and 2033 here —
         pick the cycle from the vehicle's context.
 
-        Args:
+        Arguments:
             vin: 17-character VIN string.
 
         Returns:
@@ -205,11 +205,10 @@ class VehicleDataGenerator:
 
     @keyword("Convert Speed")
     def convert_speed(self, value, from_unit: str, to_unit: str) -> dict:
-        """
-        Converts speeds between km/h, knots, mph and m/s
+        """Converts speeds between km/h, knots, mph and m/s
         (1 knot = 1.852 km/h exactly).
 
-        Args:
+        Arguments:
             value: Speed value.
             from_unit: ``kmh``, ``knots``, ``mph`` or ``ms``.
             to_unit: ``kmh``, ``knots``, ``mph`` or ``ms``.
@@ -231,10 +230,9 @@ class VehicleDataGenerator:
     @keyword("Calculate Fuel Cost")
     def calculate_fuel_cost(self, distance_km, consumption_l_per_100km,
                             price_per_liter) -> dict:
-        """
-        Prices a road trip (litres = distance/100 x consumption).
+        """Prices a road trip (litres = distance/100 x consumption).
 
-        Args:
+        Arguments:
             distance_km: Trip distance in kilometres.
             consumption_l_per_100km: Vehicle consumption.
             price_per_liter: Fuel price (e.g. 2.18 SAR).

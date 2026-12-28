@@ -38,17 +38,49 @@ class HospitalityDataGenerator:
 
     @keyword("Get Hotel Types")
     def get_hotel_types(self):
-        """Returns supported hotel types."""
+        """Returns supported hotel types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Hotel Types |
+        """
         return list(self.HOTEL_TYPES)
 
     @keyword("Get Room Types")
     def get_room_types(self):
-        """Returns supported room types."""
+        """Returns supported room types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Room Types |
+        """
         return list(self.ROOM_TYPES)
 
     @keyword("Generate Hotel")
     def generate_hotel(self, name=None, city=None, hotel_type=None):
-        """Generates a hotel profile."""
+        """Generates a hotel profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``hotel_type`` (default ``None``): Optional hotel type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``hotel_id``, ``name``, ``hotel_type``, ``city``, ``address``, ``star_rating``, ``total_rooms``, ``amenities``, ``phone``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Hotel |
+        """
         hotel_type = hotel_type or random.choice(self.HOTEL_TYPES)
         if hotel_type not in self.HOTEL_TYPES:
             raise ValueError(f"Unsupported hotel_type '{hotel_type}'")
@@ -69,7 +101,18 @@ class HospitalityDataGenerator:
 
     @keyword("Generate Hotel Room")
     def generate_hotel_room(self, hotel=None, room_type=None):
-        """Generates a hotel room with floor, beds and nightly rate."""
+        """Generates a hotel room with floor, beds and nightly rate.
+
+        Arguments:
+        - ``hotel`` (default ``None``): Optional hotel value; the default or a generated value is used when omitted.
+        - ``room_type`` (default ``None``): Optional room type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``room_id``, ``hotel_id``, ``room_number``, ``floor``, ``room_type``, ``bed_type``, ``view``, ``capacity_adults``, ``capacity_children``, ``size_sqm``, ``nightly_rate``, ``currency``, ``smoking``, ``accessible``, ``status``, ``Single``, ``Double``, ``Twin``, ``Suite``, ``Family``, ``Deluxe``, ``Executive``, ``Presidential``.
+
+        Example:
+        | ${result}= | Generate Hotel Room |
+        """
         hotel = hotel or self.generate_hotel()
         room_type = room_type or random.choice(self.ROOM_TYPES)
         if room_type not in self.ROOM_TYPES:
@@ -102,7 +145,21 @@ class HospitalityDataGenerator:
         guests=None,
         status=None,
     ):
-        """Generates a hotel reservation with calculated stay and total."""
+        """Generates a hotel reservation with calculated stay and total.
+
+        Arguments:
+        - ``hotel`` (default ``None``): Optional hotel value; the default or a generated value is used when omitted.
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``nights`` (default ``None``): Optional nights value; the default or a generated value is used when omitted.
+        - ``guests`` (default ``None``): Optional guests value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``reservation_id``, ``confirmation_number``, ``hotel_id``, ``hotel_name``, ``room_id``, ``room_type``, ``guest_name``, ``guest_email``, ``guests``, ``nights``, ``check_in``, ``check_out``, ``nightly_rate``, ``subtotal``, ``vat_amount``, ``total``, ``currency``, ``channel``, ``status``, ``payment_status``, ``special_requests``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Hotel Reservation |
+        """
         hotel = hotel or self.generate_hotel()
         room = room or self.generate_hotel_room(hotel)
         nights = int(nights) if nights is not None else random.randint(1, 14)
@@ -139,7 +196,17 @@ class HospitalityDataGenerator:
 
     @keyword("Generate Check In Record")
     def generate_check_in_record(self, reservation=None):
-        """Generates a hotel check-in/check-out record."""
+        """Generates a hotel check-in/check-out record.
+
+        Arguments:
+        - ``reservation`` (default ``None``): Optional reservation value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``checkin_id``, ``reservation_id``, ``guest_name``, ``room_id``, ``checked_in_at``, ``expected_checkout``, ``actual_checkout``, ``id_verified``, ``key_cards_issued``, ``deposit_authorized``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Check In Record |
+        """
         reservation = reservation or self.generate_hotel_reservation()
         check_in = self._now() - timedelta(hours=random.randint(1, 48))
         check_out = check_in + timedelta(days=int(reservation.get("nights", 2)))
@@ -160,7 +227,19 @@ class HospitalityDataGenerator:
 
     @keyword("Generate Housekeeping Task")
     def generate_housekeeping_task(self, hotel=None, room=None, priority=None):
-        """Generates a housekeeping/cleaning task for a room."""
+        """Generates a housekeeping/cleaning task for a room.
+
+        Arguments:
+        - ``hotel`` (default ``None``): Optional hotel value; the default or a generated value is used when omitted.
+        - ``room`` (default ``None``): Optional room/space name override.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``task_id``, ``hotel_id``, ``room_id``, ``room_number``, ``task_type``, ``priority``, ``status``, ``assigned_to``, ``scheduled_for``, ``started_at``, ``completed_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Housekeeping Task |
+        """
         hotel = hotel or self.generate_hotel()
         room = room or self.generate_hotel_room(hotel)
         return {
@@ -180,7 +259,18 @@ class HospitalityDataGenerator:
 
     @keyword("Generate Hotel Folio")
     def generate_hotel_folio(self, reservation=None, extra_items=None):
-        """Generates a guest folio with room charges, extras and balance."""
+        """Generates a guest folio with room charges, extras and balance.
+
+        Arguments:
+        - ``reservation`` (default ``None``): Optional reservation value; the default or a generated value is used when omitted.
+        - ``extra_items`` (default ``None``): Optional extra items value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``folio_id``, ``reservation_id``, ``guest_name``, ``room_charges``, ``extras``, ``extras_total``, ``total``, ``amount_paid``, ``balance_due``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Hotel Folio |
+        """
         reservation = reservation or self.generate_hotel_reservation()
         room_charges = round(float(reservation.get("subtotal", 1000.0)), 2)
         extras = []

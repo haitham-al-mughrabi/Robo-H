@@ -17,6 +17,21 @@ class GenericCaptures(GenericSupport):
         strip_text=False,
         take_screen_shot=False,
     ):
+        """Captures element text.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``strip_text`` (default ``False``): Optional strip text override; generated when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        String text captured from the element.
+
+        Example:
+        | ${result}= | Generic Capture Element Text | //div |
+        """
         return self._capture_text_impl(
             element_locator,
             scroll_to_element=scroll_to_element,
@@ -35,6 +50,22 @@ class GenericCaptures(GenericSupport):
         strip_value=False,
         take_screen_shot=False,
     ):
+        """Captures element attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``strip_value`` (default ``False``): Optional strip value override; generated when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Element Attribute | //div | data-testid |
+        """
         return self._capture_attribute_impl(
             element_locator,
             attribute_name,
@@ -53,6 +84,21 @@ class GenericCaptures(GenericSupport):
         strip_value=False,
         take_screen_shot=False,
     ):
+        """Captures input value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``strip_value`` (default ``False``): Optional strip value override; generated when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Input Value | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -71,6 +117,21 @@ class GenericCaptures(GenericSupport):
         strip_text=True,
         take_screen_shot=False,
     ):
+        """Captures element texts.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``False``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+        - ``take_screen_shot`` (default ``False``): Optional take screen shot value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Texts | //div |
+        """
         locator = self._strip_locator(element_locator)
         if self._bool(wait_for_element_state):
             self._wait(
@@ -96,6 +157,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Count")
     def generic_capture_element_count(self, element_locator):
+        """Captures element count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Capture Element Count | //div |
+        """
         return int(self.web.get_element_count(self._strip_locator(element_locator)))
 
     @keyword("Generic Capture Checkbox State")
@@ -105,6 +177,19 @@ class GenericCaptures(GenericSupport):
         scroll_to_element=False,
         wait_for_element_state=True,
     ):
+        """Captures checkbox state.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``False``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Checkbox State | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -112,6 +197,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Visibility")
     def generic_capture_element_visibility(self, element_locator):
+        """Captures element visibility.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Element Visibility | //div |
+        """
         return self._element_visible_js(element_locator)
 
     @keyword("Generic Capture Computed CSS Property")
@@ -122,6 +218,20 @@ class GenericCaptures(GenericSupport):
         scroll_to_element=False,
         wait_for_element_state=True,
     ):
+        """Captures computed CSS property.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``css_property`` (required): CSS property name to read or assert.
+        - ``scroll_to_element`` (default ``False``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Computed CSS Property | //div | color |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -130,10 +240,32 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Title")
     def generic_capture_page_title(self):
+        """Captures page title.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Page Title |
+        """
         return self.web.get_title()
 
     @keyword("Generic Capture Page URL")
     def generic_capture_page_url(self):
+        """Captures page URL.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Page URL |
+        """
         return self.web.get_location()
 
     @keyword("Generic Capture Element Bounding Box")
@@ -143,6 +275,19 @@ class GenericCaptures(GenericSupport):
         scroll_to_element=False,
         wait_for_element_state=True,
     ):
+        """Captures element bounding box.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``False``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Element Bounding Box | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -164,6 +309,20 @@ class GenericCaptures(GenericSupport):
         scroll_to_element=False,
         wait_for_element_state=True,
     ):
+        """Captures element HTML.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``inner_only`` (default ``False``): Optional inner only value; the default or a generated value is used when omitted.
+        - ``scroll_to_element`` (default ``False``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Element HTML | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -182,6 +341,19 @@ class GenericCaptures(GenericSupport):
         scroll_to_element=False,
         wait_for_element_state=True,
     ):
+        """Captures attribute map.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``False``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Attribute Map | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         self._scroll_if_needed(locator, scroll_to_element)
@@ -196,6 +368,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Scroll Position")
     def generic_capture_page_scroll_position(self):
+        """Captures page scroll position.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Page Scroll Position |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
@@ -207,6 +390,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Scroll Position")
     def generic_capture_element_scroll_position(self, element_locator):
+        """Captures element scroll position.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Element Scroll Position | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -220,6 +414,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Source")
     def generic_capture_page_source(self):
+        """Captures page source.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Page Source |
+        """
         return self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.documentElement ? document.documentElement.outerHTML : ''; }",
@@ -228,6 +433,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Body Text")
     def generic_capture_body_text(self, strip_text=True):
+        """Captures body text.
+
+        Arguments:
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Body Text |
+        """
         text = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.body ? String(document.body.innerText || document.body.textContent || '') : ''; }",
@@ -239,6 +455,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Active Element")
     def generic_capture_active_element(self):
+        """Captures active element.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Active Element |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const el = document.activeElement; if (!el) { return null; } "
@@ -251,6 +478,18 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Tag Name")
     def generic_capture_element_tag_name(self, element_locator, wait_for_element_state=True):
+        """Captures element tag name.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Element Tag Name | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         value = self.web.evaluate_javascript(
@@ -262,6 +501,18 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Class List")
     def generic_capture_element_class_list(self, element_locator, wait_for_element_state=True):
+        """Captures element class list.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Class List | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         result = self.web.evaluate_javascript(
@@ -280,6 +531,20 @@ class GenericCaptures(GenericSupport):
         scroll_to_element=False,
         wait_for_element_state=True,
     ):
+        """Captures element computed styles.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``css_properties`` (required): List of CSS property names to capture.
+        - ``scroll_to_element`` (default ``False``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Computed Styles | //div | color,display |
+        """
         if isinstance(css_properties, str):
             properties = [item.strip() for item in css_properties.split(",") if item.strip()]
         else:
@@ -304,6 +569,19 @@ class GenericCaptures(GenericSupport):
         strip_text=True,
         wait_for_element_state=True,
     ):
+        """Captures element text content.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+        - ``wait_for_element_state`` (default ``True``): Optional wait for element state value; the default or a generated value is used when omitted.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Element Text Content | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, wait_for_element_state)
         value = self.web.evaluate_javascript(
@@ -316,10 +594,32 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Cookies")
     def generic_capture_cookies(self):
+        """Captures cookies.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Cookies |
+        """
         return self.web.get_cookies()
 
     @keyword("Generic Capture Cookie")
     def generic_capture_cookie(self, cookie_name):
+        """Captures cookie.
+
+        Arguments:
+        - ``cookie_name`` (required): Name of the cookie.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Cookie | session_id |
+        """
         cookie = self.web.get_cookie(cookie_name)
         if cookie is None:
             return None
@@ -327,6 +627,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Local Storage Item")
     def generic_capture_local_storage_item(self, key):
+        """Captures local storage item.
+
+        Arguments:
+        - ``key`` (required): Storage key name.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Local Storage Item | session_key |
+        """
         return self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return window.localStorage.getItem(arg[0]); }",
@@ -336,6 +647,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Session Storage Item")
     def generic_capture_session_storage_item(self, key):
+        """Captures session storage item.
+
+        Arguments:
+        - ``key`` (required): Storage key name.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Session Storage Item | session_key |
+        """
         return self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return window.sessionStorage.getItem(arg[0]); }",
@@ -345,6 +667,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture All Local Storage")
     def generic_capture_all_local_storage(self):
+        """Captures all local storage.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture All Local Storage |
+        """
         import json
 
         raw = self.web.evaluate_javascript(
@@ -359,6 +692,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture All Session Storage")
     def generic_capture_all_session_storage(self):
+        """Captures all session storage.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture All Session Storage |
+        """
         import json
 
         raw = self.web.evaluate_javascript(
@@ -373,6 +717,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Visible Element Count")
     def generic_capture_visible_element_count(self, element_locator):
+        """Captures visible element count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Capture Visible Element Count | //div |
+        """
         count = self.web.evaluate_javascript(
             self._strip_locator(element_locator),
             "(elements,arg)=>{ if (!Array.isArray(elements)) { elements = [elements]; } "
@@ -385,7 +740,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Form Values")
     def generic_capture_form_values(self, form_locator=None):
-        """Returns a dictionary of form field names/ids/placeholders to current values."""
+        """Returns a dictionary of form field names/ids/placeholders to current values.
+
+        Arguments:
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Form Values |
+        """
         locator = self._strip_locator(form_locator) if form_locator else "html"
         result = self.web.evaluate_javascript(
             locator,
@@ -403,6 +768,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Viewport Size")
     def generic_capture_viewport_size(self):
+        """Captures viewport size.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Size |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return {width: window.innerWidth, height: window.innerHeight, "
@@ -413,6 +789,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Dimensions")
     def generic_capture_page_dimensions(self):
+        """Captures page dimensions.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Page Dimensions |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
@@ -424,10 +811,32 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Document Ready State")
     def generic_capture_document_ready_state(self):
+        """Captures document ready state.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Document Ready State |
+        """
         return self.web.get_ready_state()
 
     @keyword("Generic Capture Performance Navigation Timing")
     def generic_capture_performance_navigation_timing(self):
+        """Captures performance navigation timing.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Performance Navigation Timing |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const entries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : []; "
@@ -442,6 +851,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Broken Image Sources")
     def generic_capture_broken_image_sources(self):
+        """Captures broken image sources.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Broken Image Sources |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.images || []).filter((img) => "
@@ -452,6 +872,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Browser Timezone")
     def generic_capture_browser_timezone(self):
+        """Captures browser timezone.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Browser Timezone |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const resolved = {}; try { resolved.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { resolved.timezone = ''; } "
@@ -463,6 +894,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Language")
     def generic_capture_page_language(self):
+        """Captures page language.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Page Language |
+        """
         value = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.documentElement ? String(document.documentElement.lang || '') : ''; }",
@@ -472,7 +914,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Meta Content")
     def generic_capture_meta_content(self, name_or_property):
-        """Returns the content of <meta name=...> or <meta property=...>."""
+        """Returns the content of <meta name=...> or <meta property=...>.
+
+        Arguments:
+        - ``name_or_property`` (required): Name or property key to look up.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Meta Content | ${NAME_OR_PROPERTY} |
+        """
         script = (
             "(elements,arg)=>{ const key = String(arg[0]); "
             "const meta = document.querySelector('meta[name="' + key + '"], meta[property="' + key + '"]'); "
@@ -484,6 +936,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Horizontal Overflow")
     def generic_capture_horizontal_overflow(self):
+        """Captures horizontal overflow.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Horizontal Overflow |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
@@ -496,6 +959,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Resource Timing Summary")
     def generic_capture_resource_timing_summary(self):
+        """Captures resource timing summary.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Resource Timing Summary |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const entries = performance.getEntriesByType ? performance.getEntriesByType('resource') : []; "
@@ -509,7 +983,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Performance Paint Timing")
     def generic_capture_performance_paint_timing(self):
-        """Returns first-contentful-paint / largest-contentful-paint timings when available."""
+        """Returns first-contentful-paint / largest-contentful-paint timings when available.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Performance Paint Timing |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const entries = performance.getEntriesByType ? performance.getEntriesByType('paint') : []; "
@@ -522,7 +1006,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Aria Attributes")
     def generic_capture_element_aria_attributes(self, element_locator):
-        """Returns a dictionary of ARIA attributes present on an element."""
+        """Returns a dictionary of ARIA attributes present on an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Aria Attributes | //div |
+        """
         result = self.web.evaluate_javascript(
             self._strip_locator(element_locator),
             "(elements,arg)=>{ if (!elements) { return {}; } const out = {}; "
@@ -534,7 +1028,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Meta Tags")
     def generic_capture_page_meta_tags(self):
-        """Returns a dictionary of meta name/property to content."""
+        """Returns a dictionary of meta name/property to content.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Page Meta Tags |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const out = {}; "
@@ -547,7 +1051,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Links")
     def generic_capture_links(self):
-        """Returns visible anchor links as {text, href, target} dictionaries."""
+        """Returns visible anchor links as {text, href, target} dictionaries.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Links |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('a[href]')).map((link) => ({ "
@@ -559,7 +1073,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Image Sources")
     def generic_capture_image_sources(self):
-        """Returns all page images as {src, alt, width, height} dictionaries."""
+        """Returns all page images as {src, alt, width, height} dictionaries.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Image Sources |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.images || []).map((img) => ({ "
@@ -571,7 +1095,18 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture CSS Variable")
     def generic_capture_css_variable(self, variable_name, element_locator=None):
-        """Returns the computed value of a CSS custom property (e.g. --accent)."""
+        """Returns the computed value of a CSS custom property (e.g. --accent).
+
+        Arguments:
+        - ``variable_name`` (required): CSS variable or JavaScript variable name.
+        - ``element_locator`` (default ``None``): XPath or CSS selector for the target element.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture CSS Variable | --color-primary |
+        """
         name = str(variable_name)
         if not name.startswith("--"):
             name = "--" + name
@@ -587,7 +1122,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Headings")
     def generic_capture_headings(self):
-        """Returns page headings as {level, text} dictionaries."""
+        """Returns page headings as {level, text} dictionaries.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Headings |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((h) => ({ "
@@ -599,7 +1144,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Direction")
     def generic_capture_element_direction(self, element_locator=None):
-        """Returns computed text direction (ltr/rtl) for an element or the page root."""
+        """Returns computed text direction (ltr/rtl) for an element or the page root.
+
+        Arguments:
+        - ``element_locator`` (default ``None``): XPath or CSS selector for the target element.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Element Direction |
+        """
         locator = self._strip_locator(element_locator) if element_locator else "html"
         value = self.web.evaluate_javascript(
             locator,
@@ -611,7 +1166,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Selection Text")
     def generic_capture_selection_text(self, strip_text=False):
-        """Returns the currently selected/highlighted text on the page."""
+        """Returns the currently selected/highlighted text on the page.
+
+        Arguments:
+        - ``strip_text`` (default ``False``): Optional strip text override; generated when omitted.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Selection Text |
+        """
         value = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const sel = window.getSelection ? window.getSelection() : null; return sel ? String(sel.toString() || '') : ''; }",
@@ -622,6 +1187,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Visibility State")
     def generic_capture_page_visibility_state(self):
+        """Captures page visibility state.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Page Visibility State |
+        """
         value = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return document.visibilityState || ''; }",
@@ -632,7 +1208,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture DOM Summary")
     def generic_capture_dom_summary(self):
-        """Returns element counts on the page (total, links, buttons, images, forms, iframes, etc.)."""
+        """Returns element counts on the page (total, links, buttons, images, forms, iframes, etc.).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture DOM Summary |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const count = (sel) => document.querySelectorAll(sel).length; "
@@ -646,7 +1232,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Text Length")
     def generic_capture_page_text_length(self, strip_text=True):
-        """Returns the character length of visible page text."""
+        """Returns the character length of visible page text.
+
+        Arguments:
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Capture Page Text Length |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const text = document.body ? String(document.body.innerText || document.body.textContent || '') : ''; "
@@ -658,7 +1254,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Client Dimensions")
     def generic_capture_element_client_dimensions(self, element_locator):
-        """Returns client/scroll dimensions and position info for an element."""
+        """Returns client/scroll dimensions and position info for an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Client Dimensions | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -672,7 +1278,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Active Element Info")
     def generic_capture_active_element_info(self):
-        """Returns details about the currently focused element."""
+        """Returns details about the currently focused element.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Active Element Info |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const el = document.activeElement; if (!el) { return {}; } "
@@ -688,7 +1304,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Fonts")
     def generic_capture_page_fonts(self):
-        """Returns the unique font families used on visible page elements."""
+        """Returns the unique font families used on visible page elements.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Page Fonts |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const fonts = new Set(); Array.from(document.querySelectorAll('body *')).forEach((el) => { "
@@ -700,7 +1326,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture All CSS Custom Properties")
     def generic_capture_all_css_custom_properties(self, element_locator=None):
-        """Returns all CSS custom properties (--*) computed on an element/root."""
+        """Returns all CSS custom properties (--*) computed on an element/root.
+
+        Arguments:
+        - ``element_locator`` (default ``None``): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture All CSS Custom Properties |
+        """
         locator = self._strip_locator(element_locator) if element_locator else "html"
         result = self.web.evaluate_javascript(
             locator,
@@ -713,7 +1349,19 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Pseudo Style")
     def generic_capture_element_pseudo_style(self, element_locator, pseudo_element="::before", property_name="content"):
-        """Returns a computed CSS property from an element's ::before/::after pseudo-element."""
+        """Returns a computed CSS property from an element's ::before/::after pseudo-element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pseudo_element`` (default ``'::before'``): Optional pseudo element value; the default or a generated value is used when omitted.
+        - ``property_name`` (default ``'content'``): Computed CSS property name, for example ``display`` or ``color``.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Element Pseudo Style | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -727,7 +1375,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Overflow")
     def generic_capture_element_overflow(self, element_locator):
-        """Returns overflow state and scroll/client dimensions for an element."""
+        """Returns overflow state and scroll/client dimensions for an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Overflow | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -741,7 +1399,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Media Elements")
     def generic_capture_media_elements(self):
-        """Returns metadata and playback state for audio/video elements on the page."""
+        """Returns metadata and playback state for audio/video elements on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Media Elements |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('audio, video')).map((media, index) => ({ "
@@ -756,7 +1424,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Image Details")
     def generic_capture_image_details(self):
-        """Returns source, alt, dimensions and load state for all images on the page."""
+        """Returns source, alt, dimensions and load state for all images on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Image Details |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('img')).map((img, index) => ({ "
@@ -771,7 +1449,18 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Text Sample")
     def generic_capture_page_text_sample(self, max_chars=500, strip_text=True):
-        """Returns a truncated sample of visible page text."""
+        """Returns a truncated sample of visible page text.
+
+        Arguments:
+        - ``max_chars`` (default ``500``): Maximum allowed value for max chars.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Page Text Sample |
+        """
         limit = max(1, int(max_chars))
         result = self.web.evaluate_javascript(
             "html",
@@ -784,7 +1473,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Aria State")
     def generic_capture_element_aria_state(self, element_locator):
-        """Returns ARIA state attributes for an element (expanded, pressed, checked, selected, etc.)."""
+        """Returns ARIA state attributes for an element (expanded, pressed, checked, selected, etc.).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Aria State | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -800,7 +1499,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Heading Hierarchy")
     def generic_capture_heading_hierarchy(self):
-        """Returns headings in DOM order with level, tag and text."""
+        """Returns headings in DOM order with level, tag and text.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Heading Hierarchy |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((heading, index) => ({ "
@@ -813,7 +1522,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Landmark Elements")
     def generic_capture_landmark_elements(self):
-        """Returns ARIA/HTML landmarks (main, nav, header, footer, aside, regions)."""
+        """Returns ARIA/HTML landmarks (main, nav, header, footer, aside, regions).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Landmark Elements |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const selector = 'header, nav, main, footer, aside, section[aria-label], section[aria-labelledby], "
@@ -829,7 +1548,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Script Sources")
     def generic_capture_script_sources(self):
-        """Returns metadata for script tags (src, type, async/defer and inline size)."""
+        """Returns metadata for script tags (src, type, async/defer and inline size).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Script Sources |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('script')).map((script, index) => ({ "
@@ -842,7 +1571,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Stylesheet Links")
     def generic_capture_stylesheet_links(self):
-        """Returns metadata for linked stylesheets (href, media, disabled, title)."""
+        """Returns metadata for linked stylesheets (href, media, disabled, title).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Stylesheet Links |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('link[rel~=stylesheet i]')).map((link, index) => ({ "
@@ -855,7 +1594,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Label Text")
     def generic_capture_element_label_text(self, element_locator):
-        """Returns the associated label text for a form field or aria-label fallback."""
+        """Returns the associated label text for a form field or aria-label fallback.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Element Label Text | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -871,7 +1620,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Page Color Scheme")
     def generic_capture_page_color_scheme(self):
-        """Returns the active preferred color scheme: 'dark' or 'light'."""
+        """Returns the active preferred color scheme: 'dark' or 'light'.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Page Color Scheme |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ try { return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (e) { return 'light'; } }",
@@ -882,7 +1641,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Visibility Ratio")
     def generic_capture_element_visibility_ratio(self, element_locator):
-        """Returns the percentage (0-100) of an element's area visible in the viewport."""
+        """Returns the percentage (0-100) of an element's area visible in the viewport.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Numeric floating-point value.
+
+        Example:
+        | ${result}= | Generic Capture Element Visibility Ratio | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -898,7 +1667,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Accessibility Name")
     def generic_capture_element_accessibility_name(self, element_locator):
-        """Returns the computed accessible name of an element."""
+        """Returns the computed accessible name of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Element Accessibility Name | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -917,7 +1696,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Z Index")
     def generic_capture_element_z_index(self, element_locator):
-        """Returns the computed z-index of an element (typically 'auto' or a number string)."""
+        """Returns the computed z-index of an element (typically 'auto' or a number string).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Element Z Index | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -928,7 +1717,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Opacity")
     def generic_capture_element_opacity(self, element_locator):
-        """Returns the computed opacity of an element as a number between 0 and 1."""
+        """Returns the computed opacity of an element as a number between 0 and 1.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Numeric floating-point value.
+
+        Example:
+        | ${result}= | Generic Capture Element Opacity | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -940,7 +1739,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Typography")
     def generic_capture_element_typography(self, element_locator):
-        """Returns computed typography styles (font, size, weight, line-height, color) for an element."""
+        """Returns computed typography styles (font, size, weight, line-height, color) for an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Typography | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -954,7 +1763,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Background")
     def generic_capture_element_background(self, element_locator):
-        """Returns computed background color/image/repeat/size/position for an element."""
+        """Returns computed background color/image/repeat/size/position for an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Background | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -968,7 +1787,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Cursor")
     def generic_capture_element_cursor(self, element_locator):
-        """Returns the computed CSS cursor style for an element (e.g. pointer, default)."""
+        """Returns the computed CSS cursor style for an element (e.g. pointer, default).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed CSS cursor value, such as ``pointer`` or ``default``.
+
+        Example:
+        | ${result}= | Generic Capture Element Cursor | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -979,7 +1808,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Border")
     def generic_capture_element_border(self, element_locator):
-        """Returns computed border width, style, color and radius for an element."""
+        """Returns computed border width, style, color and radius for an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary with ``width``, ``style``, ``color`` and ``radius`` values from computed styles.
+
+        Example:
+        | ${result}= | Generic Capture Element Border | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -993,7 +1832,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Box Shadow")
     def generic_capture_element_box_shadow(self, element_locator):
-        """Returns the computed box-shadow of an element."""
+        """Returns the computed box-shadow of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed CSS box-shadow value, or an empty string when none is set.
+
+        Example:
+        | ${result}= | Generic Capture Element Box Shadow | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -1004,7 +1853,17 @@ class GenericCaptures(GenericSupport):
 
     @keyword("Generic Capture Element Outline")
     def generic_capture_element_outline(self, element_locator):
-        """Returns computed outline width, style, color and offset for an element."""
+        """Returns computed outline width, style, color and offset for an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary with ``width``, ``style``, ``color`` and ``offset`` values from computed styles.
+
+        Example:
+        | ${result}= | Generic Capture Element Outline | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,

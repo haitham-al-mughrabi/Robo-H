@@ -40,17 +40,49 @@ class CateringDataGenerator:
 
     @keyword("Get Catering Menu Categories")
     def get_catering_menu_categories(self):
-        """Returns supported catering menu categories."""
+        """Returns supported catering menu categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Catering Menu Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Catering Event Types")
     def get_catering_event_types(self):
-        """Returns supported catering event types."""
+        """Returns supported catering event types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Catering Event Types |
+        """
         return list(self.EVENT_TYPES)
 
     @keyword("Generate Catering Menu Item")
     def generate_catering_menu_item(self, name=None, category=None, price=None):
-        """Generates a catering menu item with price, allergens and dietary tags."""
+        """Generates a catering menu item with price, allergens and dietary tags.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``item_id``, ``name``, ``category``, ``description``, ``unit``, ``price``, ``cost``, ``currency``, ``calories_per_serving``, ``serving_size``, ``allergens``, ``dietary_tags``, ``preparation_time_minutes``, ``halal_certified``, ``available``.
+
+        Example:
+        | ${result}= | Generate Catering Menu Item |
+        """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -76,7 +108,20 @@ class CateringDataGenerator:
 
     @keyword("Generate Catering Package")
     def generate_catering_package(self, name=None, event_type=None, guest_count=None, package_tier=None):
-        """Generates a per-person catering package with included menu items and totals."""
+        """Generates a per-person catering package with included menu items and totals.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``event_type`` (default ``None``): Optional event type override; a realistic value is chosen when omitted.
+        - ``guest_count`` (default ``None``): Optional number of guest items; randomized when omitted.
+        - ``package_tier`` (default ``None``): Optional package tier value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``package_id``, ``name``, ``event_type``, ``tier``, ``guest_count``, ``min_guests``, ``items``, ``items_count``, ``price_per_guest``, ``subtotal``, ``service_charge``, ``vat``, ``total``, ``currency``, ``deposit_required_percent``, ``deposit_amount``, ``includes_staff``, ``includes_setup``, ``duration_hours``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Catering Package |
+        """
         event_type = event_type or random.choice(self.EVENT_TYPES)
         if event_type not in self.EVENT_TYPES:
             raise ValueError(f"Unsupported event_type '{event_type}'")
@@ -120,7 +165,22 @@ class CateringDataGenerator:
 
     @keyword("Generate Catering Quote")
     def generate_catering_quote(self, customer_name=None, package=None, event_type=None, guest_count=None, event_date=None, validity_days=None):
-        """Generates a catering quotation with items, VAT, totals and validity dates."""
+        """Generates a catering quotation with items, VAT, totals and validity dates.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``event_type`` (default ``None``): Optional event type override; a realistic value is chosen when omitted.
+        - ``guest_count`` (default ``None``): Optional number of guest items; randomized when omitted.
+        - ``event_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``validity_days`` (default ``None``): Optional day offset/value for validity days; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``quote_number``, ``customer_name``, ``package_id``, ``package_name``, ``event_type``, ``guest_count``, ``event_date``, ``event_time``, ``venue``, ``city``, ``items``, ``subtotal``, ``service_charge``, ``vat_rate``, ``vat``, ``total``, ``currency``, ``deposit_amount``, ``valid_until``, ``validity_days``, ``payment_terms``, ``status``, ``sales_rep``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Catering Quote |
+        """
         package = package or self.generate_catering_package(event_type=event_type, guest_count=guest_count)
         event_type = event_type or package.get("event_type", "Corporate Meeting")
         guests = int(guest_count) if guest_count is not None else int(package.get("guest_count", 50))
@@ -177,7 +237,20 @@ class CateringDataGenerator:
 
     @keyword("Generate Catering Event")
     def generate_catering_event(self, customer_name=None, package=None, guest_count=None, status=None):
-        """Generates a booked catering event with timeline, staff and venue details."""
+        """Generates a booked catering event with timeline, staff and venue details.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``guest_count`` (default ``None``): Optional number of guest items; randomized when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``event_id``, ``booking_reference``, ``event_name``, ``customer_name``, ``event_type``, ``package_id``, ``guest_count``, ``event_date``, ``event_time``, ``duration_hours``, ``setup_start_time``, ``venue_name``, ``venue_type``, ``city``, ``address``, ``staff_count``, ``chefs_count``, ``tables_count``, ``equipment``, ``total``, ``currency``, ``status``, ``contact_phone``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Catering Event |
+        """
         package = package or self.generate_catering_package(guest_count=guest_count)
         guests = int(guest_count) if guest_count is not None else int(package.get("guest_count", 50))
         event_day = date.today() + timedelta(days=random.randint(-10, 120))
@@ -214,7 +287,20 @@ class CateringDataGenerator:
 
     @keyword("Generate Kitchen Prep Task")
     def generate_kitchen_prep_task(self, event=None, dish=None, quantity=None, station=None):
-        """Generates a kitchen preparation task with timing, temperature and chef."""
+        """Generates a kitchen preparation task with timing, temperature and chef.
+
+        Arguments:
+        - ``event`` (default ``None``): Optional event value; the default or a generated value is used when omitted.
+        - ``dish`` (default ``None``): Optional dish value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``station`` (default ``None``): Optional station value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``task_id``, ``event_id``, ``event_name``, ``dish``, ``station``, ``quantity``, ``unit``, ``assigned_chef``, ``priority``, ``start_at``, ``due_at``, ``estimated_minutes``, ``storage_temperature_c``, ``allergen_check_required``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Kitchen Prep Task |
+        """
         event = event or self.generate_catering_event()
         guests = int(event.get("guest_count", 50))
         dish = dish or random.choice(self.DISHES)
@@ -243,7 +329,19 @@ class CateringDataGenerator:
 
     @keyword("Generate Catering Delivery")
     def generate_catering_delivery(self, event=None, driver_name=None, status=None):
-        """Generates a catering delivery record with window, vehicle and temperature log."""
+        """Generates a catering delivery record with window, vehicle and temperature log.
+
+        Arguments:
+        - ``event`` (default ``None``): Optional event value; the default or a generated value is used when omitted.
+        - ``driver_name`` (default ``None``): Optional driver name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``delivery_id``, ``event_id``, ``event_name``, ``customer_name``, ``venue_name``, ``delivery_address``, ``city``, ``driver_name``, ``driver_phone``, ``vehicle``, ``dispatch_at``, ``window_minutes``, ``window_start``, ``window_end``, ``crates_count``, ``hot_boxes_count``, ``temperature_on_dispatch_c``, ``temperature_on_arrival_c``, ``status``, ``proof_of_delivery``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Catering Delivery |
+        """
         event = event or self.generate_catering_event()
         dispatch = self._now() + timedelta(hours=random.randint(1, 72))
         window = random.choice([30, 45, 60, 90])
@@ -273,7 +371,18 @@ class CateringDataGenerator:
 
     @keyword("Generate Catering Staff Assignment")
     def generate_catering_staff_assignment(self, event=None, role=None):
-        """Generates a staff assignment for a catering event."""
+        """Generates a staff assignment for a catering event.
+
+        Arguments:
+        - ``event`` (default ``None``): Optional event value; the default or a generated value is used when omitted.
+        - ``role`` (default ``None``): ARIA role or element role to match.
+
+        Returns:
+        Dictionary with keys: ``assignment_id``, ``event_id``, ``event_name``, ``staff_name``, ``role``, ``shift_start``, ``shift_end``, ``shift_hours``, ``hourly_rate``, ``total_pay``, ``currency``, ``uniform_issued``, ``food_handling_certified``, ``status``.
+
+        Example:
+        | ${result}= | Generate Catering Staff Assignment |
+        """
         event = event or self.generate_catering_event()
         roles = ["Event Manager", "Captain", "Server", "Chef", "Sous Chef", "Bartender", "Host", "Cleaning Crew"]
         role = role or random.choice(roles)

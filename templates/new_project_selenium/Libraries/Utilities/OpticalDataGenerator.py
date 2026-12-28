@@ -48,17 +48,52 @@ class OpticalDataGenerator:
 
     @keyword("Get Frame Styles")
     def get_frame_styles(self):
-        """Returns supported eyewear frame styles."""
+        """Returns supported eyewear frame styles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Frame Styles |
+        """
         return list(self.FRAME_STYLES)
 
     @keyword("Get Lens Types")
     def get_lens_types(self):
-        """Returns supported optical lens types."""
+        """Returns supported optical lens types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Lens Types |
+        """
         return list(self.LENS_TYPES)
 
     @keyword("Generate Eyewear Frame")
     def generate_eyewear_frame(self, model=None, style=None, material=None, color=None, brand=None, price=None):
-        """Generates an eyewear frame with dimensions, style, brand, price and stock."""
+        """Generates an eyewear frame with dimensions, style, brand, price and stock.
+
+        Arguments:
+        - ``model`` (default ``None``): Optional model override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``color`` (default ``None``): Optional color value; the default or a generated value is used when omitted.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``frame_id``, ``sku``, ``brand``, ``model``, ``name``, ``style``, ``frame_shape``, ``material``, ``color``, ``gender``, ``lens_width_mm``, ``bridge_width_mm``, ``temple_length_mm``, ``frame_width_mm``, ``weight_g``, ``hinge_type``, ``nose_pad_type``, ``rx_ready``, ``prescription_type_supported``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``reorder_level``, ``supplier``, ``warranty_months``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Eyewear Frame |
+        """
         style = style or random.choice(self.FRAME_STYLES)
         if style not in self.FRAME_STYLES:
             raise ValueError(f"Unsupported style '{style}'")
@@ -100,7 +135,20 @@ class OpticalDataGenerator:
 
     @keyword("Generate Lens Product")
     def generate_lens_product(self, lens_type=None, material=None, index_value=None, price=None):
-        """Generates an optical lens product with type, index, coatings and pricing."""
+        """Generates an optical lens product with type, index, coatings and pricing.
+
+        Arguments:
+        - ``lens_type`` (default ``None``): Optional lens type override; a realistic value is chosen when omitted.
+        - ``material`` (default ``None``): Optional recyclable material override.
+        - ``index_value`` (default ``None``): Optional index value override; generated when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``lens_id``, ``sku``, ``name``, ``lens_type``, ``material``, ``refractive_index``, ``diameter_mm``, ``sphere_range``, ``cylinder_range``, ``add_power_options``, ``corridor_length_mm``, ``coatings_included``, ``uv_protection``, ``impact_resistant``, ``price_per_pair``, ``price_per_lens``, ``cost``, ``currency``, ``stock_pairs``, ``tint_options``, ``supplier``, ``status``.
+
+        Example:
+        | ${result}= | Generate Lens Product |
+        """
         lens_type = lens_type or random.choice(self.LENS_TYPES)
         if lens_type not in self.LENS_TYPES:
             raise ValueError(f"Unsupported lens_type '{lens_type}'")
@@ -136,7 +184,20 @@ class OpticalDataGenerator:
 
     @keyword("Generate Eye Prescription")
     def generate_eye_prescription(self, customer_name=None, optometrist_name=None, exam_date=None, insurance=None):
-        """Generates an eye prescription with sphere/cylinder/axis for both eyes and PD."""
+        """Generates an eye prescription with sphere/cylinder/axis for both eyes and PD.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``optometrist_name`` (default ``None``): Optional optometrist name override; a realistic value is chosen when omitted.
+        - ``exam_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``insurance`` (default ``None``): Optional insurance value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``prescription_id``, ``prescription_number``, ``customer_name``, ``customer_phone``, ``date_of_birth``, ``exam_date``, ``expiry_date``, ``days_until_expiry``, ``optometrist_name``, ``clinic``, ``right_eye``, ``left_eye``, ``pupillary_distance_mm``, ``near_pd_mm``, ``dominant_eye``, ``lens_recommendation``, ``coatings_recommended``, ``frame_recommendation``, ``medical_notes``, ``insurance``, ``verified``, ``status``.
+
+        Example:
+        | ${result}= | Generate Eye Prescription |
+        """
         def eye():
             return {
                 "sphere": round(random.uniform(-8.0, 6.0), 2),
@@ -176,7 +237,22 @@ class OpticalDataGenerator:
 
     @keyword("Generate Optical Order")
     def generate_optical_order(self, customer_name=None, frame=None, prescription=None, lens_type=None, coatings=None, status=None):
-        """Generates an optical order with frame, lenses, coatings, VAT and lab status."""
+        """Generates an optical order with frame, lenses, coatings, VAT and lab status.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``frame`` (default ``None``): Optional frame value; the default or a generated value is used when omitted.
+        - ``prescription`` (default ``None``): Optional prescription value; the default or a generated value is used when omitted.
+        - ``lens_type`` (default ``None``): Optional lens type override; a realistic value is chosen when omitted.
+        - ``coatings`` (default ``None``): Optional coatings value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``frame_id``, ``frame_sku``, ``frame_name``, ``prescription_id``, ``prescription``, ``lens_type``, ``lens_material``, ``lens_index``, ``coatings``, ``tint``, ``frame_price``, ``lens_price``, ``coating_cost``, ``subtotal``, ``discount``, ``vat``, ``total``, ``deposit_paid``, ``currency``, ``payment_method``, ``insurance_claim``, ``lab_name``, ``lab_status``, ``order_date``, ``estimated_ready_date``, ``days_until_ready``, ``delivery_method``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Optical Order |
+        """
         frame = frame or self.generate_eyewear_frame()
         prescription = prescription or self.generate_eye_prescription(customer_name=customer_name)
         lens_type = lens_type or prescription.get("lens_recommendation") or random.choice(self.LENS_TYPES)
@@ -232,7 +308,22 @@ class OpticalDataGenerator:
 
     @keyword("Generate Eye Exam Appointment")
     def generate_eye_exam_appointment(self, customer_name=None, optometrist_name=None, days_ahead=None, exam_type=None, status=None, time=None):
-        """Generates an eye-exam appointment with date, time, duration, fee and insurance."""
+        """Generates an eye-exam appointment with date, time, duration, fee and insurance.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``optometrist_name`` (default ``None``): Optional optometrist name override; a realistic value is chosen when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``exam_type`` (default ``None``): Optional exam type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``time`` (default ``None``): Optional time value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``appointment_id``, ``booking_reference``, ``customer_name``, ``customer_phone``, ``optometrist_name``, ``exam_type``, ``appointment_date``, ``start_time``, ``start_at``, ``end_at``, ``duration_minutes``, ``branch``, ``fee``, ``deposit_paid``, ``currency``, ``insurance``, ``insurance_approved``, ``new_patient``, ``reason``, ``status``, ``reminder_sent``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Eye Exam Appointment |
+        """
         exam_type = exam_type or random.choice(self.EXAM_TYPES)
         if exam_type not in self.EXAM_TYPES:
             exam_type = random.choice(self.EXAM_TYPES)
@@ -270,7 +361,21 @@ class OpticalDataGenerator:
 
     @keyword("Generate Contact Lens Order")
     def generate_contact_lens_order(self, customer_name=None, brand=None, lens_type=None, quantity_boxes=None, status=None):
-        """Generates a contact lens order with parameters, boxes, price and delivery."""
+        """Generates a contact lens order with parameters, boxes, price and delivery.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``lens_type`` (default ``None``): Optional lens type override; a realistic value is chosen when omitted.
+        - ``quantity_boxes`` (default ``None``): Optional quantity boxes value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``brand``, ``lens_type``, ``base_curve_mm``, ``diameter_mm``, ``right_power``, ``left_power``, ``cylinder``, ``axis``, ``boxes``, ``units_per_box``, ``total_lenses``, ``unit_price_per_box``, ``subtotal``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``delivery_method``, ``delivery_date``, ``trial_required``, ``fitting_confirmed``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Contact Lens Order |
+        """
         brand = brand or random.choice(["Acuvue Oasys", "Air Optix", "Biofinity", "Dailies Total1", "SofLens", "Bausch + Lomb", "FreshLook", "Local Brand"])
         lens_type = lens_type or random.choice(["Daily", "Monthly", "Bi-Weekly", "Toric", "Multifocal", "Colored"])
         boxes = int(quantity_boxes) if quantity_boxes is not None else random.randint(1, 6)
@@ -312,7 +417,19 @@ class OpticalDataGenerator:
 
     @keyword("Generate Optical Insurance Claim")
     def generate_optical_insurance_claim(self, order=None, insurer=None, coverage_percent=None):
-        """Generates an optical insurance claim with coverage, approval and patient share."""
+        """Generates an optical insurance claim with coverage, approval and patient share.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``insurer`` (default ``None``): Optional insurer value; the default or a generated value is used when omitted.
+        - ``coverage_percent`` (default ``None``): Optional coverage percent value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``claim_id``, ``claim_number``, ``order_id``, ``order_number``, ``customer_name``, ``insurer``, ``policy_number``, ``member_id``, ``claim_total``, ``coverage_percent``, ``approved_amount``, ``patient_share``, ``currency``, ``submitted_date``, ``approved_date``, ``paid_date``, ``status``, ``rejection_reason``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Optical Insurance Claim |
+        """
         order = order or self.generate_optical_order()
         insurer = insurer or random.choice([i for i in self.INSURERS if i != "Self-Pay"])
         total = float(order.get("total", 800))

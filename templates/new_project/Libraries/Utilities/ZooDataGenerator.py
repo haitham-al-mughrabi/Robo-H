@@ -58,17 +58,52 @@ class ZooDataGenerator:
 
     @keyword("Get Zoo Animal Groups")
     def get_zoo_animal_groups(self):
-        """Returns supported animal groups."""
+        """Returns supported animal groups.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Zoo Animal Groups |
+        """
         return list(self.ANIMAL_GROUPS)
 
     @keyword("Get Enclosure Types")
     def get_enclosure_types(self):
-        """Returns supported enclosure types."""
+        """Returns supported enclosure types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Enclosure Types |
+        """
         return list(self.ENCLOSURE_TYPES)
 
     @keyword("Generate Zoo Animal")
     def generate_zoo_animal(self, name=None, species=None, group=None, age_years=None, sex=None, enclosure=None):
-        """Generates a zoo animal record with species, age, diet, origin and status."""
+        """Generates a zoo animal record with species, age, diet, origin and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``species`` (default ``None``): Optional fish species override.
+        - ``group`` (default ``None``): Optional group value; the default or a generated value is used when omitted.
+        - ``age_years`` (default ``None``): Optional duration/value for age years; generated when omitted.
+        - ``sex`` (default ``None``): Optional sex value; the default or a generated value is used when omitted.
+        - ``enclosure`` (default ``None``): Optional enclosure value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``animal_id``, ``animal_code``, ``name``, ``species``, ``scientific_name``, ``group``, ``sex``, ``birth_date``, ``age_years``, ``age_months``, ``weight_kg``, ``height_cm``, ``color``, ``origin``, ``birth_location``, ``arrival_date``, ``enclosure_id``, ``enclosure_type``, ``diet_type``, ``fed_per_day``, ``microchip``, ``ring_number``, ``identifying_marks``, ``conservation_status``, ``protected_species``, ``temperament``, ``trainable``, ``on_public_display``, ``health_status``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Zoo Animal |
+        """
         if species:
             found = next((a for a in self.ANIMALS if species.lower() in a[0].lower() or species.lower() == a[1].lower()), None)
             if found:
@@ -118,7 +153,21 @@ class ZooDataGenerator:
 
     @keyword("Generate Animal Enclosure")
     def generate_animal_enclosure(self, name=None, enclosure_type=None, area_sqm=None, capacity=None, status=None):
-        """Generates an animal enclosure with size, climate, features, capacity and status."""
+        """Generates an animal enclosure with size, climate, features, capacity and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``enclosure_type`` (default ``None``): Optional enclosure type override; a realistic value is chosen when omitted.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``capacity`` (default ``None``): Optional capacity override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``enclosure_id``, ``enclosure_code``, ``name``, ``enclosure_type``, ``zone``, ``area_sqm``, ``volume_m3``, ``water_volume_liters``, ``capacity``, ``current_animals``, ``temperature_c``, ``humidity_percent``, ``water_temperature_c``, ``lighting``, ``barriers``, ``visitor_viewing``, ``features``, ``enrichment_items``, ``accessible``, ``last_inspection_date``, ``next_inspection_date``, ``cleaner``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Animal Enclosure |
+        """
         enclosure_type = enclosure_type or random.choice(self.ENCLOSURE_TYPES)
         if enclosure_type not in self.ENCLOSURE_TYPES:
             raise ValueError(f"Unsupported enclosure_type '{enclosure_type}'")
@@ -154,7 +203,20 @@ class ZooDataGenerator:
 
     @keyword("Generate Feeding Schedule")
     def generate_feeding_schedule(self, animal=None, keeper_name=None, feed_date=None, status=None):
-        """Generates a feeding schedule with food items, amounts, times and status."""
+        """Generates a feeding schedule with food items, amounts, times and status.
+
+        Arguments:
+        - ``animal`` (default ``None``): Optional animal value; the default or a generated value is used when omitted.
+        - ``keeper_name`` (default ``None``): Optional keeper name override; a realistic value is chosen when omitted.
+        - ``feed_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``feeding_id``, ``schedule_number``, ``animal_id``, ``animal_name``, ``species``, ``enclosure_id``, ``enclosure_type``, ``feeding_date``, ``diet_type``, ``food_items``, ``total_food_kg``, ``total_calories``, ``feeds_planned``, ``feeds``, ``feeds_completed``, ``supplements``, ``feeding_method``, ``keeper_name``, ``veterinary_approval``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Feeding Schedule |
+        """
         animal = animal or self.generate_zoo_animal()
         keeper_name = keeper_name or self._person()
         day = date.fromisoformat(str(feed_date)[:10]) if feed_date else date.today()
@@ -200,7 +262,20 @@ class ZooDataGenerator:
 
     @keyword("Generate Veterinary Check")
     def generate_veterinary_check(self, animal=None, vet_name=None, check_date=None, status=None):
-        """Generates a zoo veterinary check with vitals, condition score and follow-up."""
+        """Generates a zoo veterinary check with vitals, condition score and follow-up.
+
+        Arguments:
+        - ``animal`` (default ``None``): Optional animal value; the default or a generated value is used when omitted.
+        - ``vet_name`` (default ``None``): Optional vet name override; a realistic value is chosen when omitted.
+        - ``check_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``check_id``, ``check_number``, ``animal_id``, ``animal_name``, ``species``, ``enclosure_id``, ``check_date``, ``vet_name``, ``check_type``, ``weight_kg``, ``temperature_c``, ``heart_rate_bpm``, ``respiratory_rate``, ``body_condition_score``, ``hydration``, ``eyes``, ``coat_feathers``, ``dental``, ``mobility``, ``behavior``, ``findings``, ``treatment``, ``medication``, ``isolation_required``, ``next_check_date``, ``next_check_reason``, ``cleared_for_transfer``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Veterinary Check |
+        """
         animal = animal or self.generate_zoo_animal()
         day = date.fromisoformat(str(check_date)[:10]) if check_date else date.today() - timedelta(days=random.randint(0, 30))
         weight = round(float(animal.get("weight_kg", 50)) * random.uniform(0.95, 1.05), 2)
@@ -242,7 +317,21 @@ class ZooDataGenerator:
 
     @keyword("Generate Zoo Ticket")
     def generate_zoo_ticket(self, visitor_name=None, ticket_type=None, quantity=None, visit_date=None, status=None):
-        """Generates a zoo ticket order with ticket type, quantity, total and QR."""
+        """Generates a zoo ticket order with ticket type, quantity, total and QR.
+
+        Arguments:
+        - ``visitor_name`` (default ``None``): Optional visitor name override.
+        - ``ticket_type`` (default ``None``): Optional ticket type override; a realistic value is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``visit_date`` (default ``None``): Optional visit date override (ISO date).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``ticket_id``, ``order_number``, ``visitor_name``, ``visitor_phone``, ``ticket_type``, ``quantity``, ``adults``, ``children``, ``visit_date``, ``entry_time``, ``valid_until``, ``unit_price``, ``subtotal``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``qr_code``, ``gate``, ``includes_parking``, ``includes_guide``, ``add_ons``, ``status``, ``purchased_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Zoo Ticket |
+        """
         ticket_type = ticket_type or random.choice(list(self.TICKET_TYPES.keys()))
         if ticket_type not in self.TICKET_TYPES:
             ticket_type = "Adult"
@@ -282,7 +371,19 @@ class ZooDataGenerator:
 
     @keyword("Generate Zoo Visitor Feedback")
     def generate_zoo_visitor_feedback(self, visitor_name=None, rating=None, ticket=None):
-        """Generates visitor feedback with overall and category ratings, comments and response."""
+        """Generates visitor feedback with overall and category ratings, comments and response.
+
+        Arguments:
+        - ``visitor_name`` (default ``None``): Optional visitor name override.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+        - ``ticket`` (default ``None``): Optional ticket value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``feedback_id``, ``visitor_name``, ``ticket_id``, ``visit_date``, ``rating``, ``animals_rating``, ``cleanliness_rating``, ``staff_rating``, ``value_rating``, ``facilities_rating``, ``favorite_exhibit``, ``comment``, ``recommended``, ``would_visit_again``, ``visited_with_children``, ``group_size``, ``wait_time_minutes``, ``submitted_at``, ``response_from_zoo``, ``status``.
+
+        Example:
+        | ${result}= | Generate Zoo Visitor Feedback |
+        """
         rating = int(rating) if rating is not None else random.choice([2, 3, 4, 4, 5, 5, 5])
         ticket = ticket or self.generate_zoo_ticket()
         verdicts = {
@@ -317,7 +418,21 @@ class ZooDataGenerator:
 
     @keyword("Generate Zookeeper Shift")
     def generate_zookeeper_shift(self, keeper_name=None, section=None, shift_date=None, shift=None, status=None):
-        """Generates a zookeeper shift with section, duties, animals and status."""
+        """Generates a zookeeper shift with section, duties, animals and status.
+
+        Arguments:
+        - ``keeper_name`` (default ``None``): Optional keeper name override; a realistic value is chosen when omitted.
+        - ``section`` (default ``None``): Optional section value; the default or a generated value is used when omitted.
+        - ``shift_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``shift`` (default ``None``): Optional shift value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``shift_id``, ``keeper_name``, ``employee_number``, ``section``, ``shift_date``, ``day_of_week``, ``shift``, ``start_time``, ``end_time``, ``break_minutes``, ``animals_assigned``, ``duties``, ``enrichment_scheduled``, ``vet_support_needed``, ``visitor_talk``, ``radio_checked``, ``safety_briefing_done``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Zookeeper Shift |
+        """
         section = section or random.choice(self.KEEPER_SECTIONS)
         day = date.fromisoformat(str(shift_date)[:10]) if shift_date else date.today() + timedelta(days=random.randint(0, 14))
         shift = shift or random.choice(self.SHIFTS)

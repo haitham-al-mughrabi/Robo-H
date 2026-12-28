@@ -44,17 +44,52 @@ class MovingCompanyDataGenerator:
 
     @keyword("Get Moving Types")
     def get_moving_types(self):
-        """Returns supported move types."""
+        """Returns supported move types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Moving Types |
+        """
         return list(self.MOVE_TYPES)
 
     @keyword("Get Moving Service Levels")
     def get_moving_service_levels(self):
-        """Returns supported moving service levels."""
+        """Returns supported moving service levels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Moving Service Levels |
+        """
         return list(self.SERVICE_LEVELS)
 
     @keyword("Generate Moving Quote")
     def generate_moving_quote(self, customer_name=None, move_type=None, origin_city=None, destination_city=None, move_days_from_now=None, status=None):
-        """Generates a moving quote with route, rooms, volume, packing, price and validity."""
+        """Generates a moving quote with route, rooms, volume, packing, price and validity.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``move_type`` (default ``None``): Optional move type override.
+        - ``origin_city`` (default ``None``): Optional origin city override.
+        - ``destination_city`` (default ``None``): Optional destination city override.
+        - ``move_days_from_now`` (default ``None``): Optional day offset from today for the move date.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``quote_number``, ``customer_name``, ``customer_phone``, ``customer_email``, ``move_type``, ``service_level``, ``origin_city``, ``origin_address``, ``origin_floor``, ``origin_elevator``, ``destination_city``, ``destination_address``, ``destination_floor``, ``destination_elevator``, ``move_date``, ``preferred_start_time``, ``rooms_count``, ``rooms``, ``volume_cbm``, ``weight_estimate_kg``, ``distance_km``, ``packing_option``, ``packing_materials``, ``truck_type``, ``crew_size``, ``base_transport``, ``packing_cost``, ``labor_cost``, ``subtotal``, ``discount``, ``vat``, ``total``, ``deposit_percent``, ``currency``, ``includes_insurance``, ``insurance_coverage``, ``extra_services``, ``issue_date``, ``valid_until``, ``validity_days``, ``status``, ``sales_rep``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Moving Quote |
+        """
         customer_name = customer_name or self._person()
         move_type = move_type or random.choice(self.MOVE_TYPES)
         if move_type not in self.MOVE_TYPES:
@@ -122,7 +157,23 @@ class MovingCompanyDataGenerator:
 
     @keyword("Generate Moving Job")
     def generate_moving_job(self, quote=None, customer_name=None, move_type=None, origin_city=None, destination_city=None, days_from_now=None, status=None):
-        """Generates a moving job with schedule, crew, truck, steps, payment and status."""
+        """Generates a moving job with schedule, crew, truck, steps, payment and status.
+
+        Arguments:
+        - ``quote`` (default ``None``): Optional moving quote dictionary used to link fields and totals.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``move_type`` (default ``None``): Optional move type override.
+        - ``origin_city`` (default ``None``): Optional origin city override.
+        - ``destination_city`` (default ``None``): Optional destination city override.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``job_id``, ``job_number``, ``quote_id``, ``quote_number``, ``customer_name``, ``customer_phone``, ``move_type``, ``service_level``, ``move_date``, ``start_time``, ``estimated_duration_hours``, ``origin_city``, ``origin_address``, ``origin_floor``, ``origin_elevator``, ``destination_city``, ``destination_address``, ``destination_floor``, ``destination_elevator``, ``truck_type``, ``truck_plate``, ``crew_size``, ``crew_lead``, ``crew_members``, ``volume_cbm``, ``weight_estimate_kg``, ``boxes_count``, ``special_items``, ``total``, ``deposit_paid``, ``balance_due``, ``currency``, ``payment_method``, ``payment_status``, ``loading_complete``, ``in_transit``, ``unloading_complete``, ``customer_signoff``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Moving Job |
+        """
         quote = quote or self.generate_moving_quote(customer_name=customer_name, move_type=move_type, origin_city=origin_city, destination_city=destination_city)
         move_day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([0, 1, 2, 3, 5, 7]))
         start_hour = random.choice([7, 8, 9, 10, 13, 15])
@@ -174,7 +225,20 @@ class MovingCompanyDataGenerator:
 
     @keyword("Generate Moving Crew")
     def generate_moving_crew(self, crew_lead=None, size=None, city=None, availability=None):
-        """Generates a moving crew with roles, certifications, equipment and rating."""
+        """Generates a moving crew with roles, certifications, equipment and rating.
+
+        Arguments:
+        - ``crew_lead`` (default ``None``): Optional crew lead name override.
+        - ``size`` (default ``None``): Optional size override or crew size depending on the keyword.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``availability`` (default ``None``): Optional availability status override.
+
+        Returns:
+        Dictionary with keys: ``crew_id``, ``crew_name``, ``crew_lead``, ``members_count``, ``members``, ``city``, ``branch``, ``vehicle``, ``equipment``, ``languages``, ``rating``, ``jobs_completed``, ``on_time_percent``, ``daily_capacity``, ``availability``, ``phone``, ``status``.
+
+        Example:
+        | ${result}= | Generate Moving Crew |
+        """
         lead = crew_lead or self._person()
         count = int(size) if size is not None else random.randint(2, 6)
         members = [{"name": lead, "role": "Crew Lead", "experience_years": random.randint(2, 15), "drivers_license": True, "training": random.sample(["Furniture wrapping", "Heavy lifting", "Piano handling", "Fragile packing", "First aid"], k=random.randint(1, 3))}]
@@ -202,7 +266,19 @@ class MovingCompanyDataGenerator:
 
     @keyword("Generate Packing Inventory")
     def generate_packing_inventory(self, job=None, items_count=None, status=None):
-        """Generates a packing inventory with item list, condition, boxes, value and fragile flags."""
+        """Generates a packing inventory with item list, condition, boxes, value and fragile flags.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inventory_id``, ``inventory_number``, ``job_id``, ``job_number``, ``customer_name``, ``created_date``, ``created_by``, ``items``, ``items_count``, ``fragile_items``, ``boxes_count``, ``furniture_pieces``, ``declared_value``, ``currency``, ``valuation_method``, ``photos_count``, ``signature_obtained``, ``status``.
+
+        Example:
+        | ${result}= | Generate Packing Inventory |
+        """
         job = job or self.generate_moving_job()
         count = int(items_count) if items_count is not None else random.randint(5, 25)
         items = []
@@ -258,7 +334,20 @@ class MovingCompanyDataGenerator:
 
     @keyword("Generate Moving Storage Unit")
     def generate_storage_unit(self, unit_size=None, city=None, member=None, status=None):
-        """Generates a storage unit with size, climate control, access, price and occupancy."""
+        """Generates a storage unit with size, climate control, access, price and occupancy.
+
+        Arguments:
+        - ``unit_size`` (default ``None``): Optional storage unit size override (for example ``10x10 ft``).
+        - ``city`` (default ``None``): Optional city name override.
+        - ``member`` (default ``None``): Optional coworking member dictionary used to link fields.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``unit_id``, ``unit_code``, ``facility``, ``city``, ``size``, ``area_sqm``, ``climate_controlled``, ``temperature_c``, ``humidity_percent``, ``floor_level``, ``drive_up_access``, ``elevator``, ``loading_dock``, ``alarm``, ``cctv``, ``access_type``, ``access_hours``, ``monthly_price``, ``annual_discount_percent``, ``deposit``, ``occupancy``, ``current_member_id``, ``current_rental_end``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Moving Storage Unit |
+        """
         size = random.choice(["5x5 ft", "5x10 ft", "10x10 ft", "10x15 ft", "10x20 ft", "20x20 ft", "25x30 ft"]) if not unit_size else str(unit_size)
         occupied = random.choice([True, True, False])
         price = {"5x5 ft": 250, "5x10 ft": 400, "10x10 ft": 750, "10x15 ft": 1100, "10x20 ft": 1400, "20x20 ft": 2600, "25x30 ft": 4200}.get(size, 800)
@@ -292,7 +381,21 @@ class MovingCompanyDataGenerator:
 
     @keyword("Generate Moving Damage Claim")
     def generate_moving_damage_claim(self, job=None, customer_name=None, claim_type=None, amount=None, status=None):
-        """Generates a moving damage claim with item, evidence, compensation, adjuster and status."""
+        """Generates a moving damage claim with item, evidence, compensation, adjuster and status.
+
+        Arguments:
+        - ``job`` (default ``None``): Optional moving job dictionary used to link fields.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``claim_type`` (default ``None``): Optional damage claim type override.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``claim_id``, ``claim_number``, ``job_id``, ``job_number``, ``customer_name``, ``customer_phone``, ``claim_type``, ``description``, ``item_description``, ``occurred_date``, ``reported_date``, ``claimed_amount``, ``approved_amount``, ``deductible``, ``payable_amount``, ``currency``, ``photos_count``, ``receipts_provided``, ``inventory_item_reference``, ``insurance_claim``, ``adjuster_name``, ``assessment_date``, ``root_cause``, ``liability_accepted``, ``resolution``, ``payment_method``, ``payment_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Moving Damage Claim |
+        """
         job = job or self.generate_moving_job()
         claim_type = claim_type or random.choice(self.CLAIM_TYPES)
         if claim_type not in self.CLAIM_TYPES:

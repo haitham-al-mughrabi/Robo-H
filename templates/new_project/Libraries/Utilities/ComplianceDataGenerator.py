@@ -37,17 +37,47 @@ class ComplianceDataGenerator:
 
     @keyword("Get Regulations")
     def get_regulations(self):
-        """Returns supported compliance frameworks."""
+        """Returns supported compliance frameworks.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Regulations |
+        """
         return list(self.REGULATIONS)
 
     @keyword("Get Data Subject Request Types")
     def get_data_subject_request_types(self):
-        """Returns supported data subject request types."""
+        """Returns supported data subject request types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Data Subject Request Types |
+        """
         return list(self.REQUEST_TYPES)
 
     @keyword("Get Consent Purposes")
     def get_consent_purposes(self):
-        """Returns supported consent purposes."""
+        """Returns supported consent purposes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Consent Purposes |
+        """
         return list(self.CONSENT_PURPOSES)
 
     @keyword("Generate Consent Record")
@@ -58,7 +88,20 @@ class ComplianceDataGenerator:
         status=None,
         channel=None,
     ):
-        """Generates a consent/preference record with lifecycle timestamps."""
+        """Generates a consent/preference record with lifecycle timestamps.
+
+        Arguments:
+        - ``subject_id`` (default ``None``): Optional subject identifier; generated when omitted.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``channel`` (default ``None``): Optional channel value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``consent_id``, ``subject_id``, ``purpose``, ``status``, ``channel``, ``granted_at``, ``withdrawn_at``, ``expires_at``, ``policy_version``, ``ip_address``, ``evidence``.
+
+        Example:
+        | ${result}= | Generate Consent Record |
+        """
         purpose = purpose or random.choice(self.CONSENT_PURPOSES)
         if purpose not in self.CONSENT_PURPOSES:
             raise ValueError(f"Unsupported purpose '{purpose}'")
@@ -86,7 +129,19 @@ class ComplianceDataGenerator:
         request_type=None,
         status=None,
     ):
-        """Generates a DSAR/privacy request with 30-day due date."""
+        """Generates a DSAR/privacy request with 30-day due date.
+
+        Arguments:
+        - ``subject_id`` (default ``None``): Optional subject identifier; generated when omitted.
+        - ``request_type`` (default ``None``): Optional request type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``request_id``, ``subject_id``, ``request_type``, ``status``, ``received_at``, ``due_at``, ``completed_at``, ``assigned_to``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Data Subject Request |
+        """
         request_type = request_type or random.choice(self.REQUEST_TYPES)
         if request_type not in self.REQUEST_TYPES:
             raise ValueError(f"Unsupported request_type '{request_type}'")
@@ -107,7 +162,19 @@ class ComplianceDataGenerator:
 
     @keyword("Generate Processing Activity")
     def generate_processing_activity(self, name=None, legal_basis=None, cross_border=None):
-        """Generates a record of processing activity (ROPA) entry."""
+        """Generates a record of processing activity (ROPA) entry.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``legal_basis`` (default ``None``): Optional legal basis value; the default or a generated value is used when omitted.
+        - ``cross_border`` (default ``None``): Optional cross border value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``activity_id``, ``name``, ``purpose``, ``legal_basis``, ``data_categories``, ``data_subjects``, ``recipients``, ``retention_days``, ``cross_border_transfer``, ``safeguards``, ``reviewed_at``.
+
+        Example:
+        | ${result}= | Generate Processing Activity |
+        """
         legal_basis = legal_basis or random.choice(self.LEGAL_BASIS)
         if legal_basis not in self.LEGAL_BASIS:
             raise ValueError(f"Unsupported legal_basis '{legal_basis}'")
@@ -128,7 +195,18 @@ class ComplianceDataGenerator:
 
     @keyword("Generate Breach Incident")
     def generate_breach_incident(self, severity=None, status=None):
-        """Generates a data breach incident with 72-hour notification deadline."""
+        """Generates a data breach incident with 72-hour notification deadline.
+
+        Arguments:
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``title``, ``severity``, ``detected_at``, ``contained_at``, ``affected_records``, ``data_categories``, ``cause``, ``status``, ``notification_due_at``, ``regulator_notified``, ``dpo_name``.
+
+        Example:
+        | ${result}= | Generate Breach Incident |
+        """
         severity = severity or random.choice(self.BREACH_SEVERITIES)
         if severity not in self.BREACH_SEVERITIES:
             raise ValueError(f"Unsupported severity '{severity}'")
@@ -152,7 +230,17 @@ class ComplianceDataGenerator:
 
     @keyword("Generate Retention Policy")
     def generate_retention_policy(self, data_category=None):
-        """Generates a data-retention policy entry."""
+        """Generates a data-retention policy entry.
+
+        Arguments:
+        - ``data_category`` (default ``None``): Optional data category value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``policy_id``, ``data_category``, ``retention_days``, ``action_after_retention``, ``legal_basis``, ``owner``, ``review_due_date``, ``active``.
+
+        Example:
+        | ${result}= | Generate Retention Policy |
+        """
         category = data_category or random.choice(self.DATA_CATEGORIES)
         return {
             "policy_id": f"retp_{secrets.token_hex(4)}",
@@ -167,7 +255,18 @@ class ComplianceDataGenerator:
 
     @keyword("Generate Compliance Control")
     def generate_compliance_control(self, framework=None, status=None):
-        """Generates a compliance control assessment for a framework."""
+        """Generates a compliance control assessment for a framework.
+
+        Arguments:
+        - ``framework`` (default ``None``): Optional framework value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``control_id``, ``framework``, ``title``, ``status``, ``owner``, ``risk``, ``last_tested_at``, ``next_review_date``, ``evidence_count``.
+
+        Example:
+        | ${result}= | Generate Compliance Control |
+        """
         framework = framework or random.choice(self.REGULATIONS)
         if framework not in self.REGULATIONS:
             raise ValueError(f"Unsupported framework '{framework}'")

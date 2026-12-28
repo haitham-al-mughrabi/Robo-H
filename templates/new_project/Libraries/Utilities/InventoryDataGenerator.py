@@ -34,17 +34,47 @@ class InventoryDataGenerator:
 
     @keyword("Get Stock Categories")
     def get_stock_categories(self):
-        """Returns supported inventory categories."""
+        """Returns supported inventory categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Stock Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Warehouse Codes")
     def get_warehouse_codes(self):
-        """Returns supported warehouse codes."""
+        """Returns supported warehouse codes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Warehouse Codes |
+        """
         return list(self.WAREHOUSES)
 
     @keyword("Get Movement Types")
     def get_movement_types(self):
-        """Returns supported stock movement types."""
+        """Returns supported stock movement types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Movement Types |
+        """
         return list(self.MOVEMENT_TYPES)
 
     @keyword("Generate Stock Item")
@@ -56,12 +86,24 @@ class InventoryDataGenerator:
         reorder_point=None,
         warehouse_code=None,
     ):
-        """
-        Generates an inventory stock item.
+        """Generates an inventory stock item.
 
         Returns keys: item_id, sku, name, category, unit_cost, unit_price,
         currency, quantity_on_hand, reorder_point, warehouse_code, bin_location,
         status, updated_at.
+
+        Arguments:
+        - ``sku`` (default ``None``): Optional sku value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``quantity_on_hand`` (default ``None``): Optional quantity on hand value; the default or a generated value is used when omitted.
+        - ``reorder_point`` (default ``None``): Optional reorder point value; the default or a generated value is used when omitted.
+        - ``warehouse_code`` (default ``None``): Optional warehouse code value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``item_id``, ``sku``, ``name``, ``category``, ``unit_cost``, ``unit_price``, ``currency``, ``quantity_on_hand``, ``reorder_point``, ``warehouse_code``, ``bin_location``, ``status``, ``updated_at``.
+
+        Example:
+        | ${result}= | Generate Stock Item |
         """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
@@ -95,7 +137,18 @@ class InventoryDataGenerator:
 
     @keyword("Generate Warehouse Bin")
     def generate_warehouse_bin(self, warehouse_code=None, capacity=None):
-        """Generates a warehouse bin with capacity and occupancy."""
+        """Generates a warehouse bin with capacity and occupancy.
+
+        Arguments:
+        - ``warehouse_code`` (default ``None``): Optional warehouse code value; the default or a generated value is used when omitted.
+        - ``capacity`` (default ``None``): Optional capacity override.
+
+        Returns:
+        Dictionary with keys: ``bin_code``, ``warehouse_code``, ``zone``, ``capacity_units``, ``occupancy_units``, ``utilization_percent``, ``status``.
+
+        Example:
+        | ${result}= | Generate Warehouse Bin |
+        """
         capacity = int(capacity) if capacity is not None else random.randint(50, 1000)
         occupancy = random.randint(0, capacity)
         return {
@@ -110,7 +163,19 @@ class InventoryDataGenerator:
 
     @keyword("Generate Stock Movement")
     def generate_stock_movement(self, item=None, movement_type=None, quantity=None):
-        """Generates a stock movement record for an item."""
+        """Generates a stock movement record for an item.
+
+        Arguments:
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``movement_type`` (default ``None``): Optional movement type override; a realistic value is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``movement_id``, ``item_id``, ``sku``, ``movement_type``, ``quantity``, ``from_warehouse``, ``to_warehouse``, ``bin_location``, ``reference``, ``operator``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Stock Movement |
+        """
         item = item or self.generate_stock_item()
         movement_type = movement_type or random.choice(self.MOVEMENT_TYPES)
         if movement_type not in self.MOVEMENT_TYPES:
@@ -134,7 +199,18 @@ class InventoryDataGenerator:
 
     @keyword("Generate Low Stock Alert")
     def generate_low_stock_alert(self, item=None, shortage=None):
-        """Generates a low-stock alert for an item."""
+        """Generates a low-stock alert for an item.
+
+        Arguments:
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``shortage`` (default ``None``): Optional shortage value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``alert_id``, ``item_id``, ``sku``, ``warehouse_code``, ``quantity_on_hand``, ``reorder_point``, ``shortage_units``, ``severity``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Low Stock Alert |
+        """
         item = item or self.generate_stock_item()
         on_hand = int(item.get("quantity_on_hand", 0))
         reorder = int(item.get("reorder_point", 10))
@@ -154,7 +230,19 @@ class InventoryDataGenerator:
 
     @keyword("Generate Purchase Order")
     def generate_purchase_order(self, item=None, quantity=None, status=None):
-        """Generates a purchase order for an item with reconciled totals."""
+        """Generates a purchase order for an item with reconciled totals.
+
+        Arguments:
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``purchase_order_id``, ``supplier_id``, ``supplier_name``, ``item_id``, ``sku``, ``quantity``, ``unit_cost``, ``total``, ``currency``, ``warehouse_code``, ``status``, ``expected_date``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Purchase Order |
+        """
         item = item or self.generate_stock_item()
         quantity = int(quantity) if quantity is not None else random.randint(10, 200)
         unit_cost = float(item.get("unit_cost", 10.0))
@@ -177,7 +265,18 @@ class InventoryDataGenerator:
 
     @keyword("Generate Cycle Count")
     def generate_cycle_count(self, item=None, counted_quantity=None):
-        """Generates a cycle-count result with variance."""
+        """Generates a cycle-count result with variance.
+
+        Arguments:
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``counted_quantity`` (default ``None``): Optional counted quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``count_id``, ``item_id``, ``sku``, ``warehouse_code``, ``bin_location``, ``expected_quantity``, ``counted_quantity``, ``variance``, ``status``, ``counted_at``.
+
+        Example:
+        | ${result}= | Generate Cycle Count |
+        """
         item = item or self.generate_stock_item()
         expected = int(item.get("quantity_on_hand", 0))
         counted = int(counted_quantity) if counted_quantity is not None else max(0, expected + random.randint(-8, 8))
@@ -197,7 +296,19 @@ class InventoryDataGenerator:
 
     @keyword("Generate Stock Item Batch")
     def generate_stock_item_batch(self, count=3, category=None, warehouse_code=None):
-        """Generates a list of stock items."""
+        """Generates a list of stock items.
+
+        Arguments:
+        - ``count`` (default ``3``): Number of items to generate or process.
+        - ``category`` (default ``None``): Category value override.
+        - ``warehouse_code`` (default ``None``): Optional warehouse code value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of generated values.
+
+        Example:
+        | ${result}= | Generate Stock Item Batch |
+        """
         return [
             self.generate_stock_item(category=category, warehouse_code=warehouse_code)
             for _ in range(int(count))

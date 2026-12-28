@@ -74,10 +74,9 @@ class HijriDateGenerator:
 
     @keyword("Convert Gregorian To Hijri")
     def convert_gregorian_to_hijri(self, gregorian_date: str) -> dict:
-        """
-        Converts a Gregorian date to its Hijri equivalent.
+        """Converts a Gregorian date to its Hijri equivalent.
 
-        Args:
+        Arguments:
             gregorian_date: Date in any supported format.
 
         Returns:
@@ -95,10 +94,9 @@ class HijriDateGenerator:
     @keyword("Convert Hijri To Gregorian")
     def convert_hijri_to_gregorian(self, hijri_year, hijri_month, hijri_day,
                                    format: str = 'yyyy-mm-dd') -> str:
-        """
-        Converts a Hijri date to its Gregorian equivalent.
+        """Converts a Hijri date to its Gregorian equivalent.
 
-        Args:
+        Arguments:
             hijri_year: Hijri year.
             hijri_month: Hijri month (1-12).
             hijri_day: Hijri day.
@@ -119,8 +117,10 @@ class HijriDateGenerator:
 
     @keyword("Get Hijri Today")
     def get_hijri_today(self) -> dict:
-        """
-        Returns today's Hijri date.
+        """Returns today's Hijri date.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with year, month, day, formatted and month_name.
@@ -134,11 +134,10 @@ class HijriDateGenerator:
 
     @keyword("Generate Random Hijri Date")
     def generate_random_hijri_date(self, days_back=3650, days_forward: int = 365) -> dict:
-        """
-        Generates a random Hijri date by converting a random Gregorian
+        """Generates a random Hijri date by converting a random Gregorian
         date around today.
 
-        Args:
+        Arguments:
             days_back: How far back the Gregorian range extends.
             days_forward: How far forward the range extends.
 
@@ -158,10 +157,9 @@ class HijriDateGenerator:
 
     @keyword("Validate Hijri Date")
     def validate_hijri_date(self, hijri_year, hijri_month, hijri_day) -> bool:
-        """
-        Checks whether a Hijri date exists on the calendar.
+        """Checks whether a Hijri date exists on the calendar.
 
-        Args:
+        Arguments:
             hijri_year: Hijri year.
             hijri_month: Hijri month (1-12).
             hijri_day: Hijri day.
@@ -182,10 +180,9 @@ class HijriDateGenerator:
     @keyword("Get Ramadan Period")
     def get_ramadan_period(self, hijri_year: Optional[int] = None,
                            format: str = 'yyyy-mm-dd') -> dict:
-        """
-        Returns the Gregorian start/end dates of Ramadan for a Hijri year.
+        """Returns the Gregorian start/end dates of Ramadan for a Hijri year.
 
-        Args:
+        Arguments:
             hijri_year: Hijri year (current Hijri year when omitted).
             format: Output format for the Gregorian dates.
 
@@ -209,11 +206,10 @@ class HijriDateGenerator:
     @keyword("Get Hajj Period")
     def get_hajj_period(self, hijri_year: Optional[int] = None,
                         format: str = 'yyyy-mm-dd') -> dict:
-        """
-        Returns the Gregorian dates of the Hajj days (8-13 Dhul-Hijjah)
+        """Returns the Gregorian dates of the Hajj days (8-13 Dhul-Hijjah)
         for a Hijri year.
 
-        Args:
+        Arguments:
             hijri_year: Hijri year (current Hijri year when omitted).
             format: Output format for the Gregorian dates.
 
@@ -236,10 +232,9 @@ class HijriDateGenerator:
     @keyword("Get Islamic New Year")
     def get_islamic_new_year(self, hijri_year: Optional[int] = None,
                              format: str = 'yyyy-mm-dd') -> dict:
-        """
-        Returns the Gregorian date of 1 Muharram (Islamic New Year).
+        """Returns the Gregorian date of 1 Muharram (Islamic New Year).
 
-        Args:
+        Arguments:
             hijri_year: Hijri year (current Hijri year when omitted).
             format: Output format for the Gregorian date.
 
@@ -260,10 +255,9 @@ class HijriDateGenerator:
 
     @keyword("Get Hijri Month Length")
     def get_hijri_month_length(self, hijri_year, hijri_month: int) -> int:
-        """
-        Returns the Umm al-Qura month length (29 or 30 days).
+        """Returns the Umm al-Qura month length (29 or 30 days).
 
-        Args:
+        Arguments:
             hijri_year: Hijri year.
             hijri_month: Hijri month (1-12).
 
@@ -281,12 +275,11 @@ class HijriDateGenerator:
 
     @keyword("Is Hijri Leap Year")
     def is_hijri_leap_year(self, hijri_year) -> bool:
-        """
-        Checks the tabular (civil) 30-year leap cycle: years
+        """Checks the tabular (civil) 30-year leap cycle: years
         2, 5, 7, 10, 13, 16, 18, 21, 24, 26 and 29 have 355 days.
         Note: the astronomical Umm al-Qura calendar may differ by a day.
 
-        Args:
+        Arguments:
             hijri_year: Hijri year.
 
         Returns:

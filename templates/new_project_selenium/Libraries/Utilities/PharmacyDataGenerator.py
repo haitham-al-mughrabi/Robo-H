@@ -45,17 +45,50 @@ class PharmacyDataGenerator:
 
     @keyword("Get Drug Forms")
     def get_drug_forms(self):
-        """Returns supported pharmaceutical dosage forms."""
+        """Returns supported pharmaceutical dosage forms.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Drug Forms |
+        """
         return list(self.DRUG_FORMS)
 
     @keyword("Get Dispense Statuses")
     def get_dispense_statuses(self):
-        """Returns supported dispense statuses."""
+        """Returns supported dispense statuses.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Dispense Statuses |
+        """
         return list(self.DISPENSE_STATUSES)
 
     @keyword("Generate Drug")
     def generate_drug(self, name=None, form=None, category=None, strength=None):
-        """Generates a drug catalog entry."""
+        """Generates a drug catalog entry.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``form`` (default ``None``): Optional form value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``strength`` (default ``None``): Optional strength value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``drug_id``, ``name``, ``generic_name``, ``brand_name``, ``form``, ``category``, ``strength``, ``route``, ``package_size``, ``unit_price``, ``currency``, ``requires_prescription``, ``manufacturer``.
+
+        Example:
+        | ${result}= | Generate Drug |
+        """
         if name is None:
             name, default_strength, unit = random.choice(self.DRUGS)
             strength_value = strength or default_strength
@@ -81,7 +114,19 @@ class PharmacyDataGenerator:
 
     @keyword("Generate Prescription")
     def generate_prescription(self, drug=None, patient_id=None, quantity=None):
-        """Generates a prescription with dosing instructions and refills."""
+        """Generates a prescription with dosing instructions and refills.
+
+        Arguments:
+        - ``drug`` (default ``None``): Optional drug value; the default or a generated value is used when omitted.
+        - ``patient_id`` (default ``None``): Optional patient identifier; generated when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``prescription_id``, ``patient_id``, ``prescriber_id``, ``drug``, ``dosage``, ``frequency``, ``route``, ``duration_days``, ``quantity``, ``refills_allowed``, ``refills_remaining``, ``issued_date``, ``expires_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Prescription |
+        """
         drug = drug or self.generate_drug()
         quantity = int(quantity) if quantity is not None else random.choice([10, 20, 30, 60, 90])
         issued = date.today() - timedelta(days=random.randint(0, 10))
@@ -105,7 +150,18 @@ class PharmacyDataGenerator:
 
     @keyword("Generate Dispense Record")
     def generate_dispense_record(self, prescription=None, status=None):
-        """Generates a pharmacy dispense record with pricing totals."""
+        """Generates a pharmacy dispense record with pricing totals.
+
+        Arguments:
+        - ``prescription`` (default ``None``): Optional prescription value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``dispense_id``, ``prescription_id``, ``patient_id``, ``pharmacist_id``, ``drug_id``, ``drug_name``, ``quantity_dispensed``, ``unit_price``, ``subtotal``, ``vat_amount``, ``total``, ``currency``, ``status``, ``dispensed_at``, ``counseling_provided``.
+
+        Example:
+        | ${result}= | Generate Dispense Record |
+        """
         prescription = prescription or self.generate_prescription()
         drug = prescription.get("drug", self.generate_drug())
         quantity = int(prescription.get("quantity", 30))
@@ -132,7 +188,18 @@ class PharmacyDataGenerator:
 
     @keyword("Generate Refill Request")
     def generate_refill_request(self, prescription=None, status=None):
-        """Generates a prescription refill request."""
+        """Generates a prescription refill request.
+
+        Arguments:
+        - ``prescription`` (default ``None``): Optional prescription value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``refill_id``, ``prescription_id``, ``patient_id``, ``drug_name``, ``status``, ``requested_at``, ``ready_at``, ``collected_at``, ``channel``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Refill Request |
+        """
         prescription = prescription or self.generate_prescription()
         requested = self._now() - timedelta(hours=random.randint(1, 72))
         return {
@@ -150,7 +217,18 @@ class PharmacyDataGenerator:
 
     @keyword("Generate Adverse Event Report")
     def generate_adverse_event_report(self, drug=None, severity=None):
-        """Generates a pharmacovigilance adverse event report."""
+        """Generates a pharmacovigilance adverse event report.
+
+        Arguments:
+        - ``drug`` (default ``None``): Optional drug value; the default or a generated value is used when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``drug_id``, ``drug_name``, ``patient_id``, ``severity``, ``reaction``, ``onset_date``, ``outcome``, ``reported_to_regulator``, ``reporter_type``, ``reported_at``.
+
+        Example:
+        | ${result}= | Generate Adverse Event Report |
+        """
         drug = drug or self.generate_drug()
         severity = severity or random.choice(self.ADVERSE_SEVERITIES)
         if severity not in self.ADVERSE_SEVERITIES:
@@ -171,7 +249,19 @@ class PharmacyDataGenerator:
 
     @keyword("Generate Drug Interaction Check")
     def generate_drug_interaction_check(self, drug_a=None, drug_b=None, severity=None):
-        """Generates a drug-drug interaction check result."""
+        """Generates a drug-drug interaction check result.
+
+        Arguments:
+        - ``drug_a`` (default ``None``): Optional drug a value; the default or a generated value is used when omitted.
+        - ``drug_b`` (default ``None``): Optional drug b value; the default or a generated value is used when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``interaction_id``, ``drug_a``, ``drug_b``, ``severity``, ``description``, ``recommendation``, ``checked_at``.
+
+        Example:
+        | ${result}= | Generate Drug Interaction Check |
+        """
         drug_a = drug_a or self.generate_drug()
         drug_b = drug_b or self.generate_drug()
         severity = severity or random.choice(self.INTERACTION_SEVERITIES)

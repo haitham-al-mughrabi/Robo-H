@@ -33,10 +33,9 @@ class SocialDataGenerator:
 
     @keyword("Generate Handle")
     def generate_handle(self, platform: str = "X") -> str:
-        """
-        Generates a valid handle for a platform.
+        """Generates a valid handle for a platform.
 
-        Args:
+        Arguments:
             platform: X, Instagram, LinkedIn or TikTok.
 
         Returns:
@@ -63,10 +62,9 @@ class SocialDataGenerator:
 
     @keyword("Validate Handle")
     def validate_handle(self, handle, platform: str = "X") -> bool:
-        """
-        Validates a handle against a platform's rules.
+        """Validates a handle against a platform's rules.
 
-        Args:
+        Arguments:
             handle: Handle string to validate (leading @ allowed).
             platform: X, Instagram, LinkedIn or TikTok.
 
@@ -84,10 +82,9 @@ class SocialDataGenerator:
 
     @keyword("Generate Profile URL")
     def generate_profile_url(self, platform: str = "X", handle: str = None) -> str:
-        """
-        Generates a profile URL, optionally for a given handle.
+        """Generates a profile URL, optionally for a given handle.
 
-        Args:
+        Arguments:
             platform: X, Instagram, LinkedIn or TikTok.
             handle: Handle to embed (random valid one when omitted).
 
@@ -107,10 +104,9 @@ class SocialDataGenerator:
 
     @keyword("Generate Video Link")
     def generate_video_link(self, platform: str = "youtube") -> str:
-        """
-        Generates a video link (YouTube watch URL or TikTok video URL).
+        """Generates a video link (YouTube watch URL or TikTok video URL).
 
-        Args:
+        Arguments:
             platform: ``youtube`` or ``tiktok``.
 
         Returns:
@@ -130,8 +126,10 @@ class SocialDataGenerator:
 
     @keyword("Get Supported Platforms")
     def get_supported_platforms(self) -> List[str]:
-        """
-        Returns the supported social platform names.
+        """Returns the supported social platform names.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of platform names.

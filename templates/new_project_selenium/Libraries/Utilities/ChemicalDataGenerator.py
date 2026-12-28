@@ -42,17 +42,49 @@ class ChemicalDataGenerator:
 
     @keyword("Get Chemical Names")
     def get_chemical_names(self):
-        """Returns sample chemical substance names."""
+        """Returns sample chemical substance names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Chemical Names |
+        """
         return [item[0] for item in self.CHEMICALS]
 
     @keyword("Get Hazard Classes")
     def get_hazard_classes(self):
-        """Returns supported GHS hazard classes."""
+        """Returns supported GHS hazard classes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Hazard Classes |
+        """
         return list(self.HAZARD_CLASSES)
 
     @keyword("Generate Chemical Substance")
     def generate_chemical_substance(self, name=None, cas_number=None, hazard_class=None):
-        """Generates a chemical substance master-data record."""
+        """Generates a chemical substance master-data record.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``cas_number`` (default ``None``): Optional cas number value; the default or a generated value is used when omitted.
+        - ``hazard_class`` (default ``None``): Optional hazard class value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``chemical_id``, ``name``, ``cas_number``, ``un_number``, ``hazard_class``, ``hazard_codes``, ``pictograms``, ``signal_word``, ``formula``, ``molecular_weight``, ``storage_condition``, ``supplier``, ``status``.
+
+        Example:
+        | ${result}= | Generate Chemical Substance |
+        """
         if name is None and cas_number is None:
             name, cas_number, hazard_class_default, h_codes = random.choice(self.CHEMICALS)
         else:
@@ -81,7 +113,18 @@ class ChemicalDataGenerator:
 
     @keyword("Generate Safety Data Sheet")
     def generate_safety_data_sheet(self, chemical=None, revision=None):
-        """Generates an SDS metadata record with revision and hazard summary."""
+        """Generates an SDS metadata record with revision and hazard summary.
+
+        Arguments:
+        - ``chemical`` (default ``None``): Optional chemical value; the default or a generated value is used when omitted.
+        - ``revision`` (default ``None``): Optional revision value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``sds_id``, ``chemical_id``, ``chemical_name``, ``cas_number``, ``revision``, ``revision_date``, ``language``, ``supplier``, ``emergency_phone``, ``flash_point_c``, ``boiling_point_c``, ``lethal_dose_ld50``, ``storage_condition``, ``disposal_method``, ``status``.
+
+        Example:
+        | ${result}= | Generate Safety Data Sheet |
+        """
         chemical = chemical or self.generate_chemical_substance()
         return {
             "sds_id": f"sds_{secrets.token_hex(4)}",
@@ -103,7 +146,18 @@ class ChemicalDataGenerator:
 
     @keyword("Generate Hazard Label")
     def generate_hazard_label(self, chemical=None, container_id=None):
-        """Generates a GHS container hazard label record."""
+        """Generates a GHS container hazard label record.
+
+        Arguments:
+        - ``chemical`` (default ``None``): Optional chemical value; the default or a generated value is used when omitted.
+        - ``container_id`` (default ``None``): Optional container identifier; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``label_id``, ``container_id``, ``chemical_name``, ``cas_number``, ``signal_word``, ``hazard_codes``, ``pictograms``, ``precautionary_codes``, ``net_quantity``, ``supplier``, ``expiry_date``, ``printed_at``.
+
+        Example:
+        | ${result}= | Generate Hazard Label |
+        """
         chemical = chemical or self.generate_chemical_substance()
         return {
             "label_id": f"lbl_{secrets.token_hex(4)}",
@@ -122,7 +176,19 @@ class ChemicalDataGenerator:
 
     @keyword("Generate Chemical Storage Record")
     def generate_chemical_storage_record(self, chemical=None, location=None, quantity=None):
-        """Generates a chemical storage/inventory entry."""
+        """Generates a chemical storage/inventory entry.
+
+        Arguments:
+        - ``chemical`` (default ``None``): Optional chemical value; the default or a generated value is used when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``storage_id``, ``chemical_id``, ``chemical_name``, ``location``, ``cabinet``, ``quantity``, ``unit``, ``container_count``, ``compatible_storage``, ``incompatible_with``, ``last_inventory_check``, ``custodian``.
+
+        Example:
+        | ${result}= | Generate Chemical Storage Record |
+        """
         chemical = chemical or self.generate_chemical_substance()
         return {
             "storage_id": f"stg_{secrets.token_hex(4)}",
@@ -141,7 +207,18 @@ class ChemicalDataGenerator:
 
     @keyword("Generate Exposure Measurement")
     def generate_exposure_measurement(self, chemical=None, unit=None):
-        """Generates a workplace exposure monitoring reading."""
+        """Generates a workplace exposure monitoring reading.
+
+        Arguments:
+        - ``chemical`` (default ``None``): Optional chemical value; the default or a generated value is used when omitted.
+        - ``unit`` (default ``None``): Optional storage unit dictionary used to link fields.
+
+        Returns:
+        Dictionary with keys: ``measurement_id``, ``chemical_name``, ``location``, ``worker_role``, ``duration_minutes``, ``measured_value``, ``limit_value``, ``unit``, ``exceeded``, ``exceedance_percent``, ``measured_at``, ``instrument``.
+
+        Example:
+        | ${result}= | Generate Exposure Measurement |
+        """
         chemical = chemical or self.generate_chemical_substance()
         unit = unit or random.choice(self.UNITS)
         measured = round(random.uniform(0.1, 250), 2)

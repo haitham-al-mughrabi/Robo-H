@@ -47,10 +47,9 @@ class InternationalPhoneGenerator:
     @keyword("Generate International Phone Number")
     def generate_international_phone_number(self, country: str = "US",
                                             with_plus: bool = True) -> str:
-        """
-        Generates an international mobile number for a country.
+        """Generates an international mobile number for a country.
 
-        Args:
+        Arguments:
             country: ISO country key (see Get Supported Country Codes).
             with_plus: Include the leading ``+`` (E.164 style).
 
@@ -72,10 +71,9 @@ class InternationalPhoneGenerator:
 
     @keyword("Generate E164 Phone Number")
     def generate_e164_phone_number(self, country_code=None) -> str:
-        """
-        Generates a generic E.164 number for any country code.
+        """Generates a generic E.164 number for any country code.
 
-        Args:
+        Arguments:
             country_code: Numeric country code (random common one if omitted).
 
         Returns:
@@ -95,8 +93,10 @@ class InternationalPhoneGenerator:
 
     @keyword("Get Supported Country Codes")
     def get_supported_country_codes(self) -> dict:
-        """
-        Returns the supported countries with their calling codes.
+        """Returns the supported countries with their calling codes.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary mapping country key to calling code.
@@ -108,10 +108,9 @@ class InternationalPhoneGenerator:
 
     @keyword("Validate E164 Format")
     def validate_e164_format(self, phone_number) -> bool:
-        """
-        Validates the E.164 format (``+`` followed by 7-15 digits).
+        """Validates the E.164 format (``+`` followed by 7-15 digits).
 
-        Args:
+        Arguments:
             phone_number: Number string to validate.
 
         Returns:
@@ -124,10 +123,9 @@ class InternationalPhoneGenerator:
 
     @keyword("Generate Multiple International Numbers")
     def generate_multiple_international_numbers(self, count=5, country: str = "US") -> List[str]:
-        """
-        Generates multiple international phone numbers.
+        """Generates multiple international phone numbers.
 
-        Args:
+        Arguments:
             count: How many numbers to generate.
             country: ISO country key.
 
@@ -142,10 +140,9 @@ class InternationalPhoneGenerator:
 
     @keyword("Generate Extension Number")
     def generate_extension_number(self, digits: int = 4) -> str:
-        """
-        Generates a random PBX extension number.
+        """Generates a random PBX extension number.
 
-        Args:
+        Arguments:
             digits: Number of digits (3-6).
 
         Returns:
@@ -162,11 +159,10 @@ class InternationalPhoneGenerator:
 
     @keyword("Convert Vanity Number")
     def convert_vanity_number(self, vanity: str) -> str:
-        """
-        Converts letters to telephone digits (ABC2 .. WXYZ9),
+        """Converts letters to telephone digits (ABC2 .. WXYZ9),
         keeping existing digits (e.g. ``1-800-FLOWERS``).
 
-        Args:
+        Arguments:
             vanity: Vanity string (letters, digits, separators).
 
         Returns:

@@ -33,17 +33,49 @@ class MediaDataGenerator:
 
     @keyword("Get Image Formats")
     def get_image_formats(self):
-        """Returns supported image formats."""
+        """Returns supported image formats.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Image Formats |
+        """
         return list(self.IMAGE_FORMATS)
 
     @keyword("Get Video Formats")
     def get_video_formats(self):
-        """Returns supported video formats."""
+        """Returns supported video formats.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Video Formats |
+        """
         return list(self.VIDEO_FORMATS)
 
     @keyword("Generate Image Asset")
     def generate_image_asset(self, width=None, height=None, image_format=None):
-        """Generates an image asset metadata dictionary."""
+        """Generates an image asset metadata dictionary.
+
+        Arguments:
+        - ``width`` (default ``None``): Target width in pixels or CSS units.
+        - ``height`` (default ``None``): Target height in pixels or CSS units.
+        - ``image_format`` (default ``None``): Optional image format value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``asset_id``, ``filename``, ``format``, ``width``, ``height``, ``size_bytes``, ``aspect_ratio``, ``color_mode``, ``alt_text``, ``url``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Image Asset |
+        """
         width = int(width) if width is not None else random.choice([640, 800, 1080, 1200, 1920, 2560])
         height = int(height) if height is not None else random.choice([480, 600, 720, 800, 1080, 1440])
         fmt = (image_format or random.choice(self.IMAGE_FORMATS)).lower()
@@ -75,7 +107,21 @@ class MediaDataGenerator:
         video_format=None,
         fps=None,
     ):
-        """Generates a video asset with computed size estimate from bitrate."""
+        """Generates a video asset with computed size estimate from bitrate.
+
+        Arguments:
+        - ``duration_seconds`` (default ``None``): Optional duration seconds value; the default or a generated value is used when omitted.
+        - ``width`` (default ``None``): Target width in pixels or CSS units.
+        - ``height`` (default ``None``): Target height in pixels or CSS units.
+        - ``video_format`` (default ``None``): Optional video format value; the default or a generated value is used when omitted.
+        - ``fps`` (default ``None``): Optional fps value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``asset_id``, ``filename``, ``format``, ``width``, ``height``, ``resolution``, ``duration_seconds``, ``fps``, ``bitrate_kbps``, ``codec``, ``size_bytes``, ``url``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Video Asset |
+        """
         duration = int(duration_seconds) if duration_seconds is not None else random.randint(10, 7200)
         width = int(width) if width is not None else random.choice([640, 1280, 1920, 3840])
         height = int(height) if height is not None else random.choice([360, 720, 1080, 2160])
@@ -103,7 +149,18 @@ class MediaDataGenerator:
 
     @keyword("Generate Audio Asset")
     def generate_audio_asset(self, duration_seconds=None, audio_format=None):
-        """Generates an audio asset metadata dictionary."""
+        """Generates an audio asset metadata dictionary.
+
+        Arguments:
+        - ``duration_seconds`` (default ``None``): Optional duration seconds value; the default or a generated value is used when omitted.
+        - ``audio_format`` (default ``None``): Optional audio format value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``asset_id``, ``filename``, ``format``, ``title``, ``artist``, ``duration_seconds``, ``sample_rate_hz``, ``channels``, ``bitrate_kbps``, ``size_bytes``, ``url``.
+
+        Example:
+        | ${result}= | Generate Audio Asset |
+        """
         duration = int(duration_seconds) if duration_seconds is not None else random.randint(5, 1800)
         fmt = (audio_format or random.choice(self.AUDIO_FORMATS)).lower()
         if fmt not in self.AUDIO_FORMATS:
@@ -126,7 +183,18 @@ class MediaDataGenerator:
 
     @keyword("Generate Streaming Session")
     def generate_streaming_session(self, asset=None, quality=None):
-        """Generates a streaming session record for a video asset."""
+        """Generates a streaming session record for a video asset.
+
+        Arguments:
+        - ``asset`` (default ``None``): Optional asset value; the default or a generated value is used when omitted.
+        - ``quality`` (default ``None``): Optional quality value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``session_id``, ``asset_id``, ``viewer_id``, ``quality``, ``protocol``, ``started_at``, ``ended_at``, ``duration_seconds``, ``bandwidth_kbps``, ``buffer_events``, ``bytes_transferred``, ``device``, ``country``.
+
+        Example:
+        | ${result}= | Generate Streaming Session |
+        """
         asset = asset or self.generate_video_asset()
         quality = quality or random.choice(self.STREAM_QUALITIES)
         started = self._now() - timedelta(minutes=random.randint(1, 120))
@@ -151,7 +219,19 @@ class MediaDataGenerator:
 
     @keyword("Generate Subtitle Track")
     def generate_subtitle_track(self, asset_id=None, language=None, fmt=None):
-        """Generates a subtitle/caption track record."""
+        """Generates a subtitle/caption track record.
+
+        Arguments:
+        - ``asset_id`` (default ``None``): Optional asset identifier; generated when omitted.
+        - ``language`` (default ``None``): Optional movie language override.
+        - ``fmt`` (default ``None``): Optional fmt value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``track_id``, ``asset_id``, ``language``, ``format``, ``label``, ``cue_count``, ``is_default``, ``url``.
+
+        Example:
+        | ${result}= | Generate Subtitle Track |
+        """
         language = language or random.choice(self.LANGUAGES)
         fmt = (fmt or random.choice(["srt", "vtt"])).lower()
         return {
@@ -167,7 +247,18 @@ class MediaDataGenerator:
 
     @keyword("Generate Media Playlist")
     def generate_media_playlist(self, name=None, asset_count=None):
-        """Generates a media playlist with ordered video assets."""
+        """Generates a media playlist with ordered video assets.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``asset_count`` (default ``None``): Optional number of asset items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``playlist_id``, ``name``, ``items``, ``item_count``, ``total_duration_seconds``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Media Playlist |
+        """
         count = int(asset_count) if asset_count is not None else random.randint(2, 8)
         assets = [self.generate_video_asset() for _ in range(count)]
         items = []
@@ -193,7 +284,17 @@ class MediaDataGenerator:
 
     @keyword("Generate Media Asset Batch")
     def generate_media_asset_batch(self, count=2):
-        """Generates a mixed list of image and video assets."""
+        """Generates a mixed list of image and video assets.
+
+        Arguments:
+        - ``count`` (default ``2``): Number of items to generate or process.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Media Asset Batch |
+        """
         assets = []
         for _ in range(int(count)):
             assets.append(self.generate_image_asset() if random.random() < 0.5 else self.generate_video_asset())

@@ -48,17 +48,52 @@ class DataCenterDataGenerator:
 
     @keyword("Get Data Center Tiers")
     def get_data_center_tiers(self):
-        """Returns supported data center tiers."""
+        """Returns supported data center tiers.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Data Center Tiers |
+        """
         return list(self.TIERS)
 
     @keyword("Get Data Center Cooling Types")
     def get_data_center_cooling_types(self):
-        """Returns supported cooling system types."""
+        """Returns supported cooling system types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Data Center Cooling Types |
+        """
         return list(self.COOLING_TYPES)
 
     @keyword("Generate Data Center")
     def generate_data_center(self, name=None, operator=None, city=None, tier=None, capacity_mw=None, status=None):
-        """Generates a data center facility with capacity, racks, PUE, power, cooling and certs."""
+        """Generates a data center facility with capacity, racks, PUE, power, cooling and certs.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``operator`` (default ``None``): Optional operator value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``tier`` (default ``None``): Optional tier value; the default or a generated value is used when omitted.
+        - ``capacity_mw`` (default ``None``): Optional capacity mw value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``dc_id``, ``dc_code``, ``name``, ``operator``, ``city``, ``region``, ``address``, ``latitude``, ``longitude``, ``tier``, ``total_area_sqm``, ``white_space_sqm``, ``buildings_count``, ``floors``, ``racks_capacity``, ``racks_used``, ``racks_available``, ``rack_utilization_percent``, ``power_capacity_mw``, ``power_used_mw``, ``power_available_mw``, ``power_utilization_percent``, ``pue``, ``pue_target``, ``cooling_type``, ``cooling_capacity_kw``, ``ups_configuration``, ``generator_count``, ``generator_capacity_kw``, ``fuel_storage_hours``, ``battery_runtime_minutes``, ``renewable_energy_percent``, ``solar_capacity_mw``, ``water_usage_m3_day``, ``physical_security``, ``certifications``, ``network_carriers``, ``remote_hands_support``, ``smart_hands_support``, ``opened_year``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Data Center |
+        """
         city = city or random.choice(self.CITIES)
         tier = tier or random.choice(self.TIERS)
         if tier not in self.TIERS:
@@ -118,7 +153,21 @@ class DataCenterDataGenerator:
 
     @keyword("Generate Server Rack")
     def generate_server_rack(self, data_center=None, rack_number=None, row=None, rack_type=None, status=None):
-        """Generates a server rack with row/position, capacity U, power, cooling and status."""
+        """Generates a server rack with row/position, capacity U, power, cooling and status.
+
+        Arguments:
+        - ``data_center`` (default ``None``): Optional data center value; the default or a generated value is used when omitted.
+        - ``rack_number`` (default ``None``): Optional rack number value; the default or a generated value is used when omitted.
+        - ``row`` (default ``None``): Optional row value; the default or a generated value is used when omitted.
+        - ``rack_type`` (default ``None``): Optional rack type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``rack_id``, ``rack_code``, ``dc_id``, ``dc_name``, ``city``, ``row``, ``rack_number``, ``rack_type``, ``capacity_u``, ``used_u``, ``available_u``, ``utilization_percent``, ``servers_count``, ``power_capacity_kw``, ``power_used_kw``, ``power_utilization_percent``, ``voltage``, ``pdu_count``, ``pdu_type``, ``cooling_kw``, ``cooling_type``, ``temperature_c``, ``temperature_front_c``, ``temperature_rear_c``, ``humidity_percent``, ``airflow``, ``weight_kg``, ``max_weight_kg``, ``floor_tiles``, ``door_locked``, ``sensor_monitoring``, ``power_strip_used``, ``owned_by``, ``installed_date``, ``last_audit_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Server Rack |
+        """
         data_center = data_center or self.generate_data_center()
         rack_type = rack_type or random.choice(self.RACK_TYPES)
         if rack_type not in self.RACK_TYPES:
@@ -170,7 +219,21 @@ class DataCenterDataGenerator:
 
     @keyword("Generate Server")
     def generate_server(self, rack=None, hostname=None, server_type=None, os=None, status=None):
-        """Generates a server with hardware specs, rack position, IP, power and lifecycle data."""
+        """Generates a server with hardware specs, rack position, IP, power and lifecycle data.
+
+        Arguments:
+        - ``rack`` (default ``None``): Optional rack value; the default or a generated value is used when omitted.
+        - ``hostname`` (default ``None``): Optional hostname value; the default or a generated value is used when omitted.
+        - ``server_type`` (default ``None``): Optional server type override; a realistic value is chosen when omitted.
+        - ``os`` (default ``None``): Optional os value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``server_id``, ``asset_tag``, ``hostname``, ``server_type``, ``manufacturer``, ``model``, ``serial_number``, ``dc_id``, ``dc_name``, ``rack_id``, ``rack_code``, ``rack_unit_position``, ``rack_unit_height``, ``cpu_sockets``, ``cpu_model``, ``cpu_cores``, ``ram_gb``, ``storage_tb``, ``storage_type``, ``gpu_count``, ``gpu_model``, ``network_ports``, ``network_speed_gbps``, ``power_supplies``, ``power_consumed_w``, ``ip_address``, ``management_ip``, ``mac_address``, ``os``, ``hypervisor``, ``virtual_machines``, ``role``, ``environment``, ``owner_team``, ``cpu_utilization_percent``, ``memory_utilization_percent``, ``disk_utilization_percent``, ``installed_date``, ``warranty_end``, ``warranty_active``, ``last_reboot``, ``uptime_days``, ``status``.
+
+        Example:
+        | ${result}= | Generate Server |
+        """
         rack = rack or self.generate_server_rack()
         server_type = server_type or random.choice(self.SERVER_TYPES)
         if server_type not in self.SERVER_TYPES:
@@ -232,7 +295,18 @@ class DataCenterDataGenerator:
 
     @keyword("Generate Power Cooling Reading")
     def generate_power_cooling_reading(self, data_center=None, reading_time=None):
-        """Generates a data center power/cooling reading with PUE, temperatures, UPS and alerts."""
+        """Generates a data center power/cooling reading with PUE, temperatures, UPS and alerts.
+
+        Arguments:
+        - ``data_center`` (default ``None``): Optional data center value; the default or a generated value is used when omitted.
+        - ``reading_time`` (default ``None``): Optional reading date/time override.
+
+        Returns:
+        Dictionary with keys: ``reading_id``, ``dc_id``, ``dc_code``, ``dc_name``, ``reading_time``, ``total_power_kw``, ``it_load_kw``, ``non_it_load_kw``, ``cooling_power_kw``, ``lighting_power_kw``, ``losses_kw``, ``pue``, ``dcue``, ``wue_l_per_kwh``, ``ups_load_percent``, ``ups_status``, ``generator_status``, ``fuel_level_percent``, ``battery_charge_percent``, ``transformer_load_percent``, ``grid_voltage_kv``, ``frequency_hz``, ``power_factor``, ``temperature_hot_aisle_c``, ``temperature_cold_aisle_c``, ``temperature_outdoor_c``, ``humidity_percent``, ``chilled_water_supply_c``, ``chilled_water_return_c``, ``cooling_units_running``, ``cooling_units_total``, ``alerts``, ``alert_level``, ``energy_cost_hour``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Power Cooling Reading |
+        """
         data_center = data_center or self.generate_data_center()
         recorded = reading_time or self._iso(self._now() - timedelta(minutes=random.randint(1, 60)))
         used_mw = float(data_center.get("power_used_mw", random.uniform(0.5, 20)))
@@ -290,7 +364,20 @@ class DataCenterDataGenerator:
 
     @keyword("Generate Capacity Plan")
     def generate_capacity_plan(self, data_center=None, quarter=None, growth_percent=None, status=None):
-        """Generates a data center capacity plan with current/projected utilization and budget."""
+        """Generates a data center capacity plan with current/projected utilization and budget.
+
+        Arguments:
+        - ``data_center`` (default ``None``): Optional data center value; the default or a generated value is used when omitted.
+        - ``quarter`` (default ``None``): Optional quarter value; the default or a generated value is used when omitted.
+        - ``growth_percent`` (default ``None``): Optional growth percent value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``plan_id``, ``plan_number``, ``dc_id``, ``dc_code``, ``dc_name``, ``quarter``, ``planning_horizon_months``, ``current_racks_used``, ``racks_capacity``, ``current_rack_utilization_percent``, ``growth_percent``, ``projected_racks_used``, ``racks_to_add``, ``current_power_used_mw``, ``power_capacity_mw``, ``projected_power_used_mw``, ``power_headroom_mw``, ``power_additional_needed_mw``, ``cooling_headroom_kw``, ``network_headroom_gbps``, ``bottleneck``, ``budget_required``, ``currency``, ``funding_status``, ``risk_level``, ``recommended_actions``, ``approved_by``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Capacity Plan |
+        """
         data_center = data_center or self.generate_data_center()
         quarter = quarter or f"Q{random.randint(1, 4)} {date.today().year + random.choice([0, 1])}"
         growth = float(growth_percent) if growth_percent is not None else round(random.uniform(5, 45), 1)
@@ -336,7 +423,22 @@ class DataCenterDataGenerator:
 
     @keyword("Generate Maintenance Window")
     def generate_maintenance_window(self, data_center=None, equipment=None, maintenance_type=None, days_ahead=None, hours=None, status=None):
-        """Generates a data center maintenance window with schedule, risk, impact and approval."""
+        """Generates a data center maintenance window with schedule, risk, impact and approval.
+
+        Arguments:
+        - ``data_center`` (default ``None``): Optional data center value; the default or a generated value is used when omitted.
+        - ``equipment`` (default ``None``): Optional pool equipment dictionary used to link repair fields.
+        - ``maintenance_type`` (default ``None``): Optional maintenance type override.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``hours`` (default ``None``): Optional hours value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``window_id``, ``window_number``, ``dc_id``, ``dc_code``, ``dc_name``, ``equipment``, ``maintenance_type``, ``description``, ``start_at``, ``end_at``, ``duration_hours``, ``planned_date``, ``start_time``, ``risk_level``, ``service_impact``, ``redundancy_maintained``, ``affected_systems``, ``vendor``, ``technicians``, ``planned_by``, ``approved_by``, ``customer_notification_required``, ``customer_notified``, ``emergency_contact``, ``rollback_plan``, ``actual_start``, ``actual_end``, ``overran_minutes``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Maintenance Window |
+        """
         data_center = data_center or self.generate_data_center()
         equipment = equipment or random.choice(["UPS A", "UPS B", "Chiller 1", "CRAC Unit 3", "Generator 2", "PDU Row A", "Network Core Switch", "Fire Suppression System", "Cooling Tower", "BMS Controller"])
         maintenance_type = maintenance_type or random.choice(["Preventive Maintenance", "Firmware Upgrade", "Battery Test", "Generator Load Test", "Cooling System Service", "Switch Upgrade", "Cable Replacement", "Inspection", "Patch/Repair"])
@@ -379,7 +481,22 @@ class DataCenterDataGenerator:
 
     @keyword("Generate Access Request")
     def generate_access_request(self, data_center=None, visitor_name=None, company=None, purpose=None, days_from_now=None, status=None):
-        """Generates a data center access request with area, escort, badge and approval."""
+        """Generates a data center access request with area, escort, badge and approval.
+
+        Arguments:
+        - ``data_center`` (default ``None``): Optional data center value; the default or a generated value is used when omitted.
+        - ``visitor_name`` (default ``None``): Optional visitor name override.
+        - ``company`` (default ``None``): Optional company value; the default or a generated value is used when omitted.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``request_id``, ``request_number``, ``dc_id``, ``dc_code``, ``dc_name``, ``visitor_name``, ``company``, ``visitor_phone``, ``visitor_id_number``, ``purpose``, ``access_date``, ``start_time``, ``end_time``, ``duration_hours``, ``areas_requested``, ``rack_access``, ``escort_required``, ``escort_name``, ``badge_type``, ``badge_number``, ``tools_allowed``, ``safety_briefing_completed``, ``nda_signed``, ``background_check``, ``approved_by``, ``checked_in_at``, ``checked_out_at``, ``badge_returned``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Access Request |
+        """
         data_center = data_center or self.generate_data_center()
         visitor_name = visitor_name or self._person()
         purpose = purpose or random.choice(["Server installation", "Hardware maintenance", "Cable patching", "Inspection", "Audit", "Tour", "Decommission server", "Network upgrade", "Vendor support"])
@@ -421,7 +538,20 @@ class DataCenterDataGenerator:
 
     @keyword("Generate Incident Ticket")
     def generate_incident_ticket(self, data_center=None, incident_type=None, severity=None, status=None):
-        """Generates a data center incident ticket with timeline, impact, root cause and postmortem."""
+        """Generates a data center incident ticket with timeline, impact, root cause and postmortem.
+
+        Arguments:
+        - ``data_center`` (default ``None``): Optional data center value; the default or a generated value is used when omitted.
+        - ``incident_type`` (default ``None``): Optional incident type override; a realistic value is chosen when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``incident_id``, ``ticket_number``, ``dc_id``, ``dc_code``, ``dc_name``, ``title``, ``incident_type``, ``severity``, ``priority``, ``description``, ``started_at``, ``detected_at``, ``detected_by``, ``acknowledged_at``, ``resolved_at``, ``downtime_minutes``, ``affected_systems``, ``affected_customers``, ``affected_racks``, ``revenue_impact``, ``currency``, ``root_cause``, ``resolution``, ``workaround_applied``, ``customer_notified``, ``regulatory_report_required``, ``postmortem_required``, ``postmortem_completed``, ``assigned_team``, ``incident_commander``, ``status``.
+
+        Example:
+        | ${result}= | Generate Incident Ticket |
+        """
         data_center = data_center or self.generate_data_center()
         incident_type = incident_type or random.choice(self.INCIDENT_TYPES)
         if incident_type not in self.INCIDENT_TYPES:

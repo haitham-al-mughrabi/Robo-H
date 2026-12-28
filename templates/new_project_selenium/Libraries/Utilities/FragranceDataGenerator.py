@@ -46,17 +46,52 @@ class FragranceDataGenerator:
 
     @keyword("Get Fragrance Families")
     def get_fragrance_families(self):
-        """Returns supported fragrance families."""
+        """Returns supported fragrance families.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Fragrance Families |
+        """
         return list(self.FAMILIES)
 
     @keyword("Get Fragrance Concentration Types")
     def get_fragrance_concentration_types(self):
-        """Returns supported perfume concentrations with relative strength."""
+        """Returns supported perfume concentrations with relative strength.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name``, ``strength``.
+
+        Example:
+        | ${values}= | Get Fragrance Concentration Types |
+        """
         return [{"name": name, "strength": factor} for name, factor in self.CONCENTRATIONS]
 
     @keyword("Generate Perfume")
     def generate_perfume(self, name=None, brand=None, family=None, gender=None, concentration=None, price=None):
-        """Generates a perfume with notes pyramid, bottle size, longevity, price and stock."""
+        """Generates a perfume with notes pyramid, bottle size, longevity, price and stock.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``family`` (default ``None``): Optional family value; the default or a generated value is used when omitted.
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``concentration`` (default ``None``): Optional concentration value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``perfume_id``, ``sku``, ``name``, ``brand``, ``gender``, ``family``, ``sub_family``, ``concentration``, ``strength_factor``, ``top_notes``, ``heart_notes``, ``base_notes``, ``bottle_size_ml``, ``bottle_color``, ``cap_style``, ``longevity_hours``, ``sillage``, ``projection``, ``best_season``, ``best_occasion``, ``release_year``, ``perfumer``, ``price``, ``cost``, ``currency``, ``stock_quantity``, ``reorder_level``, ``limited_edition``, ``discontinued``, ``rating``, ``reviews_count``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Perfume |
+        """
         family = family or random.choice(self.FAMILIES)
         if family not in self.FAMILIES:
             raise ValueError(f"Unsupported family '{family}'")
@@ -108,7 +143,20 @@ class FragranceDataGenerator:
 
     @keyword("Generate Fragrance Sample")
     def generate_fragrance_sample(self, perfume=None, size_ml=None, stock_quantity=None, status=None):
-        """Generates a fragrance sample vial with size, batch, expiry, stock and status."""
+        """Generates a fragrance sample vial with size, batch, expiry, stock and status.
+
+        Arguments:
+        - ``perfume`` (default ``None``): Optional perfume value; the default or a generated value is used when omitted.
+        - ``size_ml`` (default ``None``): Optional size ml value; the default or a generated value is used when omitted.
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``sample_id``, ``vial_code``, ``perfume_id``, ``perfume_name``, ``brand``, ``family``, ``size_ml``, ``price``, ``currency``, ``stock_quantity``, ``batch_number``, ``filled_date``, ``expiry_date``, ``discovery_set``, ``complimentary_with_order``, ``spray_type``, ``status``.
+
+        Example:
+        | ${result}= | Generate Fragrance Sample |
+        """
         perfume = perfume or self.generate_perfume()
         size = int(size_ml) if size_ml is not None else random.choice([1, 1.5, 2, 2.5, 3, 5, 10])
         stock = int(stock_quantity) if stock_quantity is not None else random.randint(0, 120)
@@ -135,7 +183,21 @@ class FragranceDataGenerator:
 
     @keyword("Generate Fragrance Order")
     def generate_fragrance_order(self, customer_name=None, perfumes=None, items_count=None, city=None, status=None):
-        """Generates a fragrance order with items, discount, gift wrap, VAT and shipping."""
+        """Generates a fragrance order with items, discount, gift wrap, VAT and shipping.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``perfumes`` (default ``None``): Optional perfumes value; the default or a generated value is used when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``city``, ``delivery_address``, ``items``, ``items_count``, ``subtotal``, ``discount``, ``gift_wrap``, ``gift_wrap_fee``, ``gift_message``, ``complimentary_sample``, ``shipping_fee``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``delivery_method``, ``delivery_date``, ``status``, ``sales_rep``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Fragrance Order |
+        """
         if perfumes:
             items_source = list(perfumes)
         else:
@@ -189,7 +251,21 @@ class FragranceDataGenerator:
 
     @keyword("Generate Fragrance Collection")
     def generate_fragrance_collection(self, name=None, brand=None, perfumes_count=None, launch_days_from_now=None, status=None):
-        """Generates a fragrance collection with theme, perfumes, pricing and launch date."""
+        """Generates a fragrance collection with theme, perfumes, pricing and launch date.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``brand`` (default ``None``): Optional brand override.
+        - ``perfumes_count`` (default ``None``): Optional number of perfumes items; randomized when omitted.
+        - ``launch_days_from_now`` (default ``None``): Optional day offset/value for launch days from now; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``collection_id``, ``collection_code``, ``name``, ``brand``, ``theme``, ``main_family``, ``perfumes``, ``perfumes_count``, ``total_value``, ``set_price``, ``currency``, ``launch_date``, ``days_until_launch``, ``limited_edition``, ``edition_size``, ``packaging``, ``includes_samples``, ``perfumer``, ``status``, ``created_at``, ``perfume_id``, ``family``, ``bottle_size_ml``, ``price``.
+
+        Example:
+        | ${result}= | Generate Fragrance Collection |
+        """
         brand = brand or random.choice(self.BRANDS)
         family = random.choice(self.FAMILIES)
         count = int(perfumes_count) if perfumes_count is not None else random.randint(2, 6)
@@ -221,7 +297,19 @@ class FragranceDataGenerator:
 
     @keyword("Generate Fragrance Review")
     def generate_fragrance_review(self, perfume=None, customer_name=None, rating=None):
-        """Generates a fragrance review with longevity, sillage, scent and value ratings."""
+        """Generates a fragrance review with longevity, sillage, scent and value ratings.
+
+        Arguments:
+        - ``perfume`` (default ``None``): Optional perfume value; the default or a generated value is used when omitted.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``perfume_id``, ``perfume_name``, ``brand``, ``customer_name``, ``rating``, ``scent_rating``, ``longevity_rating``, ``sillage_rating``, ``value_rating``, ``headline``, ``comment``, ``skin_type``, ``climate``, ``batch_year``, ``recommended``, ``verified_purchase``, ``helpful_count``, ``created_at``, ``status``, ``response_from_brand``.
+
+        Example:
+        | ${result}= | Generate Fragrance Review |
+        """
         perfume = perfume or self.generate_perfume()
         rating = int(rating) if rating is not None else random.choice([2, 3, 4, 4, 5, 5, 5])
         comments = {
@@ -257,7 +345,19 @@ class FragranceDataGenerator:
 
     @keyword("Generate Fragrance Inventory Record")
     def generate_fragrance_inventory_record(self, perfume=None, warehouse=None, city=None):
-        """Generates a fragrance inventory record with batch, quantity, testers and expiry."""
+        """Generates a fragrance inventory record with batch, quantity, testers and expiry.
+
+        Arguments:
+        - ``perfume`` (default ``None``): Optional perfume value; the default or a generated value is used when omitted.
+        - ``warehouse`` (default ``None``): Optional warehouse value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``inventory_id``, ``perfume_id``, ``sku``, ``perfume_name``, ``brand``, ``warehouse``, ``city``, ``location``, ``batch_number``, ``quantity_on_hand``, ``reserved_quantity``, ``available_quantity``, ``tester_quantity``, ``damaged_quantity``, ``reorder_level``, ``reorder_needed``, ``unit_cost``, ``total_value``, ``currency``, ``batch_expiry_date``, ``last_count_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Fragrance Inventory Record |
+        """
         perfume = perfume or self.generate_perfume()
         city = city or random.choice(self.CITIES)
         qty = random.randint(0, 100)
@@ -289,7 +389,20 @@ class FragranceDataGenerator:
 
     @keyword("Generate Custom Perfume Order")
     def generate_custom_perfume_order(self, customer_name=None, family=None, bottle_size_ml=None, status=None):
-        """Generates a bespoke/custom perfume order with notes, brief, price and completion date."""
+        """Generates a bespoke/custom perfume order with notes, brief, price and completion date.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``family`` (default ``None``): Optional family value; the default or a generated value is used when omitted.
+        - ``bottle_size_ml`` (default ``None``): Optional bottle size ml value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``custom_order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``family``, ``brief``, ``top_notes``, ``heart_notes``, ``base_notes``, ``concentration``, ``strength_factor``, ``bottle_size_ml``, ``bottle_design``, ``engraving_text``, ``gender``, ``intensity``, ``price``, ``deposit_paid``, ``balance_due``, ``currency``, ``payment_status``, ``perfumer``, ``order_date``, ``estimated_completion_date``, ``days_until_completion``, ``consultation_done``, ``trial_sample_rounds``, ``final_approval``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Custom Perfume Order |
+        """
         customer_name = customer_name or self._person()
         family = family or random.choice(self.FAMILIES)
         if family not in self.FAMILIES:

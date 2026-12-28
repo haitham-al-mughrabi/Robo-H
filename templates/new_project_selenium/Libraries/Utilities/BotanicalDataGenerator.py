@@ -53,17 +53,50 @@ class BotanicalDataGenerator:
 
     @keyword("Get Botanical Families")
     def get_botanical_families(self):
-        """Returns supported plant botanical families."""
+        """Returns supported plant botanical families.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Botanical Families |
+        """
         return list(self.FAMILIES)
 
     @keyword("Get Conservation Statuses")
     def get_conservation_statuses(self):
-        """Returns supported IUCN-style conservation statuses."""
+        """Returns supported IUCN-style conservation statuses.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Conservation Statuses |
+        """
         return list(self.CONSERVATION_STATUSES)
 
     @keyword("Generate Botanical Garden")
     def generate_botanical_garden(self, name=None, city=None, area_hectares=None, status=None):
-        """Generates a botanical garden with zones, collections, staff, visitors and status."""
+        """Generates a botanical garden with zones, collections, staff, visitors and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``area_hectares`` (default ``None``): Optional area hectares value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``garden_id``, ``garden_code``, ``name``, ``city``, ``region``, ``address``, ``area_hectares``, ``opened_year``, ``owner``, ``director``, ``zones``, ``zones_count``, ``plant_species_count``, ``native_species_count``, ``endangered_species_count``, ``greenhouses_count``, ``herbarium_specimens``, ``seed_bank_accessions``, ``nursery``, ``research_labs``, ``library``, ``visitor_center``, ``cafe``, ``gift_shop``, ``wheelchair_accessible``, ``guided_tours_daily``, ``staff_count``, ``volunteers_count``, ``annual_visitors``, ``ticket_price_adult``, ``ticket_price_child``, ``currency``, ``opening_time``, ``closing_time``, ``rating``, ``status``.
+
+        Example:
+        | ${result}= | Generate Botanical Garden |
+        """
         city = city or random.choice(self.CITIES)
         name = name or f"{city} {random.choice(['Royal', 'National', 'Desert', 'Oasis', 'Heritage', 'Future', 'Green'])} Botanical Garden"
         area = round(float(area_hectares), 2) if area_hectares is not None else round(random.uniform(2, 250), 2)
@@ -108,7 +141,21 @@ class BotanicalDataGenerator:
 
     @keyword("Generate Plant Specimen")
     def generate_plant_specimen(self, scientific_name=None, local_name=None, family=None, habit=None, status=None):
-        """Generates a plant specimen with taxonomy, origin, habitat, description and care needs."""
+        """Generates a plant specimen with taxonomy, origin, habitat, description and care needs.
+
+        Arguments:
+        - ``scientific_name`` (default ``None``): Optional scientific name override; a realistic value is chosen when omitted.
+        - ``local_name`` (default ``None``): Optional local name override; a realistic value is chosen when omitted.
+        - ``family`` (default ``None``): Optional family value; the default or a generated value is used when omitted.
+        - ``habit`` (default ``None``): Optional habit value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``specimen_id``, ``specimen_code``, ``common_name``, ``scientific_name``, ``family``, ``genus``, ``species``, ``local_name_ar``, ``habit``, ``life_cycle``, ``height_m``, ``spread_m``, ``leaf_type``, ``flower_color``, ``flowering_months``, ``fruit_type``, ``edible``, ``medicinal``, ``fragrant``, ``origin``, ``habitat``, ``altitude_range_m``, ``rainfall_mm``, ``drought_tolerant``, ``salt_tolerant``, ``sun_requirement``, ``water_requirement``, ``soil_type``, ``conservation_status``, ``protected_species``, ``uses``, ``propagation``, ``description``, ``status``.
+
+        Example:
+        | ${result}= | Generate Plant Specimen |
+        """
         if scientific_name:
             found = next((p for p in self.PLANTS if scientific_name.lower() in p[1].lower() or scientific_name.lower() in p[0].lower()), None)
             common, scientific, fam, plant_habit = found or (local_name or scientific_name, scientific_name, family or random.choice(self.FAMILIES), habit or random.choice(self.HABITS))
@@ -158,7 +205,20 @@ class BotanicalDataGenerator:
 
     @keyword("Generate Herbarium Record")
     def generate_herbarium_record(self, specimen=None, accession_date=None, collector_name=None, status=None):
-        """Generates an herbarium sheet record with collection locality, accession and identification."""
+        """Generates an herbarium sheet record with collection locality, accession and identification.
+
+        Arguments:
+        - ``specimen`` (default ``None``): Optional specimen value; the default or a generated value is used when omitted.
+        - ``accession_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``collector_name`` (default ``None``): Optional collector name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``herbarium_id``, ``barcode``, ``specimen_id``, ``scientific_name``, ``common_name``, ``family``, ``collector_name``, ``collector_number``, ``collection_date``, ``accession_date``, ``country``, ``region``, ``locality``, ``latitude``, ``longitude``, ``altitude_m``, ``habitat``, ``identified_by``, ``identified_date``, ``identification_confidence``, ``sheet_count``, ``duplicates_sent_to``, ``phenology``, ``preservation_method``, ``dna_sample_available``, ``photos_count``, ``condition``, ``storage_location``, ``notes``, ``status``.
+
+        Example:
+        | ${result}= | Generate Herbarium Record |
+        """
         specimen = specimen or self.generate_plant_specimen()
         collected = date.fromisoformat(str(accession_date)[:10]) if accession_date else date.today() - timedelta(days=random.randint(1, 2000))
         lat_base = random.uniform(18.0, 30.0)
@@ -198,7 +258,21 @@ class BotanicalDataGenerator:
 
     @keyword("Generate Greenhouse")
     def generate_greenhouse(self, name=None, greenhouse_type=None, area_sqm=None, zone=None, status=None):
-        """Generates a greenhouse with size, climate, irrigation, controls and status."""
+        """Generates a greenhouse with size, climate, irrigation, controls and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``greenhouse_type`` (default ``None``): Optional greenhouse type override; a realistic value is chosen when omitted.
+        - ``area_sqm`` (default ``None``): Optional area in square metres.
+        - ``zone`` (default ``None``): Optional desk zone override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``greenhouse_id``, ``greenhouse_code``, ``name``, ``greenhouse_type``, ``zone``, ``area_sqm``, ``glass_panels_count``, ``roof_vent_count``, ``heating_system``, ``cooling_system``, ``temperature_c``, ``target_temperature_min_c``, ``target_temperature_max_c``, ``humidity_percent``, ``light_level_lux``, ``lighting``, ``irrigation_system``, ``climate_controller``, ``automatic_controls``, ``sensor_count``, ``co2_enrichment``, ``soil_or_hydroponic``, ``plant_capacity``, ``special_collections``, ``accession_areas``, ``visitor_accessible``, ``last_maintenance_date``, ``energy_usage_kwh_day``, ``water_usage_liters_day``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Greenhouse |
+        """
         greenhouse_type = greenhouse_type or random.choice(["Tropical House", "Desert House", "Orchid House", "Fern House", "Cactus House", "Seedling Nursery", "Research Greenhouse", "Water Lily House", "Cold House"])
         area = float(area_sqm) if area_sqm is not None else round(random.uniform(50, 3000), 1)
         return {
@@ -237,7 +311,20 @@ class BotanicalDataGenerator:
 
     @keyword("Generate Seed Bank Accession")
     def generate_seed_bank_accession(self, specimen=None, quantity_seeds=None, storage_type=None, status=None):
-        """Generates a seed bank accession with collection details, moisture, viability and storage."""
+        """Generates a seed bank accession with collection details, moisture, viability and storage.
+
+        Arguments:
+        - ``specimen`` (default ``None``): Optional specimen value; the default or a generated value is used when omitted.
+        - ``quantity_seeds`` (default ``None``): Optional quantity seeds value; the default or a generated value is used when omitted.
+        - ``storage_type`` (default ``None``): Optional storage type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``accession_id``, ``accession_number``, ``specimen_id``, ``scientific_name``, ``family``, ``collection_date``, ``collector_name``, ``locality``, ``region``, ``habitat``, ``collection_method``, ``quantity_seeds``, ``quantity_grams``, ``duplicates_shared``, ``storage_type``, ``storage_temperature_c``, ``relative_humidity_percent``, ``moisture_content_percent``, ``initial_viability_percent``, ``current_viability_percent``, ``germination_tested``, ``last_test_date``, ``next_test_date``, ``dormancy``, ``pretreatment``, ``storage_location``, ``duplicate_set``, ``protected_species``, ``conservation_status``, ``reintroduction_priority``, ``conditions_of_use``, ``status``, ``notes``, ``Dry Room``, ``Cold Room 4C``, ``Freezer -20C``, ``Liquid Nitrogen``, ``Ambient Shelf``.
+
+        Example:
+        | ${result}= | Generate Seed Bank Accession |
+        """
         specimen = specimen or self.generate_plant_specimen()
         quantity = int(quantity_seeds) if quantity_seeds is not None else random.choice([50, 100, 250, 500, 1000, 5000, 10000])
         storage = storage_type or random.choice(self.SEED_STORAGE)
@@ -281,7 +368,20 @@ class BotanicalDataGenerator:
 
     @keyword("Generate Conservation Assessment")
     def generate_conservation_assessment(self, specimen=None, assessor_name=None, assessment_date=None, threat_level=None):
-        """Generates a plant conservation assessment with population, threats, status and actions."""
+        """Generates a plant conservation assessment with population, threats, status and actions.
+
+        Arguments:
+        - ``specimen`` (default ``None``): Optional specimen value; the default or a generated value is used when omitted.
+        - ``assessor_name`` (default ``None``): Optional assessor name override; a realistic value is chosen when omitted.
+        - ``assessment_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``threat_level`` (default ``None``): Optional threat level value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``assessment_id``, ``assessment_number``, ``specimen_id``, ``scientific_name``, ``common_name``, ``family``, ``assessment_date``, ``assessor_name``, ``assessment_scope``, ``conservation_status``, ``previous_status``, ``population_estimate``, ``population_trend``, ``generations_observed``, ``extent_of_occurrence_km2``, ``area_of_occupancy_km2``, ``locations_count``, ``severe_fragmentation``, ``threats``, ``threat_level``, ``habitat_quality``, ``protected_areas_covered_percent``, ``ex_situ_collections``, ``seed_bank_accessions``, ``conservation_actions``, ``action_priority``, ``next_review_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Conservation Assessment |
+        """
         specimen = specimen or self.generate_plant_specimen()
         day = date.fromisoformat(str(assessment_date)[:10]) if assessment_date else date.today() - timedelta(days=random.randint(0, 180))
         status_value = random.choice(self.CONSERVATION_STATUSES)
@@ -321,7 +421,21 @@ class BotanicalDataGenerator:
 
     @keyword("Generate Propagation Batch")
     def generate_propagation_batch(self, specimen=None, method=None, quantity=None, started_days_ago=None, status=None):
-        """Generates a plant propagation batch with method, quantity, germination, survival and location."""
+        """Generates a plant propagation batch with method, quantity, germination, survival and location.
+
+        Arguments:
+        - ``specimen`` (default ``None``): Optional specimen value; the default or a generated value is used when omitted.
+        - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``started_days_ago`` (default ``None``): Optional day offset/value for started days ago; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``specimen_id``, ``scientific_name``, ``family``, ``method``, ``quantity_started``, ``start_date``, ``age_days``, ``propagation_location``, ``substrate``, ``container``, ``hormone_treatment``, ``germination_percent``, ``roots_formed_percent``, ``germinated_count``, ``rooted_count``, ``survived_count``, ``survival_percent``, ``ready_for_transplant``, ``transplant_date``, ``watering``, ``fertilizer``, ``pests_detected``, ``discarded_count``, ``purpose``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Propagation Batch |
+        """
         specimen = specimen or self.generate_plant_specimen()
         method = method or random.choice(specimen.get("propagation", self.PROPAGATION_METHODS))
         qty = int(quantity) if quantity is not None else random.choice([50, 100, 200, 500, 1000, 2500])
@@ -362,7 +476,21 @@ class BotanicalDataGenerator:
 
     @keyword("Generate Garden Guided Tour")
     def generate_garden_guided_tour(self, garden=None, tour_name=None, guide_name=None, days_from_now=None, status=None):
-        """Generates a botanical garden guided tour with route, timing, capacity and bookings."""
+        """Generates a botanical garden guided tour with route, timing, capacity and bookings.
+
+        Arguments:
+        - ``garden`` (default ``None``): Optional garden value; the default or a generated value is used when omitted.
+        - ``tour_name`` (default ``None``): Optional tour name override; a realistic value is chosen when omitted.
+        - ``guide_name`` (default ``None``): Optional guide name override; a realistic value is chosen when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tour_id``, ``tour_code``, ``tour_name``, ``garden_id``, ``garden_name``, ``city``, ``tour_date``, ``start_time``, ``duration_minutes``, ``guide_name``, ``guide_languages``, ``language``, ``capacity``, ``booked``, ``spots_available``, ``price_adult``, ``price_child``, ``currency``, ``meeting_point``, ``route``, ``stops_count``, ``highlights``, ``accessibility``, ``family_friendly``, ``weather_dependent``, ``private_group``, ``school_group``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Garden Guided Tour |
+        """
         garden = garden or self.generate_botanical_garden()
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([0, 1, 2, 3, 5, 7, 14]))
         capacity = random.choice([10, 15, 20, 25, 30, 40])

@@ -22,8 +22,10 @@ class MongoDataGenerator:
 
     @keyword("Generate ObjectId")
     def generate_object_id(self) -> str:
-        """
-        Generates a 24-hex-character ObjectId string.
+        """Generates a 24-hex-character ObjectId string.
+
+        Arguments:
+        No arguments.
 
         Returns:
             ObjectId string.
@@ -39,10 +41,9 @@ class MongoDataGenerator:
 
     @keyword("Get ObjectId Timestamp")
     def get_object_id_timestamp(self, object_id: str) -> int:
-        """
-        Extracts the embedded Unix timestamp from an ObjectId.
+        """Extracts the embedded Unix timestamp from an ObjectId.
 
-        Args:
+        Arguments:
             object_id: 24-hex-character ObjectId string.
 
         Returns:
@@ -58,10 +59,9 @@ class MongoDataGenerator:
 
     @keyword("Validate ObjectId")
     def validate_object_id(self, object_id) -> bool:
-        """
-        Validates ObjectId shape (24 lowercase/uppercase hex chars).
+        """Validates ObjectId shape (24 lowercase/uppercase hex chars).
 
-        Args:
+        Arguments:
             object_id: Value to validate.
 
         Returns:

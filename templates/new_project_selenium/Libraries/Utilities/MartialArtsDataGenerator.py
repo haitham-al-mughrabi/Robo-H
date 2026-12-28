@@ -57,12 +57,32 @@ class MartialArtsDataGenerator:
 
     @keyword("Get Martial Arts Disciplines")
     def get_martial_arts_disciplines(self):
-        """Returns supported martial arts disciplines."""
+        """Returns supported martial arts disciplines.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Martial Arts Disciplines |
+        """
         return list(self.DISCIPLINES)
 
     @keyword("Get Belts For Discipline")
     def get_belts_for_discipline(self, discipline):
-        """Returns belt/rank sequence for a discipline."""
+        """Returns belt/rank sequence for a discipline.
+
+        Arguments:
+        - ``discipline`` (required): Discipline value.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Belts For Discipline | ${DISCIPLINE} |
+        """
         key = next((d for d in self.DISCIPLINES if str(discipline).lower() in d.lower()), None)
         if not key:
             self._fail(f"Unsupported discipline '{discipline}'")
@@ -70,7 +90,20 @@ class MartialArtsDataGenerator:
 
     @keyword("Generate Martial Arts Dojo")
     def generate_martial_arts_dojo(self, name=None, discipline=None, city=None, status=None):
-        """Generates a martial arts dojo with facilities, capacity, classes and instructors."""
+        """Generates a martial arts dojo with facilities, capacity, classes and instructors.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``discipline`` (default ``None``): Optional discipline value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``dojo_id``, ``dojo_code``, ``name``, ``discipline``, ``head_instructor``, ``head_instructor_rank``, ``city``, ``district``, ``address``, ``area_sqm``, ``mat_area_sqm``, ``capacity``, ``changing_rooms``, ``showers``, ``lockers``, ``parking_spaces``, ``equipment``, ``affiliations``, ``class_types``, ``monthly_fee_from``, ``currency``, ``rating``, ``reviews_count``, ``founded_year``, ``students_count``, ``instructors_count``, ``phone``, ``email``, ``status``.
+
+        Example:
+        | ${result}= | Generate Martial Arts Dojo |
+        """
         discipline = discipline or random.choice(self.DISCIPLINES)
         if discipline not in self.DISCIPLINES:
             raise ValueError(f"Unsupported discipline '{discipline}'")
@@ -110,7 +143,21 @@ class MartialArtsDataGenerator:
 
     @keyword("Generate Martial Arts Instructor")
     def generate_instructor(self, name=None, discipline=None, dan_rank=None, experience_years=None, status=None):
-        """Generates an instructor profile with rank, certifications, specialties and rates."""
+        """Generates an instructor profile with rank, certifications, specialties and rates.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``discipline`` (default ``None``): Optional discipline value; the default or a generated value is used when omitted.
+        - ``dan_rank`` (default ``None``): Optional dan rank value; the default or a generated value is used when omitted.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``instructor_id``, ``employee_number``, ``name``, ``discipline``, ``rank``, ``dan_rank``, ``rank_display``, ``experience_years``, ``teaching_years``, ``specialties``, ``certifications``, ``city``, ``phone``, ``email``, ``rating``, ``students_count``, ``hourly_rate``, ``private_lesson_rate``, ``currency``, ``availability``, ``competition_background``, ``languages``, ``status``.
+
+        Example:
+        | ${result}= | Generate Martial Arts Instructor |
+        """
         discipline = discipline or random.choice(self.DISCIPLINES)
         if discipline not in self.DISCIPLINES:
             discipline = random.choice(self.DISCIPLINES)
@@ -147,7 +194,21 @@ class MartialArtsDataGenerator:
 
     @keyword("Generate Martial Arts Student")
     def generate_student(self, name=None, discipline=None, age=None, belt=None, status=None):
-        """Generates a student profile with discipline, rank, stripes, guardian and medical info."""
+        """Generates a student profile with discipline, rank, stripes, guardian and medical info.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``discipline`` (default ``None``): Optional discipline value; the default or a generated value is used when omitted.
+        - ``age`` (default ``None``): Optional age in years.
+        - ``belt`` (default ``None``): Optional belt value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``student_id``, ``membership_number``, ``name``, ``age``, ``age_group``, ``gender``, ``discipline``, ``belt_rank``, ``stripes``, ``dan_rank``, ``belt_index``, ``next_belt``, ``join_date``, ``months_training``, ``classes_per_week``, ``attendance_percent``, ``guardian_name``, ``guardian_phone``, ``phone``, ``email``, ``emergency_contact``, ``medical_notes``, ``injury_history``, ``competition_interest``, ``goal``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Martial Arts Student |
+        """
         discipline = discipline or random.choice(self.DISCIPLINES)
         if discipline not in self.DISCIPLINES:
             discipline = random.choice(self.DISCIPLINES)
@@ -191,7 +252,21 @@ class MartialArtsDataGenerator:
 
     @keyword("Generate Belt Promotion")
     def generate_belt_promotion(self, student=None, discipline=None, new_belt=None, examiner_name=None, status=None):
-        """Generates a belt promotion exam with from/to rank, score, examiner and certificate."""
+        """Generates a belt promotion exam with from/to rank, score, examiner and certificate.
+
+        Arguments:
+        - ``student`` (default ``None``): Optional student value; the default or a generated value is used when omitted.
+        - ``discipline`` (default ``None``): Optional discipline value; the default or a generated value is used when omitted.
+        - ``new_belt`` (default ``None``): Optional new belt value; the default or a generated value is used when omitted.
+        - ``examiner_name`` (default ``None``): Optional examiner name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``promotion_id``, ``certificate_number``, ``student_id``, ``student_name``, ``age``, ``discipline``, ``from_belt``, ``to_belt``, ``stripes_awarded``, ``exam_date``, ``examiner_name``, ``examiner_rank``, ``exam_type``, ``categories``, ``overall_score``, ``passed``, ``fees``, ``currency``, ``certificate_issued``, ``belt_issued``, ``next_test_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Belt Promotion |
+        """
         student = student or self.generate_student(discipline=discipline)
         discipline = discipline or student.get("discipline", random.choice(self.DISCIPLINES))
         belts = self.BELTS.get(discipline, ["White", "Black"])
@@ -240,7 +315,21 @@ class MartialArtsDataGenerator:
 
     @keyword("Generate Martial Arts Class")
     def generate_martial_arts_class(self, name=None, discipline=None, level=None, instructor=None, days=None):
-        """Generates a class schedule with discipline, level, instructor, capacity and fee."""
+        """Generates a class schedule with discipline, level, instructor, capacity and fee.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``discipline`` (default ``None``): Optional discipline value; the default or a generated value is used when omitted.
+        - ``level`` (default ``None``): Optional level value; the default or a generated value is used when omitted.
+        - ``instructor`` (default ``None``): Optional instructor dictionary used to link fields.
+        - ``days`` (default ``None``): Optional days value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``class_id``, ``class_code``, ``name``, ``discipline``, ``class_type``, ``level``, ``instructor_id``, ``instructor_name``, ``days``, ``day_of_week``, ``start_time``, ``duration_minutes``, ``end_time``, ``age_group``, ``capacity``, ``enrolled``, ``waitlist``, ``spots_available``, ``studio``, ``price_monthly``, ``drop_in_fee``, ``currency``, ``equipment_required``, ``level_progression``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Martial Arts Class |
+        """
         discipline = discipline or random.choice(self.DISCIPLINES)
         if discipline not in self.DISCIPLINES:
             discipline = random.choice(self.DISCIPLINES)
@@ -282,7 +371,20 @@ class MartialArtsDataGenerator:
 
     @keyword("Generate Martial Arts Membership")
     def generate_martial_arts_membership(self, student=None, plan=None, start_days_ago=None, status=None):
-        """Generates a membership with plan, dates, price, classes included and payment."""
+        """Generates a membership with plan, dates, price, classes included and payment.
+
+        Arguments:
+        - ``student`` (default ``None``): Optional student value; the default or a generated value is used when omitted.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``membership_id``, ``membership_number``, ``student_id``, ``student_name``, ``discipline``, ``plan``, ``price``, ``billing_period``, ``classes_included``, ``contract_months``, ``start_date``, ``end_date``, ``days_until_expiry``, ``auto_renew``, ``discount_percent``, ``family_members``, ``payment_method``, ``payment_status``, ``freeze_allowed``, ``cancel_fee``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Martial Arts Membership |
+        """
         student = student or self.generate_student()
         plan = plan or random.choice(list(self.MEMBERSHIP_PLANS.keys()))
         if plan not in self.MEMBERSHIP_PLANS:
@@ -319,7 +421,21 @@ class MartialArtsDataGenerator:
 
     @keyword("Generate Martial Arts Tournament")
     def generate_martial_arts_tournament(self, name=None, discipline=None, days_ahead=None, city=None, status=None):
-        """Generates a martial arts tournament with categories, participants, fees and schedule."""
+        """Generates a martial arts tournament with categories, participants, fees and schedule.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``discipline`` (default ``None``): Optional discipline value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``tournament_id``, ``tournament_code``, ``name``, ``discipline``, ``venue``, ``city``, ``date_start``, ``date_end``, ``registration_deadline``, ``categories``, ``age_groups``, ``weight_classes``, ``participants_registered``, ``participants_capacity``, ``clubs_represented``, ``entry_fee``, ``spectator_fee``, ``prize_pool``, ``currency``, ``referees_count``, ``volunteers_count``, ``mat_count``, ``livestream``, ``organizer``, ``sanctioned``, ``status``, ``created_at``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Martial Arts Tournament |
+        """
         discipline = discipline or random.choice(self.DISCIPLINES)
         if discipline not in self.DISCIPLINES:
             discipline = random.choice(self.DISCIPLINES)
@@ -360,7 +476,21 @@ class MartialArtsDataGenerator:
 
     @keyword("Generate Training Injury Report")
     def generate_training_injury_report(self, student=None, instructor=None, injury_type=None, severity=None, status=None):
-        """Generates a training injury report with body part, treatment, return date and status."""
+        """Generates a training injury report with body part, treatment, return date and status.
+
+        Arguments:
+        - ``student`` (default ``None``): Optional student value; the default or a generated value is used when omitted.
+        - ``instructor`` (default ``None``): Optional instructor dictionary used to link fields.
+        - ``injury_type`` (default ``None``): Optional injury type override; a realistic value is chosen when omitted.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``injury_id``, ``report_number``, ``student_id``, ``student_name``, ``age``, ``discipline``, ``belt_rank``, ``instructor_name``, ``class_type``, ``injury_type``, ``body_part``, ``severity``, ``occurred_at``, ``location``, ``activity``, ``description``, ``first_aid_given``, ``first_aid_details``, ``physician_consulted``, ``hospital_visit``, ``guardian_notified``, ``insurance_claim``, ``activity_restricted_days``, ``expected_return_date``, ``return_to_training_approved``, ``prevention_notes``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Training Injury Report |
+        """
         student = student or self.generate_student()
         injury_type = injury_type or random.choice(self.INJURIES)
         if injury_type not in self.INJURIES:

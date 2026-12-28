@@ -53,9 +53,11 @@ class CryptoDataGenerator:
 
     @keyword("Generate BTC Address")
     def generate_btc_address(self) -> str:
-        """
-        Generates a P2PKH Bitcoin address with a valid Base58Check checksum
+        """Generates a P2PKH Bitcoin address with a valid Base58Check checksum
         (version 0x00, starts with ``1``).
+
+        Arguments:
+        No arguments.
 
         Returns:
             BTC address string.
@@ -69,10 +71,9 @@ class CryptoDataGenerator:
 
     @keyword("Validate BTC Address")
     def validate_btc_address(self, address) -> bool:
-        """
-        Validates a P2PKH Bitcoin address (charset, version, checksum).
+        """Validates a P2PKH Bitcoin address (charset, version, checksum).
 
-        Args:
+        Arguments:
             address: BTC address to validate.
 
         Returns:
@@ -95,10 +96,9 @@ class CryptoDataGenerator:
 
     @keyword("Generate ETH Address")
     def generate_eth_address(self, checksummed: bool = False) -> str:
-        """
-        Generates an Ethereum address (``0x`` + 40 hex chars).
+        """Generates an Ethereum address (``0x`` + 40 hex chars).
 
-        Args:
+        Arguments:
             checksummed: Accepted for API compatibility; EIP-55 mixed-case
                 checksums need Keccak (not in stdlib), so output is lowercase
                 and documented as format-valid only.
@@ -113,10 +113,9 @@ class CryptoDataGenerator:
 
     @keyword("Validate ETH Address")
     def validate_eth_address(self, address) -> bool:
-        """
-        Validates Ethereum address format (``0x`` + 40 hex chars).
+        """Validates Ethereum address format (``0x`` + 40 hex chars).
 
-        Args:
+        Arguments:
             address: ETH address to validate.
 
         Returns:
@@ -129,10 +128,9 @@ class CryptoDataGenerator:
 
     @keyword("Generate Transaction Hash")
     def generate_transaction_hash(self, prefix: str = "0x") -> str:
-        """
-        Generates a random transaction-hash shaped hex string.
+        """Generates a random transaction-hash shaped hex string.
 
-        Args:
+        Arguments:
             prefix: Prefix prepended to the hash (``0x`` or empty).
 
         Returns:
@@ -145,10 +143,9 @@ class CryptoDataGenerator:
 
     @keyword("Validate Transaction Hash")
     def validate_transaction_hash(self, tx_hash) -> bool:
-        """
-        Validates a transaction hash (64 lowercase hex chars, ``0x`` allowed).
+        """Validates a transaction hash (64 lowercase hex chars, ``0x`` allowed).
 
-        Args:
+        Arguments:
             tx_hash: Hash string to validate.
 
         Returns:
@@ -164,8 +161,10 @@ class CryptoDataGenerator:
 
     @keyword("Generate SOL Address")
     def generate_sol_address(self) -> str:
-        """
-        Generates a Solana address (Base58, 32 bytes, no checksum involved).
+        """Generates a Solana address (Base58, 32 bytes, no checksum involved).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Solana address string.
@@ -177,10 +176,9 @@ class CryptoDataGenerator:
 
     @keyword("Validate SOL Address")
     def validate_sol_address(self, address) -> bool:
-        """
-        Validates a Solana address (Base58 charset, decodes to 32 bytes).
+        """Validates a Solana address (Base58 charset, decodes to 32 bytes).
 
-        Args:
+        Arguments:
             address: Solana address to validate.
 
         Returns:
@@ -199,12 +197,11 @@ class CryptoDataGenerator:
 
     @keyword("Detect Crypto Network")
     def detect_crypto_network(self, address) -> str:
-        """
-        Detects the network of a crypto address by shape
+        """Detects the network of a crypto address by shape
         (0x + 40 hex = ethereum, bc1/tb1 = bitcoin bech32, 1/3 = bitcoin,
         43-44 char Base58 = solana heuristic).
 
-        Args:
+        Arguments:
             address: Address string to identify.
 
         Returns:
@@ -233,10 +230,9 @@ class CryptoDataGenerator:
 
     @keyword("Calculate Gas Fee")
     def calculate_gas_fee(self, gas_used: int = 21000, gas_price_gwei: float = 20.0) -> dict:
-        """
-        Calculates an EVM gas fee (fee = gas_used x gas_price).
+        """Calculates an EVM gas fee (fee = gas_used x gas_price).
 
-        Args:
+        Arguments:
             gas_used: Gas units (21000 = standard transfer).
             gas_price_gwei: Gas price in gwei.
 
@@ -304,11 +300,10 @@ class CryptoDataGenerator:
 
     @keyword("Generate Segwit Address")
     def generate_segwit_address(self, hrp: str = "bc", witness_version: int = 0) -> str:
-        """
-        Generates a native SegWit (Bech32, BIP-173) address: random
+        """Generates a native SegWit (Bech32, BIP-173) address: random
         version-0 witness program (20 bytes) or 32 bytes for versions 1-16.
 
-        Args:
+        Arguments:
             hrp: Human-readable part (``bc`` mainnet or ``tb`` testnet).
             witness_version: Witness version 0-16 (default 0).
 
@@ -332,11 +327,10 @@ class CryptoDataGenerator:
 
     @keyword("Decode Segwit Address")
     def decode_segwit_address(self, address: str) -> dict:
-        """
-        Decodes a native SegWit (Bech32, BIP-173) address into its
+        """Decodes a native SegWit (Bech32, BIP-173) address into its
         human-readable part, witness version and witness program.
 
-        Args:
+        Arguments:
             address: Bech32 address to decode.
 
         Returns:
@@ -375,13 +369,12 @@ class CryptoDataGenerator:
 
     @keyword("Validate Segwit Address")
     def validate_segwit_address(self, address, hrp: str = None) -> bool:
-        """
-        Validates a native SegWit (Bech32, BIP-173) address
+        """Validates a native SegWit (Bech32, BIP-173) address
         (charset, checksum, witness program rules). Without ``hrp``
         only ``bc``/``tb`` (Bitcoin) addresses pass; pass another
         hrp explicitly for other chains' test data.
 
-        Args:
+        Arguments:
             address: Bech32 address to validate.
             hrp: Required human-readable part (default: bc or tb).
 
@@ -401,13 +394,12 @@ class CryptoDataGenerator:
 
     @keyword("Generate WIF")
     def generate_wif(self, compressed: bool = True) -> str:
-        """
-        Generates a Wallet Import Format private key (0x80 prefix +
+        """Generates a Wallet Import Format private key (0x80 prefix +
         32 random bytes, 0x01 suffix when compressed, 4-byte
         double-SHA256 checksum, Base58Check). Uncompressed keys start
         with ``5``; compressed keys start with ``K`` or ``L``.
 
-        Args:
+        Arguments:
             compressed: Whether to use the compressed-key form (default True).
 
         Returns:
@@ -425,12 +417,11 @@ class CryptoDataGenerator:
 
     @keyword("Validate WIF")
     def validate_wif(self, wif) -> bool:
-        """
-        Validates a Wallet Import Format key (Base58 charset, 0x80
+        """Validates a Wallet Import Format key (Base58 charset, 0x80
         prefix, 32-byte key, 0x01 suffix exactly when 38 bytes,
         double-SHA256 checksum).
 
-        Args:
+        Arguments:
             wif: WIF string to validate.
 
         Returns:
@@ -457,9 +448,11 @@ class CryptoDataGenerator:
 
     @keyword("Generate XRP Address")
     def generate_xrp_address(self) -> str:
-        """
-        Generates a Ripple XRP address (version 0x00, starts with
+        """Generates a Ripple XRP address (version 0x00, starts with
         ``r``) with a valid Base58Check checksum (XRP alphabet).
+
+        Arguments:
+        No arguments.
 
         Returns:
             XRP address string (structurally valid test value,
@@ -474,11 +467,10 @@ class CryptoDataGenerator:
 
     @keyword("Validate XRP Address")
     def validate_xrp_address(self, address) -> bool:
-        """
-        Validates a Ripple XRP address (XRP alphabet, 0x00 version,
+        """Validates a Ripple XRP address (XRP alphabet, 0x00 version,
         25 bytes, checksum).
 
-        Args:
+        Arguments:
             address: XRP address to validate.
 
         Returns:
@@ -501,9 +493,11 @@ class CryptoDataGenerator:
 
     @keyword("Generate BTC Testnet Address")
     def generate_btc_testnet_address(self) -> str:
-        """
-        Generates a Bitcoin testnet P2PKH address (version 0x6F,
+        """Generates a Bitcoin testnet P2PKH address (version 0x6F,
         starts with ``m`` or ``n``) with a valid Base58Check checksum.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Testnet address string (structurally valid test value).
@@ -515,10 +509,9 @@ class CryptoDataGenerator:
 
     @keyword("Validate BTC Testnet Address")
     def validate_btc_testnet_address(self, address) -> bool:
-        """
-        Validates a Bitcoin testnet P2PKH address (0x6F version, checksum).
+        """Validates a Bitcoin testnet P2PKH address (0x6F version, checksum).
 
-        Args:
+        Arguments:
             address: Testnet address to validate.
 
         Returns:
@@ -531,9 +524,11 @@ class CryptoDataGenerator:
 
     @keyword("Generate BTC P2SH Address")
     def generate_btc_p2sh_address(self) -> str:
-        """
-        Generates a Bitcoin P2SH address (version 0x05, starts with
+        """Generates a Bitcoin P2SH address (version 0x05, starts with
         ``3``) with a valid Base58Check checksum.
+
+        Arguments:
+        No arguments.
 
         Returns:
             P2SH address string (structurally valid test value,
@@ -546,10 +541,9 @@ class CryptoDataGenerator:
 
     @keyword("Validate BTC P2SH Address")
     def validate_btc_p2sh_address(self, address) -> bool:
-        """
-        Validates a Bitcoin P2SH address (0x05 version, checksum).
+        """Validates a Bitcoin P2SH address (0x05 version, checksum).
 
-        Args:
+        Arguments:
             address: P2SH address to validate.
 
         Returns:
@@ -584,9 +578,11 @@ class CryptoDataGenerator:
 
     @keyword("Generate LTC Address")
     def generate_ltc_address(self) -> str:
-        """
-        Generates a Litecoin P2PKH address (version 0x30, starts
+        """Generates a Litecoin P2PKH address (version 0x30, starts
         with ``L``) with a valid Base58Check checksum.
+
+        Arguments:
+        No arguments.
 
         Returns:
             LTC address string (structurally valid test value,
@@ -599,10 +595,9 @@ class CryptoDataGenerator:
 
     @keyword("Validate LTC Address")
     def validate_ltc_address(self, address) -> bool:
-        """
-        Validates a Litecoin P2PKH address (charset, 0x30 version, checksum).
+        """Validates a Litecoin P2PKH address (charset, 0x30 version, checksum).
 
-        Args:
+        Arguments:
             address: LTC address to validate.
 
         Returns:
@@ -615,9 +610,11 @@ class CryptoDataGenerator:
 
     @keyword("Generate DOGE Address")
     def generate_doge_address(self) -> str:
-        """
-        Generates a Dogecoin P2PKH address (version 0x1E, starts
+        """Generates a Dogecoin P2PKH address (version 0x1E, starts
         with ``D``) with a valid Base58Check checksum.
+
+        Arguments:
+        No arguments.
 
         Returns:
             DOGE address string (structurally valid test value,
@@ -630,10 +627,9 @@ class CryptoDataGenerator:
 
     @keyword("Validate DOGE Address")
     def validate_doge_address(self, address) -> bool:
-        """
-        Validates a Dogecoin P2PKH address (charset, 0x1E version, checksum).
+        """Validates a Dogecoin P2PKH address (charset, 0x1E version, checksum).
 
-        Args:
+        Arguments:
             address: DOGE address to validate.
 
         Returns:

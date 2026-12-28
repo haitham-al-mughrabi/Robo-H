@@ -44,17 +44,51 @@ class JewelryDataGenerator:
 
     @keyword("Get Jewelry Categories")
     def get_jewelry_categories(self):
-        """Returns supported jewelry categories."""
+        """Returns supported jewelry categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Jewelry Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Gemstone Types")
     def get_gemstone_types(self):
-        """Returns supported gemstone types."""
+        """Returns supported gemstone types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Gemstone Types |
+        """
         return list(self.GEMSTONES)
 
     @keyword("Generate Jewelry Product")
     def generate_jewelry_product(self, name=None, category=None, metal=None, gemstone=None, price=None):
-        """Generates a jewelry product with metal, karat, gemstone specs and pricing."""
+        """Generates a jewelry product with metal, karat, gemstone specs and pricing.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``metal`` (default ``None``): Optional metal value; the default or a generated value is used when omitted.
+        - ``gemstone`` (default ``None``): Optional gemstone value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``product_id``, ``sku``, ``name``, ``category``, ``style``, ``metal``, ``karat``, ``weight_g``, ``gemstone``, ``gemstone_count``, ``gemstone_carat``, ``cut``, ``clarity``, ``color_grade``, ``ring_size``, ``chain_length_cm``, ``metal_cost``, ``gemstone_cost``, ``crafting_cost``, ``cost``, ``price``, ``currency``, ``stock_quantity``, ``certificate_included``, ``warranty_months``, ``hallmark``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Jewelry Product |
+        """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -103,7 +137,20 @@ class JewelryDataGenerator:
 
     @keyword("Generate Gold Price Quote")
     def generate_gold_price_quote(self, karat="24K", weight_g=None, making_charge_percent=None, include_vat=True):
-        """Generates a live-style gold price quote for a given karat and weight."""
+        """Generates a live-style gold price quote for a given karat and weight.
+
+        Arguments:
+        - ``karat`` (default ``'24K'``): Optional karat value; the default or a generated value is used when omitted.
+        - ``weight_g`` (default ``None``): Optional weight g value; the default or a generated value is used when omitted.
+        - ``making_charge_percent`` (default ``None``): Optional making charge percent value; the default or a generated value is used when omitted.
+        - ``include_vat`` (default ``True``): Boolean flag controlling include vat.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``karat``, ``purity``, ``global_ounce_usd``, ``rate_per_gram_24k``, ``rate_per_gram``, ``weight_g``, ``metal_value``, ``making_charge_percent``, ``making_charge``, ``subtotal``, ``vat``, ``total``, ``currency``, ``quoted_at``, ``valid_minutes``, ``source``.
+
+        Example:
+        | ${result}= | Generate Gold Price Quote |
+        """
         purity_map = {"24K": 1.0, "22K": 0.9167, "21K": 0.875, "18K": 0.75, "14K": 0.585, "12K": 0.5}
         karat = str(karat).upper()
         if karat not in purity_map:
@@ -138,7 +185,19 @@ class JewelryDataGenerator:
 
     @keyword("Generate Gemstone")
     def generate_gemstone_record(self, gem_type=None, carat=None, origin=None):
-        """Generates a gemstone certificate record with grading and valuation."""
+        """Generates a gemstone certificate record with grading and valuation.
+
+        Arguments:
+        - ``gem_type`` (default ``None``): Optional gem type override; a realistic value is chosen when omitted.
+        - ``carat`` (default ``None``): Optional carat value; the default or a generated value is used when omitted.
+        - ``origin`` (default ``None``): Optional origin value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``gemstone_id``, ``certificate_number``, ``gem_type``, ``carat``, ``shape``, ``color``, ``clarity``, ``cut_grade``, ``origin``, ``treatment``, ``price_per_carat``, ``total_value``, ``currency``, ``certifying_lab``, ``certificate_date``, ``verified``.
+
+        Example:
+        | ${result}= | Generate Gemstone |
+        """
         gem_type = gem_type or random.choice([g for g in self.GEMSTONES if g != "None"])
         if gem_type not in self.GEMSTONES:
             raise ValueError(f"Unsupported gemstone '{gem_type}'")
@@ -165,7 +224,19 @@ class JewelryDataGenerator:
 
     @keyword("Generate Jewelry Appraisal")
     def generate_jewelry_appraisal(self, product=None, purpose=None, appraiser_name=None):
-        """Generates a jewelry appraisal with replacement value and valuation details."""
+        """Generates a jewelry appraisal with replacement value and valuation details.
+
+        Arguments:
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+        - ``appraiser_name`` (default ``None``): Optional appraiser name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``appraisal_id``, ``appraisal_number``, ``product_id``, ``product_name``, ``category``, ``metal``, ``karat``, ``gemstone``, ``weight_g``, ``purpose``, ``appraiser_name``, ``appraiser_license``, ``appraisal_date``, ``market_value``, ``replacement_value``, ``liquidation_value``, ``currency``, ``condition_grade``, ``authenticity_confirmed``, ``certificate_attached``, ``remarks``, ``valid_until``.
+
+        Example:
+        | ${result}= | Generate Jewelry Appraisal |
+        """
         product = product or self.generate_jewelry_product()
         purpose = purpose or random.choice(self.APPRASIAL_PURPOSES)
         retail = round(float(product.get("price", 2500)) * random.uniform(1.05, 1.4), 2)
@@ -197,7 +268,21 @@ class JewelryDataGenerator:
 
     @keyword("Generate Jewelry Repair Order")
     def generate_jewelry_repair_order(self, customer_name=None, product=None, repair_type=None, city=None, status=None):
-        """Generates a jewelry repair order with estimate, deposit and ready date."""
+        """Generates a jewelry repair order with estimate, deposit and ready date.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``repair_type`` (default ``None``): Optional repair type override; a realistic value is chosen when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``repair_id``, ``repair_number``, ``customer_name``, ``customer_phone``, ``product_id``, ``product_name``, ``repair_type``, ``description``, ``metal``, ``karat``, ``gemstone``, ``city``, ``branch``, ``received_at``, ``estimated_ready_date``, ``days_required``, ``estimate``, ``vat``, ``total``, ``deposit_paid``, ``balance_due``, ``currency``, ``status``, ``warranty_days``, ``intake_photos_taken``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Jewelry Repair Order |
+        """
         product = product or self.generate_jewelry_product()
         repair_type = repair_type or random.choice(self.REPAIR_TYPES)
         if repair_type not in self.REPAIR_TYPES:
@@ -239,7 +324,20 @@ class JewelryDataGenerator:
 
     @keyword("Generate Jewelry Sales Order")
     def generate_jewelry_sales_order(self, customer_name=None, products=None, city=None, payment_method=None):
-        """Generates a jewelry sales order with line items and 15% VAT."""
+        """Generates a jewelry sales order with line items and 15% VAT.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``products`` (default ``None``): Optional products value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``payment_method`` (default ``None``): Optional payment method value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``city``, ``items``, ``items_count``, ``subtotal``, ``discount``, ``vat``, ``total``, ``currency``, ``payment_method``, ``payment_status``, ``delivery_method``, ``delivery_fee``, ``order_date``, ``status``, ``salesperson``, ``gift_wrap``, ``certificate_booklet``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Jewelry Sales Order |
+        """
         if products:
             items_source = list(products)
         else:

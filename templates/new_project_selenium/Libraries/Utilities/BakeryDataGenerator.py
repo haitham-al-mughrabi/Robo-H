@@ -51,17 +51,50 @@ class BakeryDataGenerator:
 
     @keyword("Get Bakery Categories")
     def get_bakery_categories(self):
-        """Returns supported bakery product categories."""
+        """Returns supported bakery product categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Bakery Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Cake Flavors")
     def get_cake_flavors(self):
-        """Returns supported cake flavors."""
+        """Returns supported cake flavors.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Cake Flavors |
+        """
         return list(self.FLAVORS)
 
     @keyword("Generate Bakery Product")
     def generate_bakery_product(self, name=None, category=None, price=None, stock_quantity=None):
-        """Generates a bakery product with price, cost, shelf life, allergens and stock."""
+        """Generates a bakery product with price, cost, shelf life, allergens and stock.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``stock_quantity`` (default ``None``): Optional stock quantity value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``product_id``, ``sku``, ``name``, ``category``, ``description``, ``size``, ``weight_g``, ``price``, ``cost``, ``currency``, ``calories``, ``allergens``, ``dietary``, ``shelf_life_days``, ``storage``, ``preparation_minutes``, ``requires_preorder``, ``is_signature``, ``available``, ``stock_quantity``, ``daily_production_target``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Bakery Product |
+        """
         if name:
             found = next((p for p in self.PRODUCTS if name.lower() in p[0].lower()), None)
             prod_name, prod_category, base = found or (name, category or random.choice(self.CATEGORIES), random.uniform(5, 80))
@@ -99,7 +132,20 @@ class BakeryDataGenerator:
 
     @keyword("Generate Bakery Recipe")
     def generate_bakery_recipe(self, name=None, category=None, yield_units=None, ingredients=None):
-        """Generates a bakery recipe with ingredient quantities, steps, timings and yield."""
+        """Generates a bakery recipe with ingredient quantities, steps, timings and yield.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``yield_units`` (default ``None``): Optional yield units value; the default or a generated value is used when omitted.
+        - ``ingredients`` (default ``None``): Optional ingredients value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``recipe_id``, ``recipe_code``, ``name``, ``category``, ``yield_units``, ``yield_unit_type``, ``ingredients``, ``ingredients_count``, ``total_dough_weight_g``, ``prep_minutes``, ``proof_minutes``, ``bake_minutes``, ``bake_temperature_c``, ``total_minutes``, ``difficulty``, ``steps``, ``allergens``, ``vegetarian``, ``cost_per_batch``, ``currency``, ``chef``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Bakery Recipe |
+        """
         category = category or random.choice(self.CATEGORIES)
         recipe_name = name or f"{random.choice(['Classic', 'Artisan', 'Golden', 'Traditional', 'Signature', 'Whole Wheat'])} {random.choice(['Sourdough', 'Butter', 'Chocolate', 'Vanilla', 'Date', 'Pistachio', 'Cheese'])} {random.choice(['Bread', 'Cake', 'Croissant', 'Cookie', 'Cupcake', 'Tart'])}"
         units = int(yield_units) if yield_units is not None else random.choice([12, 20, 24, 30, 50, 80])
@@ -143,7 +189,22 @@ class BakeryDataGenerator:
 
     @keyword("Generate Custom Cake Order")
     def generate_custom_cake_order(self, customer_name=None, occasion=None, flavor=None, servings=None, pickup_days_from_now=None, status=None):
-        """Generates a custom cake order with flavor, filling, icing, message, price and pickup."""
+        """Generates a custom cake order with flavor, filling, icing, message, price and pickup.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``occasion`` (default ``None``): Optional occasion value; the default or a generated value is used when omitted.
+        - ``flavor`` (default ``None``): Optional flavor value; the default or a generated value is used when omitted.
+        - ``servings`` (default ``None``): Optional servings value; the default or a generated value is used when omitted.
+        - ``pickup_days_from_now`` (default ``None``): Optional day offset from today for the pickup date.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``occasion``, ``flavor``, ``filling``, ``icing``, ``color_scheme``, ``servings``, ``tiers``, ``shape``, ``size_inch``, ``message_on_cake``, ``custom_topper``, ``candles``, ``extras``, ``base_price``, ``extras_total``, ``subtotal``, ``deposit_paid``, ``balance_due``, ``vat``, ``total``, ``currency``, ``pickup_date``, ``pickup_time``, ``delivery_method``, ``delivery_address``, ``design_notes``, ``allergy_notes``, ``status``, ``assigned_baker``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Custom Cake Order |
+        """
         occasion = occasion or random.choice(self.OCCASIONS)
         if occasion not in self.OCCASIONS:
             occasion = random.choice(self.OCCASIONS)
@@ -202,7 +263,20 @@ class BakeryDataGenerator:
 
     @keyword("Generate Daily Production Batch")
     def generate_daily_production_batch(self, product=None, quantity=None, production_date=None, status=None):
-        """Generates a daily bakery production batch with schedule, yield, waste and status."""
+        """Generates a daily bakery production batch with schedule, yield, waste and status.
+
+        Arguments:
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``production_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``batch_id``, ``batch_number``, ``product_id``, ``product_name``, ``category``, ``production_date``, ``planned_quantity``, ``produced_quantity``, ``waste_quantity``, ``sold_quantity``, ``packed_quantity``, ``start_time``, ``mix_start_time``, ``proof_start_time``, ``bake_start_time``, ``bake_duration_minutes``, ``cooling_minutes``, ``ready_time``, ``oven``, ``baker``, ``recipe_id``, ``ingredient_lot_used``, ``qc_passed``, ``qc_notes``, ``status``, ``cost_total``, ``currency``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Daily Production Batch |
+        """
         product = product or self.generate_bakery_product()
         qty = int(quantity) if quantity is not None else int(product.get("daily_production_target", 50))
         day = date.fromisoformat(str(production_date)[:10]) if production_date else date.today()
@@ -244,7 +318,19 @@ class BakeryDataGenerator:
 
     @keyword("Generate Ingredient Stock Item")
     def generate_ingredient_stock_item(self, ingredient=None, supplier=None, quantity=None):
-        """Generates a bakery ingredient stock record with quantity, cost, expiry and reorder."""
+        """Generates a bakery ingredient stock record with quantity, cost, expiry and reorder.
+
+        Arguments:
+        - ``ingredient`` (default ``None``): Optional ingredient value; the default or a generated value is used when omitted.
+        - ``supplier`` (default ``None``): Optional supplier value; the default or a generated value is used when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``stock_id``, ``sku``, ``ingredient``, ``category``, ``quantity``, ``unit``, ``reserved_quantity``, ``available_quantity``, ``reorder_level``, ``reorder_needed``, ``batch_number``, ``expiry_date``, ``storage_location``, ``storage_temperature_c``, ``cost_per_unit``, ``total_value``, ``currency``, ``supplier``, ``received_date``, ``halal_certified``, ``organic``, ``status``.
+
+        Example:
+        | ${result}= | Generate Ingredient Stock Item |
+        """
         ingredient = ingredient or random.choice(["Bread Flour", "All-Purpose Flour", "Sugar", "Butter", "Milk", "Eggs", "Yeast", "Salt", "Cocoa Powder", "Pistachio Paste", "Date Paste", "Vanilla Extract", "Cream", "Chocolate"])
         units = {"Flour": "kg", "Sugar": "kg", "Butter": "kg", "Cocoa Powder": "kg", "Pistachio Paste": "kg", "Date Paste": "kg", "Milk": "litre", "Cream": "litre", "Eggs": "piece", "Yeast": "g", "Salt": "g", "Vanilla Extract": "ml", "Chocolate": "kg"}
         unit = next((v for k, v in units.items() if k.lower() in str(ingredient).lower()), "kg")
@@ -278,7 +364,21 @@ class BakeryDataGenerator:
 
     @keyword("Generate Bakery Delivery")
     def generate_bakery_delivery(self, order=None, customer_name=None, city=None, driver_name=None, status=None):
-        """Generates a bakery delivery with items, driver, schedule, fees and status."""
+        """Generates a bakery delivery with items, driver, schedule, fees and status.
+
+        Arguments:
+        - ``order`` (default ``None``): Optional order value; the default or a generated value is used when omitted.
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``driver_name`` (default ``None``): Optional driver name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``delivery_id``, ``delivery_number``, ``order_id``, ``order_number``, ``customer_name``, ``customer_phone``, ``city``, ``delivery_address``, ``items``, ``packaging``, ``driver_name``, ``driver_phone``, ``vehicle``, ``dispatch_at``, ``window_start``, ``window_end``, ``window_minutes``, ``expected_delivery_at``, ``temperature_c``, ``is_fragile``, ``delivery_fee``, ``currency``, ``status``, ``proof_of_delivery``, ``recipient_signature``, ``notes``, ``description``, ``quantity``.
+
+        Example:
+        | ${result}= | Generate Bakery Delivery |
+        """
         order = order or self.generate_custom_cake_order()
         city = city or random.choice(self.CITIES)
         dispatch = self._now() + timedelta(hours=random.randint(1, 36))
@@ -314,7 +414,19 @@ class BakeryDataGenerator:
 
     @keyword("Generate Bakery Review")
     def generate_bakery_review(self, customer_name=None, rating=None, product=None):
-        """Generates a bakery customer review with ratings, comment and response."""
+        """Generates a bakery customer review with ratings, comment and response.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``rating`` (default ``None``): Optional review/test rating override.
+        - ``product`` (default ``None``): Optional recycled commodity product override.
+
+        Returns:
+        Dictionary with keys: ``review_id``, ``customer_name``, ``product_id``, ``product_name``, ``rating``, ``taste_rating``, ``freshness_rating``, ``service_rating``, ``value_rating``, ``comment``, ``recommended``, ``verified_purchase``, ``visit_date``, ``created_at``, ``bakery_response``, ``helpful_count``, ``status``.
+
+        Example:
+        | ${result}= | Generate Bakery Review |
+        """
         rating = int(rating) if rating is not None else random.choice([2, 3, 4, 4, 5, 5, 5])
         product = product or self.generate_bakery_product()
         comments = {

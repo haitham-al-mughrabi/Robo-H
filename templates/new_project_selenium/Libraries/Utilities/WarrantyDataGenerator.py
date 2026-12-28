@@ -35,12 +35,32 @@ class WarrantyDataGenerator:
 
     @keyword("Get Product Categories")
     def get_product_categories(self):
-        """Returns supported warrantable product categories."""
+        """Returns supported warrantable product categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Product Categories |
+        """
         return list(self.PRODUCT_CATEGORIES)
 
     @keyword("Get Claim Reasons")
     def get_claim_reasons(self):
-        """Returns supported warranty claim reasons."""
+        """Returns supported warranty claim reasons.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Claim Reasons |
+        """
         return list(self.CLAIM_REASONS)
 
     @keyword("Generate Warranty Registration")
@@ -51,7 +71,20 @@ class WarrantyDataGenerator:
         warranty_type=None,
         duration_months=None,
     ):
-        """Generates a product warranty registration with validity dates."""
+        """Generates a product warranty registration with validity dates.
+
+        Arguments:
+        - ``product_name`` (default ``None``): Optional product name override; a realistic value is chosen when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``warranty_type`` (default ``None``): Optional warranty type override; a realistic value is chosen when omitted.
+        - ``duration_months`` (default ``None``): Optional duration/value for duration months; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``warranty_id``, ``registration_number``, ``product_name``, ``category``, ``brand``, ``model``, ``serial_number``, ``purchase_date``, ``invoice_number``, ``warranty_type``, ``duration_months``, ``start_date``, ``expiry_date``, ``status``, ``customer_name``, ``customer_phone``, ``dealer``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Warranty Registration |
+        """
         category = category or random.choice(self.PRODUCT_CATEGORIES)
         if category not in self.PRODUCT_CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -81,7 +114,19 @@ class WarrantyDataGenerator:
 
     @keyword("Generate Warranty Claim")
     def generate_warranty_claim(self, warranty=None, reason=None, status=None):
-        """Generates a warranty claim linked to a warranty registration."""
+        """Generates a warranty claim linked to a warranty registration.
+
+        Arguments:
+        - ``warranty`` (default ``None``): Optional warranty value; the default or a generated value is used when omitted.
+        - ``reason`` (default ``None``): Optional reason value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``claim_id``, ``claim_number``, ``warranty_id``, ``serial_number``, ``customer_name``, ``reason``, ``description``, ``status``, ``in_warranty``, ``submitted_at``, ``approved_amount``, ``currency``, ``assigned_center``, ``photos_attached``.
+
+        Example:
+        | ${result}= | Generate Warranty Claim |
+        """
         warranty = warranty or self.generate_warranty_registration()
         submitted = date.today() - timedelta(days=random.randint(0, 20))
         return {
@@ -103,7 +148,19 @@ class WarrantyDataGenerator:
 
     @keyword("Generate Repair Order")
     def generate_repair_order(self, claim=None, service_type=None, status=None):
-        """Generates a repair/service order for a warranty claim."""
+        """Generates a repair/service order for a warranty claim.
+
+        Arguments:
+        - ``claim`` (default ``None``): Optional claim value; the default or a generated value is used when omitted.
+        - ``service_type`` (default ``None``): Optional visit/service type override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``repair_order_id``, ``order_number``, ``claim_id``, ``service_type``, ``service_center``, ``status``, ``received_at``, ``promised_at``, ``completed_at``, ``technician``, ``diagnosis``, ``warranty_covered``, ``estimated_cost``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Repair Order |
+        """
         claim = claim or self.generate_warranty_claim()
         received = self._now() - timedelta(days=random.randint(0, 10))
         return {
@@ -125,7 +182,18 @@ class WarrantyDataGenerator:
 
     @keyword("Generate Repair Part")
     def generate_repair_part(self, repair_order=None, part_name=None):
-        """Generates a required/replaced part for a repair order."""
+        """Generates a required/replaced part for a repair order.
+
+        Arguments:
+        - ``repair_order`` (default ``None``): Optional repair order value; the default or a generated value is used when omitted.
+        - ``part_name`` (default ``None``): Optional part name override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``part_id``, ``repair_order_id``, ``part_number``, ``part_name``, ``quantity``, ``unit_price``, ``total``, ``in_stock``, ``eta_days``, ``currency``.
+
+        Example:
+        | ${result}= | Generate Repair Part |
+        """
         repair_order = repair_order or self.generate_repair_order()
         quantity = random.randint(1, 3)
         unit_price = round(random.uniform(20, 1800), 2)
@@ -144,7 +212,18 @@ class WarrantyDataGenerator:
 
     @keyword("Generate Service Center")
     def generate_service_center(self, city=None, center_type=None):
-        """Generates a service-center location record."""
+        """Generates a service-center location record.
+
+        Arguments:
+        - ``city`` (default ``None``): Optional city name override.
+        - ``center_type`` (default ``None``): Optional recycling center type override.
+
+        Returns:
+        Dictionary with keys: ``center_id``, ``name``, ``city``, ``address``, ``approved_brands``, ``capacity_per_day``, ``open_tickets``, ``rating``, ``phone``, ``status``.
+
+        Example:
+        | ${result}= | Generate Service Center |
+        """
         city = city or random.choice(["Riyadh", "Jeddah", "Dammam", "Mecca", "Medina"])
         return {
             "center_id": f"ctr_{secrets.token_hex(4)}",

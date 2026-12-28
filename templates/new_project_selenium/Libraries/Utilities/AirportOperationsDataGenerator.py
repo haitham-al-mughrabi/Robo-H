@@ -41,12 +41,33 @@ class AirportOperationsDataGenerator:
 
     @keyword("Get Airports")
     def get_airports(self):
-        """Returns supported airports."""
+        """Returns supported airports.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``code``, ``name``, ``city``.
+
+        Example:
+        | ${values}= | Get Airports |
+        """
         return [{"code": code, "name": name, "city": city} for code, name, city in self.AIRPORTS]
 
     @keyword("Generate Terminal")
     def generate_terminal(self, airport=None, terminal_type=None):
-        """Generates an airport terminal."""
+        """Generates an airport terminal.
+
+        Arguments:
+        - ``airport`` (default ``None``): Optional airport value; the default or a generated value is used when omitted.
+        - ``terminal_type`` (default ``None``): Optional terminal type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``terminal_id``, ``airport_code``, ``airport_name``, ``name``, ``terminal_type``, ``gates``, ``checkin_counters``, ``capacity_passengers_per_hour``, ``status``.
+
+        Example:
+        | ${result}= | Generate Terminal |
+        """
         airport = airport or random.choice(self.AIRPORTS)
         terminal_type = terminal_type or random.choice(self.TERMINAL_TYPES)
         return {
@@ -63,7 +84,18 @@ class AirportOperationsDataGenerator:
 
     @keyword("Generate Gate")
     def generate_gate(self, terminal=None, gate_code=None):
-        """Generates an airport gate."""
+        """Generates an airport gate.
+
+        Arguments:
+        - ``terminal`` (default ``None``): Optional terminal value; the default or a generated value is used when omitted.
+        - ``gate_code`` (default ``None``): Optional gate code value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``gate_id``, ``gate_code``, ``terminal_id``, ``airport_code``, ``status``, ``boarding_bridge``, ``max_aircraft_type``, ``accessible``, ``last_cleaning_at``.
+
+        Example:
+        | ${result}= | Generate Gate |
+        """
         terminal = terminal or self.generate_terminal()
         code = gate_code or f"{random.choice(['A', 'B', 'C', 'D', 'E'])}{random.randint(1, 99)}"
         return {
@@ -80,7 +112,18 @@ class AirportOperationsDataGenerator:
 
     @keyword("Generate Aircraft")
     def generate_aircraft(self, airline=None, aircraft_type=None):
-        """Generates an aircraft tail record."""
+        """Generates an aircraft tail record.
+
+        Arguments:
+        - ``airline`` (default ``None``): Optional airline value; the default or a generated value is used when omitted.
+        - ``aircraft_type`` (default ``None``): Optional aircraft type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``aircraft_id``, ``registration``, ``airline_code``, ``airline_name``, ``aircraft_type``, ``manufacturer``, ``seats``, ``age_years``, ``status``.
+
+        Example:
+        | ${result}= | Generate Aircraft |
+        """
         if airline:
             code, name = airline
         else:
@@ -100,7 +143,19 @@ class AirportOperationsDataGenerator:
 
     @keyword("Generate Turnaround")
     def generate_turnaround(self, gate=None, aircraft=None, status=None):
-        """Generates an aircraft turnaround (arrival-departure) record."""
+        """Generates an aircraft turnaround (arrival-departure) record.
+
+        Arguments:
+        - ``gate`` (default ``None``): Optional gate value; the default or a generated value is used when omitted.
+        - ``aircraft`` (default ``None``): Optional aircraft value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``turnaround_id``, ``flight_number``, ``aircraft_id``, ``gate_id``, ``gate_code``, ``origin``, ``destination``, ``scheduled_time``, ``actual_time``, ``delay_minutes``, ``status``, ``passengers``, ``crew_count``, ``baggage_count``, ``code``, ``name``.
+
+        Example:
+        | ${result}= | Generate Turnaround |
+        """
         gate = gate or self.generate_gate()
         aircraft = aircraft or self.generate_aircraft()
         origin_code, origin_name, _ = random.choice(self.AIRPORTS)
@@ -127,7 +182,18 @@ class AirportOperationsDataGenerator:
 
     @keyword("Generate Boarding Pass")
     def generate_boarding_pass(self, turnaround=None, seat_number=None):
-        """Generates a boarding pass."""
+        """Generates a boarding pass.
+
+        Arguments:
+        - ``turnaround`` (default ``None``): Optional turnaround value; the default or a generated value is used when omitted.
+        - ``seat_number`` (default ``None``): Optional seat number value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``boarding_pass_id``, ``passenger_name``, ``booking_reference``, ``flight_number``, ``origin``, ``destination``, ``gate``, ``seat``, ``cabin_class``, ``boarding_group``, ``boarding_time``, ``sequence_number``, ``status``.
+
+        Example:
+        | ${result}= | Generate Boarding Pass |
+        """
         turnaround = turnaround or self.generate_turnaround()
         letter = random.choice("ABCDEF")
         seat = seat_number or f"{random.choice([12, 18, 24, 30, 36])}{letter}"
@@ -149,7 +215,18 @@ class AirportOperationsDataGenerator:
 
     @keyword("Generate Baggage Tag")
     def generate_baggage_tag(self, boarding_pass=None, weight_kg=None):
-        """Generates a baggage tag record."""
+        """Generates a baggage tag record.
+
+        Arguments:
+        - ``boarding_pass`` (default ``None``): Optional boarding pass value; the default or a generated value is used when omitted.
+        - ``weight_kg`` (default ``None``): Optional weight in kilograms.
+
+        Returns:
+        Dictionary with keys: ``bag_tag_id``, ``tag_number``, ``boarding_pass_id``, ``passenger_name``, ``flight_number``, ``destination``, ``weight_kg``, ``pieces``, ``type``, ``status``, ``security_screened``, ``tagged_at``.
+
+        Example:
+        | ${result}= | Generate Baggage Tag |
+        """
         boarding_pass = boarding_pass or self.generate_boarding_pass()
         weight = round(float(weight_kg), 1) if weight_kg is not None else round(random.uniform(7, 32), 1)
         return {
@@ -169,7 +246,18 @@ class AirportOperationsDataGenerator:
 
     @keyword("Generate Security Queue")
     def generate_security_queue(self, terminal=None, queue_zone=None):
-        """Generates a security/queue-wait snapshot."""
+        """Generates a security/queue-wait snapshot.
+
+        Arguments:
+        - ``terminal`` (default ``None``): Optional terminal value; the default or a generated value is used when omitted.
+        - ``queue_zone`` (default ``None``): Optional queue zone value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``queue_id``, ``terminal_id``, ``airport_code``, ``zone``, ``waiting_passengers``, ``open_lanes``, ``avg_wait_minutes``, ``sla_minutes``, ``sla_breached``, ``service_level``, ``captured_at``.
+
+        Example:
+        | ${result}= | Generate Security Queue |
+        """
         terminal = terminal or self.generate_terminal()
         waiting = random.randint(0, 250)
         lanes = random.randint(1, 12)

@@ -34,6 +34,17 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Count")
     def generic_iframe_count(self):
+        """Handles iframe action: count.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Iframe Count |
+        """
         script = (
             "(elements,arg)=>{ return document.querySelectorAll('iframe, frame').length; }"
         )
@@ -41,11 +52,36 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Element Exists")
     def generic_iframe_element_exists(self, frame_selector, inner_selector):
+        """Handles iframe action: element exists.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Element Exists | iframe | .inner |
+        """
         ok = self._run(frame_selector, inner_selector, "return Boolean(inner); }")
         return bool(ok)
 
     @keyword("Generic Iframe Click")
     def generic_iframe_click(self, frame_selector, inner_selector, scroll_to_element=True):
+        """Handles iframe action: click.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Click | iframe | .inner |
+        """
         ok = self._run(
             frame_selector,
             inner_selector,
@@ -58,6 +94,20 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Click By Text")
     def generic_iframe_click_by_text(self, frame_selector, text, tag="button, a, [role=button]", exact=True):
+        """Handles iframe action: click by text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``tag`` (default ``'button, a, [role=button]'``): HTML tag name.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Click By Text | iframe | Welcome |
+        """
         script = (
             "(elements,arg)=>{ "
             + self._HELPERS
@@ -77,6 +127,20 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Fill")
     def generic_iframe_fill(self, frame_selector, inner_selector, text_to_fill, clear=True):
+        """Handles iframe action: fill.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``text_to_fill`` (required): Text to fill value.
+        - ``clear`` (default ``True``): Optional clear value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Fill | iframe | .inner | Hello |
+        """
         ok = self._run(
             frame_selector,
             inner_selector,
@@ -92,6 +156,19 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Get Text")
     def generic_iframe_get_text(self, frame_selector, inner_selector, strip_text=True):
+        """Handles iframe action: get text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Iframe Get Text | iframe | .inner |
+        """
         value = self._run(
             frame_selector,
             inner_selector,
@@ -103,6 +180,19 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Get Attribute")
     def generic_iframe_get_attribute(self, frame_selector, inner_selector, attribute_name):
+        """Handles iframe action: get attribute.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``attribute_name`` (required): HTML attribute name to read or match.
+
+        Returns:
+        Value returned by evaluating the page or element state.
+
+        Example:
+        | ${result}= | Generic Iframe Get Attribute | iframe | .inner | data-testid |
+        """
         return self._run(
             frame_selector,
             inner_selector,
@@ -112,7 +202,18 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Element Count")
     def generic_iframe_element_count(self, frame_selector, inner_selector):
-        """Counts elements matching inner_selector inside a same-origin iframe."""
+        """Counts elements matching inner_selector inside a same-origin iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Iframe Element Count | iframe | .inner |
+        """
         script = (
             "(elements,arg)=>{ "
             + self._HELPERS
@@ -126,7 +227,17 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Capture Iframe Sources")
     def generic_capture_iframe_sources(self):
-        """Returns metadata for all iframes/frames on the page."""
+        """Returns metadata for all iframes/frames on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Iframe Sources |
+        """
         script = (
             "(elements,arg)=>{ return Array.from(document.querySelectorAll('iframe, frame')).map((frame, index) => { "
             "let sameOrigin = false; try { sameOrigin = Boolean(frame.contentDocument); } catch (e) { sameOrigin = false; } "
@@ -139,7 +250,19 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Wait For Element")
     def generic_iframe_wait_for_element(self, frame_selector, inner_selector, timeout=None):
-        """Waits until an element exists inside a same-origin iframe."""
+        """Waits until an element exists inside a same-origin iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Wait For Element | iframe | .inner |
+        """
         self._wait_until(
             lambda: self.generic_iframe_element_exists(frame_selector, inner_selector),
             timeout,
@@ -149,7 +272,20 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Wait For Text")
     def generic_iframe_wait_for_text(self, frame_selector, text, ignore_case=False, timeout=None):
-        """Waits until a same-origin iframe body contains the expected text."""
+        """Waits until a same-origin iframe body contains the expected text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Wait For Text | iframe | Welcome |
+        """
         expected = str(text)
         ignore = self._bool(ignore_case)
 
@@ -166,7 +302,18 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Capture Input Value")
     def generic_iframe_capture_input_value(self, frame_selector, inner_selector):
-        """Returns the value of an input/select/textarea inside a same-origin iframe."""
+        """Returns the value of an input/select/textarea inside a same-origin iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Capture Input Value | iframe | .inner |
+        """
         value = self._run(
             frame_selector,
             inner_selector,
@@ -177,7 +324,18 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Clear Input")
     def generic_iframe_clear_input(self, frame_selector, inner_selector):
-        """Clears an input/textarea inside a same-origin iframe and fires events."""
+        """Clears an input/textarea inside a same-origin iframe and fires events.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Clear Input | iframe | .inner |
+        """
         ok = self._run(
             frame_selector,
             inner_selector,
@@ -191,7 +349,19 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Assert Element Visible")
     def generic_iframe_assert_element_visible(self, frame_selector, inner_selector, fail_on_error=True):
-        """Asserts an element inside a same-origin iframe is visible."""
+        """Asserts an element inside a same-origin iframe is visible.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Visible | iframe | .inner |
+        """
         visible = self._bool(self._run(
             frame_selector,
             inner_selector,
@@ -206,7 +376,18 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Focus Element")
     def generic_iframe_focus_element(self, frame_selector, inner_selector):
-        """Focuses an element inside a same-origin iframe."""
+        """Focuses an element inside a same-origin iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Focus Element | iframe | .inner |
+        """
         ok = self._run(
             frame_selector,
             inner_selector,
@@ -219,7 +400,19 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Capture Text List")
     def generic_iframe_capture_text_list(self, frame_selector, inner_selector, strip_text=True):
-        """Returns text values of all matching elements inside a same-origin iframe."""
+        """Returns text values of all matching elements inside a same-origin iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Iframe Capture Text List | iframe | .inner |
+        """
         script = (
             "(elements,arg)=>{ "
             + self._HELPERS
@@ -234,7 +427,21 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Select Dropdown Option")
     def generic_iframe_select_dropdown_option(self, frame_selector, inner_selector, option, by="label", exact=False):
-        """Selects an option in a select element inside a same-origin iframe."""
+        """Selects an option in a select element inside a same-origin iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``option`` (required): Option label/value to select.
+        - ``by`` (default ``'label'``): Optional by value; the default or a generated value is used when omitted.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Select Dropdown Option | iframe | .inner | Option 1 |
+        """
         script = (
             "(elements,arg)=>{ "
             + self._HELPERS
@@ -256,7 +463,19 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Capture HTML")
     def generic_iframe_capture_html(self, frame_selector, inner_selector, outer=True):
-        """Returns outerHTML (default) or innerHTML of an element inside an iframe."""
+        """Returns outerHTML (default) or innerHTML of an element inside an iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``outer`` (default ``True``): Optional outer value; the default or a generated value is used when omitted.
+
+        Returns:
+        String value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Iframe Capture HTML | iframe | .inner |
+        """
         script = (
             "(elements,arg)=>{ "
             + self._HELPERS
@@ -272,7 +491,18 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Scroll Into View")
     def generic_iframe_scroll_into_view(self, frame_selector, inner_selector):
-        """Scrolls an element inside a same-origin iframe into the center of its view."""
+        """Scrolls an element inside a same-origin iframe into the center of its view.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Iframe Scroll Into View | iframe | .inner |
+        """
         ok = self._run(
             frame_selector,
             inner_selector,
@@ -285,7 +515,18 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Capture Element Box")
     def generic_iframe_capture_element_box(self, frame_selector, inner_selector):
-        """Returns the bounding box of an element inside a same-origin iframe."""
+        """Returns the bounding box of an element inside a same-origin iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Iframe Capture Element Box | iframe | .inner |
+        """
         value = self._run(
             frame_selector,
             inner_selector,
@@ -297,7 +538,20 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Assert Element Count At Least")
     def generic_iframe_assert_element_count_at_least(self, frame_selector, inner_selector, minimum_count, fail_on_error=True):
-        """Asserts an iframe contains at least minimum_count matching elements."""
+        """Asserts an iframe contains at least minimum_count matching elements.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``minimum_count`` (required): Minimum number of focusable elements required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Result of the operation.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Count At Least | iframe | .inner | 1 |
+        """
         actual = self.generic_iframe_element_count(frame_selector, inner_selector)
         ok = int(actual) >= int(minimum_count)
         if not ok and self._bool(fail_on_error):
@@ -307,7 +561,20 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Assert Text Contains")
     def generic_iframe_assert_text_contains(self, frame_selector, expected_text, ignore_case=False, fail_on_error=True):
-        """Asserts the body text of a same-origin iframe contains expected_text."""
+        """Asserts the body text of a same-origin iframe contains expected_text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the iframe body text contains the expected text.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Text Contains | iframe | Welcome |
+        """
         actual = self.generic_iframe_get_text(frame_selector, "body", strip_text=True)
         ok = self._match_text(actual, expected_text, "contains", ignore_case)
         if not ok and self._bool(fail_on_error):
@@ -316,7 +583,19 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Assert Element Hidden")
     def generic_iframe_assert_element_hidden(self, frame_selector, inner_selector, fail_on_error=True):
-        """Asserts an element inside a same-origin iframe is missing or hidden."""
+        """Asserts an element inside a same-origin iframe is missing or hidden.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element inside the iframe is missing or hidden.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Hidden | iframe | .inner |
+        """
         hidden = self._bool(self._run(
             frame_selector,
             inner_selector,
@@ -331,7 +610,21 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Assert Element Text Contains")
     def generic_iframe_assert_element_text_contains(self, frame_selector, inner_selector, expected_text, ignore_case=False, fail_on_error=True):
-        """Asserts an iframe element's text contains the expected value."""
+        """Asserts an iframe element's text contains the expected value.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``expected_text`` (required): Text expected to be contained in the iframe or element.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the iframe element text contains the expected value.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Text Contains | iframe | .inner | Welcome |
+        """
         actual = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
         ok = self._match_text(actual, expected_text, "contains", ignore_case)
         if not ok and self._bool(fail_on_error):
@@ -340,7 +633,19 @@ class GenericIframes(GenericSupport):
 
     @keyword("Generic Iframe Click If Exists")
     def generic_iframe_click_if_exists(self, frame_selector, inner_selector, scroll_to_element=True):
-        """Clicks an iframe element if it exists and returns True, otherwise returns False."""
+        """Clicks an iframe element if it exists and returns True, otherwise returns False.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+
+        Returns:
+        Boolean ``True`` when the element existed and was clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Iframe Click If Exists | iframe | .inner |
+        """
         if not self.generic_iframe_element_exists(frame_selector, inner_selector):
             return False
         self.generic_iframe_click(frame_selector, inner_selector, scroll_to_element=scroll_to_element)

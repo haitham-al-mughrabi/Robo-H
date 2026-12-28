@@ -112,12 +112,32 @@ class SaudiBusinessDataGenerator:
 
     @keyword("Get Saudi Business Activities")
     def get_saudi_business_activities(self):
-        """Returns Saudi business activities with Arabic and English names."""
+        """Returns Saudi business activities with Arabic and English names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``name_ar``, ``name_en``.
+
+        Example:
+        | ${values}= | Get Saudi Business Activities |
+        """
         return [{"name_ar": ar, "name_en": en} for ar, en in self.ACTIVITIES]
 
     @keyword("Get Chamber Of Commerce Names")
     def get_chamber_of_commerce_names(self):
-        """Returns Saudi chamber of commerce names in Arabic."""
+        """Returns Saudi chamber of commerce names in Arabic.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Chamber Of Commerce Names |
+        """
         return list(self.CHAMBERS)
 
     @keyword("Generate Commercial Registration")
@@ -131,7 +151,23 @@ class SaudiBusinessDataGenerator:
         issue_days_ago=None,
         expiry_days_from_today=None,
     ):
-        """Generates a Saudi Commercial Registration (CR) with dynamic dates."""
+        """Generates a Saudi Commercial Registration (CR) with dynamic dates.
+
+        Arguments:
+        - ``cr_number`` (default ``None``): Optional cr number value; the default or a generated value is used when omitted.
+        - ``company_name`` (default ``None``): Optional company name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``activity`` (default ``None``): Optional activity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``issue_days_ago`` (default ``None``): Optional day offset/value for issue days ago; derived from today when omitted.
+        - ``expiry_days_from_today`` (default ``None``): Optional expiry days from today value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``cr_id``, ``cr_number``, ``unified_number``, ``company_name``, ``company_name_en``, ``legal_form``, ``legal_form_en``, ``activity``, ``activity_en``, ``city``, ``city_en``, ``region``, ``status``, ``status_en``, ``owner``, ``capital``, ``currency``, ``capital_formatted``, ``issue_date``, ``expiry_date``, ``days_until_expiry``, ``chamber``, ``phone``, ``email``, ``website``, ``address``, ``employees_count``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Commercial Registration |
+        """
         city_info = self._city(city)
         activity_default = random.choice(self.ACTIVITIES)
         if activity:
@@ -193,12 +229,32 @@ class SaudiBusinessDataGenerator:
 
     @keyword("Generate Saudi VAT Number")
     def generate_saudi_vat_number(self):
-        """Generates a 15-digit Saudi VAT registration number starting with 3 and ending with 03."""
+        """Generates a 15-digit Saudi VAT registration number starting with 3 and ending with 03.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Saudi VAT Number |
+        """
         return f"3{''.join(random.choices('0123456789', k=12))}03"
 
     @keyword("Validate Saudi VAT Number")
     def validate_saudi_vat_number(self, vat_number):
-        """Returns True when a Saudi VAT number is 15 digits, starts with 3 and ends with 03."""
+        """Returns True when a Saudi VAT number is 15 digits, starts with 3 and ends with 03.
+
+        Arguments:
+        - ``vat_number`` (required): Vat number value.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Validate Saudi VAT Number | ${VAT_NUMBER} |
+        """
         value = str(vat_number).strip()
         return bool(re.fullmatch(r"3\d{12}03", value))
 
@@ -211,7 +267,21 @@ class SaudiBusinessDataGenerator:
         include_cr=True,
         include_vat=True,
     ):
-        """Generates a complete Saudi business profile combining CR, VAT, owner and contact data."""
+        """Generates a complete Saudi business profile combining CR, VAT, owner and contact data.
+
+        Arguments:
+        - ``company_name`` (default ``None``): Optional company name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``activity`` (default ``None``): Optional activity value; the default or a generated value is used when omitted.
+        - ``include_cr`` (default ``True``): Boolean flag controlling include cr.
+        - ``include_vat`` (default ``True``): Boolean flag controlling include vat.
+
+        Returns:
+        Dictionary with keys: ``business_id``, ``company_name``, ``company_name_en``, ``legal_form``, ``activity``, ``activity_en``, ``city``, ``city_en``, ``region``, ``address``, ``short_address``, ``postal_code``, ``commercial_registration``, ``cr_number``, ``unified_number``, ``vat_number``, ``vat_registered``, ``chamber``, ``chamber_membership_number``, ``owner``, ``owner_name``, ``owner_national_id``, ``phone``, ``mobile``, ``email``, ``website``, ``capital``, ``currency``, ``employees_count``, ``nitaqat_band``, ``status``, ``status_en``, ``established_at``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Saudi Business Profile |
+        """
         cr = self.generate_commercial_registration(company_name=company_name, city=city, activity=activity)
         vat_number = self.generate_saudi_vat_number() if include_vat else None
         city_info = self._city(cr["city"])
@@ -255,7 +325,18 @@ class SaudiBusinessDataGenerator:
 
     @keyword("Generate Chamber Of Commerce Certificate")
     def generate_chamber_of_commerce_certificate(self, company=None, chamber=None):
-        """Generates a chamber of commerce membership certificate with dynamic validity."""
+        """Generates a chamber of commerce membership certificate with dynamic validity.
+
+        Arguments:
+        - ``company`` (default ``None``): Optional company value; the default or a generated value is used when omitted.
+        - ``chamber`` (default ``None``): Optional chamber value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``certificate_id``, ``certificate_number``, ``membership_number``, ``chamber``, ``company_name``, ``cr_number``, ``activity``, ``certificate_type``, ``issue_date``, ``expiry_date``, ``days_until_expiry``, ``fees``, ``currency``, ``status``, ``status_en``, ``signed_by``, ``generated_at``.
+
+        Example:
+        | ${result}= | Generate Chamber Of Commerce Certificate |
+        """
         company = company or self.generate_commercial_registration()
         chamber_name = chamber or company.get("chamber") or random.choice(self.CHAMBERS)
         issued = self._today() - timedelta(days=random.randint(1, 300))
@@ -291,7 +372,22 @@ class SaudiBusinessDataGenerator:
         vat_rate=0.15,
         status=None,
     ):
-        """Generates an Arabic purchase order with SAR line items, VAT and totals."""
+        """Generates an Arabic purchase order with SAR line items, VAT and totals.
+
+        Arguments:
+        - ``supplier_name`` (default ``None``): Optional supplier name override; a realistic value is chosen when omitted.
+        - ``buyer_name`` (default ``None``): Optional buyer name override; a realistic value is chosen when omitted.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``vat_rate`` (default ``0.15``): Optional vat rate value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``po_id``, ``po_number``, ``supplier_name``, ``supplier_vat``, ``supplier_cr``, ``buyer_name``, ``buyer_vat``, ``city``, ``order_date``, ``delivery_date``, ``items``, ``items_count``, ``subtotal``, ``vat_rate``, ``vat_amount``, ``total``, ``total_arabic_words``, ``currency``, ``payment_terms``, ``delivery_terms``, ``status``, ``status_en``, ``requested_by``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Saudi Purchase Order |
+        """
         activity = random.choice(self.ACTIVITIES)[0]
         supplier = supplier_name or self._company_name(activity)
         buyer = buyer_name or self._company_name(random.choice(self.ACTIVITIES)[0])
@@ -353,7 +449,19 @@ class SaudiBusinessDataGenerator:
 
     @keyword("Generate Saudi Freelance Document")
     def generate_saudi_freelance_document(self, profession=None, holder_name=None, status=None):
-        """Generates a Saudi freelance work document (وثيقة عمل حر) with dynamic dates."""
+        """Generates a Saudi freelance work document (وثيقة عمل حر) with dynamic dates.
+
+        Arguments:
+        - ``profession`` (default ``None``): Optional profession value; the default or a generated value is used when omitted.
+        - ``holder_name`` (default ``None``): Optional license holder name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``document_id``, ``document_number``, ``holder_name``, ``national_id``, ``profession``, ``activity``, ``city``, ``issue_date``, ``expiry_date``, ``days_until_expiry``, ``fees``, ``currency``, ``status``, ``status_en``, ``portal``, ``generated_at``.
+
+        Example:
+        | ${result}= | Generate Saudi Freelance Document |
+        """
         profession = profession or random.choice(self.FREELANCE_PROFESSIONS)
         if profession not in self.FREELANCE_PROFESSIONS:
             found = next((p for p in self.FREELANCE_PROFESSIONS if profession in p), None)
@@ -393,7 +501,21 @@ class SaudiBusinessDataGenerator:
         non_saudi_employees=None,
         band=None,
     ):
-        """Generates a Nitaqat/Saudization record with Saudization percentage and band."""
+        """Generates a Nitaqat/Saudization record with Saudization percentage and band.
+
+        Arguments:
+        - ``establishment_name`` (default ``None``): Optional establishment name override; a realistic value is chosen when omitted.
+        - ``activity`` (default ``None``): Optional activity value; the default or a generated value is used when omitted.
+        - ``saudi_employees`` (default ``None``): Optional saudi employees value; the default or a generated value is used when omitted.
+        - ``non_saudi_employees`` (default ``None``): Optional non saudi employees value; the default or a generated value is used when omitted.
+        - ``band`` (default ``None``): Optional band value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``nitaqat_id``, ``establishment_name``, ``cr_number``, ``activity``, ``activity_en``, ``city``, ``saudi_employees``, ``non_saudi_employees``, ``total_employees``, ``saudization_percent``, ``band``, ``band_en``, ``band_color``, ``band_range``, ``compliance_status``, ``compliance_status_en``, ``required_saudi_count``, ``gap_to_green``, ``services_available``, ``evaluation_period``, ``evaluated_at``.
+
+        Example:
+        | ${result}= | Generate Nitaqat Record |
+        """
         activity_ar, activity_en = random.choice(self.ACTIVITIES)
         if activity:
             found = next((a for a in self.ACTIVITIES if activity in a), None)
@@ -434,7 +556,20 @@ class SaudiBusinessDataGenerator:
 
     @keyword("Generate Saudi Quotation")
     def generate_saudi_quotation(self, customer_name=None, company_name=None, items_count=None, validity_days=None):
-        """Generates a Saudi business quotation in Arabic with VAT and validity dates."""
+        """Generates a Saudi business quotation in Arabic with VAT and validity dates.
+
+        Arguments:
+        - ``customer_name`` (default ``None``): Optional customer name override.
+        - ``company_name`` (default ``None``): Optional company name override.
+        - ``items_count`` (default ``None``): Optional number of generated line items.
+        - ``validity_days`` (default ``None``): Optional day offset/value for validity days; derived from today when omitted.
+
+        Returns:
+        Dictionary with keys: ``quotation_id``, ``quotation_number``, ``company_name``, ``company_vat``, ``customer_name``, ``customer_vat``, ``issue_date``, ``valid_until``, ``validity_days``, ``items``, ``subtotal``, ``vat_amount``, ``total``, ``total_arabic_words``, ``currency``, ``payment_terms``, ``delivery_period_days``, ``status``, ``prepared_by``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Saudi Quotation |
+        """
         company = company_name or self._company_name(random.choice(self.ACTIVITIES)[0])
         customer = customer_name or f"{random.choice(['شركة', 'مؤسسة'])} {random.choice(self.CORES)} {random.choice(['للتجارة', 'للمقاولات', 'للخدمات'])}"
         count = int(items_count) if items_count is not None else random.randint(1, 5)

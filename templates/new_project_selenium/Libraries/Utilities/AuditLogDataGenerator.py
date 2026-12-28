@@ -33,27 +33,77 @@ class AuditLogDataGenerator:
 
     @keyword("Generate Request ID")
     def generate_request_id(self):
-        """Generates a UUID4 request ID."""
+        """Generates a UUID4 request ID.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Request ID |
+        """
         return str(uuid.uuid4())
 
     @keyword("Generate Correlation ID")
     def generate_correlation_id(self, prefix="req"):
-        """Generates a prefixed correlation ID for tracing across services."""
+        """Generates a prefixed correlation ID for tracing across services.
+
+        Arguments:
+        - ``prefix`` (default ``'req'``): Optional prefix for the generated value.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Correlation ID |
+        """
         return f"{prefix}-{uuid.uuid4().hex}"
 
     @keyword("Generate Session ID")
     def generate_session_id(self):
-        """Generates a session identifier."""
+        """Generates a session identifier.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Generated string value.
+
+        Example:
+        | ${result}= | Generate Session ID |
+        """
         return f"sess_{secrets.token_hex(16)}"
 
     @keyword("Get Audit Actions")
     def get_audit_actions(self):
-        """Returns the supported audit action names."""
+        """Returns the supported audit action names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Audit Actions |
+        """
         return list(self.ACTIONS)
 
     @keyword("Get Audit Actor Types")
     def get_audit_actor_types(self):
-        """Returns the supported audit actor types."""
+        """Returns the supported audit actor types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Audit Actor Types |
+        """
         return list(self.ACTOR_TYPES)
 
     @keyword("Generate Audit Log Entry")
@@ -67,12 +117,26 @@ class AuditLogDataGenerator:
         status=None,
         timestamp=None,
     ):
-        """
-        Generates a structured audit-log entry dictionary.
+        """Generates a structured audit-log entry dictionary.
 
         Returns keys: event_id, timestamp, correlation_id, request_id, actor_id,
         actor_type, action, resource, resource_id, status, ip_address,
         user_agent, metadata.
+
+        Arguments:
+        - ``action`` (default ``None``): Optional action value; the default or a generated value is used when omitted.
+        - ``actor_id`` (default ``None``): Optional actor identifier; generated when omitted.
+        - ``actor_type`` (default ``None``): Optional actor type override; a realistic value is chosen when omitted.
+        - ``resource`` (default ``None``): Optional resource value; the default or a generated value is used when omitted.
+        - ``resource_id`` (default ``None``): Optional resource identifier; generated when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``timestamp`` (default ``None``): Optional timestamp value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``event_id``, ``timestamp``, ``correlation_id``, ``request_id``, ``actor_id``, ``actor_type``, ``action``, ``resource``, ``resource_id``, ``status``, ``ip_address``, ``user_agent``, ``metadata``, ``environment``, ``source``.
+
+        Example:
+        | ${result}= | Generate Audit Log Entry |
         """
         action = (action or random.choice(self.ACTIONS)).upper()
         actor_type = (actor_type or random.choice(self.ACTOR_TYPES)).upper()
@@ -98,7 +162,20 @@ class AuditLogDataGenerator:
 
     @keyword("Generate Audit Log Batch")
     def generate_audit_log_batch(self, count=3, actor_id=None, action=None, resource=None):
-        """Generates a list of audit-log entries, optionally sharing actor/action/resource."""
+        """Generates a list of audit-log entries, optionally sharing actor/action/resource.
+
+        Arguments:
+        - ``count`` (default ``3``): Number of items to generate or process.
+        - ``actor_id`` (default ``None``): Optional actor identifier; generated when omitted.
+        - ``action`` (default ``None``): Optional action value; the default or a generated value is used when omitted.
+        - ``resource`` (default ``None``): Optional resource value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Audit Log Batch |
+        """
         base = datetime.now(timezone.utc).replace(microsecond=0)
         entries = []
         for index in range(int(count)):
@@ -115,10 +192,20 @@ class AuditLogDataGenerator:
 
     @keyword("Generate Audit Trail")
     def generate_audit_trail(self, actor_id=None, steps=4, resource=None):
-        """
-        Generates an ordered trail of actions by one actor with increasing timestamps.
+        """Generates an ordered trail of actions by one actor with increasing timestamps.
 
         Returns a list of audit-log entries.
+
+        Arguments:
+        - ``actor_id`` (default ``None``): Optional actor identifier; generated when omitted.
+        - ``steps`` (default ``4``): Optional steps value; the default or a generated value is used when omitted.
+        - ``resource`` (default ``None``): Optional resource value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Audit Trail |
         """
         actor = actor_id or f"usr_{secrets.token_hex(4)}"
         base = datetime.now(timezone.utc).replace(microsecond=0)
@@ -141,10 +228,19 @@ class AuditLogDataGenerator:
 
     @keyword("Generate Audit Change Set")
     def generate_audit_change_set(self, resource="user", changed_fields=None):
-        """
-        Generates a before/after diff dictionary for audit metadata.
+        """Generates a before/after diff dictionary for audit metadata.
 
         Returns keys: resource, resource_id, before, after, changed_fields.
+
+        Arguments:
+        - ``resource`` (default ``'user'``): Optional resource value; the default or a generated value is used when omitted.
+        - ``changed_fields`` (default ``None``): Optional changed fields value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``resource``, ``resource_id``, ``before``, ``after``, ``changed_fields``.
+
+        Example:
+        | ${result}= | Generate Audit Change Set |
         """
         resource_id = f"{resource[:3].upper()}-{''.join(random.choices('0123456789', k=6))}"
         catalog = {

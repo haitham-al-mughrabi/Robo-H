@@ -49,17 +49,51 @@ class NewspaperDataGenerator:
 
     @keyword("Get News Sections")
     def get_news_sections(self):
-        """Returns supported newspaper/news site sections."""
+        """Returns supported newspaper/news site sections.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get News Sections |
+        """
         return list(self.SECTIONS)
 
     @keyword("Get Article Types")
     def get_article_types(self):
-        """Returns supported article/content types."""
+        """Returns supported article/content types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Article Types |
+        """
         return list(self.ARTICLE_TYPES)
 
     @keyword("Generate Journalist")
     def generate_journalist(self, name=None, specialty=None, experience_years=None, city=None, status=None):
-        """Generates a journalist profile with beat/specialty, portfolio, articles and employment details."""
+        """Generates a journalist profile with beat/specialty, portfolio, articles and employment details.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``specialty`` (default ``None``): Optional technician/artist specialty override.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``journalist_id``, ``employee_number``, ``name``, ``email``, ``phone``, ``city``, ``beat``, ``beats``, ``experience_years``, ``role``, ``languages``, ``education``, ``awards``, ``articles_published``, ``social_followers``, ``twitter_handle``, ``specializations``, ``press_card_number``, ``press_card_expiry``, ``status``, ``joined_date``.
+
+        Example:
+        | ${result}= | Generate Journalist |
+        """
         specialty = specialty or random.choice(self.SECTIONS)
         if specialty not in self.SECTIONS:
             specialty = random.choice(self.SECTIONS)
@@ -91,7 +125,22 @@ class NewspaperDataGenerator:
 
     @keyword("Generate News Article")
     def generate_news_article(self, headline=None, section=None, article_type=None, author=None, publish_days_from_now=None, status=None):
-        """Generates a news article with headline, body, author, tags, media and status."""
+        """Generates a news article with headline, body, author, tags, media and status.
+
+        Arguments:
+        - ``headline`` (default ``None``): Optional headline value; the default or a generated value is used when omitted.
+        - ``section`` (default ``None``): Optional section value; the default or a generated value is used when omitted.
+        - ``article_type`` (default ``None``): Optional article type override; a realistic value is chosen when omitted.
+        - ``author`` (default ``None``): Optional author value; the default or a generated value is used when omitted.
+        - ``publish_days_from_now`` (default ``None``): Optional day offset/value for publish days from now; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``article_id``, ``article_code``, ``headline``, ``sub_headline``, ``section``, ``article_type``, ``language``, ``author_id``, ``author_name``, ``photographer``, ``editor``, ``summary``, ``body``, ``word_count``, ``reading_minutes``, ``created_at``, ``submitted_at``, ``publish_date``, ``publish_time``, ``edition``, ``page_number``, ``urgency``, ``is_breaking``, ``is_exclusive``, ``is_opinion``, ``is_sponsored``, ``tags``, ``location``, ``featured_image``, ``gallery_images``, ``video_url``, ``sources_count``, ``fact_check_status``, ``comments_enabled``, ``comments_count``, ``views``, ``shares``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate News Article |
+        """
         section = section or random.choice(self.SECTIONS)
         if section not in self.SECTIONS:
             section = random.choice(self.SECTIONS)
@@ -147,7 +196,21 @@ class NewspaperDataGenerator:
 
     @keyword("Generate Newspaper Edition")
     def generate_newspaper_edition(self, edition_name=None, edition_date=None, edition_type=None, pages=None, status=None):
-        """Generates a newspaper edition with date, page plan, articles, circulation and budget."""
+        """Generates a newspaper edition with date, page plan, articles, circulation and budget.
+
+        Arguments:
+        - ``edition_name`` (default ``None``): Optional edition name override; a realistic value is chosen when omitted.
+        - ``edition_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``edition_type`` (default ``None``): Optional edition type override; a realistic value is chosen when omitted.
+        - ``pages`` (default ``None``): Optional pages value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``edition_id``, ``edition_code``, ``name``, ``edition_type``, ``edition_date``, ``day_of_week``, ``total_pages``, ``news_pages``, ``ad_pages``, ``classified_pages``, ``sections``, ``lead_headline``, ``articles``, ``articles_count``, ``photographers``, ``editors_on_duty``, ``print_run``, ``print_copies``, ``copies_sold``, ``returned_copies``, ``digital_readers``, ``subscribers_served``, ``printing_press``, ``deadline``, ``published_at``, ``ad_revenue``, ``print_cost``, ``currency``, ``corrections_count``, ``status``, ``notes``, ``article_id``, ``headline``, ``section``, ``author_name``, ``page_number``.
+
+        Example:
+        | ${result}= | Generate Newspaper Edition |
+        """
         day = date.fromisoformat(str(edition_date)[:10]) if edition_date else date.today() + timedelta(days=random.choice([-7, 0, 1, 2]))
         edition_type = edition_type or random.choice(self.EDITIONS)
         if edition_type not in self.EDITIONS:
@@ -192,7 +255,21 @@ class NewspaperDataGenerator:
 
     @keyword("Generate Newspaper Ad Booking")
     def generate_newspaper_ad_booking(self, advertiser=None, category=None, edition=None, size=None, status=None):
-        """Generates a print/digital ad booking with size, rate, discount, VAT and placement."""
+        """Generates a print/digital ad booking with size, rate, discount, VAT and placement.
+
+        Arguments:
+        - ``advertiser`` (default ``None``): Optional advertiser value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``edition`` (default ``None``): Optional edition value; the default or a generated value is used when omitted.
+        - ``size`` (default ``None``): Optional size override or crew size depending on the keyword.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``booking_id``, ``booking_number``, ``advertiser``, ``category``, ``agency``, ``edition_id``, ``edition_name``, ``placement``, ``size``, ``color``, ``insertions``, ``start_date``, ``end_date``, ``days``, ``section``, ``rate_per_insertion``, ``gross_amount``, ``discount_percent``, ``discount``, ``net_amount``, ``vat``, ``total``, ``currency``, ``creative_received``, ``creative_deadline``, ``payment_terms``, ``payment_status``, ``account_manager``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Newspaper Ad Booking |
+        """
         advertiser = advertiser or f"{random.choice(['Nova', 'Oasis', 'Falcon', 'Gulf', 'Desert', 'Halo'])} {category or random.choice(self.AD_CATEGORIES)}"
         category = category or random.choice(self.AD_CATEGORIES)
         edition = edition or self.generate_newspaper_edition()
@@ -245,7 +322,21 @@ class NewspaperDataGenerator:
 
     @keyword("Generate Newspaper Subscription")
     def generate_newspaper_subscription(self, subscriber_name=None, plan=None, start_days_ago=None, city=None, status=None):
-        """Generates a print/digital subscription with plan, price, dates, delivery and status."""
+        """Generates a print/digital subscription with plan, price, dates, delivery and status.
+
+        Arguments:
+        - ``subscriber_name`` (default ``None``): Optional subscriber name override; a realistic value is chosen when omitted.
+        - ``plan`` (default ``None``): Optional plan/package name override.
+        - ``start_days_ago`` (default ``None``): Optional number of days before today when the record started.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``subscription_id``, ``subscription_number``, ``subscriber_name``, ``subscriber_phone``, ``email``, ``city``, ``delivery_address``, ``plan``, ``channel``, ``price``, ``currency``, ``billing_cycle``, ``start_date``, ``end_date``, ``days_until_expiry``, ``auto_renew``, ``payment_method``, ``payment_status``, ``delivery_days``, ``delivery_time``, ``vacation_hold``, ``digital_access``, ``print_access``, ``renewal_reminders_sent``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Newspaper Subscription |
+        """
         subscriber_name = subscriber_name or self._person()
         plan = plan or random.choice(list(self.SUBSCRIPTION_PLANS.keys()))
         if plan not in self.SUBSCRIPTION_PLANS:
@@ -286,7 +377,21 @@ class NewspaperDataGenerator:
 
     @keyword("Generate Newspaper Distribution Record")
     def generate_newspaper_distribution_record(self, edition=None, city=None, route=None, distributor_name=None, status=None):
-        """Generates a newspaper distribution route with copies, drops, returns and status."""
+        """Generates a newspaper distribution route with copies, drops, returns and status.
+
+        Arguments:
+        - ``edition`` (default ``None``): Optional edition value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``route`` (default ``None``): Optional route value; the default or a generated value is used when omitted.
+        - ``distributor_name`` (default ``None``): Optional distributor name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``distribution_id``, ``distribution_number``, ``edition_id``, ``edition_name``, ``edition_date``, ``city``, ``route``, ``distributor_name``, ``vehicle``, ``copies_loaded``, ``stops_planned``, ``stops_completed``, ``stops``, ``copies_delivered``, ``copies_returned``, ``copies_damaged``, ``subscriber_copies``, ``retail_copies``, ``office_copies``, ``start_time``, ``end_time``, ``distance_km``, ``fuel_cost``, ``currency``, ``complaints``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Newspaper Distribution Record |
+        """
         edition = edition or self.generate_newspaper_edition()
         city = city or random.choice(self.CITIES)
         distributor_name = distributor_name or self._person()
@@ -326,7 +431,19 @@ class NewspaperDataGenerator:
 
     @keyword("Generate Article Comment")
     def generate_article_comment(self, article=None, author_name=None, status=None):
-        """Generates a reader comment on an article with moderation status and replies."""
+        """Generates a reader comment on an article with moderation status and replies.
+
+        Arguments:
+        - ``article`` (default ``None``): Optional article value; the default or a generated value is used when omitted.
+        - ``author_name`` (default ``None``): Optional author name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``comment_id``, ``article_id``, ``article_headline``, ``author_name``, ``email``, ``comment``, ``replies_count``, ``likes``, ``dislikes``, ``reported_count``, ``created_at``, ``moderated_at``, ``moderator_name``, ``moderation_reason``, ``status``.
+
+        Example:
+        | ${result}= | Generate Article Comment |
+        """
         article = article or self.generate_news_article()
         commenter = author_name or self._person()
         created = self._now() - timedelta(hours=random.randint(1, 240))
@@ -350,7 +467,19 @@ class NewspaperDataGenerator:
 
     @keyword("Generate Newspaper Delivery Complaint")
     def generate_newspaper_delivery_complaint(self, subscription=None, complaint_type=None, status=None):
-        """Generates a newspaper delivery complaint with issue, resolution and compensation."""
+        """Generates a newspaper delivery complaint with issue, resolution and compensation.
+
+        Arguments:
+        - ``subscription`` (default ``None``): Optional subscription value; the default or a generated value is used when omitted.
+        - ``complaint_type`` (default ``None``): Optional complaint type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``complaint_id``, ``complaint_number``, ``subscription_id``, ``subscription_number``, ``subscriber_name``, ``subscriber_phone``, ``city``, ``complaint_type``, ``description``, ``received_at``, ``channel``, ``priority``, ``assigned_to``, ``resolved``, ``resolved_at``, ``resolution``, ``compensation_amount``, ``currency``, ``escalated``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Newspaper Delivery Complaint |
+        """
         subscription = subscription or self.generate_newspaper_subscription()
         complaint_type = complaint_type or random.choice(["Late delivery", "Missing newspaper", "Wrong edition", "Damaged copy", "Delivered to wrong address", "Vacation hold not applied", "Payment issue", "Subscription not activated"])
         received = self._now() - timedelta(hours=random.randint(1, 72))

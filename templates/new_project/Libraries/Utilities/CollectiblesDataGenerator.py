@@ -50,17 +50,51 @@ class CollectiblesDataGenerator:
 
     @keyword("Get Collectible Categories")
     def get_collectible_categories(self):
-        """Returns supported collectible categories."""
+        """Returns supported collectible categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Collectible Categories |
+        """
         return list(self.CATEGORIES)
 
     @keyword("Get Grading Companies")
     def get_grading_companies(self):
-        """Returns supported collectible grading companies."""
+        """Returns supported collectible grading companies.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Grading Companies |
+        """
         return list(self.GRADING_COMPANIES)
 
     @keyword("Generate Collectible Item")
     def generate_collectible_item(self, name=None, category=None, rarity=None, condition=None, year=None):
-        """Generates a collectible item with rarity, grade, cert, market value and storage."""
+        """Generates a collectible item with rarity, grade, cert, market value and storage.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``category`` (default ``None``): Category value override.
+        - ``rarity`` (default ``None``): Optional rarity value; the default or a generated value is used when omitted.
+        - ``condition`` (default ``None``): Optional condition value; the default or a generated value is used when omitted.
+        - ``year`` (default ``None``): Optional vehicle model year.
+
+        Returns:
+        Dictionary with keys: ``item_id``, ``sku``, ``name``, ``category``, ``theme``, ``year``, ``manufacturer``, ``edition``, ``rarity``, ``condition``, ``graded``, ``grading_company``, ``grade``, ``grade_label``, ``certification_number``, ``authenticated``, ``serial_number``, ``purchase_price``, ``purchase_date``, ``market_value``, ``insurance_value``, ``currency``, ``quantity``, ``storage_location``, ``packaging``, ``provenance``, ``for_sale``, ``asking_price``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Collectible Item |
+        """
         category = category or random.choice(self.CATEGORIES)
         if category not in self.CATEGORIES:
             raise ValueError(f"Unsupported category '{category}'")
@@ -109,7 +143,21 @@ class CollectiblesDataGenerator:
 
     @keyword("Generate Grading Submission")
     def generate_grading_submission(self, item=None, grading_company=None, service_tier=None, submitted_days_ago=None, status=None):
-        """Generates a grading submission with service tier, declared value, fees and result."""
+        """Generates a grading submission with service tier, declared value, fees and result.
+
+        Arguments:
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``grading_company`` (default ``None``): Optional grading company value; the default or a generated value is used when omitted.
+        - ``service_tier`` (default ``None``): Optional service tier value; the default or a generated value is used when omitted.
+        - ``submitted_days_ago`` (default ``None``): Optional day offset/value for submitted days ago; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``submission_id``, ``order_number``, ``item_id``, ``item_name``, ``category``, ``grading_company``, ``service_tier``, ``submitted_date``, ``due_date``, ``days_until_due``, ``items_count``, ``declared_value_per_item``, ``total_declared_value``, ``grading_fee``, ``return_shipping``, ``insurance_fee``, ``total_cost``, ``currency``, ``completed``, ``completed_date``, ``grade_result``, ``grade_description``, ``certification_number``, ``authentic``, ``encapsulated``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Grading Submission |
+        """
         item = item or self.generate_collectible_item()
         grading_company = grading_company or random.choice(self.GRADING_COMPANIES[:-1])
         if grading_company not in self.GRADING_COMPANIES:
@@ -156,7 +204,21 @@ class CollectiblesDataGenerator:
 
     @keyword("Generate Collectible Sale")
     def generate_collectible_sale(self, item=None, buyer_name=None, platform=None, status=None, quantity=None):
-        """Generates a collectible sale with sale price, fees, net proceeds and delivery."""
+        """Generates a collectible sale with sale price, fees, net proceeds and delivery.
+
+        Arguments:
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``buyer_name`` (default ``None``): Optional buyer name override; a realistic value is chosen when omitted.
+        - ``platform`` (default ``None``): Optional platform value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+
+        Returns:
+        Dictionary with keys: ``sale_id``, ``sale_number``, ``item_id``, ``sku``, ``item_name``, ``category``, ``rarity``, ``buyer_name``, ``buyer_phone``, ``platform``, ``quantity``, ``unit_price``, ``sale_price``, ``platform_fee_percent``, ``platform_fee``, ``payment_processing_fee``, ``shipping_cost``, ``net_proceeds``, ``cost_basis``, ``realized_profit``, ``currency``, ``payment_method``, ``payment_status``, ``sale_date``, ``shipping_method``, ``tracking_number``, ``escrow_used``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Collectible Sale |
+        """
         item = item or self.generate_collectible_item()
         platform = platform or random.choice(self.PLATFORMS)
         if platform not in self.PLATFORMS:
@@ -204,7 +266,20 @@ class CollectiblesDataGenerator:
 
     @keyword("Generate Collection Insurance Policy")
     def generate_collection_insurance_policy(self, holder_name=None, items=None, insurer=None, status=None):
-        """Generates a collectibles insurance policy with covered items, premium and deductible."""
+        """Generates a collectibles insurance policy with covered items, premium and deductible.
+
+        Arguments:
+        - ``holder_name`` (default ``None``): Optional license holder name override.
+        - ``items`` (default ``None``): List of item texts/values to process.
+        - ``insurer`` (default ``None``): Optional insurer value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``policy_id``, ``policy_number``, ``insurer``, ``holder_name``, ``holder_phone``, ``items``, ``items_count``, ``total_insured_value``, ``annual_premium``, ``premium_rate_percent``, ``deductible``, ``coverage_type``, ``transit_coverage``, ``theft_coverage``, ``display_coverage``, ``start_date``, ``end_date``, ``days_until_renewal``, ``payment_frequency``, ``currency``, ``status``, ``notes``, ``item_id``, ``name``, ``category``, ``grade``, ``insured_value``.
+
+        Example:
+        | ${result}= | Generate Collection Insurance Policy |
+        """
         holder_name = holder_name or self._person()
         if items:
             covered_items = list(items)
@@ -243,7 +318,19 @@ class CollectiblesDataGenerator:
 
     @keyword("Generate Collectible Authentication")
     def generate_collectible_authentication(self, item=None, authenticator=None, status=None):
-        """Generates an authentication record with result, method, certificate and notes."""
+        """Generates an authentication record with result, method, certificate and notes.
+
+        Arguments:
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``authenticator`` (default ``None``): Optional authenticator value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``authentication_id``, ``certificate_number``, ``item_id``, ``item_name``, ``category``, ``result``, ``authenticator_name``, ``authenticator_company``, ``method``, ``confidence_percent``, ``examined_date``, ``authentication_fee``, ``currency``, ``certificate_issued``, ``autograph_authenticated``, ``serial_verified``, ``tamper_detected``, ``notes``, ``status``.
+
+        Example:
+        | ${result}= | Generate Collectible Authentication |
+        """
         item = item or self.generate_collectible_item()
         authenticator = authenticator or self._person()
         result = random.choice(["authentic", "authentic", "authentic", "authentic", "altered", "replica", "inconclusive"])
@@ -272,7 +359,20 @@ class CollectiblesDataGenerator:
 
     @keyword("Generate Collection Inventory Record")
     def generate_collection_inventory_record(self, item=None, location=None, counted_by=None, status=None):
-        """Generates a collectibles inventory count record with location, condition and valuation."""
+        """Generates a collectibles inventory count record with location, condition and valuation.
+
+        Arguments:
+        - ``item`` (default ``None``): Optional item value; the default or a generated value is used when omitted.
+        - ``location`` (default ``None``): Optional location value; the default or a generated value is used when omitted.
+        - ``counted_by`` (default ``None``): Optional counted by value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``inventory_id``, ``count_number``, ``item_id``, ``sku``, ``item_name``, ``category``, ``location``, ``shelf``, ``box_number``, ``quantity_expected``, ``quantity_actual``, ``difference``, ``discrepancy``, ``condition_checked``, ``condition_matches``, ``grade_verified``, ``cert_verified``, ``market_value``, ``total_value``, ``currency``, ``counted_date``, ``counted_by``, ``witnessed_by``, ``photos_taken``, ``recount_required``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Collection Inventory Record |
+        """
         item = item or self.generate_collectible_item()
         counted = date.today() - timedelta(days=random.randint(0, 60))
         qty_expected = int(item.get("quantity", 1))
@@ -309,7 +409,20 @@ class CollectiblesDataGenerator:
 
     @keyword("Generate Collectible Trade")
     def generate_collectible_trade(self, offered_item=None, wanted_item=None, partner_name=None, status=None):
-        """Generates a collectible trade with values, cash adjustment, condition and status."""
+        """Generates a collectible trade with values, cash adjustment, condition and status.
+
+        Arguments:
+        - ``offered_item`` (default ``None``): Optional offered item value; the default or a generated value is used when omitted.
+        - ``wanted_item`` (default ``None``): Optional wanted item value; the default or a generated value is used when omitted.
+        - ``partner_name`` (default ``None``): Optional partner name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``trade_id``, ``trade_number``, ``offered_item``, ``wanted_item``, ``partner_name``, ``partner_phone``, ``offered_value``, ``wanted_value``, ``value_difference``, ``cash_from_me``, ``cash_to_me``, ``shipping_responsibility``, ``meetup_required``, ``inspection_period_days``, ``escrow_used``, ``both_parties_agreed``, ``trade_date``, ``currency``, ``status``, ``notes``, ``item_id``, ``name``, ``grade``, ``value``.
+
+        Example:
+        | ${result}= | Generate Collectible Trade |
+        """
         offered_item = offered_item or self.generate_collectible_item()
         wanted_item = wanted_item or self.generate_collectible_item()
         partner_name = partner_name or self._person()

@@ -56,12 +56,37 @@ class GenericTables(GenericSupport):
         include_header=True,
         wait_for_table=True,
     ):
-        """Returns all table rows as a list of lists of cell texts."""
+        """Returns all table rows as a list of lists of cell texts.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``wait_for_table`` (default ``True``): Optional wait for table value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Table Rows | //table |
+        """
         return self._rows(table_locator, strip_text, include_header, wait_for_table)
 
     @keyword("Generic Capture Table Headers")
     def generic_capture_table_headers(self, table_locator, strip_text=True, wait_for_table=True):
-        """Returns the first row (headers) of a table."""
+        """Returns the first row (headers) of a table.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+        - ``wait_for_table`` (default ``True``): Optional wait for table value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Table Headers | //table |
+        """
         rows = self._rows(table_locator, strip_text, True, wait_for_table)
         return rows[0] if rows else []
 
@@ -74,7 +99,21 @@ class GenericTables(GenericSupport):
         include_header=True,
         wait_for_table=True,
     ):
-        """Returns all cell values for a zero-based column index."""
+        """Returns all cell values for a zero-based column index.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``wait_for_table`` (default ``True``): Optional wait for table value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column | //table | 0 |
+        """
         rows = self._rows(table_locator, strip_text, include_header, wait_for_table)
         index = int(column_index)
         return [row[index] if index < len(row) else None for row in rows]
@@ -88,7 +127,21 @@ class GenericTables(GenericSupport):
         strip_text=True,
         wait_for_table=True,
     ):
-        """Returns the text of one cell by zero-based row and column index."""
+        """Returns the text of one cell by zero-based row and column index.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+        - ``wait_for_table`` (default ``True``): Optional wait for table value; the default or a generated value is used when omitted.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Table Cell Text | //table | 0 | 0 |
+        """
         rows = self._rows(table_locator, strip_text, True, wait_for_table)
         r, c = int(row_index), int(column_index)
         if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
@@ -131,7 +184,21 @@ class GenericTables(GenericSupport):
         exact=False,
         scroll_to_element=True,
     ):
-        """Finds a table cell containing the text and clicks it via JavaScript."""
+        """Finds a table cell containing the text and clicks it via JavaScript.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``column_index`` (default ``None``): Zero-based column index.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+
+        Returns:
+        Result of the operation.
+
+        Example:
+        | ${result}= | Generic Click Table Cell By Text | //table | Welcome |
+        """
         locator = self._strip_locator(table_locator)
         self._wait(locator, "attached", None, None)
         script = (
@@ -172,7 +239,20 @@ class GenericTables(GenericSupport):
         column_index=None,
         exact=False,
     ):
-        """Returns the zero-based row index containing the text, or -1 when not found."""
+        """Returns the zero-based row index containing the text, or -1 when not found.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``column_index`` (default ``None``): Zero-based column index.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Get Table Row Index | //table | Welcome |
+        """
         found = self._find_cell(table_locator, text, column_index, exact)
         return -1 if found is None else int(found["row"])
 
@@ -184,8 +264,19 @@ class GenericTables(GenericSupport):
         exact_row=False,
         fail_on_error=True,
     ):
-        """
-        Asserts that a row contains all expected values (or equals them when exact_row=True).
+        """Asserts that a row contains all expected values (or equals them when exact_row=True).
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``expected_row`` (required): Expected row values or row count.
+        - ``exact_row`` (default ``False``): Boolean flag controlling exact row.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Contains Row | //table | 1 |
         """
         rows = self._rows(table_locator, strip_text=True, include_header=True)
         expected = [self._normalize(cell) for cell in (expected_row if isinstance(expected_row, (list, tuple)) else [expected_row])]
@@ -215,7 +306,21 @@ class GenericTables(GenericSupport):
         expected_value,
         fail_on_error=True,
     ):
-        """Asserts one table cell value equals the expected text."""
+        """Asserts one table cell value equals the expected text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Equals | //table | 0 | 0 | annual |
+        """
         actual = self.generic_capture_table_cell_text(table_locator, row_index, column_index)
         ok = self._normalize(actual) == self._normalize(expected_value)
         if not ok:
@@ -236,7 +341,20 @@ class GenericTables(GenericSupport):
         include_header=True,
         fail_on_error=True,
     ):
-        """Asserts the number of rows in a table."""
+        """Asserts the number of rows in a table.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``expected_count`` (required): Expected number of matching elements.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Row Count | //table | 2 |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         expected = int(expected_count)
         if len(rows) != expected:
@@ -250,6 +368,19 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Capture Table Row By Index")
     def generic_capture_table_row_by_index(self, table_locator, row_index, include_header=True):
+        """Captures table row by index.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Numeric value captured from the page or element.
+
+        Example:
+        | ${result}= | Generic Capture Table Row By Index | //table | 0 |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         index = int(row_index)
         if index < 0 or index >= len(rows):
@@ -264,6 +395,20 @@ class GenericTables(GenericSupport):
         column_index=None,
         exact=False,
     ):
+        """Captures table row by text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``column_index`` (default ``None``): Zero-based column index.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Table Row By Text | //table | Welcome |
+        """
         found = self._find_cell(table_locator, text, column_index, exact)
         if found is None:
             return None
@@ -273,6 +418,20 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Get Table Column Index")
     def generic_get_table_column_index(self, table_locator, header_text, exact=False, ignore_case=True):
+        """Gets table column index.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``header_text`` (required): Expected table header text.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+
+        Returns:
+        Requested value or count from the page.
+
+        Example:
+        | ${result}= | Generic Get Table Column Index | //table | ${HEADER_TEXT} |
+        """
         headers = self.generic_capture_table_headers(table_locator)
         for index, header in enumerate(headers):
             if self._match_text(header, header_text, "exact" if self._bool(exact) else "contains", ignore_case):
@@ -289,7 +448,22 @@ class GenericTables(GenericSupport):
         strip_text=True,
         include_header=True,
     ):
-        """Returns all rows whose given column matches the text."""
+        """Returns all rows whose given column matches the text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Result of the operation.
+
+        Example:
+        | ${result}= | Generic Capture Table Rows Where | //table | 0 | Welcome |
+        """
         rows = self._rows(table_locator, strip_text, include_header)
         col = int(column_index)
         result = []
@@ -302,6 +476,18 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Capture Table Row Count")
     def generic_capture_table_row_count(self, table_locator, include_header=True):
+        """Captures table row count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Table Row Count | //table |
+        """
         return len(self._rows(table_locator, strip_text=True, include_header=include_header))
 
     @keyword("Generic Click Table Row By Text")
@@ -313,7 +499,21 @@ class GenericTables(GenericSupport):
         exact=False,
         scroll_to_element=True,
     ):
-        """Finds the first row containing the text and clicks that row."""
+        """Finds the first row containing the text and clicks that row.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``column_index`` (default ``None``): Zero-based column index.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+
+        Returns:
+        Integer count or index.
+
+        Example:
+        | ${result}= | Generic Click Table Row By Text | //table | Welcome |
+        """
         locator = self._strip_locator(table_locator)
         self._wait(locator, "attached", None, None)
         script = (
@@ -356,6 +556,19 @@ class GenericTables(GenericSupport):
         header_text,
         include_header=False,
     ):
+        """Captures table column by header.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``header_text`` (required): Expected table header text.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Table Column By Header | //table | ${HEADER_TEXT} |
+        """
         column_index = self.generic_get_table_column_index(table_locator, header_text)
         if column_index < 0:
             self._fail(f"Column header '{header_text}' was not found in '{table_locator}'")
@@ -371,6 +584,20 @@ class GenericTables(GenericSupport):
         column_index,
         scroll_to_element=True,
     ):
+        """Clicks table cell by coordinates.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Click Table Cell By Coordinates | //table | 0 | 0 |
+        """
         locator = self._strip_locator(table_locator)
         self._wait(locator, "attached", None, None)
         script = (
@@ -405,6 +632,20 @@ class GenericTables(GenericSupport):
         header_text,
         include_header=True,
     ):
+        """Captures table cell by header.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``header_text`` (required): Expected table header text.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Table Cell By Header | //table | 0 | ${HEADER_TEXT} |
+        """
         column_index = self.generic_get_table_column_index(table_locator, header_text)
         if column_index < 0:
             self._fail(f"Column header '{header_text}' was not found in '{table_locator}'")
@@ -423,6 +664,22 @@ class GenericTables(GenericSupport):
         include_header=False,
         fail_on_error=True,
     ):
+        """Asserts table column contains.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Column Contains | //table | 0 | annual |
+        """
         values = self.generic_capture_table_column(
             table_locator, column_index, include_header=include_header
         )
@@ -447,6 +704,22 @@ class GenericTables(GenericSupport):
         include_header=True,
         fail_on_error=True,
     ):
+        """Asserts table cell by header equals.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``header_text`` (required): Expected table header text.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Cell By Header Equals | //table | 0 | ${HEADER_TEXT} | annual |
+        """
         column_index = self.generic_get_table_column_index(table_locator, header_text)
         if column_index < 0:
             message = f"Column header '{header_text}' was not found in '{table_locator}'"
@@ -472,6 +745,21 @@ class GenericTables(GenericSupport):
         include_header=True,
         scroll_to_element=True,
     ):
+        """Clicks table cell by header.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``header_text`` (required): Expected table header text.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+
+        Returns:
+        Result of the click action (clicked locator or boolean, depending on the target).
+
+        Example:
+        | ${result}= | Generic Click Table Cell By Header | //table | 0 | ${HEADER_TEXT} |
+        """
         column_index = self.generic_get_table_column_index(table_locator, header_text)
         if column_index < 0:
             self._fail(f"Column header '{header_text}' was not found in '{table_locator}'")
@@ -487,6 +775,19 @@ class GenericTables(GenericSupport):
         column_index,
         include_header=False,
     ):
+        """Captures table unique column values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Table Unique Column Values | //table | 0 |
+        """
         values = self.generic_capture_table_column(
             table_locator, column_index, include_header=include_header
         )
@@ -498,7 +799,19 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Click Table Header To Sort")
     def generic_click_table_header_to_sort(self, table_locator, header_text, exact=False):
-        """Clicks the table header cell whose text matches, to trigger sorting."""
+        """Clicks the table header cell whose text matches, to trigger sorting.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``header_text`` (required): Expected table header text.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Click Table Header To Sort | //table | ${HEADER_TEXT} |
+        """
         locator = self._strip_locator(table_locator)
         self._wait(locator, "attached", None, None)
         script = (
@@ -520,7 +833,19 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Capture Table Column Sum")
     def generic_capture_table_column_sum(self, table_locator, column_index, include_header=False):
-        """Sums numeric values in a column (non-numeric cells are ignored)."""
+        """Sums numeric values in a column (non-numeric cells are ignored).
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Captured value from the page or element (string, boolean or structured data depending on the target).
+
+        Example:
+        | ${result}= | Generic Capture Table Column Sum | //table | 0 |
+        """
         values = self.generic_capture_table_column(
             table_locator, column_index, include_header=include_header
         )
@@ -543,7 +868,22 @@ class GenericTables(GenericSupport):
         include_header=False,
         fail_on_error=True,
     ):
-        """Asserts that table rows are sorted by the given column."""
+        """Asserts that table rows are sorted by the given column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``descending`` (default ``False``): Optional descending value; the default or a generated value is used when omitted.
+        - ``numeric`` (default ``False``): Optional numeric value; the default or a generated value is used when omitted.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Sorted By Column | //table | 0 |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         col = int(column_index)
         values = [row[col] for row in rows if col < len(row)]
@@ -571,6 +911,20 @@ class GenericTables(GenericSupport):
         ignore_case=True,
         fail_on_error=True,
     ):
+        """Asserts table header contains.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``header_text`` (required): Expected table header text.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Header Contains | //table | ${HEADER_TEXT} |
+        """
         headers = self.generic_capture_table_headers(table_locator)
         ok = any(self._match_text(header, header_text, "contains", ignore_case) for header in headers)
         if not ok:
@@ -588,7 +942,19 @@ class GenericTables(GenericSupport):
         column_index,
         include_header=False,
     ):
-        """Returns count, min, max, sum and average for numeric values in a column."""
+        """Returns count, min, max, sum and average for numeric values in a column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Dictionary with keys: ``count``, ``min``, ``max``, ``sum``, ``average``.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Numeric Stats | //table | 0 |
+        """
         values = self.generic_capture_table_column(
             table_locator, column_index, include_header=include_header
         )
@@ -621,7 +987,23 @@ class GenericTables(GenericSupport):
         ignore_case=True,
         fail_on_error=True,
     ):
-        """Asserts a table cell contains the expected text."""
+        """Asserts a table cell contains the expected text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_substring`` (required): Substring expected in the value.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Contains | //table | 0 | 0 | Welcome |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         r, c = int(row_index), int(column_index)
         if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
@@ -652,7 +1034,23 @@ class GenericTables(GenericSupport):
         ignore_case=False,
         fail_on_error=True,
     ):
-        """Asserts a table cell matches a regular expression."""
+        """Asserts a table cell matches a regular expression.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``pattern`` (required): Regular expression pattern.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Matches Regex | //table | 0 | 0 | .* |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         r, c = int(row_index), int(column_index)
         if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
@@ -674,7 +1072,19 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Capture Table Column Empty Count")
     def generic_capture_table_column_empty_count(self, table_locator, column_index, include_header=False):
-        """Returns the number of empty cells in a table column."""
+        """Returns the number of empty cells in a table column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Empty Count | //table | 0 |
+        """
         values = self.generic_capture_table_column(
             table_locator, column_index, include_header=include_header
         )
@@ -688,7 +1098,20 @@ class GenericTables(GenericSupport):
         header_text,
         exact=False,
     ):
-        """Returns the cell value where a row matches row_text and a column matches header_text."""
+        """Returns the cell value where a row matches row_text and a column matches header_text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_text`` (required): Text identifying the table row.
+        - ``header_text`` (required): Expected table header text.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Capture Table Cell By Row Text And Header | //table | Total | ${HEADER_TEXT} |
+        """
         headers = self.generic_capture_table_headers(table_locator, strip_text=True)
         header_index = None
         for index, header in enumerate(headers):
@@ -714,7 +1137,22 @@ class GenericTables(GenericSupport):
         include_header=True,
         fail_on_error=True,
     ):
-        """Asserts a numeric table cell is greater than expected_value."""
+        """Asserts a numeric table cell is greater than expected_value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Greater Than | //table | 0 | 0 | annual |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         r, c = int(row_index), int(column_index)
         if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
@@ -748,7 +1186,22 @@ class GenericTables(GenericSupport):
         include_header=True,
         fail_on_error=True,
     ):
-        """Asserts a numeric table cell is less than expected_value."""
+        """Asserts a numeric table cell is less than expected_value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected selected radio button value or substring depending on the keyword.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Less Than | //table | 0 | 0 | annual |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         r, c = int(row_index), int(column_index)
         if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
@@ -775,7 +1228,19 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Capture Table Footer Cells")
     def generic_capture_table_footer_cells(self, table_locator, strip_text=True, wait_for_table=True):
-        """Returns footer rows of a table as a list of cell text lists."""
+        """Returns footer rows of a table as a list of cell text lists.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``strip_text`` (default ``True``): Optional strip text override; generated when omitted.
+        - ``wait_for_table`` (default ``True``): Optional wait for table value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Table Footer Cells | //table |
+        """
         locator = self._strip_locator(table_locator)
         if self._bool(wait_for_table):
             self._wait_ready(locator, True)
@@ -798,7 +1263,20 @@ class GenericTables(GenericSupport):
         include_header=False,
         fail_on_error=True,
     ):
-        """Asserts every body row has a non-empty value in the given column."""
+        """Asserts every body row has a non-empty value in the given column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Column All Non Empty | //table | 0 |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         column = int(column_index)
         empty_rows = []
@@ -822,7 +1300,20 @@ class GenericTables(GenericSupport):
         include_header=False,
         fail_on_error=True,
     ):
-        """Asserts every body row has a numeric value in the given column."""
+        """Asserts every body row has a numeric value in the given column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Table Column All Numeric | //table | 0 |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         column = int(column_index)
         non_numeric_rows = []
@@ -851,7 +1342,19 @@ class GenericTables(GenericSupport):
         column_index,
         include_header=False,
     ):
-        """Returns values that appear more than once in the given table column."""
+        """Returns values that appear more than once in the given table column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        List of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Duplicate Values | //table | 0 |
+        """
         values = self.generic_capture_table_column(
             table_locator, column_index, include_header=include_header
         )
@@ -876,7 +1379,20 @@ class GenericTables(GenericSupport):
         include_header=False,
         fail_on_error=True,
     ):
-        """Asserts a table column has no duplicate non-empty values."""
+        """Asserts a table column has no duplicate non-empty values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column contains no duplicate non-empty values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Has No Duplicates | //table | 0 |
+        """
         duplicates = self.generic_capture_table_column_duplicate_values(
             table_locator, column_index, include_header=include_header
         )
@@ -891,7 +1407,20 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Capture Table Cell Link Href")
     def generic_capture_table_cell_link_href(self, table_locator, row_index, column_index, include_header=True):
-        """Returns the href of a link inside a table cell, or empty string when none exists."""
+        """Returns the href of a link inside a table cell, or empty string when none exists.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        String href of the first link in the cell, or an empty string when no link exists.
+
+        Example:
+        | ${result}= | Generic Capture Table Cell Link Href | //table | 0 | 0 |
+        """
         locator = self._strip_locator(table_locator)
         script = (
             "(elements,arg)=>{ const root = elements; if (!root) { return ''; } "
@@ -906,7 +1435,21 @@ class GenericTables(GenericSupport):
 
     @keyword("Generic Assert Table Cell Empty")
     def generic_assert_table_cell_empty(self, table_locator, row_index, column_index, include_header=True, fail_on_error=True):
-        """Asserts a table cell exists and is empty."""
+        """Asserts a table cell exists and is empty.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the cell exists and is empty.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Empty | //table | 0 | 0 |
+        """
         rows = self._rows(table_locator, strip_text=True, include_header=include_header)
         r, c = int(row_index), int(column_index)
         if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):

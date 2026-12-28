@@ -48,10 +48,9 @@ class DeviceDataGenerator:
 
     @keyword("Generate IMEI")
     def generate_imei(self, tac: str = None) -> str:
-        """
-        Generates a 15-digit IMEI with a valid Luhn check digit.
+        """Generates a 15-digit IMEI with a valid Luhn check digit.
 
-        Args:
+        Arguments:
             tac: Optional 8-digit Type Allocation Code (random sample when omitted).
 
         Returns:
@@ -68,10 +67,9 @@ class DeviceDataGenerator:
 
     @keyword("Validate IMEI")
     def validate_imei(self, imei) -> bool:
-        """
-        Validates IMEI structure (15 digits) and Luhn check digit.
+        """Validates IMEI structure (15 digits) and Luhn check digit.
 
-        Args:
+        Arguments:
             imei: IMEI string to validate.
 
         Returns:
@@ -86,10 +84,9 @@ class DeviceDataGenerator:
 
     @keyword("Generate Serial Number")
     def generate_serial_number(self, prefix: str = "SN", length: int = 10) -> str:
-        """
-        Generates an alphanumeric device serial number.
+        """Generates an alphanumeric device serial number.
 
-        Args:
+        Arguments:
             prefix: Serial prefix.
             length: Random part length.
 
@@ -104,8 +101,10 @@ class DeviceDataGenerator:
 
     @keyword("Generate Advertising ID")
     def generate_advertising_id(self) -> str:
-        """
-        Generates a random advertising-ID shaped UUID (lowercase).
+        """Generates a random advertising-ID shaped UUID (lowercase).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Advertising ID string.
@@ -118,10 +117,9 @@ class DeviceDataGenerator:
 
     @keyword("Generate Device Model")
     def generate_device_model(self, platform: str = "any") -> str:
-        """
-        Generates a random device model name.
+        """Generates a random device model name.
 
-        Args:
+        Arguments:
             platform: ``android``, ``ios`` or ``any``.
 
         Returns:
@@ -141,10 +139,9 @@ class DeviceDataGenerator:
 
     @keyword("Generate Device Details")
     def generate_device_details(self, platform: str = "any") -> dict:
-        """
-        Generates a complete device details dictionary.
+        """Generates a complete device details dictionary.
 
-        Args:
+        Arguments:
             platform: ``android``, ``ios`` or ``any``.
 
         Returns:
@@ -167,10 +164,9 @@ class DeviceDataGenerator:
 
     @keyword("Generate Multiple IMEIs")
     def generate_multiple_imeis(self, count=5) -> List[str]:
-        """
-        Generates multiple unique IMEIs.
+        """Generates multiple unique IMEIs.
 
-        Args:
+        Arguments:
             count: How many IMEIs to generate.
 
         Returns:
@@ -191,8 +187,10 @@ class DeviceDataGenerator:
 
     @keyword("Generate ICCID")
     def generate_iccid(self) -> str:
-        """
-        Generates a 19-digit SIM ICCID (89 + 966 + serial + Luhn check).
+        """Generates a 19-digit SIM ICCID (89 + 966 + serial + Luhn check).
+
+        Arguments:
+        No arguments.
 
         Returns:
             19-digit ICCID string.
@@ -205,11 +203,10 @@ class DeviceDataGenerator:
 
     @keyword("Validate ICCID")
     def validate_iccid(self, iccid) -> bool:
-        """
-        Validates ICCID structure (19-20 digits, starts with 89)
+        """Validates ICCID structure (19-20 digits, starts with 89)
         and Luhn check digit.
 
-        Args:
+        Arguments:
             iccid: ICCID string to validate.
 
         Returns:
@@ -225,9 +222,11 @@ class DeviceDataGenerator:
 
     @keyword("Generate IMSI")
     def generate_imsi(self) -> str:
-        """
-        Generates a 15-digit IMSI starting with Saudi MCC 420
+        """Generates a 15-digit IMSI starting with Saudi MCC 420
         (MNC digits are format-plausible samples).
+
+        Arguments:
+        No arguments.
 
         Returns:
             15-digit IMSI string.
@@ -239,10 +238,9 @@ class DeviceDataGenerator:
 
     @keyword("Validate IMSI")
     def validate_imsi(self, imsi) -> bool:
-        """
-        Validates IMSI structure (15 digits, Saudi MCC 420).
+        """Validates IMSI structure (15 digits, Saudi MCC 420).
 
-        Args:
+        Arguments:
             imsi: IMSI string to validate.
 
         Returns:
@@ -256,10 +254,9 @@ class DeviceDataGenerator:
 
     @keyword("Generate OS Version")
     def generate_os_version(self, platform: str = "android") -> dict:
-        """
-        Generates a mobile OS version (Android with API level, or iOS).
+        """Generates a mobile OS version (Android with API level, or iOS).
 
-        Args:
+        Arguments:
             platform: ``android`` or ``ios``.
 
         Returns:
@@ -279,8 +276,10 @@ class DeviceDataGenerator:
 
     @keyword("Generate Push Payload")
     def generate_push_payload(self) -> dict:
-        """
-        Generates a push-notification payload dictionary for mobile testing.
+        """Generates a push-notification payload dictionary for mobile testing.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with title, body, badge, sound and data
@@ -304,8 +303,10 @@ class DeviceDataGenerator:
 
     @keyword("Generate PUK")
     def generate_puk(self) -> str:
-        """
-        Generates an 8-digit SIM PUK test value (no checksum exists for PUKs).
+        """Generates an 8-digit SIM PUK test value (no checksum exists for PUKs).
+
+        Arguments:
+        No arguments.
 
         Returns:
             8-digit PUK string.
@@ -317,10 +318,9 @@ class DeviceDataGenerator:
 
     @keyword("Validate PUK")
     def validate_puk(self, puk) -> bool:
-        """
-        Validates PUK format (8 digits).
+        """Validates PUK format (8 digits).
 
-        Args:
+        Arguments:
             puk: PUK string to validate.
 
         Returns:
@@ -333,8 +333,10 @@ class DeviceDataGenerator:
 
     @keyword("Generate Battery Status")
     def generate_battery_status(self) -> dict:
-        """
-        Generates a mobile battery status dictionary for device testing.
+        """Generates a mobile battery status dictionary for device testing.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with level (0-100), charging and low_power_mode
@@ -353,8 +355,10 @@ class DeviceDataGenerator:
 
     @keyword("Generate Storage Info")
     def generate_storage_info(self) -> dict:
-        """
-        Generates device storage figures with reconciled free space.
+        """Generates device storage figures with reconciled free space.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with total_gb, used_gb and free_gb keys.
@@ -369,8 +373,10 @@ class DeviceDataGenerator:
 
     @keyword("Generate App Version")
     def generate_app_version(self) -> str:
-        """
-        Generates a semantic app version (major.minor.patch).
+        """Generates a semantic app version (major.minor.patch).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Version string (e.g. ``4.12.3``).
@@ -383,10 +389,9 @@ class DeviceDataGenerator:
 
     @keyword("Is Newer Version")
     def is_newer_version(self, first: str, second: str) -> bool:
-        """
-        Compares semantic versions (for force-update testing).
+        """Compares semantic versions (for force-update testing).
 
-        Args:
+        Arguments:
             first: Version string (e.g. ``4.12.3``).
             second: Version string to compare against.
 
@@ -405,8 +410,10 @@ class DeviceDataGenerator:
 
     @keyword("Generate Screen Resolution")
     def generate_screen_resolution(self) -> dict:
-        """
-        Generates a common mobile/tablet test viewport.
+        """Generates a common mobile/tablet test viewport.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with width, height and device keys.

@@ -38,17 +38,49 @@ class ParkingDataGenerator:
 
     @keyword("Get Facility Types")
     def get_facility_types(self):
-        """Returns supported parking facility types."""
+        """Returns supported parking facility types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Facility Types |
+        """
         return list(self.FACILITY_TYPES)
 
     @keyword("Get Spot Types")
     def get_spot_types(self):
-        """Returns supported parking space types."""
+        """Returns supported parking space types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Spot Types |
+        """
         return list(self.SPOT_TYPES)
 
     @keyword("Generate Parking Facility")
     def generate_parking_facility(self, name=None, facility_type=None, city=None):
-        """Generates a parking facility with capacity and tariff."""
+        """Generates a parking facility with capacity and tariff.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``facility_type`` (default ``None``): Optional facility type override.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``facility_id``, ``name``, ``facility_type``, ``city``, ``address``, ``total_spaces``, ``available_spaces``, ``occupancy_percent``, ``hourly_rate``, ``daily_cap``, ``currency``, ``ev_charging``, ``status``.
+
+        Example:
+        | ${result}= | Generate Parking Facility |
+        """
         facility_type = facility_type or random.choice(self.FACILITY_TYPES)
         if facility_type not in self.FACILITY_TYPES:
             raise ValueError(f"Unsupported facility_type '{facility_type}'")
@@ -73,7 +105,18 @@ class ParkingDataGenerator:
 
     @keyword("Generate Parking Space")
     def generate_parking_space(self, facility=None, spot_type=None):
-        """Generates an individual parking space."""
+        """Generates an individual parking space.
+
+        Arguments:
+        - ``facility`` (default ``None``): Optional storage facility dictionary used to link fields.
+        - ``spot_type`` (default ``None``): Optional spot type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``space_id``, ``facility_id``, ``level``, ``space_number``, ``type``, ``status``, ``near_elevator``, ``covered``, ``hourly_rate``.
+
+        Example:
+        | ${result}= | Generate Parking Space |
+        """
         facility = facility or self.generate_parking_facility()
         spot_type = spot_type or random.choice(self.SPOT_TYPES)
         if spot_type not in self.SPOT_TYPES:
@@ -93,7 +136,19 @@ class ParkingDataGenerator:
 
     @keyword("Generate Parking Session")
     def generate_parking_session(self, facility=None, space=None, plate_number=None):
-        """Generates a parking session with computed duration and fee."""
+        """Generates a parking session with computed duration and fee.
+
+        Arguments:
+        - ``facility`` (default ``None``): Optional storage facility dictionary used to link fields.
+        - ``space`` (default ``None``): Optional coworking space dictionary used to link fields.
+        - ``plate_number`` (default ``None``): Optional plate number value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``session_id``, ``facility_id``, ``space_id``, ``space_number``, ``plate_number``, ``entry_time``, ``exit_time``, ``duration_minutes``, ``fee``, ``currency``, ``payment_status``, ``payment_method``, ``status``.
+
+        Example:
+        | ${result}= | Generate Parking Session |
+        """
         facility = facility or self.generate_parking_facility()
         space = space or self.generate_parking_space(facility)
         entry = self._now() - timedelta(minutes=random.randint(10, 600))
@@ -120,7 +175,18 @@ class ParkingDataGenerator:
 
     @keyword("Generate Parking Permit")
     def generate_parking_permit(self, facility=None, permit_type=None):
-        """Generates a parking permit with validity and vehicle details."""
+        """Generates a parking permit with validity and vehicle details.
+
+        Arguments:
+        - ``facility`` (default ``None``): Optional storage facility dictionary used to link fields.
+        - ``permit_type`` (default ``None``): Optional permit type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``permit_id``, ``permit_number``, ``facility_id``, ``permit_type``, ``holder_name``, ``plate_number``, ``start_date``, ``end_date``, ``fee``, ``currency``, ``status``.
+
+        Example:
+        | ${result}= | Generate Parking Permit |
+        """
         facility = facility or self.generate_parking_facility()
         permit_type = permit_type or random.choice(self.PERMIT_TYPES)
         start = date.today() - timedelta(days=random.randint(0, 30))
@@ -141,7 +207,19 @@ class ParkingDataGenerator:
 
     @keyword("Generate Parking Violation")
     def generate_parking_violation(self, session=None, violation_type=None, status=None):
-        """Generates a parking violation notice/ticket."""
+        """Generates a parking violation notice/ticket.
+
+        Arguments:
+        - ``session`` (default ``None``): Optional session value; the default or a generated value is used when omitted.
+        - ``violation_type`` (default ``None``): Optional fishing violation type override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``violation_id``, ``violation_number``, ``facility_id``, ``session_id``, ``plate_number``, ``violation_type``, ``issued_at``, ``fine_amount``, ``currency``, ``status``, ``due_date``, ``issued_by``, ``appeal_reason``.
+
+        Example:
+        | ${result}= | Generate Parking Violation |
+        """
         session = session or self.generate_parking_session()
         issued = self._now() - timedelta(hours=random.randint(1, 240))
         return {

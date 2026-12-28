@@ -42,17 +42,51 @@ class ArtGalleryDataGenerator:
 
     @keyword("Get Art Mediums")
     def get_art_mediums(self):
-        """Returns supported artistic mediums."""
+        """Returns supported artistic mediums.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Art Mediums |
+        """
         return list(self.MEDIUMS)
 
     @keyword("Get Art Movements")
     def get_art_movements(self):
-        """Returns supported art movements/styles."""
+        """Returns supported art movements/styles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Art Movements |
+        """
         return list(self.MOVEMENTS)
 
     @keyword("Generate Artist")
     def generate_artist(self, name=None, nationality=None, medium=None, movement=None, status=None):
-        """Generates an artist profile with nationality, medium, representation and bio."""
+        """Generates an artist profile with nationality, medium, representation and bio.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``nationality`` (default ``None``): Optional nationality value; the default or a generated value is used when omitted.
+        - ``medium`` (default ``None``): Optional medium value; the default or a generated value is used when omitted.
+        - ``movement`` (default ``None``): Optional movement value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``artist_id``, ``artist_code``, ``name``, ``nationality``, ``birth_year``, ``birth_date``, ``age``, ``alive``, ``death_year``, ``based_in``, ``nationality_origin``, ``primary_medium``, ``mediums``, ``movement``, ``bio``, ``represented_by``, ``website``, ``instagram_handle``, ``artworks_count``, ``exhibitions_count``, ``awards``, ``rating``, ``contact_email``, ``status``.
+
+        Example:
+        | ${result}= | Generate Artist |
+        """
         name = name or self._person()
         nationality = nationality or random.choice(self.NATIONALITIES)
         medium = medium or random.choice(self.MEDIUMS)
@@ -91,7 +125,22 @@ class ArtGalleryDataGenerator:
 
     @keyword("Generate Artwork")
     def generate_artwork(self, artist=None, title=None, medium=None, movement=None, price=None, status=None):
-        """Generates an artwork record with dimensions, provenance, valuation and status."""
+        """Generates an artwork record with dimensions, provenance, valuation and status.
+
+        Arguments:
+        - ``artist`` (default ``None``): Optional tattoo artist dictionary used to link fields.
+        - ``title`` (default ``None``): Optional title override.
+        - ``medium`` (default ``None``): Optional medium value; the default or a generated value is used when omitted.
+        - ``movement`` (default ``None``): Optional movement value; the default or a generated value is used when omitted.
+        - ``price`` (default ``None``): Optional price override (SAR).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``artwork_id``, ``catalog_number``, ``title``, ``artist_id``, ``artist_name``, ``artist_nationality``, ``year``, ``medium``, ``movement``, ``series``, ``dimensions_cm``, ``framed``, ``signed``, ``edition_number``, ``edition_total``, ``condition``, ``condition_notes``, ``provenance``, ``certificate_of_authenticity``, ``exhibited``, ``exhibition_history``, ``price``, ``cost``, ``insurance_value``, ``currency``, ``location``, ``arrival_date``, ``status``, ``created_at``, ``width``, ``height``, ``depth``.
+
+        Example:
+        | ${result}= | Generate Artwork |
+        """
         artist = artist or self.generate_artist()
         title = title or random.choice(self.TITLES)
         medium = medium or artist.get("primary_medium") or random.choice(self.MEDIUMS)
@@ -137,7 +186,24 @@ class ArtGalleryDataGenerator:
 
     @keyword("Generate Exhibition")
     def generate_exhibition(self, title=None, curator_name=None, gallery=None, city=None, artworks=None, days_ahead=None, duration_days=None, status=None):
-        """Generates an art exhibition with dates, curator, artworks, visitors and budget."""
+        """Generates an art exhibition with dates, curator, artworks, visitors and budget.
+
+        Arguments:
+        - ``title`` (default ``None``): Optional title override.
+        - ``curator_name`` (default ``None``): Optional curator name override; a realistic value is chosen when omitted.
+        - ``gallery`` (default ``None``): Optional gallery value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``artworks`` (default ``None``): Optional artworks value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``duration_days`` (default ``None``): Optional trip or billing duration in days.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``exhibition_id``, ``exhibition_code``, ``title``, ``theme``, ``gallery``, ``city``, ``address``, ``curator_name``, ``artists``, ``artists_count``, ``artworks``, ``artworks_count``, ``start_date``, ``end_date``, ``duration_days``, ``opening_reception_date``, ``opening_reception_time``, ``opening_hours``, ``closed_days``, ``ticket_required``, ``ticket_price``, ``expected_visitors``, ``visitors_registered``, ``budget``, ``sponsor``, ``catalog_available``, ``curator_talk``, ``workshops``, ``insurance_total``, ``currency``, ``status``, ``created_at``, ``artwork_id``, ``artist_name``, ``medium``, ``price``, ``insurance_value``.
+
+        Example:
+        | ${result}= | Generate Exhibition |
+        """
         gallery = gallery or random.choice(self.GALLERIES)
         city = city or random.choice(self.CITIES)
         curator_name = curator_name or self._person()
@@ -186,7 +252,22 @@ class ArtGalleryDataGenerator:
 
     @keyword("Generate Artwork Sale")
     def generate_artwork_sale(self, artwork=None, buyer_name=None, gallery=None, buyer_type=None, commission_percent=None, status=None):
-        """Generates an artwork sale with buyer, price, gallery commission, artist payout and VAT."""
+        """Generates an artwork sale with buyer, price, gallery commission, artist payout and VAT.
+
+        Arguments:
+        - ``artwork`` (default ``None``): Optional artwork value; the default or a generated value is used when omitted.
+        - ``buyer_name`` (default ``None``): Optional buyer name override; a realistic value is chosen when omitted.
+        - ``gallery`` (default ``None``): Optional gallery value; the default or a generated value is used when omitted.
+        - ``buyer_type`` (default ``None``): Optional buyer type override; a realistic value is chosen when omitted.
+        - ``commission_percent`` (default ``None``): Optional commission percent value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``sale_id``, ``sale_number``, ``artwork_id``, ``catalog_number``, ``title``, ``artist_name``, ``gallery``, ``gallery_commission_percent``, ``buyer_name``, ``buyer_type``, ``buyer_phone``, ``sale_price``, ``commission_amount``, ``commission_vat``, ``artist_payout``, ``payment_terms``, ``payment_status``, ``certificate_issued``, ``invoice_number``, ``sale_date``, ``delivery_date``, ``delivery_method``, ``export_license_required``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Artwork Sale |
+        """
         artwork = artwork or self.generate_artwork()
         gallery = gallery or random.choice(self.GALLERIES)
         buyer_type = buyer_type or random.choice(["Collector", "Corporate", "Museum", "Investor", "New Collector", "Interior Designer"])
@@ -228,7 +309,20 @@ class ArtGalleryDataGenerator:
 
     @keyword("Generate Art Valuation")
     def generate_art_valuation(self, artwork=None, appraiser_name=None, purpose=None, status=None):
-        """Generates an artwork valuation with market/insurance values and auction estimate."""
+        """Generates an artwork valuation with market/insurance values and auction estimate.
+
+        Arguments:
+        - ``artwork`` (default ``None``): Optional artwork value; the default or a generated value is used when omitted.
+        - ``appraiser_name`` (default ``None``): Optional appraiser name override; a realistic value is chosen when omitted.
+        - ``purpose`` (default ``None``): Optional purpose value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``valuation_id``, ``valuation_number``, ``artwork_id``, ``catalog_number``, ``title``, ``artist_name``, ``purpose``, ``valuation_date``, ``appraiser_name``, ``appraiser_credentials``, ``method``, ``market_value``, ``insurance_value``, ``forced_sale_value``, ``auction_estimate_low``, ``auction_estimate_high``, ``comparable_sales_count``, ``condition_considered``, ``provenance_verified``, ``certificate_verified``, ``currency``, ``valid_until``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Art Valuation |
+        """
         artwork = artwork or self.generate_artwork()
         purpose = purpose or random.choice(["Insurance", "Sale", "Estate", "Tax", "Loan Collateral", "Donation"])
         appraiser_name = appraiser_name or self._person()
@@ -265,7 +359,22 @@ class ArtGalleryDataGenerator:
 
     @keyword("Generate Art Loan")
     def generate_art_loan(self, artwork=None, exhibition=None, borrower=None, days_ahead=None, duration_days=None, status=None):
-        """Generates an artwork loan agreement with dates, insurance, transport and condition."""
+        """Generates an artwork loan agreement with dates, insurance, transport and condition.
+
+        Arguments:
+        - ``artwork`` (default ``None``): Optional artwork value; the default or a generated value is used when omitted.
+        - ``exhibition`` (default ``None``): Optional exhibition value; the default or a generated value is used when omitted.
+        - ``borrower`` (default ``None``): Optional borrower value; the default or a generated value is used when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``duration_days`` (default ``None``): Optional trip or billing duration in days.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``loan_id``, ``loan_number``, ``agreement_date``, ``artwork_id``, ``catalog_number``, ``title``, ``artist_name``, ``lender``, ``borrower``, ``exhibition_id``, ``exhibition_title``, ``start_date``, ``end_date``, ``duration_days``, ``insurance_value``, ``borrower_insurance``, ``transport_method``, ``transport_cost``, ``courier_name``, ``condition_report_before``, ``condition_report_after``, ``packing_crate``, ``climate_control_required``, ``security_required``, ``publicity_credit``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Art Loan |
+        """
         artwork = artwork or self.generate_artwork()
         exhibition = exhibition or self.generate_exhibition(artworks=[artwork])
         borrower = borrower or (exhibition or {}).get("gallery") or random.choice(self.GALLERIES)
@@ -305,7 +414,20 @@ class ArtGalleryDataGenerator:
 
     @keyword("Generate Artwork Condition Report")
     def generate_artwork_condition_report(self, artwork=None, inspector_name=None, condition_grade=None, status=None):
-        """Generates a condition report with grade, issues, photos, recommendations and signature."""
+        """Generates a condition report with grade, issues, photos, recommendations and signature.
+
+        Arguments:
+        - ``artwork`` (default ``None``): Optional artwork value; the default or a generated value is used when omitted.
+        - ``inspector_name`` (default ``None``): Optional inspector name override.
+        - ``condition_grade`` (default ``None``): Optional condition grade value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``report_number``, ``artwork_id``, ``catalog_number``, ``title``, ``artist_name``, ``condition_grade``, ``examined_date``, ``inspector_name``, ``inspector_role``, ``location``, ``lighting``, ``issues``, ``issues_count``, ``frame_condition``, ``surface_condition``, ``previous_treatments``, ``photos_count``, ``requires_treatment``, ``recommendations``, ``handling_instructions``, ``approved_by``, ``next_inspection_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Artwork Condition Report |
+        """
         artwork = artwork or self.generate_artwork()
         grade = condition_grade or random.choice(self.CONDITIONS)
         if grade not in self.CONDITIONS:

@@ -33,12 +33,32 @@ class LendingDataGenerator:
 
     @keyword("Get Loan Types")
     def get_loan_types(self):
-        """Returns supported loan product types."""
+        """Returns supported loan product types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Loan Types |
+        """
         return list(self.LOAN_TYPES)
 
     @keyword("Get Risk Grades")
     def get_risk_grades(self):
-        """Returns supported credit risk grades."""
+        """Returns supported credit risk grades.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Risk Grades |
+        """
         return list(self.RISK_GRADES)
 
     @keyword("Generate Loan Application")
@@ -50,7 +70,21 @@ class LendingDataGenerator:
         employment_type=None,
         status=None,
     ):
-        """Generates a loan application with applicant and affordability data."""
+        """Generates a loan application with applicant and affordability data.
+
+        Arguments:
+        - ``loan_type`` (default ``None``): Optional loan type override; a realistic value is chosen when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+        - ``tenor_months`` (default ``None``): Optional duration/value for tenor months; generated when omitted.
+        - ``employment_type`` (default ``None``): Optional employment type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``application_id``, ``applicant``, ``loan_type``, ``amount``, ``tenor_months``, ``purpose``, ``status``, ``collateral_type``, ``monthly_obligations``, ``currency``, ``submitted_at``, ``name``, ``national_id``, ``age``, ``employment_type``, ``monthly_income``.
+
+        Example:
+        | ${result}= | Generate Loan Application |
+        """
         loan_type = loan_type or random.choice(self.LOAN_TYPES)
         if loan_type not in self.LOAN_TYPES:
             raise ValueError(f"Unsupported loan_type '{loan_type}'")
@@ -80,7 +114,18 @@ class LendingDataGenerator:
 
     @keyword("Generate Credit Assessment")
     def generate_credit_assessment(self, application=None, credit_score=None):
-        """Generates a credit assessment with score, risk grade and DTI."""
+        """Generates a credit assessment with score, risk grade and DTI.
+
+        Arguments:
+        - ``application`` (default ``None``): Optional application value; the default or a generated value is used when omitted.
+        - ``credit_score`` (default ``None``): Optional credit score value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``assessment_id``, ``application_id``, ``credit_score``, ``risk_grade``, ``debt_to_income_percent``, ``existing_obligations``, ``delinquencies_12m``, ``bureau``, ``assessed_at``, ``recommendation``.
+
+        Example:
+        | ${result}= | Generate Credit Assessment |
+        """
         application = application or self.generate_loan_application()
         applicant = application.get("applicant", {})
         income = max(1.0, float(applicant.get("monthly_income", 10000.0)))
@@ -112,7 +157,19 @@ class LendingDataGenerator:
 
     @keyword("Generate Loan Decision")
     def generate_loan_decision(self, application=None, assessment=None, decision=None):
-        """Generates a loan decision with approved amount/rate if applicable."""
+        """Generates a loan decision with approved amount/rate if applicable.
+
+        Arguments:
+        - ``application`` (default ``None``): Optional application value; the default or a generated value is used when omitted.
+        - ``assessment`` (default ``None``): Optional assessment value; the default or a generated value is used when omitted.
+        - ``decision`` (default ``None``): Optional decision value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``decision_id``, ``application_id``, ``assessment_id``, ``status``, ``approved_amount``, ``approved_tenor_months``, ``apr_percent``, ``reason``, ``decided_by``, ``decided_at``.
+
+        Example:
+        | ${result}= | Generate Loan Decision |
+        """
         application = application or self.generate_loan_application()
         assessment = assessment or self.generate_credit_assessment(application)
         decision = decision or assessment.get("recommendation", "approve")
@@ -139,7 +196,18 @@ class LendingDataGenerator:
 
     @keyword("Generate Repayment Schedule")
     def generate_repayment_schedule(self, loan=None, schedule_type="annuity"):
-        """Generates a full monthly repayment schedule with consistent amortization."""
+        """Generates a full monthly repayment schedule with consistent amortization.
+
+        Arguments:
+        - ``loan`` (default ``None``): Optional loan value; the default or a generated value is used when omitted.
+        - ``schedule_type`` (default ``'annuity'``): Optional schedule type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``schedule_id``, ``loan_id``, ``principal``, ``tenor_months``, ``apr_percent``, ``monthly_payment``, ``total_payable``, ``total_interest``, ``currency``, ``schedule_type``, ``installments``.
+
+        Example:
+        | ${result}= | Generate Repayment Schedule |
+        """
         loan = loan or self.generate_loan_decision(decision="approved")
         principal = float(loan.get("approved_amount", 50000.0)) or 50000.0
         months = max(1, int(loan.get("approved_tenor_months", 24)))
@@ -189,7 +257,18 @@ class LendingDataGenerator:
 
     @keyword("Generate Disbursement")
     def generate_disbursement(self, loan=None, amount=None):
-        """Generates a loan disbursement record."""
+        """Generates a loan disbursement record.
+
+        Arguments:
+        - ``loan`` (default ``None``): Optional loan value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+
+        Returns:
+        Dictionary with keys: ``disbursement_id``, ``application_id``, ``decision_id``, ``amount``, ``currency``, ``channel``, ``beneficiary_iban``, ``status``, ``disbursed_at``.
+
+        Example:
+        | ${result}= | Generate Disbursement |
+        """
         loan = loan or self.generate_loan_decision(decision="approved")
         max_amount = float(loan.get("approved_amount", 50000.0)) or 50000.0
         return {
@@ -206,7 +285,18 @@ class LendingDataGenerator:
 
     @keyword("Generate Collateral")
     def generate_collateral(self, collateral_type=None, owner_id=None):
-        """Generates a collateral record with valuation and loan-to-value."""
+        """Generates a collateral record with valuation and loan-to-value.
+
+        Arguments:
+        - ``collateral_type`` (default ``None``): Optional collateral type override; a realistic value is chosen when omitted.
+        - ``owner_id`` (default ``None``): Optional owner identifier; generated when omitted.
+
+        Returns:
+        Dictionary with keys: ``collateral_id``, ``owner_id``, ``type``, ``description``, ``estimated_value``, ``loan_to_value_percent``, ``max_loan_amount``, ``currency``, ``valuation_date``, ``valuer``, ``status``.
+
+        Example:
+        | ${result}= | Generate Collateral |
+        """
         kind = collateral_type or random.choice([c for c in LendingDataGenerator.COLLATERAL_TYPES if c != "None"])
         value = round(random.uniform(20000, 3000000), 2)
         ltv = round(random.uniform(40, 85), 1)

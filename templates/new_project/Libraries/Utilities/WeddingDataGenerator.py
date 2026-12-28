@@ -52,12 +52,32 @@ class WeddingDataGenerator:
 
     @keyword("Get Wedding Styles")
     def get_wedding_styles(self):
-        """Returns supported wedding styles."""
+        """Returns supported wedding styles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Wedding Styles |
+        """
         return list(self.STYLES)
 
     @keyword("Get Wedding Vendor Categories")
     def get_wedding_vendor_categories(self):
-        """Returns supported wedding vendor categories."""
+        """Returns supported wedding vendor categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Wedding Vendor Categories |
+        """
         return list(self.VENDOR_CATEGORIES)
 
     @keyword("Generate Wedding Profile")
@@ -71,7 +91,23 @@ class WeddingDataGenerator:
         city=None,
         style=None,
     ):
-        """Generates a wedding profile with date, venue, guest count and budget status."""
+        """Generates a wedding profile with date, venue, guest count and budget status.
+
+        Arguments:
+        - ``bride_name`` (default ``None``): Optional bride name override; a realistic value is chosen when omitted.
+        - ``groom_name`` (default ``None``): Optional groom name override; a realistic value is chosen when omitted.
+        - ``wedding_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``guest_count`` (default ``None``): Optional number of guest items; randomized when omitted.
+        - ``budget`` (default ``None``): Optional budget value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``style`` (default ``None``): Optional style override for the artist or design.
+
+        Returns:
+        Dictionary with keys: ``wedding_id``, ``wedding_code``, ``bride_name``, ``groom_name``, ``couple_name``, ``wedding_date``, ``wedding_time``, ``day_of_week``, ``days_until``, ``city``, ``venue_name``, ``venue_type``, ``guest_count``, ``confirmed_guests``, ``style``, ``color_palette``, ``budget``, ``amount_spent``, ``amount_remaining``, ``currency``, ``planner_name``, ``planner_phone``, ``marriage_contract_date``, ``rsvp_deadline``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Wedding Profile |
+        """
         bride = bride_name or self._person()
         groom = groom_name or self._person()
         if wedding_date:
@@ -116,7 +152,21 @@ class WeddingDataGenerator:
 
     @keyword("Generate Wedding Guest")
     def generate_wedding_guest(self, wedding=None, name=None, relation=None, side=None, rsvp_status=None):
-        """Generates a wedding guest with side, RSVP, meal choice, dietary notes and table."""
+        """Generates a wedding guest with side, RSVP, meal choice, dietary notes and table.
+
+        Arguments:
+        - ``wedding`` (default ``None``): Optional wedding value; the default or a generated value is used when omitted.
+        - ``name`` (default ``None``): Optional display name override.
+        - ``relation`` (default ``None``): Optional relation value; the default or a generated value is used when omitted.
+        - ``side`` (default ``None``): Optional side value; the default or a generated value is used when omitted.
+        - ``rsvp_status`` (default ``None``): Optional rsvp status override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``guest_id``, ``wedding_id``, ``guest_name``, ``relation``, ``side``, ``group``, ``phone``, ``email``, ``rsvp_status``, ``attending``, ``plus_one``, ``plus_one_name``, ``meal_preference``, ``dietary_restrictions``, ``invitation_sent``, ``invitation_channel``, ``table_number``, ``seat_number``, ``needs_transport``, ``is_vip``, ``notes``, ``rsvp_date``.
+
+        Example:
+        | ${result}= | Generate Wedding Guest |
+        """
         wedding = wedding or self.generate_wedding_profile()
         name = name or self._person()
         relation = relation or random.choice(self.RELATIONS)
@@ -153,7 +203,20 @@ class WeddingDataGenerator:
 
     @keyword("Generate Wedding Vendor")
     def generate_wedding_vendor(self, wedding=None, category=None, vendor_name=None, status=None):
-        """Generates a wedding vendor booking with quote, deposit, contract and rating."""
+        """Generates a wedding vendor booking with quote, deposit, contract and rating.
+
+        Arguments:
+        - ``wedding`` (default ``None``): Optional wedding value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``vendor_name`` (default ``None``): Optional vendor name override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``vendor_id``, ``wedding_id``, ``vendor_name``, ``category``, ``contact_name``, ``phone``, ``email``, ``city``, ``quoted_price``, ``package_description``, ``deposit_paid``, ``balance_due``, ``currency``, ``contract_signed``, ``contract_date``, ``deliverables``, ``rating``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Wedding Vendor |
+        """
         wedding = wedding or self.generate_wedding_profile()
         category = category or random.choice(self.VENDOR_CATEGORIES)
         if category not in self.VENDOR_CATEGORIES:
@@ -187,7 +250,21 @@ class WeddingDataGenerator:
 
     @keyword("Generate Wedding Budget Item")
     def generate_wedding_budget_item(self, wedding=None, category=None, item_name=None, estimated_cost=None, actual_cost=None):
-        """Generates a wedding budget line with estimated vs actual cost and payments."""
+        """Generates a wedding budget line with estimated vs actual cost and payments.
+
+        Arguments:
+        - ``wedding`` (default ``None``): Optional wedding value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``item_name`` (default ``None``): Optional item name override; a realistic value is chosen when omitted.
+        - ``estimated_cost`` (default ``None``): Optional estimated cost override; calculated when omitted.
+        - ``actual_cost`` (default ``None``): Optional actual cost override; calculated when omitted.
+
+        Returns:
+        Dictionary with keys: ``budget_item_id``, ``wedding_id``, ``category``, ``item_name``, ``vendor_name``, ``estimated_cost``, ``actual_cost``, ``variance``, ``amount_paid``, ``balance_due``, ``payment_due_date``, ``payment_terms``, ``currency``, ``status``, ``approved``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Wedding Budget Item |
+        """
         wedding = wedding or self.generate_wedding_profile()
         category = category or random.choice(self.BUDGET_CATEGORIES)
         if category not in self.BUDGET_CATEGORIES:
@@ -218,7 +295,20 @@ class WeddingDataGenerator:
 
     @keyword("Generate Wedding Timeline Task")
     def generate_wedding_timeline_task(self, wedding=None, title=None, days_before_wedding=None, category=None):
-        """Generates a wedding planning timeline task due relative to the wedding date."""
+        """Generates a wedding planning timeline task due relative to the wedding date.
+
+        Arguments:
+        - ``wedding`` (default ``None``): Optional wedding value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title override.
+        - ``days_before_wedding`` (default ``None``): Optional days before wedding value; the default or a generated value is used when omitted.
+        - ``category`` (default ``None``): Category value override.
+
+        Returns:
+        Dictionary with keys: ``task_id``, ``wedding_id``, ``title``, ``category``, ``due_date``, ``days_before_wedding``, ``assigned_to``, ``priority``, ``status``, ``dependencies``, ``estimated_hours``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Wedding Timeline Task |
+        """
         wedding = wedding or self.generate_wedding_profile()
         wedding_day = self._wedding_date(wedding)
         offset = int(days_before_wedding) if days_before_wedding is not None else random.choice([1, 3, 7, 14, 30, 60, 90, 120])
@@ -247,7 +337,19 @@ class WeddingDataGenerator:
 
     @keyword("Generate Wedding Table Plan")
     def generate_wedding_table_plan(self, wedding=None, guests=None, table_count=None):
-        """Generates a wedding seating table with assigned guests and capacity."""
+        """Generates a wedding seating table with assigned guests and capacity.
+
+        Arguments:
+        - ``wedding`` (default ``None``): Optional wedding value; the default or a generated value is used when omitted.
+        - ``guests`` (default ``None``): Optional guests value; the default or a generated value is used when omitted.
+        - ``table_count`` (default ``None``): Optional number of table items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``table_id``, ``wedding_id``, ``table_number``, ``table_name``, ``capacity``, ``seats_assigned``, ``seats_available``, ``is_head_table``, ``zone``, ``assigned_guests``, ``decor_theme``, ``centerpiece``, ``status``, ``updated_at``, ``guest_id``, ``name``, ``relation``, ``meal``.
+
+        Example:
+        | ${result}= | Generate Wedding Table Plan |
+        """
         wedding = wedding or self.generate_wedding_profile()
         if guests:
             guests = list(guests)
@@ -278,7 +380,20 @@ class WeddingDataGenerator:
 
     @keyword("Generate Wedding RSVP")
     def generate_wedding_rsvp(self, wedding=None, guest=None, attending=None, party_size=None):
-        """Generates an RSVP response with attending status, meal and message."""
+        """Generates an RSVP response with attending status, meal and message.
+
+        Arguments:
+        - ``wedding`` (default ``None``): Optional wedding value; the default or a generated value is used when omitted.
+        - ``guest`` (default ``None``): Optional guest value; the default or a generated value is used when omitted.
+        - ``attending`` (default ``None``): Optional attending value; the default or a generated value is used when omitted.
+        - ``party_size`` (default ``None``): Optional party size value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``rsvp_id``, ``wedding_id``, ``guest_id``, ``guest_name``, ``side``, ``attending``, ``party_size``, ``meal_preference``, ``dietary_restrictions``, ``needs_transport``, ``needs_accommodation``, ``song_request``, ``message``, ``response_channel``, ``responded_at``, ``responded_before_deadline``, ``status``.
+
+        Example:
+        | ${result}= | Generate Wedding RSVP |
+        """
         wedding = wedding or self.generate_wedding_profile()
         guest = guest or self.generate_wedding_guest(wedding)
         if attending is None:

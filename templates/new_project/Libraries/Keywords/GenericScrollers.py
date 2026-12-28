@@ -18,6 +18,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Top")
     def generic_scroll_to_top(self, behavior="auto"):
+        """Scrolls to top.
+
+        Arguments:
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Value returned by evaluating the page or element state.
+
+        Example:
+        | ${result}= | Generic Scroll To Top |
+        """
         return self._run_js(
             "(elements,arg)=>{ window.scrollTo({top: 0, left: 0, behavior: arg[0] || 'auto'}); "
             "return window.scrollY; }",
@@ -26,6 +37,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Bottom")
     def generic_scroll_to_bottom(self, behavior="auto"):
+        """Scrolls to bottom.
+
+        Arguments:
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Value returned by evaluating the page or element state.
+
+        Example:
+        | ${result}= | Generic Scroll To Bottom |
+        """
         script = (
             "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
             "window.scrollTo({top: doc.scrollHeight, left: 0, behavior: arg[0] || 'auto'}); "
@@ -35,6 +57,19 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll By Pixels")
     def generic_scroll_by_pixels(self, delta_x=0, delta_y=500, behavior="auto"):
+        """Scrolls by pixels.
+
+        Arguments:
+        - ``delta_x`` (default ``0``): Optional delta x value; the default or a generated value is used when omitted.
+        - ``delta_y`` (default ``500``): Optional delta y value; the default or a generated value is used when omitted.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Value returned by evaluating the page or element state.
+
+        Example:
+        | ${result}= | Generic Scroll By Pixels |
+        """
         script = (
             "(elements,arg)=>{ window.scrollBy({left: Number(arg[0]), top: Number(arg[1]), "
             "behavior: arg[2] || 'auto'}); return window.scrollY; }"
@@ -48,6 +83,19 @@ class GenericScrollers(GenericSupport):
         scroll_to_center=False,
         behavior="auto",
     ):
+        """Scrolls to element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_center`` (default ``False``): Optional scroll to center value; the default or a generated value is used when omitted.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll To Element | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, True)
         if self._bool(scroll_to_center):
@@ -73,6 +121,20 @@ class GenericScrollers(GenericSupport):
         stable_rounds=2,
         behavior="auto",
     ):
+        """Scrolls to bottom until stable.
+
+        Arguments:
+        - ``max_scrolls`` (default ``10``): Maximum allowed value for max scrolls.
+        - ``pause`` (default ``'0.5s'``): Optional pause value; the default or a generated value is used when omitted.
+        - ``stable_rounds`` (default ``2``): Optional stable rounds value; the default or a generated value is used when omitted.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Scroll result or boolean success flag.
+
+        Example:
+        | ${result}= | Generic Scroll To Bottom Until Stable |
+        """
         max_scrolls = int(max_scrolls)
         required_stable = max(1, int(stable_rounds))
         try:
@@ -109,6 +171,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Horizontal")
     def generic_scroll_to_horizontal(self, left=0, behavior="auto"):
+        """Scrolls to horizontal.
+
+        Arguments:
+        - ``left`` (default ``0``): Optional left value; the default or a generated value is used when omitted.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Value returned by evaluating the page or element state.
+
+        Example:
+        | ${result}= | Generic Scroll To Horizontal |
+        """
         script = (
             "(elements,arg)=>{ window.scrollTo({left: Number(arg[0]), top: window.scrollY, "
             "behavior: arg[1] || 'auto'}); return window.scrollX; }"
@@ -117,6 +191,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll Element To Top")
     def generic_scroll_element_to_top(self, element_locator, behavior="auto"):
+        """Scrolls element to top.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll Element To Top | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, True)
         return self.web.evaluate_javascript(
@@ -130,6 +216,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll Element To Bottom")
     def generic_scroll_element_to_bottom(self, element_locator, behavior="auto"):
+        """Scrolls element to bottom.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll Element To Bottom | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, True)
         return self.web.evaluate_javascript(
@@ -143,6 +241,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll Page To Fraction")
     def generic_scroll_page_to_fraction(self, fraction=0.5, behavior="auto"):
+        """Scrolls page to fraction.
+
+        Arguments:
+        - ``fraction`` (default ``0.5``): Optional fraction value; the default or a generated value is used when omitted.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Value returned by evaluating the page or element state.
+
+        Example:
+        | ${result}= | Generic Scroll Page To Fraction |
+        """
         script = (
             "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
             "const ratio = Math.max(0, Math.min(1, Number(arg[0]))); "
@@ -159,6 +269,20 @@ class GenericScrollers(GenericSupport):
         delta_y=200,
         behavior="auto",
     ):
+        """Scrolls element by pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``delta_x`` (default ``0``): Optional delta x value; the default or a generated value is used when omitted.
+        - ``delta_y`` (default ``200``): Optional delta y value; the default or a generated value is used when omitted.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll Element By Pixels | //div |
+        """
         locator = self._strip_locator(element_locator)
         self._wait_ready(locator, True)
         return self.web.evaluate_javascript(
@@ -172,6 +296,19 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Text")
     def generic_scroll_to_text(self, text, element_type=None, timeout=None):
+        """Scrolls to text.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll To Text | Welcome |
+        """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         literal = self._xpath_literal(text)
         locator = f"//{tag}[contains(normalize-space(.),{literal})]"
@@ -180,6 +317,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Left")
     def generic_scroll_to_left(self, behavior="auto"):
+        """Scrolls to left.
+
+        Arguments:
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Value returned by evaluating the page or element state.
+
+        Example:
+        | ${result}= | Generic Scroll To Left |
+        """
         script = (
             "(elements,arg)=>{ window.scrollTo({left: 0, top: window.scrollY, "
             "behavior: arg[0] || 'auto'}); return window.scrollX; }"
@@ -188,6 +336,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Right")
     def generic_scroll_to_right(self, behavior="auto"):
+        """Scrolls to right.
+
+        Arguments:
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Value returned by evaluating the page or element state.
+
+        Example:
+        | ${result}= | Generic Scroll To Right |
+        """
         script = (
             "(elements,arg)=>{ const doc = document.scrollingElement || document.documentElement; "
             "window.scrollTo({left: doc.scrollWidth, top: window.scrollY, "
@@ -197,6 +356,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Element Centered")
     def generic_scroll_to_element_centered(self, element_locator, behavior="auto"):
+        """Scrolls to element centered.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll To Element Centered | //div |
+        """
         return self.generic_scroll_to_element(
             element_locator, scroll_to_center=True, behavior=behavior
         )
@@ -204,7 +375,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Capture Page Scroll Percentage")
     def generic_capture_page_scroll_percentage(self):
-        """Returns how far the page is scrolled vertically as a percentage (0-100)."""
+        """Returns how far the page is scrolled vertically as a percentage (0-100).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Numeric floating-point value.
+
+        Example:
+        | ${result}= | Generic Capture Page Scroll Percentage |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const root = document.documentElement; const max = root.scrollHeight - window.innerHeight; "
@@ -216,7 +397,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Assert Page Scrolled To Top")
     def generic_assert_page_scrolled_to_top(self, tolerance_px=5, fail_on_error=True):
-        """Asserts the page is scrolled to the top within a pixel tolerance."""
+        """Asserts the page is scrolled to the top within a pixel tolerance.
+
+        Arguments:
+        - ``tolerance_px`` (default ``5``): Optional tolerance px value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Scrolled To Top |
+        """
         offset = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ return window.pageYOffset || document.documentElement.scrollTop || 0; }",
@@ -230,7 +422,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Assert Page Scrolled To Bottom")
     def generic_assert_page_scrolled_to_bottom(self, tolerance_px=5, fail_on_error=True):
-        """Asserts the page is scrolled to the bottom within a pixel tolerance."""
+        """Asserts the page is scrolled to the bottom within a pixel tolerance.
+
+        Arguments:
+        - ``tolerance_px`` (default ``5``): Optional tolerance px value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Page Scrolled To Bottom |
+        """
         at_bottom = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const root = document.documentElement; const scrollTop = window.pageYOffset || root.scrollTop || 0; "
@@ -246,7 +449,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll Element To Horizontal Fraction")
     def generic_scroll_element_to_horizontal_fraction(self, element_locator, fraction=0.5):
-        """Scrolls an element horizontally to a fraction (0.0-1.0) of its width."""
+        """Scrolls an element horizontally to a fraction (0.0-1.0) of its width.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``fraction`` (default ``0.5``): Optional fraction value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll Element To Horizontal Fraction | //div |
+        """
         locator = self._strip_locator(element_locator)
         value = min(1.0, max(0.0, float(fraction)))
         ok = self.web.evaluate_javascript(
@@ -263,7 +477,19 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Element If Not In Viewport")
     def generic_scroll_to_element_if_not_in_viewport(self, element_locator, block="center", inline="nearest"):
-        """Scrolls an element into view only when it is outside the viewport."""
+        """Scrolls an element into view only when it is outside the viewport.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``block`` (default ``'center'``): Optional block value; the default or a generated value is used when omitted.
+        - ``inline`` (default ``'nearest'``): Optional inline value; the default or a generated value is used when omitted.
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll To Element If Not In Viewport | //div |
+        """
         locator = self._strip_locator(element_locator)
         scrolled = self.web.evaluate_javascript(
             locator,
@@ -279,7 +505,19 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Assert Element Scrolled To Top")
     def generic_assert_element_scrolled_to_top(self, element_locator, tolerance_px=2, fail_on_error=True):
-        """Asserts an element's scroll container is scrolled to the top."""
+        """Asserts an element's scroll container is scrolled to the top.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``tolerance_px`` (default ``2``): Optional tolerance px value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Scrolled To Top | //div |
+        """
         locator = self._strip_locator(element_locator)
         top = self.web.evaluate_javascript(
             locator,
@@ -293,7 +531,19 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Assert Element Scrolled To Bottom")
     def generic_assert_element_scrolled_to_bottom(self, element_locator, tolerance_px=2, fail_on_error=True):
-        """Asserts an element's scroll container is scrolled to the bottom."""
+        """Asserts an element's scroll container is scrolled to the bottom.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``tolerance_px`` (default ``2``): Optional tolerance px value; the default or a generated value is used when omitted.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean result of the assertion (``True`` when it passes; raises on failure when ``fail_on_error`` is enabled).
+
+        Example:
+        | ${result}= | Generic Assert Element Scrolled To Bottom | //div |
+        """
         locator = self._strip_locator(element_locator)
         at_bottom = self.web.evaluate_javascript(
             locator,
@@ -309,7 +559,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Capture Page Max Scroll")
     def generic_capture_page_max_scroll(self):
-        """Returns current, maximum and remaining vertical page scroll in pixels."""
+        """Returns current, maximum and remaining vertical page scroll in pixels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Page Max Scroll |
+        """
         result = self.web.evaluate_javascript(
             "html",
             "(elements,arg)=>{ const root = document.documentElement; const body = document.body; "
@@ -324,7 +584,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll Page By Viewport Height")
     def generic_scroll_page_by_viewport_height(self, viewports=1, behavior="auto"):
-        """Scrolls the page vertically by a number of viewport heights."""
+        """Scrolls the page vertically by a number of viewport heights.
+
+        Arguments:
+        - ``viewports`` (default ``1``): Optional viewports value; the default or a generated value is used when omitted.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll Page By Viewport Height |
+        """
         amount = float(viewports)
         self.web.evaluate_javascript(
             "html",
@@ -337,7 +608,18 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Element Horizontally Centered")
     def generic_scroll_to_element_horizontally_centered(self, element_locator, behavior="auto"):
-        """Scrolls an element into view and centers it horizontally."""
+        """Scrolls an element into view and centers it horizontally.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Boolean result indicating whether the condition holds.
+
+        Example:
+        | ${result}= | Generic Scroll To Element Horizontally Centered | //div |
+        """
         locator = self._strip_locator(element_locator)
         ok = self.web.evaluate_javascript(
             locator,
@@ -352,7 +634,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Capture Element Max Scroll")
     def generic_capture_element_max_scroll(self, element_locator):
-        """Returns current, maximum and remaining vertical scroll metrics for an element."""
+        """Returns current, maximum and remaining vertical scroll metrics for an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Dictionary of captured values.
+
+        Example:
+        | ${result}= | Generic Capture Element Max Scroll | //div |
+        """
         locator = self._strip_locator(element_locator)
         result = self.web.evaluate_javascript(
             locator,
@@ -366,7 +658,19 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll To Text If Exists")
     def generic_scroll_to_text_if_exists(self, text, exact=False, behavior="auto"):
-        """Scrolls to the first element containing/matching text; returns False when not found."""
+        """Scrolls to the first element containing/matching text; returns False when not found.
+
+        Arguments:
+        - ``text`` (required): Visible text to locate and scroll to.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized text match; ``False`` allows substring matching.
+        - ``behavior`` (default ``'auto'``): Scroll behavior passed to ``scrollIntoView`` (for example ``auto`` or ``smooth``).
+
+        Returns:
+        Boolean ``True`` when matching text was found and scrolled into view, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Scroll To Text If Exists | Welcome |
+        """
         script = (
             "(elements,arg)=>{ const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim().toLowerCase(); const exact = Boolean(arg[1]); "
             "const selector = 'a, button, h1, h2, h3, h4, h5, h6, p, span, div, li, label, td, th'; "
@@ -383,7 +687,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll Element To Left")
     def generic_scroll_element_to_left(self, element_locator):
-        """Scrolls an element's horizontal scroll position to the far left."""
+        """Scrolls an element's horizontal scroll position to the far left.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Boolean ``True`` when the element was scrolled.
+
+        Example:
+        | ${result}= | Generic Scroll Element To Left | //div |
+        """
         locator = self._strip_locator(element_locator)
         ok = self.web.evaluate_javascript(
             locator,
@@ -396,7 +710,17 @@ class GenericScrollers(GenericSupport):
 
     @keyword("Generic Scroll Element To Right")
     def generic_scroll_element_to_right(self, element_locator):
-        """Scrolls an element's horizontal scroll position to the far right."""
+        """Scrolls an element's horizontal scroll position to the far right.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        Boolean ``True`` when the element was scrolled.
+
+        Example:
+        | ${result}= | Generic Scroll Element To Right | //div |
+        """
         locator = self._strip_locator(element_locator)
         ok = self.web.evaluate_javascript(
             locator,

@@ -30,10 +30,9 @@ class SupportTicketDataGenerator:
 
     @keyword("Generate Support Ticket")
     def generate_support_ticket(self, priority: str = None) -> dict:
-        """
-        Generates a complete support ticket dictionary.
+        """Generates a complete support ticket dictionary.
 
-        Args:
+        Arguments:
             priority: Force a priority (Critical/High/Medium/Low) or omit for random.
 
         Returns:
@@ -62,8 +61,10 @@ class SupportTicketDataGenerator:
 
     @keyword("Get Ticket Priorities")
     def get_ticket_priorities(self) -> dict:
-        """
-        Returns the priority -> SLA hours mapping.
+        """Returns the priority -> SLA hours mapping.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary of priorities to SLA hours.
@@ -75,8 +76,10 @@ class SupportTicketDataGenerator:
 
     @keyword("Generate CSAT")
     def generate_csat(self) -> dict:
-        """
-        Generates a CSAT satisfaction rating (1-5, weighted positive).
+        """Generates a CSAT satisfaction rating (1-5, weighted positive).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with score and label (Very Unsatisfied .. Very Satisfied).
@@ -91,9 +94,11 @@ class SupportTicketDataGenerator:
 
     @keyword("Generate NPS")
     def generate_nps(self) -> dict:
-        """
-        Generates a Net Promoter Score response with the standard
+        """Generates a Net Promoter Score response with the standard
         promoter/passive/detractor category.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with score (0-10) and category keys.
@@ -107,10 +112,9 @@ class SupportTicketDataGenerator:
 
     @keyword("Check SLA Breach")
     def check_sla_breach(self, created_datetime: str, sla_hours) -> dict:
-        """
-        Checks whether a ticket breached its SLA as of now.
+        """Checks whether a ticket breached its SLA as of now.
 
-        Args:
+        Arguments:
             created_datetime: ``YYYY-MM-DD HH:MM`` creation timestamp.
             sla_hours: SLA allowance in hours.
 

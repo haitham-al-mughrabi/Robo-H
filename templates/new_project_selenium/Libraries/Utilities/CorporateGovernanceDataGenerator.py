@@ -36,17 +36,49 @@ class CorporateGovernanceDataGenerator:
 
     @keyword("Get Governance Roles")
     def get_governance_roles(self):
-        """Returns supported board roles."""
+        """Returns supported board roles.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Governance Roles |
+        """
         return list(self.ROLES)
 
     @keyword("Get Board Committees")
     def get_board_committees(self):
-        """Returns supported board committees."""
+        """Returns supported board committees.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Board Committees |
+        """
         return list(self.COMMITTEES)
 
     @keyword("Generate Board Member")
     def generate_board_member(self, company=None, role=None, independent=None):
-        """Generates a board member profile."""
+        """Generates a board member profile.
+
+        Arguments:
+        - ``company`` (default ``None``): Optional company value; the default or a generated value is used when omitted.
+        - ``role`` (default ``None``): ARIA role or element role to match.
+        - ``independent`` (default ``None``): Optional independent value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``member_id``, ``company``, ``name``, ``role``, ``committees``, ``independent``, ``appointed_date``, ``term_end_date``, ``attendance_percent``, ``shares_held``, ``qualifications``, ``status``.
+
+        Example:
+        | ${result}= | Generate Board Member |
+        """
         role = role or random.choice(self.ROLES)
         if role not in self.ROLES:
             raise ValueError(f"Unsupported role '{role}'")
@@ -67,7 +99,19 @@ class CorporateGovernanceDataGenerator:
 
     @keyword("Generate Board Meeting")
     def generate_board_meeting(self, company=None, meeting_type=None, status=None):
-        """Generates a board/committee meeting with agenda and attendance."""
+        """Generates a board/committee meeting with agenda and attendance.
+
+        Arguments:
+        - ``company`` (default ``None``): Optional company value; the default or a generated value is used when omitted.
+        - ``meeting_type`` (default ``None``): Optional meeting type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``meeting_id``, ``company``, ``meeting_type``, ``title``, ``committee``, ``scheduled_at``, ``location``, ``status``, ``total_members``, ``attendees``, ``quorum_present``, ``agenda_items``, ``minutes_url``.
+
+        Example:
+        | ${result}= | Generate Board Meeting |
+        """
         meeting_type = meeting_type or random.choice(self.MEETING_TYPES)
         scheduled = self._now() + timedelta(days=random.randint(-30, 30))
         total_members = random.randint(5, 15)
@@ -90,7 +134,19 @@ class CorporateGovernanceDataGenerator:
 
     @keyword("Generate Resolution")
     def generate_resolution(self, meeting=None, resolution_type=None, passed=None):
-        """Generates a board/shareholder resolution with voting results."""
+        """Generates a board/shareholder resolution with voting results.
+
+        Arguments:
+        - ``meeting`` (default ``None``): Optional meeting value; the default or a generated value is used when omitted.
+        - ``resolution_type`` (default ``None``): Optional resolution type override; a realistic value is chosen when omitted.
+        - ``passed`` (default ``None``): Optional passed value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``resolution_id``, ``meeting_id``, ``resolution_number``, ``resolution_type``, ``title``, ``description``, ``votes_for``, ``votes_against``, ``votes_abstain``, ``total_votes``, ``approval_percent``, ``passed``, ``status``, ``effective_date``.
+
+        Example:
+        | ${result}= | Generate Resolution |
+        """
         meeting = meeting or self.generate_board_meeting()
         resolution_type = resolution_type or random.choice(self.RESOLUTION_TYPES)
         if resolution_type not in self.RESOLUTION_TYPES:
@@ -119,7 +175,18 @@ class CorporateGovernanceDataGenerator:
 
     @keyword("Generate Shareholder")
     def generate_shareholder(self, company=None, shareholder_type=None):
-        """Generates a shareholder register entry."""
+        """Generates a shareholder register entry.
+
+        Arguments:
+        - ``company`` (default ``None``): Optional company value; the default or a generated value is used when omitted.
+        - ``shareholder_type`` (default ``None``): Optional shareholder type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``shareholder_id``, ``company``, ``name``, ``shareholder_type``, ``shares_held``, ``ownership_percent``, ``voting_rights``, ``country``, ``registered_at``.
+
+        Example:
+        | ${result}= | Generate Shareholder |
+        """
         kind = shareholder_type or random.choice(["Individual", "Institutional", "Founder", "Government", "Treasury"])
         shares = random.randint(1000, 100000000)
         return {
@@ -136,7 +203,18 @@ class CorporateGovernanceDataGenerator:
 
     @keyword("Generate Committee Report")
     def generate_committee_report(self, committee=None, company=None):
-        """Generates a board committee report/recommendation."""
+        """Generates a board committee report/recommendation.
+
+        Arguments:
+        - ``committee`` (default ``None``): Optional committee value; the default or a generated value is used when omitted.
+        - ``company`` (default ``None``): Optional company value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``report_id``, ``company``, ``committee``, ``period``, ``chair``, ``meetings_held``, ``status``, ``key_findings``, ``recommendation``, ``presented_at``.
+
+        Example:
+        | ${result}= | Generate Committee Report |
+        """
         committee = committee or random.choice(self.COMMITTEES)
         if committee not in self.COMMITTEES:
             raise ValueError(f"Unsupported committee '{committee}'")
@@ -155,7 +233,18 @@ class CorporateGovernanceDataGenerator:
 
     @keyword("Generate Proxy Vote")
     def generate_proxy_vote(self, resolution=None, shareholder=None):
-        """Generates a proxy/electronic voting record for a resolution."""
+        """Generates a proxy/electronic voting record for a resolution.
+
+        Arguments:
+        - ``resolution`` (default ``None``): Optional resolution value; the default or a generated value is used when omitted.
+        - ``shareholder`` (default ``None``): Optional shareholder value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``proxy_vote_id``, ``resolution_id``, ``shareholder_id``, ``vote``, ``votes_cast``, ``channel``, ``cast_at``, ``confirmed``.
+
+        Example:
+        | ${result}= | Generate Proxy Vote |
+        """
         resolution = resolution or self.generate_resolution()
         shareholder = shareholder or self.generate_shareholder()
         vote = random.choice(self.VOTE_OPTIONS)

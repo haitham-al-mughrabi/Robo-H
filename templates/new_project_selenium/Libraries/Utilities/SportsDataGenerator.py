@@ -47,12 +47,33 @@ class SportsDataGenerator:
 
     @keyword("Get Sports")
     def get_sports(self):
-        """Returns supported sports names."""
+        """Returns supported sports names.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Sports |
+        """
         return list(self.SPORTS)
 
     @keyword("Generate Team")
     def generate_team(self, name=None, sport=None):
-        """Generates a sports team profile."""
+        """Generates a sports team profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``sport`` (default ``None``): Optional sport value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``team_id``, ``name``, ``sport``, ``city``, ``home_venue``, ``founded_year``, ``coach``, ``ranking``.
+
+        Example:
+        | ${result}= | Generate Team |
+        """
         sport = sport or random.choice(self.SPORTS)
         if sport not in self.SPORTS:
             raise ValueError(f"Unsupported sport '{sport}'")
@@ -69,7 +90,18 @@ class SportsDataGenerator:
 
     @keyword("Generate Player")
     def generate_player(self, sport=None, team=None):
-        """Generates an athlete/player profile optionally linked to a team."""
+        """Generates an athlete/player profile optionally linked to a team.
+
+        Arguments:
+        - ``sport`` (default ``None``): Optional sport value; the default or a generated value is used when omitted.
+        - ``team`` (default ``None``): Optional team value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``player_id``, ``name``, ``sport``, ``position``, ``team_id``, ``jersey_number``, ``age``, ``nationality``, ``height_cm``, ``status``.
+
+        Example:
+        | ${result}= | Generate Player |
+        """
         sport = sport or (team or {}).get("sport") or random.choice(self.SPORTS)
         positions = self.POSITIONS.get(sport, ["Player"])
         return {
@@ -87,7 +119,20 @@ class SportsDataGenerator:
 
     @keyword("Generate Match")
     def generate_match(self, home_team=None, away_team=None, sport=None, status=None):
-        """Generates a match fixture/result with consistent scores and status."""
+        """Generates a match fixture/result with consistent scores and status.
+
+        Arguments:
+        - ``home_team`` (default ``None``): Optional home team value; the default or a generated value is used when omitted.
+        - ``away_team`` (default ``None``): Optional away team value; the default or a generated value is used when omitted.
+        - ``sport`` (default ``None``): Optional sport value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``match_id``, ``sport``, ``competition``, ``home_team``, ``away_team``, ``home_score``, ``away_score``, ``status``, ``venue``, ``city``, ``scheduled_at``, ``attendance``.
+
+        Example:
+        | ${result}= | Generate Match |
+        """
         sport = sport or (home_team or {}).get("sport") or (away_team or {}).get("sport") or random.choice(self.SPORTS)
         if home_team is None:
             home_team = {
@@ -126,7 +171,19 @@ class SportsDataGenerator:
 
     @keyword("Generate Match Event")
     def generate_match_event(self, match=None, event_type=None, minute=None):
-        """Generates a timeline event for a match."""
+        """Generates a timeline event for a match.
+
+        Arguments:
+        - ``match`` (default ``None``): Optional match value; the default or a generated value is used when omitted.
+        - ``event_type`` (default ``None``): Optional event type override; a realistic value is chosen when omitted.
+        - ``minute`` (default ``None``): Optional minute value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``event_id``, ``match_id``, ``sport``, ``event_type``, ``team_id``, ``team_name``, ``player_id``, ``minute``, ``period``, ``timestamp``.
+
+        Example:
+        | ${result}= | Generate Match Event |
+        """
         match = match or self.generate_match()
         sport = match.get("sport", "Football")
         event_type = event_type or random.choice(self.EVENT_TYPES.get(sport, ["Event"]))
@@ -146,7 +203,17 @@ class SportsDataGenerator:
 
     @keyword("Generate Standings Entry")
     def generate_standings_entry(self, team=None):
-        """Generates a league standings row with consistent points calculation."""
+        """Generates a league standings row with consistent points calculation.
+
+        Arguments:
+        - ``team`` (default ``None``): Optional team value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``team_id``, ``team_name``, ``played``, ``wins``, ``draws``, ``losses``, ``goals_for``, ``goals_against``, ``goal_difference``, ``points``.
+
+        Example:
+        | ${result}= | Generate Standings Entry |
+        """
         team = team or self.generate_team(sport="Football")
         played = random.randint(10, 30)
         wins = random.randint(0, played)
@@ -169,7 +236,18 @@ class SportsDataGenerator:
 
     @keyword("Generate Standings Table")
     def generate_standings_table(self, team_count=6, sport="Football"):
-        """Generates a sorted standings table where teams are ordered by points."""
+        """Generates a sorted standings table where teams are ordered by points.
+
+        Arguments:
+        - ``team_count`` (default ``6``): Optional number of team items; randomized when omitted.
+        - ``sport`` (default ``'Football'``): Optional sport value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate Standings Table |
+        """
         teams = [self.generate_team(sport=sport) for _ in range(int(team_count))]
         rows = [self.generate_standings_entry(team=team) for team in teams]
         rows.sort(key=lambda row: (-row["points"], -row["goal_difference"]))
@@ -179,7 +257,19 @@ class SportsDataGenerator:
 
     @keyword("Generate Tournament")
     def generate_tournament(self, name=None, sport=None, team_count=8):
-        """Generates a tournament with participating teams and schedule info."""
+        """Generates a tournament with participating teams and schedule info.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``sport`` (default ``None``): Optional sport value; the default or a generated value is used when omitted.
+        - ``team_count`` (default ``8``): Optional number of team items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``tournament_id``, ``name``, ``sport``, ``teams``, ``format``, ``start_date``, ``end_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Tournament |
+        """
         sport = sport or random.choice(self.SPORTS)
         teams = [self.generate_team(sport=sport) for _ in range(int(team_count))]
         start = self._now() + timedelta(days=random.randint(1, 30))

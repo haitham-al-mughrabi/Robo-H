@@ -56,10 +56,9 @@ class MrzDataGenerator:
     def generate_mrz_td3(self, surname: str, given_names: str, passport_number: str,
                          nationality: str, birth_date: str, sex: str,
                          expiry_date: str, personal_number: str = "") -> dict:
-        """
-        Builds TD3 MRZ lines (44 + 44 chars) with valid check digits.
+        """Builds TD3 MRZ lines (44 + 44 chars) with valid check digits.
 
-        Args:
+        Arguments:
             surname: Surname in Latin letters.
             given_names: Given names in Latin letters.
             passport_number: Up to 9 alphanumeric chars.
@@ -105,11 +104,10 @@ class MrzDataGenerator:
 
     @keyword("Validate MRZ TD3")
     def validate_mrz_td3(self, line1, line2) -> bool:
-        """
-        Validates TD3 MRZ lines (lengths, format, all check digits
+        """Validates TD3 MRZ lines (lengths, format, all check digits
         including the composite check).
 
-        Args:
+        Arguments:
             line1: First MRZ line (44 chars).
             line2: Second MRZ line (44 chars).
 
@@ -144,11 +142,10 @@ class MrzDataGenerator:
 
     @keyword("Generate Sample MRZ")
     def generate_sample_mrz(self, nationality: str = "SAU") -> dict:
-        """
-        Builds a random TD3 sample (random names, adult birth date,
+        """Builds a random TD3 sample (random names, adult birth date,
         future expiry) for smoke testing MRZ readers/validators.
 
-        Args:
+        Arguments:
             nationality: 3-letter nationality code.
 
         Returns:
@@ -186,11 +183,10 @@ class MrzDataGenerator:
 
     @keyword("Calculate MRZ Check Digit")
     def calculate_mrz_check_digit(self, field: str) -> str:
-        """
-        Calculates the ICAO Doc 9303 check digit (weights 7-3-1) for
+        """Calculates the ICAO Doc 9303 check digit (weights 7-3-1) for
         a single MRZ data field, e.g. ``L898902C`` gives ``3``.
 
-        Args:
+        Arguments:
             field: MRZ field using A-Z, 0-9 and ``<`` filler.
 
         Returns:

@@ -37,7 +37,17 @@ class MarketingDataGenerator:
 
     @keyword("Get Marketing Channels")
     def get_marketing_channels(self):
-        """Returns supported marketing channels."""
+        """Returns supported marketing channels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Marketing Channels |
+        """
         return list(self.CHANNELS)
 
     @keyword("Generate UTM URL")
@@ -50,7 +60,22 @@ class MarketingDataGenerator:
         term=None,
         content=None,
     ):
-        """Builds a URL with UTM query parameters (existing params are preserved)."""
+        """Builds a URL with UTM query parameters (existing params are preserved).
+
+        Arguments:
+        - ``base_url`` (default ``'https://example.com'``): Optional base url value; the default or a generated value is used when omitted.
+        - ``source`` (default ``None``): Optional source value; the default or a generated value is used when omitted.
+        - ``medium`` (default ``None``): Optional medium value; the default or a generated value is used when omitted.
+        - ``campaign`` (default ``None``): Optional campaign value; the default or a generated value is used when omitted.
+        - ``term`` (default ``None``): Optional term value; the default or a generated value is used when omitted.
+        - ``content`` (default ``None``): Optional content value; the default or a generated value is used when omitted.
+
+        Returns:
+        Generated result value.
+
+        Example:
+        | ${result}= | Generate UTM URL |
+        """
         channel = source or random.choice(self.CHANNELS)
         campaign = campaign or f"{random.choice(['spring', 'summer', 'winter', 'launch', 'retention'])}-{random.randint(2024, 2030)}"
         params = parse_qsl(urlparse(str(base_url)).query)
@@ -70,7 +95,21 @@ class MarketingDataGenerator:
 
     @keyword("Generate Campaign")
     def generate_campaign(self, name=None, channel=None, objective=None, budget=None, currency="SAR"):
-        """Generates a marketing campaign dictionary with UTM metadata."""
+        """Generates a marketing campaign dictionary with UTM metadata.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``channel`` (default ``None``): Optional channel value; the default or a generated value is used when omitted.
+        - ``objective`` (default ``None``): Optional objective value; the default or a generated value is used when omitted.
+        - ``budget`` (default ``None``): Optional budget value; the default or a generated value is used when omitted.
+        - ``currency`` (default ``'SAR'``): ISO currency code override (for example ``SAR``).
+
+        Returns:
+        Dictionary with keys: ``campaign_id``, ``name``, ``channel``, ``objective``, ``status``, ``budget``, ``currency``, ``start_date``, ``end_date``, ``utm_campaign``, ``utm_source``, ``utm_medium``, ``target_segment``.
+
+        Example:
+        | ${result}= | Generate Campaign |
+        """
         channel = channel or random.choice(self.CHANNELS)
         if channel not in self.CHANNELS:
             raise ValueError(f"Unsupported channel '{channel}'")
@@ -97,7 +136,17 @@ class MarketingDataGenerator:
 
     @keyword("Generate Ad Click Event")
     def generate_ad_click_event(self, campaign=None):
-        """Generates an ad click event optionally linked to a campaign dictionary."""
+        """Generates an ad click event optionally linked to a campaign dictionary.
+
+        Arguments:
+        - ``campaign`` (default ``None``): Optional campaign value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``click_id``, ``campaign_id``, ``timestamp``, ``source``, ``medium``, ``campaign``, ``ad_id``, ``creative_id``, ``device``, ``os``, ``country``, ``city``, ``cost``, ``currency``, ``landing_page``.
+
+        Example:
+        | ${result}= | Generate Ad Click Event |
+        """
         campaign = campaign or self.generate_campaign()
         return {
             "click_id": f"clk_{secrets.token_hex(8)}",
@@ -119,7 +168,19 @@ class MarketingDataGenerator:
 
     @keyword("Generate Lead")
     def generate_lead(self, campaign=None, status=None, score=None):
-        """Generates a marketing lead with contact and attribution details."""
+        """Generates a marketing lead with contact and attribution details.
+
+        Arguments:
+        - ``campaign`` (default ``None``): Optional campaign value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``score`` (default ``None``): Optional score value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``lead_id``, ``campaign_id``, ``name``, ``email``, ``phone``, ``source``, ``medium``, ``status``, ``score``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Lead |
+        """
         campaign = campaign or self.generate_campaign()
         first = random.choice(self.FIRST_NAMES)
         last = random.choice(self.LAST_NAMES)
@@ -139,7 +200,18 @@ class MarketingDataGenerator:
 
     @keyword("Generate Email Campaign Stats")
     def generate_email_campaign_stats(self, campaign=None, recipients=None):
-        """Generates email campaign metrics where all rates reconcile."""
+        """Generates email campaign metrics where all rates reconcile.
+
+        Arguments:
+        - ``campaign`` (default ``None``): Optional campaign value; the default or a generated value is used when omitted.
+        - ``recipients`` (default ``None``): Optional recipients value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``campaign_id``, ``recipients``, ``delivered``, ``bounces``, ``opens``, ``unique_opens``, ``clicks``, ``unique_clicks``, ``unsubscribes``, ``open_rate``, ``click_rate``, ``unsubscribe_rate``.
+
+        Example:
+        | ${result}= | Generate Email Campaign Stats |
+        """
         campaign = campaign or self.generate_campaign(channel="email")
         recipients = int(recipients) if recipients is not None else random.randint(500, 25000)
         delivered = int(recipients * random.uniform(0.92, 0.99))
@@ -166,7 +238,18 @@ class MarketingDataGenerator:
 
     @keyword("Generate Segment")
     def generate_segment(self, name=None, size=None):
-        """Generates an audience segment with simple criteria."""
+        """Generates an audience segment with simple criteria.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``size`` (default ``None``): Optional size override or crew size depending on the keyword.
+
+        Returns:
+        Dictionary with keys: ``segment_id``, ``name``, ``size``, ``criteria``, ``created_at``, ``field``, ``operator``, ``value``.
+
+        Example:
+        | ${result}= | Generate Segment |
+        """
         name = name or random.choice(["VIP Customers", "New Signups", "Cart Abandoners", "Inactive 90 Days", "Saudi Mobile Users"])
         return {
             "segment_id": f"seg_{secrets.token_hex(5)}",
@@ -181,6 +264,17 @@ class MarketingDataGenerator:
 
     @keyword("Generate Lead Batch")
     def generate_lead_batch(self, count=3, campaign=None):
-        """Generates multiple leads attributed to one campaign."""
+        """Generates multiple leads attributed to one campaign.
+
+        Arguments:
+        - ``count`` (default ``3``): Number of items to generate or process.
+        - ``campaign`` (default ``None``): Optional campaign value; the default or a generated value is used when omitted.
+
+        Returns:
+        List of generated values.
+
+        Example:
+        | ${result}= | Generate Lead Batch |
+        """
         campaign = campaign or self.generate_campaign()
         return [self.generate_lead(campaign=campaign) for _ in range(int(count))]

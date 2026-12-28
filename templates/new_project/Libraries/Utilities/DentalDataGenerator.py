@@ -48,17 +48,51 @@ class DentalDataGenerator:
 
     @keyword("Get Dental Procedures")
     def get_dental_procedures(self):
-        """Returns supported dental procedures with category, base price and duration."""
+        """Returns supported dental procedures with category, base price and duration.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys: ``procedure``, ``category``, ``price``, ``duration_minutes``, ``currency``.
+
+        Example:
+        | ${values}= | Get Dental Procedures |
+        """
         return [{"procedure": name, "category": cat, "price": price, "duration_minutes": dur, "currency": "SAR"} for name, cat, price, dur in self.PROCEDURES]
 
     @keyword("Get Dental Conditions")
     def get_dental_conditions(self):
-        """Returns supported dental conditions."""
+        """Returns supported dental conditions.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Dental Conditions |
+        """
         return list(self.CONDITIONS)
 
     @keyword("Generate Dental Patient")
     def generate_dental_patient(self, name=None, age=None, gender=None, insurance=None, city=None):
-        """Generates a dental patient with contact, medical history, insurance and status."""
+        """Generates a dental patient with contact, medical history, insurance and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``age`` (default ``None``): Optional age in years.
+        - ``gender`` (default ``None``): Optional gender override (``male`` or ``female``).
+        - ``insurance`` (default ``None``): Optional insurance value; the default or a generated value is used when omitted.
+        - ``city`` (default ``None``): Optional city name override.
+
+        Returns:
+        Dictionary with keys: ``patient_id``, ``file_number``, ``name``, ``gender``, ``birth_date``, ``age``, ``phone``, ``email``, ``city``, ``address``, ``national_id``, ``insurance``, ``insurance_policy``, ``insurance_coverage_percent``, ``medical_history``, ``allergies``, ``smoker``, ``pregnant``, ``bleeding_disorder``, ``primary_dentist``, ``visits_count``, ``last_visit_date``, ``next_recall_months``, ``outstanding_balance``, ``currency``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Dental Patient |
+        """
         gender = gender or random.choice(["male", "female"])
         age = int(age) if age is not None else random.randint(5, 80)
         first = random.choice(self.FIRST_NAMES)
@@ -99,7 +133,19 @@ class DentalDataGenerator:
 
     @keyword("Generate Dental Chart")
     def generate_dental_chart(self, patient=None, chart_date=None, condition=None):
-        """Generates a dental chart entry with tooth conditions, surfaces, notes and dentist."""
+        """Generates a dental chart entry with tooth conditions, surfaces, notes and dentist.
+
+        Arguments:
+        - ``patient`` (default ``None``): Optional patient value; the default or a generated value is used when omitted.
+        - ``chart_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``condition`` (default ``None``): Optional condition value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``chart_id``, ``patient_id``, ``patient_name``, ``chart_date``, ``dentist_name``, ``dentition``, ``teeth_checked``, ``findings``, ``missing_teeth``, ``third_molars_status``, ``gum_condition``, ``plaque_index``, ``bite_status``, ``tmj_findings``, ``oral_hygiene``, ``recommended_treatment``, ``next_follow_up_date``, ``notes``, ``status``.
+
+        Example:
+        | ${result}= | Generate Dental Chart |
+        """
         patient = patient or self.generate_dental_patient()
         day = date.fromisoformat(str(chart_date)[:10]) if chart_date else date.today() - timedelta(days=random.randint(0, 180))
         teeth = random.sample(range(11, 49), k=random.randint(2, 8))
@@ -139,7 +185,20 @@ class DentalDataGenerator:
 
     @keyword("Generate Dental Procedure")
     def generate_dental_procedure(self, patient=None, procedure_name=None, category=None, price=None):
-        """Generates a dental procedure record with category, duration, cost and consent."""
+        """Generates a dental procedure record with category, duration, cost and consent.
+
+        Arguments:
+        - ``patient`` (default ``None``): Optional patient value; the default or a generated value is used when omitted.
+        - ``procedure_name`` (default ``None``): Optional procedure name override; a realistic value is chosen when omitted.
+        - ``category`` (default ``None``): Category value override.
+        - ``price`` (default ``None``): Optional price override (SAR).
+
+        Returns:
+        Dictionary with keys: ``procedure_id``, ``procedure_code``, ``name``, ``category``, ``description``, ``standard_price``, ``duration_minutes``, ``tooth_number``, ``surfaces``, ``requires_anesthesia``, ``requires_xray``, ``sessions_required``, ``warranty_months``, ``active``, ``insurance_covered``, ``pre_authorization_required``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Dental Procedure |
+        """
         if procedure_name:
             found = next((p for p in self.PROCEDURES if procedure_name.lower() in p[0].lower()), None)
             name, proc_category, base_price, duration = found or (procedure_name, category or "General", random.uniform(150, 1500), random.choice([30, 45, 60]))
@@ -172,7 +231,22 @@ class DentalDataGenerator:
 
     @keyword("Generate Dental Appointment")
     def generate_dental_appointment(self, patient=None, appointment_type=None, dentist_name=None, days_ahead=None, time=None, status=None):
-        """Generates a dental appointment with chair, procedure, duration and reminder status."""
+        """Generates a dental appointment with chair, procedure, duration and reminder status.
+
+        Arguments:
+        - ``patient`` (default ``None``): Optional patient value; the default or a generated value is used when omitted.
+        - ``appointment_type`` (default ``None``): Optional appointment type override; a realistic value is chosen when omitted.
+        - ``dentist_name`` (default ``None``): Optional dentist name override; a realistic value is chosen when omitted.
+        - ``days_ahead`` (default ``None``): Optional days ahead value; the default or a generated value is used when omitted.
+        - ``time`` (default ``None``): Optional time value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``appointment_id``, ``booking_reference``, ``patient_id``, ``patient_name``, ``patient_phone``, ``appointment_type``, ``dentist_name``, ``appointment_date``, ``start_time``, ``start_at``, ``end_at``, ``duration_minutes``, ``clinic_branch``, ``chair_number``, ``procedure_planned``, ``estimated_fee``, ``insurance_used``, ``coverage_percent``, ``patient_share``, ``currency``, ``reminder_sent``, ``reminder_channel``, ``xray_required``, ``premedication_required``, ``status``, ``notes``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Dental Appointment |
+        """
         patient = patient or self.generate_dental_patient()
         appointment_type = appointment_type or random.choice(self.APPOINTMENT_TYPES)
         if appointment_type not in self.APPOINTMENT_TYPES:
@@ -215,7 +289,20 @@ class DentalDataGenerator:
 
     @keyword("Generate Treatment Plan")
     def generate_treatment_plan(self, patient=None, dentist_name=None, phases=None, status=None):
-        """Generates a phased dental treatment plan with items, costs and insurance share."""
+        """Generates a phased dental treatment plan with items, costs and insurance share.
+
+        Arguments:
+        - ``patient`` (default ``None``): Optional patient value; the default or a generated value is used when omitted.
+        - ``dentist_name`` (default ``None``): Optional dentist name override; a realistic value is chosen when omitted.
+        - ``phases`` (default ``None``): Optional phases value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``plan_id``, ``plan_number``, ``patient_id``, ``patient_name``, ``dentist_name``, ``diagnosis``, ``created_date``, ``phases``, ``phases_count``, ``estimated_visits``, ``total_cost``, ``insurance_share``, ``patient_share``, ``currency``, ``valid_until``, ``alternatives_discussed``, ``consent_signed``, ``priority``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Treatment Plan |
+        """
         patient = patient or self.generate_dental_patient()
         phases_count = int(phases) if phases is not None else random.randint(1, 3)
         phase_names = ["Phase 1 - Urgent Care", "Phase 2 - Restorative", "Phase 3 - Cosmetic / Orthodontic", "Phase 4 - Maintenance"]
@@ -257,7 +344,21 @@ class DentalDataGenerator:
 
     @keyword("Generate Dental Invoice")
     def generate_dental_invoice(self, patient=None, appointment=None, items=None, discount_percent=None, status=None):
-        """Generates a dental invoice with procedures, insurance share, VAT and balance."""
+        """Generates a dental invoice with procedures, insurance share, VAT and balance.
+
+        Arguments:
+        - ``patient`` (default ``None``): Optional patient value; the default or a generated value is used when omitted.
+        - ``appointment`` (default ``None``): Optional appointment dictionary used to link fields.
+        - ``items`` (default ``None``): List of item texts/values to process.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``patient_id``, ``patient_name``, ``appointment_id``, ``dentist_name``, ``issue_date``, ``lines``, ``items_count``, ``subtotal``, ``discount_percent``, ``discount``, ``insurance``, ``insurance_coverage_percent``, ``insurance_share``, ``patient_share``, ``vat``, ``total``, ``amount_paid``, ``balance_due``, ``currency``, ``payment_method``, ``payment_status``, ``due_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Dental Invoice |
+        """
         patient = patient or self.generate_dental_patient()
         if items:
             item_list = list(items)
@@ -313,7 +414,20 @@ class DentalDataGenerator:
 
     @keyword("Generate Dental Insurance Claim")
     def generate_dental_insurance_claim(self, patient=None, invoice=None, insurer=None, status=None):
-        """Generates a dental insurance claim with procedure codes, approval and payment."""
+        """Generates a dental insurance claim with procedure codes, approval and payment.
+
+        Arguments:
+        - ``patient`` (default ``None``): Optional patient value; the default or a generated value is used when omitted.
+        - ``invoice`` (default ``None``): Optional invoice value; the default or a generated value is used when omitted.
+        - ``insurer`` (default ``None``): Optional insurer value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``claim_id``, ``claim_number``, ``patient_id``, ``patient_name``, ``invoice_id``, ``invoice_number``, ``insurer``, ``policy_number``, ``member_id``, ``procedure_codes``, ``claim_total``, ``coverage_percent``, ``covered_amount``, ``approved_amount``, ``patient_responsibility``, ``currency``, ``submitted_date``, ``approved_date``, ``paid_date``, ``pre_authorization``, ``xray_attached``, ``rejection_reason``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Dental Insurance Claim |
+        """
         patient = patient or self.generate_dental_patient()
         invoice = invoice or self.generate_dental_invoice(patient=patient)
         insurer = insurer or (patient.get("insurance") if patient.get("insurance") != "Self-Pay" else random.choice(self.INSURERS[:-1]))

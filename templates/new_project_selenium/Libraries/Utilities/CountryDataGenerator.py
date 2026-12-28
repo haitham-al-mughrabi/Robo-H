@@ -67,8 +67,10 @@ class CountryDataGenerator:
 
     @keyword("Generate Country")
     def generate_country(self) -> dict:
-        """
-        Generates a random country dictionary.
+        """Generates a random country dictionary.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with iso2, iso3, en, ar and dial keys.
@@ -80,10 +82,9 @@ class CountryDataGenerator:
 
     @keyword("Get Country By Code")
     def get_country_by_code(self, code: str) -> dict:
-        """
-        Looks up a country by ISO2 or ISO3 code.
+        """Looks up a country by ISO2 or ISO3 code.
 
-        Args:
+        Arguments:
             code: 2- or 3-letter ISO code.
 
         Returns:
@@ -101,10 +102,9 @@ class CountryDataGenerator:
 
     @keyword("Generate Dial Code")
     def generate_dial_code(self, country: Optional[str] = None) -> str:
-        """
-        Generates a dialing code, optionally for a specific country.
+        """Generates a dialing code, optionally for a specific country.
 
-        Args:
+        Arguments:
             country: ISO2/ISO3 code (random country when omitted).
 
         Returns:
@@ -119,10 +119,9 @@ class CountryDataGenerator:
 
     @keyword("Validate ISO Country Code")
     def validate_iso_country_code(self, code) -> bool:
-        """
-        Checks whether a code is a known ISO2/ISO3 country code.
+        """Checks whether a code is a known ISO2/ISO3 country code.
 
-        Args:
+        Arguments:
             code: Code string to validate.
 
         Returns:
@@ -136,8 +135,10 @@ class CountryDataGenerator:
 
     @keyword("Generate Language")
     def generate_language(self) -> dict:
-        """
-        Generates a random language dictionary.
+        """Generates a random language dictionary.
+
+        Arguments:
+        No arguments.
 
         Returns:
             Dictionary with code and name keys.
@@ -149,8 +150,10 @@ class CountryDataGenerator:
 
     @keyword("Generate Locale")
     def generate_locale(self) -> str:
-        """
-        Generates a random locale tag (e.g. ``ar-SA``, ``en-US``).
+        """Generates a random locale tag (e.g. ``ar-SA``, ``en-US``).
+
+        Arguments:
+        No arguments.
 
         Returns:
             Locale string.
@@ -165,8 +168,10 @@ class CountryDataGenerator:
 
     @keyword("Get Supported Countries")
     def get_supported_countries(self) -> List[str]:
-        """
-        Returns the supported ISO2 country codes.
+        """Returns the supported ISO2 country codes.
+
+        Arguments:
+        No arguments.
 
         Returns:
             List of ISO2 codes.
@@ -189,10 +194,9 @@ class CountryDataGenerator:
 
     @keyword("Get Continent")
     def get_continent(self, code: str) -> str:
-        """
-        Returns the continent for a supported ISO2/ISO3 country code.
+        """Returns the continent for a supported ISO2/ISO3 country code.
 
-        Args:
+        Arguments:
             code: ISO country code.
 
         Returns:
@@ -209,10 +213,9 @@ class CountryDataGenerator:
 
     @keyword("Get Countries By Continent")
     def get_countries_by_continent(self, continent: str) -> List[dict]:
-        """
-        Returns supported countries on a continent.
+        """Returns supported countries on a continent.
 
-        Args:
+        Arguments:
             continent: Continent name (e.g. Asia, Europe, Africa).
 
         Returns:
@@ -227,11 +230,10 @@ class CountryDataGenerator:
 
     @keyword("Is RTL Language")
     def is_rtl_language(self, language_code: str) -> bool:
-        """
-        Checks whether a language code is right-to-left (ar, he, fa,
+        """Checks whether a language code is right-to-left (ar, he, fa,
         ur, ps, ku, yi, dv).
 
-        Args:
+        Arguments:
             language_code: ISO 639-1 code.
 
         Returns:
@@ -244,11 +246,10 @@ class CountryDataGenerator:
 
     @keyword("Get Flag Emoji")
     def get_flag_emoji(self, code: str) -> str:
-        """
-        Builds the flag emoji for a supported ISO2 country code
+        """Builds the flag emoji for a supported ISO2 country code
         (regional indicator symbols).
 
-        Args:
+        Arguments:
             code: ISO2 country code (e.g. SA).
 
         Returns:
@@ -264,11 +265,10 @@ class CountryDataGenerator:
 
     @keyword("Detect Country By Dial Code")
     def detect_country_by_dial_code(self, phone_number) -> list:
-        """
-        Matches dial-code prefixes against the country list
+        """Matches dial-code prefixes against the country list
         (returns every match — e.g. +1 maps to US and CA).
 
-        Args:
+        Arguments:
             phone_number: Number with country code (``+`` optional).
 
         Returns:

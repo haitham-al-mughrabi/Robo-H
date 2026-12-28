@@ -58,10 +58,9 @@ class FoodOrderDataGenerator:
 
     @keyword("Generate Restaurant")
     def generate_restaurant(self, cuisine: str = None) -> dict:
-        """
-        Generates a random restaurant dictionary.
+        """Generates a random restaurant dictionary.
 
-        Args:
+        Arguments:
             cuisine: Filter by cuisine (random when omitted).
 
         Returns:
@@ -86,10 +85,9 @@ class FoodOrderDataGenerator:
 
     @keyword("Generate Menu Item")
     def generate_menu_item(self, category: str = None) -> dict:
-        """
-        Generates a menu item with price jitter around the base price.
+        """Generates a menu item with price jitter around the base price.
 
-        Args:
+        Arguments:
             category: Appetizer, Main, Dessert or Drink (random when omitted).
 
         Returns:
@@ -111,10 +109,9 @@ class FoodOrderDataGenerator:
 
     @keyword("Generate Food Order")
     def generate_food_order(self, cuisine: str = None, item_count: int = 3) -> dict:
-        """
-        Generates a complete food order with reconciled totals.
+        """Generates a complete food order with reconciled totals.
 
-        Args:
+        Arguments:
             cuisine: Restaurant cuisine filter.
             item_count: Number of distinct menu items.
 
@@ -149,10 +146,9 @@ class FoodOrderDataGenerator:
 
     @keyword("Generate Table Reservation")
     def generate_table_reservation(self, cuisine: str = None, party_size: int = None) -> dict:
-        """
-        Generates a restaurant table reservation.
+        """Generates a restaurant table reservation.
 
-        Args:
+        Arguments:
             cuisine: Restaurant cuisine filter.
             party_size: Guests (random 1-8 when omitted).
 

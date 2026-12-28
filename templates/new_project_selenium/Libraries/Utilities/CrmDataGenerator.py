@@ -36,17 +36,50 @@ class CrmDataGenerator:
 
     @keyword("Get Opportunity Stages")
     def get_opportunity_stages(self):
-        """Returns the CRM opportunity pipeline stages."""
+        """Returns the CRM opportunity pipeline stages.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Opportunity Stages |
+        """
         return list(self.OPPORTUNITY_STAGES)
 
     @keyword("Get Interaction Types")
     def get_interaction_types(self):
-        """Returns supported CRM interaction types."""
+        """Returns supported CRM interaction types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Interaction Types |
+        """
         return list(self.INTERACTION_TYPES)
 
     @keyword("Generate CRM Account")
     def generate_crm_account(self, name=None, industry=None, account_type=None, status=None):
-        """Generates a CRM account/company profile."""
+        """Generates a CRM account/company profile.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``industry`` (default ``None``): Optional industry value; the default or a generated value is used when omitted.
+        - ``account_type`` (default ``None``): Optional account type override; a realistic value is chosen when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``account_id``, ``name``, ``industry``, ``account_type``, ``status``, ``website``, ``phone``, ``employees``, ``annual_revenue``, ``currency``, ``city``, ``country``, ``owner_id``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate CRM Account |
+        """
         industry = industry or random.choice(self.INDUSTRIES)
         if industry not in self.INDUSTRIES:
             raise ValueError(f"Unsupported industry '{industry}'")
@@ -69,7 +102,18 @@ class CrmDataGenerator:
 
     @keyword("Generate Contact")
     def generate_contact(self, account=None, title=None):
-        """Generates a CRM contact linked to an account."""
+        """Generates a CRM contact linked to an account.
+
+        Arguments:
+        - ``account`` (default ``None``): Optional account value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title override.
+
+        Returns:
+        Dictionary with keys: ``contact_id``, ``account_id``, ``first_name``, ``last_name``, ``full_name``, ``email``, ``phone``, ``title``, ``department``, ``is_primary``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Contact |
+        """
         account = account or self.generate_crm_account()
         first = random.choice(["Ahmed", "Sara", "Khalid", "Noura", "Omar", "Layla", "Faisal", "Huda"])
         last = random.choice(["Al-Harbi", "Al-Qahtani", "Al-Otaibi", "Al-Dosari", "Al-Ghamdi"])
@@ -89,7 +133,20 @@ class CrmDataGenerator:
 
     @keyword("Generate Opportunity")
     def generate_opportunity(self, account=None, contact=None, stage=None, amount=None):
-        """Generates a sales opportunity with stage-weighted probability."""
+        """Generates a sales opportunity with stage-weighted probability.
+
+        Arguments:
+        - ``account`` (default ``None``): Optional account value; the default or a generated value is used when omitted.
+        - ``contact`` (default ``None``): Optional contact value; the default or a generated value is used when omitted.
+        - ``stage`` (default ``None``): Optional stage value; the default or a generated value is used when omitted.
+        - ``amount`` (default ``None``): Optional claimed or transaction amount (SAR).
+
+        Returns:
+        Dictionary with keys: ``opportunity_id``, ``account_id``, ``contact_id``, ``name``, ``stage``, ``amount``, ``currency``, ``probability``, ``weighted_amount``, ``expected_close_date``, ``source``, ``owner_id``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Opportunity |
+        """
         account = account or self.generate_crm_account()
         contact = contact or self.generate_contact(account)
         stage = stage or random.choice(self.OPPORTUNITY_STAGES)
@@ -120,7 +177,19 @@ class CrmDataGenerator:
 
     @keyword("Generate Interaction")
     def generate_interaction(self, account=None, contact=None, interaction_type=None):
-        """Generates a logged CRM interaction/activity."""
+        """Generates a logged CRM interaction/activity.
+
+        Arguments:
+        - ``account`` (default ``None``): Optional account value; the default or a generated value is used when omitted.
+        - ``contact`` (default ``None``): Optional contact value; the default or a generated value is used when omitted.
+        - ``interaction_type`` (default ``None``): Optional interaction type override; a realistic value is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``interaction_id``, ``account_id``, ``contact_id``, ``type``, ``subject``, ``notes``, ``occurred_at``, ``duration_minutes``, ``outcome``, ``owner_id``.
+
+        Example:
+        | ${result}= | Generate Interaction |
+        """
         account = account or self.generate_crm_account()
         contact = contact or self.generate_contact(account)
         interaction_type = interaction_type or random.choice(self.INTERACTION_TYPES)
@@ -141,7 +210,18 @@ class CrmDataGenerator:
 
     @keyword("Generate Sales Quote")
     def generate_sales_quote(self, opportunity=None, item_count=None):
-        """Generates a sales quote with line items, discount and VAT."""
+        """Generates a sales quote with line items, discount and VAT.
+
+        Arguments:
+        - ``opportunity`` (default ``None``): Optional opportunity value; the default or a generated value is used when omitted.
+        - ``item_count`` (default ``None``): Optional number of item items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``quote_id``, ``opportunity_id``, ``account_id``, ``items``, ``subtotal``, ``discount_percent``, ``discount_amount``, ``vat_amount``, ``total``, ``currency``, ``valid_until``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Sales Quote |
+        """
         opportunity = opportunity or self.generate_opportunity()
         count = int(item_count) if item_count is not None else random.randint(1, 4)
         items = []
@@ -183,7 +263,17 @@ class CrmDataGenerator:
 
     @keyword("Generate Sales Pipeline Summary")
     def generate_sales_pipeline_summary(self, opportunity_count=None):
-        """Generates an opportunity list plus per-stage totals and weighted forecast."""
+        """Generates an opportunity list plus per-stage totals and weighted forecast.
+
+        Arguments:
+        - ``opportunity_count`` (default ``None``): Optional number of opportunity items; randomized when omitted.
+
+        Returns:
+        Dictionary with keys: ``generated_at``, ``opportunity_count``, ``total_pipeline_value``, ``weighted_forecast``, ``stage_totals``, ``opportunities``.
+
+        Example:
+        | ${result}= | Generate Sales Pipeline Summary |
+        """
         count = int(opportunity_count) if opportunity_count is not None else random.randint(3, 10)
         account = self.generate_crm_account()
         opportunities = [self.generate_opportunity(account=account) for _ in range(count)]

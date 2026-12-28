@@ -52,10 +52,9 @@ class CompanyGenerator:
 
     @keyword("Generate Company Name")
     def generate_company_name(self, language: str = "en") -> str:
-        """
-        Generates a random company name.
+        """Generates a random company name.
 
-        Args:
+        Arguments:
             language: ``en`` for English, ``ar`` for Arabic.
 
         Returns:
@@ -95,8 +94,10 @@ class CompanyGenerator:
 
     @keyword("Generate Saudi CR Number")
     def generate_saudi_cr_number(self) -> str:
-        """
-        Generates a format-valid 10-digit Saudi Commercial Registration (CR) number.
+        """Generates a format-valid 10-digit Saudi Commercial Registration (CR) number.
+
+        Arguments:
+        No arguments.
 
         Returns:
             10-digit CR number string starting with 1.
@@ -108,9 +109,11 @@ class CompanyGenerator:
 
     @keyword("Generate Saudi VAT Number")
     def generate_saudi_vat_number(self) -> str:
-        """
-        Generates a format-valid 15-digit Saudi VAT number
+        """Generates a format-valid 15-digit Saudi VAT number
         (starts and ends with 3, e.g. 300122939500003).
+
+        Arguments:
+        No arguments.
 
         Returns:
             15-digit VAT number string.
@@ -122,9 +125,11 @@ class CompanyGenerator:
 
     @keyword("Generate Saudi Unified Number")
     def generate_saudi_unified_number(self) -> str:
-        """
-        Generates a format-valid 10-digit Saudi Unified National Number
+        """Generates a format-valid 10-digit Saudi Unified National Number
         for establishments (starts with 7).
+
+        Arguments:
+        No arguments.
 
         Returns:
             10-digit unified number string.
@@ -136,11 +141,10 @@ class CompanyGenerator:
 
     @keyword("Validate Saudi VAT Number")
     def validate_saudi_vat_number(self, vat_number) -> bool:
-        """
-        Validates the format of a Saudi VAT number
+        """Validates the format of a Saudi VAT number
         (15 digits, starts and ends with 3).
 
-        Args:
+        Arguments:
             vat_number: VAT number to validate.
 
         Returns:
@@ -154,10 +158,9 @@ class CompanyGenerator:
 
     @keyword("Generate Company Profile")
     def generate_company_profile(self, language: str = "en") -> dict:
-        """
-        Generates a complete company profile dictionary.
+        """Generates a complete company profile dictionary.
 
-        Args:
+        Arguments:
             language: ``en`` or ``ar`` company name language.
 
         Returns:
@@ -179,10 +182,9 @@ class CompanyGenerator:
 
     @keyword("Generate Multiple Company Names")
     def generate_multiple_company_names(self, count=5, language: str = "en") -> List[str]:
-        """
-        Generates multiple company names.
+        """Generates multiple company names.
 
-        Args:
+        Arguments:
             count: How many names to generate.
             language: ``en`` or ``ar``.
 
@@ -197,10 +199,9 @@ class CompanyGenerator:
     @keyword("Generate Email For Company")
     def generate_email_for_company(self, company_name: Optional[str] = None,
                                    domain: Optional[str] = None) -> str:
-        """
-        Generates an email address derived from a company name.
+        """Generates an email address derived from a company name.
 
-        Args:
+        Arguments:
             company_name: Company name (a random one is generated if omitted).
             domain: Email domain (derived from the company name if omitted).
 
@@ -226,10 +227,12 @@ class CompanyGenerator:
 
     @keyword("Generate LEI")
     def generate_lei(self) -> str:
-        """
-        Generates a 20-character Legal Entity Identifier (ISO 17442)
+        """Generates a 20-character Legal Entity Identifier (ISO 17442)
         with valid mod-97 check digits (format-valid test value,
         not a registered entity).
+
+        Arguments:
+        No arguments.
 
         Returns:
             LEI string.
@@ -243,10 +246,9 @@ class CompanyGenerator:
 
     @keyword("Validate LEI")
     def validate_lei(self, lei) -> bool:
-        """
-        Validates LEI structure (20 alphanumerics) and mod-97 checksum.
+        """Validates LEI structure (20 alphanumerics) and mod-97 checksum.
 
-        Args:
+        Arguments:
             lei: LEI string to validate.
 
         Returns:
@@ -263,9 +265,11 @@ class CompanyGenerator:
 
     @keyword("Generate DUNS")
     def generate_duns(self) -> str:
-        """
-        Generates a 9-digit D-U-N-S number (format-plausible test value;
+        """Generates a 9-digit D-U-N-S number (format-plausible test value;
         DUNS carries no public checksum).
+
+        Arguments:
+        No arguments.
 
         Returns:
             9-digit DUNS string.
@@ -277,10 +281,9 @@ class CompanyGenerator:
 
     @keyword("Validate DUNS")
     def validate_duns(self, duns) -> bool:
-        """
-        Validates DUNS structure (9 digits).
+        """Validates DUNS structure (9 digits).
 
-        Args:
+        Arguments:
             duns: DUNS string to validate.
 
         Returns:

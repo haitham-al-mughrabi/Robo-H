@@ -36,6 +36,11 @@ Main library: **Browser** (not Selenium).
   drag-drop auto-import resolver (`*.resource`->`Resource`, data `*.py`->`Variables`,
   keyword `*.py`->`Library`).
 
+## Documentation
+
+- [Generic UI Keywords Reference](docs/generic-keywords-reference.md) — recently added shared Browser/Selenium keywords.
+- [Test Data Generator Libraries Reference](docs/generator-libraries-reference.md) — recently added `Libraries/Utilities` data generators.
+
 ## Open in Robo-H
 
 OS integration in the style of VS Code's "Open with Code":

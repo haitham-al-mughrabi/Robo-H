@@ -53,17 +53,51 @@ class AviationMaintenanceDataGenerator:
 
     @keyword("Get Aircraft Types")
     def get_aircraft_types(self):
-        """Returns supported aircraft types."""
+        """Returns supported aircraft types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Aircraft Types |
+        """
         return list(self.AIRCRAFT_TYPES)
 
     @keyword("Get Maintenance Check Types")
     def get_maintenance_check_types(self):
-        """Returns supported maintenance check types."""
+        """Returns supported maintenance check types.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values.
+
+        Example:
+        | ${values}= | Get Maintenance Check Types |
+        """
         return list(self.CHECK_TYPES)
 
     @keyword("Generate Aircraft")
     def generate_aircraft(self, registration=None, aircraft_type=None, operator=None, serial_number=None, status=None):
-        """Generates an aircraft with registration, hours, cycles, base and status."""
+        """Generates an aircraft with registration, hours, cycles, base and status.
+
+        Arguments:
+        - ``registration`` (default ``None``): Optional registration value; the default or a generated value is used when omitted.
+        - ``aircraft_type`` (default ``None``): Optional aircraft type override; a realistic value is chosen when omitted.
+        - ``operator`` (default ``None``): Optional operator value; the default or a generated value is used when omitted.
+        - ``serial_number`` (default ``None``): Optional serial number value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``aircraft_id``, ``registration``, ``aircraft_type``, ``manufacturer``, ``serial_number``, ``operator``, ``fleet_number``, ``year_built``, ``delivery_date``, ``base_airport``, ``home_base``, ``total_flight_hours``, ``total_cycles``, ``hours_since_last_check``, ``cycles_since_last_check``, ``engine_model``, ``engine_count``, ``apu_model``, ``seat_capacity``, ``maximum_takeoff_weight_kg``, ``etops_minutes``, ``rvsm_certified``, ``cat_iii_capable``, ``adsb_out``, ``configuration``, ``livery``, ``insurance_expiry``, ``certificate_of_airworthiness_expiry``, ``next_heavy_check``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Aircraft |
+        """
         aircraft_type = aircraft_type or random.choice(self.AIRCRAFT_TYPES)
         if aircraft_type not in self.AIRCRAFT_TYPES:
             raise ValueError(f"Unsupported aircraft_type '{aircraft_type}'")
@@ -109,7 +143,22 @@ class AviationMaintenanceDataGenerator:
 
     @keyword("Generate Maintenance Check")
     def generate_maintenance_check(self, aircraft=None, check_type=None, check_date=None, days_from_now=None, status=None, hangar=None):
-        """Generates a maintenance check with schedule, man-hours, findings, certifying staff and release."""
+        """Generates a maintenance check with schedule, man-hours, findings, certifying staff and release.
+
+        Arguments:
+        - ``aircraft`` (default ``None``): Optional aircraft value; the default or a generated value is used when omitted.
+        - ``check_type`` (default ``None``): Optional check type override; a realistic value is chosen when omitted.
+        - ``check_date`` (default ``None``): Optional date override (ISO ``YYYY-MM-DD``); derived when omitted.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``hangar`` (default ``None``): Optional hangar value; the default or a generated value is used when omitted.
+
+        Returns:
+        Dictionary with keys: ``check_id``, ``check_number``, ``aircraft_id``, ``registration``, ``aircraft_type``, ``operator``, ``check_type``, ``ata_chapter``, ``scheduled_date``, ``start_date``, ``completion_date``, ``duration_hours``, ``manpower_required``, ``man_hours_planned``, ``man_hours_actual``, ``hangar``, ``mro_provider``, ``certifying_staff``, ``license_number``, ``findings``, ``defects_raised``, ``parts_required``, ``parts_available``, ``first_time_fix``, ``deferred_items``, ``critical_defect``, ``release_date``, ``release_signature``, ``airworthiness_release``, ``cost``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Maintenance Check |
+        """
         aircraft = aircraft or self.generate_aircraft()
         check_type = check_type or random.choice(self.CHECK_TYPES)
         if check_type not in self.CHECK_TYPES:
@@ -158,7 +207,20 @@ class AviationMaintenanceDataGenerator:
 
     @keyword("Generate Aircraft Defect")
     def generate_aircraft_defect(self, aircraft=None, title=None, severity=None, status=None):
-        """Generates an aircraft defect with description, ATA chapter, MEL reference and rectification."""
+        """Generates an aircraft defect with description, ATA chapter, MEL reference and rectification.
+
+        Arguments:
+        - ``aircraft`` (default ``None``): Optional aircraft value; the default or a generated value is used when omitted.
+        - ``title`` (default ``None``): Optional title override.
+        - ``severity`` (default ``None``): Optional severity value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``defect_id``, ``defect_number``, ``aircraft_id``, ``registration``, ``aircraft_type``, ``operator``, ``title``, ``description``, ``ata_chapter``, ``severity``, ``aircraft_on_ground``, ``flight_phase``, ``reported_at``, ``reported_by``, ``station``, ``logged_in_tech_log``, ``mel_reference``, ``mel_category``, ``mel_days_allowed``, ``deferred_days_used``, ``remainder_item``, ``rectified``, ``rectification``, ``rectified_at``, ``rectified_by``, ``parts_used``, ``work_order_id``, ``repeat_defect``, ``safety_impact``, ``status``, ``currency``, ``repair_cost``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Aircraft Defect |
+        """
         aircraft = aircraft or self.generate_aircraft()
         title = title or random.choice(self.DEFECTS)
         severity = severity or random.choice(["minor", "minor", "minor", "major", "critical"])
@@ -203,7 +265,21 @@ class AviationMaintenanceDataGenerator:
 
     @keyword("Generate Aviation Work Order")
     def generate_aviation_work_order(self, aircraft=None, check=None, work_area=None, priority=None, status=None):
-        """Generates a maintenance work order with tasks, material, labour, cost and status."""
+        """Generates a maintenance work order with tasks, material, labour, cost and status.
+
+        Arguments:
+        - ``aircraft`` (default ``None``): Optional aircraft value; the default or a generated value is used when omitted.
+        - ``check`` (default ``None``): Optional check value; the default or a generated value is used when omitted.
+        - ``work_area`` (default ``None``): Optional work area value; the default or a generated value is used when omitted.
+        - ``priority`` (default ``None``): Optional priority value; the default or a generated value is used when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``work_order_id``, ``work_order_number``, ``aircraft_id``, ``registration``, ``aircraft_type``, ``operator``, ``check_id``, ``work_area``, ``priority``, ``tasks``, ``tasks_count``, ``ata_chapter``, ``description``, ``raised_at``, ``planned_start``, ``estimated_hours``, ``actual_hours``, ``assigned_technician``, ``certifying_staff``, ``related_defect``, ``materials``, ``material_cost``, ``labour_rate``, ``labour_cost``, ``external_service_cost``, ``total_cost``, ``currency``, ``hangar``, ``parts_ordered``, ``parts_received``, ``inspection_required``, ``inspection_passed``, ``released_to_service``, ``released_at``, ``status``, ``notes``, ``part_number``, ``quantity``, ``unit_cost``.
+
+        Example:
+        | ${result}= | Generate Aviation Work Order |
+        """
         aircraft = aircraft or self.generate_aircraft()
         check = check or None
         work_area = work_area or random.choice(self.WORK_AREAS)
@@ -257,7 +333,21 @@ class AviationMaintenanceDataGenerator:
 
     @keyword("Generate Aircraft Part")
     def generate_aircraft_part(self, part_number=None, description=None, aircraft_type=None, quantity=None, status=None):
-        """Generates an aircraft rotable/consumable part with stock, certification, shelf life and price."""
+        """Generates an aircraft rotable/consumable part with stock, certification, shelf life and price.
+
+        Arguments:
+        - ``part_number`` (default ``None``): Optional part number value; the default or a generated value is used when omitted.
+        - ``description`` (default ``None``): Optional description text override.
+        - ``aircraft_type`` (default ``None``): Optional aircraft type override; a realistic value is chosen when omitted.
+        - ``quantity`` (default ``None``): Optional item or ticket quantity.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``part_id``, ``part_number``, ``serial_number``, ``description``, ``category``, ``condition``, ``aircraft_types``, ``manufacturer``, ``ata_chapter``, ``quantity``, ``unit_of_measure``, ``reorder_level``, ``reorder_needed``, ``unit_cost``, ``total_value``, ``currency``, ``store``, ``bin_location``, ``certification``, ``certificate_number``, ``dual_release``, ``shelf_life_hours``, ``shelf_life_expiry``, ``limited_life_part``, ``shelf_life_remaining_hours``, ``repair_shop``, ``exchange``, ``owner``, ``status``.
+
+        Example:
+        | ${result}= | Generate Aircraft Part |
+        """
         part_number = part_number or f"P/N-{random.randint(100000, 999999)}"
         description = description or random.choice(["Brake unit", "Main wheel", "Nose wheel", "Hydraulic pump", "APU starter motor", "Engine fuel nozzle", "Air conditioning pack valve", "Navigation light", "Weather radar transceiver", "Cabin pressure controller", "Emergency slide", "Fire extinguisher bottle", "Tire", "Battery", "Filter element"])
         aircraft_type = aircraft_type or random.choice(self.AIRCRAFT_TYPES)
@@ -297,7 +387,21 @@ class AviationMaintenanceDataGenerator:
 
     @keyword("Generate Airworthiness Directive")
     def generate_airworthiness_directive(self, directive_reference=None, aircraft_type=None, subject=None, compliance_due_days=None, status=None):
-        """Generates an AD/SB compliance record with reference, requirement, due date and status."""
+        """Generates an AD/SB compliance record with reference, requirement, due date and status.
+
+        Arguments:
+        - ``directive_reference`` (default ``None``): Optional directive reference value; the default or a generated value is used when omitted.
+        - ``aircraft_type`` (default ``None``): Optional aircraft type override; a realistic value is chosen when omitted.
+        - ``subject`` (default ``None``): Optional subject value; the default or a generated value is used when omitted.
+        - ``compliance_due_days`` (default ``None``): Optional day offset/value for compliance due days; derived from today when omitted.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``directive_id``, ``directive_reference``, ``directive_type``, ``authority``, ``subject``, ``aircraft_types_affected``, ``aircraft_type``, ``ata_chapter``, ``issue_date``, ``effective_date``, ``compliance_method``, ``compliance_threshold_hours``, ``compliance_threshold_cycles``, ``compliance_window_days``, ``compliance_due_date``, ``days_remaining``, ``repetitive``, ``repetitive_interval_hours``, ``terminating_action``, ``estimated_man_hours``, ``estimated_cost_per_aircraft``, ``currency``, ``affecting_aircraft_count``, ``compliant_count``, ``non_compliant_count``, ``last_compliance_date``, ``next_compliance_due``, ``compliance_record``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Airworthiness Directive |
+        """
         aircraft_type = aircraft_type or random.choice(self.AIRCRAFT_TYPES)
         directive_reference = directive_reference or f"{random.choice(['EASA', 'FAA', 'GACA', 'AD', 'SB'])}-{date.today().year}-{random.randint(1000, 9999)}"
         authority = "FAA" if directive_reference.startswith("FAA") else ("EASA" if directive_reference.startswith("EASA") else ("GACA" if directive_reference.startswith("GACA") else random.choice(["FAA", "EASA", "GACA"])))

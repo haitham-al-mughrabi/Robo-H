@@ -43,17 +43,52 @@ class DrivingSchoolDataGenerator:
 
     @keyword("Get Driving Lesson Packages")
     def get_driving_lesson_packages(self):
-        """Returns supported lesson packages with lesson count and price."""
+        """Returns supported lesson packages with lesson count and price.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Driving Lesson Packages |
+        """
         return [{"package": name, "lessons": count, "price": price, "currency": "SAR"} for name, (count, price) in self.PACKAGES.items()]
 
     @keyword("Get Driving License Categories")
     def get_driving_license_categories(self):
-        """Returns supported driving license categories."""
+        """Returns supported driving license categories.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of supported values described above.
+
+        Example:
+        | ${values}= | Get Driving License Categories |
+        """
         return list(self.LICENSE_CATEGORIES)
 
     @keyword("Generate Driving Instructor")
     def generate_driving_instructor(self, name=None, license_category=None, experience_years=None, transmission=None, city=None, status=None):
-        """Generates a driving instructor with license, specialties, ratings, rates and status."""
+        """Generates a driving instructor with license, specialties, ratings, rates and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``license_category`` (default ``None``): Optional driving license category override.
+        - ``experience_years`` (default ``None``): Optional number of years of experience.
+        - ``transmission`` (default ``None``): Optional transmission override (``Automatic`` or ``Manual``).
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``instructor_id``, ``employee_number``, ``name``, ``gender``, ``license_number``, ``license_categories``, ``transmissions``, ``experience_years``, ``teaching_years``, ``languages``, ``city``, ``branch``, ``phone``, ``email``, ``rate_per_lesson``, ``package_commission_percent``, ``rating``, ``reviews_count``, ``students_taught``, ``pass_rate_percent``, ``first_aid_certified``, ``specialties``, ``availability``, ``work_days``, ``shift``, ``hourly_rate``, ``currency``, ``joined_date``, ``status``.
+
+        Example:
+        | ${result}= | Generate Driving Instructor |
+        """
         license_category = license_category or random.choice(self.LICENSE_CATEGORIES)
         if license_category not in self.LICENSE_CATEGORIES:
             license_category = "Private Car"
@@ -93,7 +128,22 @@ class DrivingSchoolDataGenerator:
 
     @keyword("Generate Training Vehicle")
     def generate_training_vehicle(self, make=None, model=None, category=None, transmission=None, year=None, status=None):
-        """Generates a driving-school training vehicle with plate, dual controls, inspections and status."""
+        """Generates a driving-school training vehicle with plate, dual controls, inspections and status.
+
+        Arguments:
+        - ``make`` (default ``None``): Optional vehicle make override.
+        - ``model`` (default ``None``): Optional model override.
+        - ``category`` (default ``None``): Optional category value used to override the generated default; a realistic value is chosen when omitted.
+        - ``transmission`` (default ``None``): Optional transmission override (``Automatic`` or ``Manual``).
+        - ``year`` (default ``None``): Optional vehicle model year.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``vehicle_id``, ``vehicle_code``, ``plate_number``, ``make``, ``model``, ``year``, ``category``, ``transmission``, ``fuel_type``, ``color``, ``vin``, ``engine_size``, ``dual_controls``, ``instructor_mirror``, ``signage``, ``camera_system``, ``gps_tracking``, ``insurance_valid``, ``insurance_expiry``, ``registration_expiry``, ``inspection_expiry``, ``mileage_km``, ``last_service_date``, ``next_service_km``, ``assigned_instructor_id``, ``branch``, ``daily_rate``, ``currency``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Training Vehicle |
+        """
         make = make or random.choice(self.MAKES)
         model = model or random.choice(self.MODELS)
         category = category or random.choice(self.VEHICLE_CATEGORIES)
@@ -134,7 +184,23 @@ class DrivingSchoolDataGenerator:
 
     @keyword("Generate Learner Driver")
     def generate_learner_driver(self, name=None, age=None, license_category=None, transmission=None, package=None, city=None, status=None):
-        """Generates a learner driver profile with package, lessons, progress, test readiness and status."""
+        """Generates a learner driver profile with package, lessons, progress, test readiness and status.
+
+        Arguments:
+        - ``name`` (default ``None``): Optional display name override.
+        - ``age`` (default ``None``): Optional age in years.
+        - ``license_category`` (default ``None``): Optional driving license category override.
+        - ``transmission`` (default ``None``): Optional transmission override (``Automatic`` or ``Manual``).
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``city`` (default ``None``): Optional city name override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``learner_id``, ``learner_number``, ``name``, ``gender``, ``age``, ``national_id``, ``phone``, ``email``, ``city``, ``license_category``, ``transmission``, ``package``, ``lessons_total``, ``lessons_completed``, ``lessons_remaining``, ``package_price``, ``amount_paid``, ``balance_due``, ``currency``, ``enrollment_date``, ``target_test_date``, ``preferred_days``, ``preferred_time``, ``assigned_instructor_id``, ``assigned_instructor_name``, ``theory_completed``, ``theory_score``, ``simulator_hours``, ``practical_hours``, ``skills``, ``nervous_driver``, ``previous_attempts``, ``first_attempt``, ``instructor_notes``, ``status``.
+
+        Example:
+        | ${result}= | Generate Learner Driver |
+        """
         gender = random.choice(["male", "female"])
         age = int(age) if age is not None else random.randint(18, 55)
         name = name or self._person()
@@ -188,7 +254,23 @@ class DrivingSchoolDataGenerator:
 
     @keyword("Generate Driving Lesson")
     def generate_driving_lesson(self, learner=None, instructor=None, vehicle=None, days_from_now=None, duration_minutes=None, status=None, focus=None):
-        """Generates a driving lesson booking with date/time, instructor, vehicle, focus and status."""
+        """Generates a driving lesson booking with date/time, instructor, vehicle, focus and status.
+
+        Arguments:
+        - ``learner`` (default ``None``): Optional learner driver dictionary used to link fields.
+        - ``instructor`` (default ``None``): Optional instructor dictionary used to link fields.
+        - ``vehicle`` (default ``None``): Optional training vehicle dictionary used to link fields.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``duration_minutes`` (default ``None``): Optional duration in minutes.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``focus`` (default ``None``): Optional lesson focus override.
+
+        Returns:
+        Dictionary with keys: ``lesson_id``, ``booking_reference``, ``learner_id``, ``learner_name``, ``learner_phone``, ``instructor_id``, ``instructor_name``, ``vehicle_id``, ``vehicle_plate``, ``transmission``, ``lesson_date``, ``start_time``, ``start_at``, ``end_at``, ``duration_minutes``, ``focus``, ``lesson_number``, ``pickup_location``, ``dropoff_location``, ``mock_test``, ``price``, ``currency``, ``payment_status``, ``instructor_rating_given``, ``instructor_notes``, ``parent_notified``, ``status``, ``created_at``.
+
+        Example:
+        | ${result}= | Generate Driving Lesson |
+        """
         learner = learner or self.generate_learner_driver()
         instructor = instructor or self.generate_driving_instructor(transmission=learner.get("transmission"), license_category=learner.get("license_category"))
         vehicle = vehicle or self.generate_training_vehicle(transmission=learner.get("transmission"))
@@ -231,7 +313,21 @@ class DrivingSchoolDataGenerator:
 
     @keyword("Generate Driving Test")
     def generate_driving_test(self, learner=None, days_from_now=None, test_type=None, status=None, result_passed=None):
-        """Generates a driving test booking with test type, examiner, vehicle, result and retake."""
+        """Generates a driving test booking with test type, examiner, vehicle, result and retake.
+
+        Arguments:
+        - ``learner`` (default ``None``): Optional learner driver dictionary used to link fields.
+        - ``days_from_now`` (default ``None``): Optional day offset from today for the generated date/time.
+        - ``test_type`` (default ``None``): Optional driving test type override.
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+        - ``result_passed`` (default ``None``): Optional test result flag; when omitting future tests stay unset/booked.
+
+        Returns:
+        Dictionary with keys: ``test_id``, ``test_number``, ``learner_id``, ``learner_name``, ``learner_phone``, ``license_category``, ``test_type``, ``test_date``, ``start_time``, ``location``, ``examiner_name``, ``vehicle_plate``, ``vehicle_type``, ``fee``, ``currency``, ``fee_paid``, ``attempt_number``, ``passed``, ``score``, ``errors``, ``critical_errors``, ``instructor_accompanied``, ``result_document_issued``, ``license_issued``, ``retake_eligible``, ``retake_date``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Driving Test |
+        """
         learner = learner or self.generate_learner_driver()
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([-14, 0, 1, 2, 3, 5, 7, 14, 30]))
         test_type = test_type or random.choice(["Practical Test", "Theory Test", "Parking Test", "Mock Test", "Final Road Test", "Retake"])
@@ -281,7 +377,20 @@ class DrivingSchoolDataGenerator:
 
     @keyword("Generate Driving School Invoice")
     def generate_driving_school_invoice(self, learner=None, package=None, discount_percent=None, status=None):
-        """Generates a driving-school invoice with package, extra lessons, discount, VAT and payment."""
+        """Generates a driving-school invoice with package, extra lessons, discount, VAT and payment.
+
+        Arguments:
+        - ``learner`` (default ``None``): Optional learner driver dictionary used to link fields.
+        - ``package`` (default ``None``): Optional lesson package name override.
+        - ``discount_percent`` (default ``None``): Optional discount percentage (0-100).
+        - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
+
+        Returns:
+        Dictionary with keys: ``invoice_id``, ``invoice_number``, ``learner_id``, ``learner_name``, ``package``, ``lines``, ``subtotal``, ``discount_percent``, ``discount``, ``vat``, ``total``, ``amount_paid``, ``balance_due``, ``currency``, ``issue_date``, ``due_date``, ``payment_method``, ``payment_status``, ``installments``, ``status``, ``notes``.
+
+        Example:
+        | ${result}= | Generate Driving School Invoice |
+        """
         learner = learner or self.generate_learner_driver(package=package)
         package_name = package or learner.get("package", "10 Lessons")
         if package_name not in self.PACKAGES:
