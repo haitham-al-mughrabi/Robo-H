@@ -106,6 +106,31 @@ export type IntegrationStatus = {
   context_menu_installed: boolean;
 };
 
+export type LocalUser = {
+  id: string;
+  name: string;
+  has_pin: boolean;
+  has_password: boolean;
+  has_passkey: boolean;
+  passkey_label?: string | null;
+  created_at: number;
+  updated_at: number;
+};
+
+export type LockMethods = { pin: boolean; password: boolean; passkey: boolean };
+
+export type ProjectLock = {
+  mode: "open" | "locked";
+  allowed_users: string[];
+  methods: LockMethods;
+  has_project_pin: boolean;
+  has_project_password: boolean;
+  has_project_passkey: boolean;
+  project_passkey_label?: string | null;
+  updated_at: number;
+  updated_by?: string | null;
+};
+
 export type OpenedFile = {
   content: string;
   /** File size when the file is binary (non-UTF8): content is empty, show a placeholder. */
@@ -308,6 +333,31 @@ export const api = {
   rfbrowserInit: (python: string) => invoke<string>("rfbrowser_init", { python }),
   readProjectConfig: (projectRoot: string) => invoke<ProjectConfig>("read_project_config", { projectRoot }),
   writeEasyrfConfig: (projectRoot: string, config: EasyrfConfig) => invoke<void>("write_easyrf_config", { projectRoot, config }),
+  localUsersList: () => invoke<LocalUser[]>("local_users_list"),
+  localUserCreate: (name: string) => invoke<LocalUser>("local_user_create", { name }),
+  localUserRename: (id: string, name: string) => invoke<LocalUser>("local_user_rename", { id, name }),
+  localUserDelete: (id: string) => invoke<void>("local_user_delete", { id }),
+  localUserSetCredential: (id: string, kind: "pin" | "password" | "passkey", value?: string | null) =>
+    invoke<LocalUser>("local_user_set_credential", { id, kind, value: value ?? null }),
+  localUserClearCredential: (id: string, kind: "pin" | "password" | "passkey") =>
+    invoke<LocalUser>("local_user_clear_credential", { id, kind }),
+  projectLockGet: (projectRoot: string) => invoke<ProjectLock>("project_lock_get", { projectRoot }),
+  projectLockSet: (projectRoot: string, mode: "open" | "locked", allowedUsers: string[], methods: LockMethods, updatedBy?: string | null) =>
+    invoke<ProjectLock>("project_lock_set", {
+      projectRoot, mode, allowedUsers, methods, updatedBy: updatedBy ?? null,
+    }),
+  projectLockSetCredential: (projectRoot: string, kind: "pin" | "password" | "passkey", value?: string | null, updatedBy?: string | null) =>
+    invoke<ProjectLock>("project_lock_set_credential", {
+      projectRoot, kind, value: value ?? null, updatedBy: updatedBy ?? null,
+    }),
+  projectLockClearCredential: (projectRoot: string, kind: "pin" | "password" | "passkey", updatedBy?: string | null) =>
+    invoke<ProjectLock>("project_lock_clear_credential", {
+      projectRoot, kind, updatedBy: updatedBy ?? null,
+    }),
+  projectLockUnlock: (projectRoot: string, userId: string | null, method: "pin" | "password" | "passkey", secret?: string | null) =>
+    invoke<void>("project_lock_unlock", {
+      projectRoot, userId, method, secret: secret ?? null,
+    }),
   executionSchema: (projectRoot: string) => invoke<ExecSchema>("execution_schema", { projectRoot }),
   runShell: (projectRoot: string, command: string) => invoke<{ code: number; output: string }>("run_shell", { projectRoot, command }),
   runShellTracked: (projectRoot: string, command: string, runId: string) => invoke<{ code: number; output: string }>("run_shell_tracked", { projectRoot, command, runId }),

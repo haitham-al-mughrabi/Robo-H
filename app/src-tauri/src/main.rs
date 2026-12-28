@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 mod bridge;
 mod integration;
 mod open_targets;
+mod users;
 
 #[derive(Debug, Serialize, Deserialize)]
 struct TreeNode {
@@ -29,7 +30,7 @@ fn build_tree(path: &Path, depth: usize) -> TreeNode {
             for e in entries {
                 let p = e.path();
                 if let Some(n) = p.file_name().and_then(|s| s.to_str()) {
-                    if n == "__pycache__" || n == ".git" || n == "node_modules" || n == "target" || n == ".DS_Store" {
+                    if n == "__pycache__" || n == ".git" || n == ".easyrf" || n == "node_modules" || n == "target" || n == ".DS_Store" {
                         continue;
                     }
                 }
@@ -8388,6 +8389,10 @@ fn main() {
             open_targets::take_launch_targets, open_targets::resolve_open_target,
             integration::integration_status, integration::integration_install_cli, integration::integration_uninstall_cli,
             integration::integration_install_context_menu, integration::integration_uninstall_context_menu,
+            users::local_users_list, users::local_user_create, users::local_user_rename, users::local_user_delete,
+            users::local_user_set_credential, users::local_user_clear_credential,
+            users::project_lock_get, users::project_lock_set, users::project_lock_set_credential,
+            users::project_lock_clear_credential, users::project_lock_unlock,
             bridge::bridge_start, bridge::bridge_status, bridge::bridge_stop, bridge::bridge_request
         ])
         .build(tauri::generate_context!())

@@ -42,7 +42,9 @@ import {
   Pencil,
   Plug,
   Keyboard,
+  Lock,
   RotateCcw,
+  Users,
   Save,
   Settings2,
   Sparkles,
@@ -62,9 +64,11 @@ import {
 import { APP_THEMES, ACCENT_PRESETS, CUSTOM_COLOR_FIELDS, buildCustomVars, customDefaultsFor, editorThemeOptions, isCustomThemeId, monacoThemeId, normalizeAppThemeId, normalizeAccent, sanitizeCustomColors } from "./themes";
 import { ICON_PACKS, normalizeIconPack, packPreview } from "./icons";
 import TerminalSettingsTab from "./TerminalSettingsTab";
+import LocalUsersTab from "./LocalUsersTab";
+import ProjectLockTab from "./ProjectLockTab";
 import { BRAND } from "./branding";
 import type { AppUpdater } from "./useUpdater";
-import { api, type IntegrationStatus } from "./api";
+import { api, type IntegrationStatus, type LocalUser, type ProjectLock } from "./api";
 
 function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: React.ReactNode }) {
   return (
@@ -141,8 +145,16 @@ function SetGroup({ icon: Icon, title, count, action, children }: {
   );
 }
 
-export default function SettingsModal({ settings, onChange, onClose, onTestToast, initialTab, updater }: {
+export default function SettingsModal({ settings, onChange, onClose, onTestToast, initialTab, updater, users, activeUserId, onUsersChange, onActiveUserChange, root, projectLock, onProjectLockChange, onLockNow }: {
   settings: Settings; onChange: (s: Settings) => void; onClose: () => void; onTestToast?: (msg: string, kind: ToastKind) => void; initialTab?: string; updater?: AppUpdater;
+  users: LocalUser[];
+  activeUserId: string;
+  onUsersChange: (users: LocalUser[]) => void;
+  onActiveUserChange: (id: string) => void;
+  root: string;
+  projectLock: ProjectLock | null;
+  onProjectLockChange: (lock: ProjectLock) => void;
+  onLockNow?: () => void;
 }) {
   const { t, lang } = useT();
   const TABS: { id: string; label: string; Icon: LucideIcon }[] = [
@@ -154,6 +166,8 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
     { id: "ai", label: t("settings.tab.ai"), Icon: Sparkles },
     { id: "git", label: t("settings.tab.git"), Icon: GitCommitHorizontal },
     { id: "kanban", label: t("settings.tab.kanban"), Icon: ClipboardList },
+    { id: "users", label: lang === "ar" ? "المستخدمون" : "Users", Icon: Users },
+    { id: "projectLock", label: lang === "ar" ? "قفل المشروع" : "Project lock", Icon: Lock },
     { id: "widgets", label: t("settings.tab.widgets"), Icon: Blocks },
     { id: "folder", label: lang === "ar" ? "عرض المجلد" : "Folder view", Icon: Folder },
     { id: "panels", label: t("settings.tab.panels"), Icon: LayoutDashboard },
@@ -2212,6 +2226,26 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
                 </>
               );
             })()}
+            {tab === "users" && (
+              <LocalUsersTab
+                users={users}
+                activeUserId={activeUserId}
+                onUsersChange={onUsersChange}
+                onActiveUserChange={onActiveUserChange}
+                notify={(msg, kind) => onTestToast?.(msg, kind)}
+              />
+            )}
+            {tab === "projectLock" && (
+              <ProjectLockTab
+                root={root}
+                lock={projectLock}
+                users={users}
+                activeUserId={activeUserId}
+                onLockChange={onProjectLockChange}
+                onLockNow={onLockNow}
+                notify={(msg, kind) => onTestToast?.(msg, kind)}
+              />
+            )}
             {tab === "language" && (
               <>
                 <SHead icon={Languages} title={t("settings.tab.language")} sub={t("settings.language.hint")} onReset={() => doSectionReset("locale" as any)} />

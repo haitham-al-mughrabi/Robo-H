@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
-import { AlertTriangle, AppWindow, Archive, Bell, BellOff, Box, Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Columns2, Copy, Crosshair, Diamond, Download, Eye, FileCode, FileCode2, FilePlus2, FileText, FlaskConical, Folder, FolderOpen, FolderPlus, GitBranch, History, Info, LayoutGrid, MapPin, Moon, Package, Palette, PanelBottom, PanelBottomClose, PanelBottomOpen, PanelLeft, PanelLeftClose, PanelLeftOpen, PanelRight, PanelRightClose, PanelRightOpen, PanelTop, Pencil, Pin, Play, Puzzle, Redo2, Rows2, Search, Settings as SettingsIcon, Sparkles, Square, SquareTerminal, Sun, Trash2, Undo2, Variable, Wrench, X } from "lucide-react";
-import type { OpenTarget, TreeNode } from "./api";
+import { AlertTriangle, AppWindow, Archive, Bell, BellOff, Box, Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Columns2, Copy, Crosshair, Diamond, Download, Eye, FileCode, FileCode2, FilePlus2, FileText, FlaskConical, Folder, FolderOpen, FolderPlus, GitBranch, History, Info, LayoutGrid, Lock, LockOpen, MapPin, Moon, Package, Palette, PanelBottom, PanelBottomClose, PanelBottomOpen, PanelLeft, PanelLeftClose, PanelLeftOpen, PanelRight, PanelRightClose, PanelRightOpen, PanelTop, Pencil, Pin, Play, Puzzle, Redo2, Rows2, Search, Settings as SettingsIcon, Sparkles, Square, SquareTerminal, Sun, Trash2, Undo2, UserRound, Variable, Wrench, X } from "lucide-react";
+import type { LocalUser, OpenTarget, ProjectLock, TreeNode } from "./api";
 import { api } from "./api";
 import { open as pickDialog } from "@tauri-apps/plugin-dialog";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -62,6 +62,7 @@ import ProjectSetupModal from "./ProjectSetupModal";
 import AiPanel from "./AiPanel";
 import SettingsModal from "./SettingsModal";
 import AboutModal from "./AboutModal";
+import ProjectUnlockGate from "./ProjectUnlockGate";
 import DockPanelHeader from "./DockPanelHeader";
 import PanelEmpty from "./PanelEmpty";
 import FolderView from "./FolderView";
@@ -382,6 +383,66 @@ export default function App() {
   }
   const [root, setRoot] = useState("");
   const [tree, setTree] = useState<TreeNode | null>(null);
+  // Local users + per-project lock state. Unlocks are session-only (in-memory)
+  // so closing/reopening the app always asks for the project credential again.
+  const [localUsers, setLocalUsers] = useState<LocalUser[]>([]);
+  const [activeUserId, setActiveUserId] = useState<string>(() => {
+    try { return localStorage.getItem("easyrf.activeUser.v1") ?? ""; } catch { return ""; }
+  });
+  const [projectLock, setProjectLock] = useState<ProjectLock | null>(null);
+  const [lockGate, setLockGate] = useState<{ path: string; restore: SessionState | null; lock: ProjectLock; file?: string | null } | null>(null);
+  const unlockedProjectsRef = useRef<Record<string, number>>({});
+  const normProjectPath = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "");
+  const activeUser = localUsers.find((u) => u.id === activeUserId) ?? null;
+  useEffect(() => {
+    let alive = true;
+    void api.localUsersList()
+      .then((list) => {
+        if (!alive) return;
+        setLocalUsers(list);
+        setActiveUserId((prev) => (prev && list.some((u) => u.id === prev) ? prev : (list[0]?.id ?? "")));
+      })
+      .catch(() => { /* browser preview or older backend */ });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    try {
+      if (activeUserId) localStorage.setItem("easyrf.activeUser.v1", activeUserId);
+      else localStorage.removeItem("easyrf.activeUser.v1");
+    } catch { /* ignore */ }
+  }, [activeUserId]);
+  function handleProjectLockChange(lock: ProjectLock) {
+    setProjectLock(lock);
+    if (!root) return;
+    const key = normProjectPath(root);
+    if (lock.mode === "locked") unlockedProjectsRef.current[key] = Date.now();
+    else delete unlockedProjectsRef.current[key];
+  }
+  function lockProjectNow() {
+    if (!root || !projectLock || projectLock.mode !== "locked") {
+      openSettings("projectLock");
+      return;
+    }
+    const gate = { path: root, restore: null, lock: projectLock };
+    setShowSettings(false);
+    setSettingsTab(undefined);
+    closeProject();
+    setLockGate(gate);
+  }
+  function handleGateUnlocked() {
+    if (!lockGate) return;
+    const gate = lockGate;
+    unlockedProjectsRef.current[normProjectPath(gate.path)] = Date.now();
+    setLockGate(null);
+    void (async () => {
+      try {
+        const opened = await openRoot(gate.path, gate.restore ?? null);
+        if (opened && gate.file) await openFile(gate.file);
+      } catch (e: any) {
+        showToast(String(e?.message ?? e), "error");
+      }
+    })();
+  }
   const [pyInfo, setPyInfo] = useState(t("topbar.pyCheck"));
   // Per-pane tab lists: each split view owns its own tabs, so opening or
   // closing a file in one view never touches the other view.
@@ -1962,7 +2023,7 @@ export default function App() {
     return { x, y };
   }
 
-  async function openRoot(path: string, restore?: SessionState | null) {
+  async function openRoot(path: string, restore?: SessionState | null, pendingFile?: string | null): Promise<boolean | undefined> {
     const t0 = Date.now();
     const seq = ++openSeq.current;
     const alive = () => openSeq.current === seq;
@@ -1991,6 +2052,20 @@ export default function App() {
       }));
     };
     const wantRestore = restore && restore.root === path ? restore : null;
+    // Project lock gate: check before reading the tree or restoring tabs so a
+    // locked project never exposes its files before authentication.
+    let preLock: ProjectLock | null = null;
+    try {
+      preLock = await api.projectLockGet(path);
+    } catch (e: any) {
+      fail(e);
+      return false;
+    }
+    if (!alive()) return false;
+    if (preLock?.mode === "locked" && !unlockedProjectsRef.current[normProjectPath(path)]) {
+      setLockGate({ path, restore: restore ?? null, lock: preLock, file: pendingFile ?? null });
+      return false;
+    }
     setOpening({ path, stage: 0, detail: null, fileCount: null, startedAt: t0 });
     try {
       const treeData = await api.listTree(path);
@@ -2017,6 +2092,7 @@ export default function App() {
       }
       if (!alive()) return;
       setRoot(path);
+      setProjectLock(preLock);
       setTabMenu(null);
       setDragTab(null);
       setTabDropPane(null);
@@ -2205,7 +2281,7 @@ export default function App() {
       void refreshGitBadges(path);
     } catch (e: any) {
       fail(e);
-      return;
+      return false;
     }
     finish();
     // Background health check: layer violations + dead code (quiet when clean).
@@ -2218,6 +2294,7 @@ export default function App() {
         }
       } catch { /* stats optional */ }
     }).catch(() => {});
+    return true;
   }
 
   function closeProject() {
@@ -2226,10 +2303,13 @@ export default function App() {
     if (indexTimer.current) clearTimeout(indexTimer.current);
     clearSession();
     previewOnlyRef.current.clear();
+    // Closing a project drops its in-memory unlock so reopening asks again.
+    if (root) delete unlockedProjectsRef.current[normProjectPath(root)];
     // Per-pane view state is meaningless without its panes/project.
     setHtmlPreview({});
     setPreviewNonce({});
     setRoot("");
+    setProjectLock(null);
     setTree(null);
     setPanes([{ id: "main", tabs: [], ...emptyMainSlot() }]);
     setPinned([]);
@@ -2461,8 +2541,13 @@ export default function App() {
         const inCurrent = !!cur && (targetFile
           ? targetFile === cur || targetFile.startsWith(cur + "/")
           : root === cur);
-        if (!inCurrent) await openRoot(target.root, null);
-        if (target.file) await openFile(target.file);
+        if (inCurrent) {
+          if (target.file) await openFile(target.file);
+        } else {
+          const opened = await openRoot(target.root, null, target.file ?? null);
+          if (!opened) return;
+          if (target.file) await openFile(target.file);
+        }
       } catch (e: any) {
         showToast(String(e?.message ?? e), "error");
       }
@@ -2476,8 +2561,8 @@ export default function App() {
     try {
       if (!root) {
         const parent = abs.split("/").slice(0, -1).join("/") || abs;
-        await openRoot(parent);
-        await openFile(abs);
+        const opened = await openRoot(parent, null, abs);
+        if (opened) await openFile(abs);
         return;
       }
       const base = root.replace(/\/$/, "");
@@ -2487,8 +2572,8 @@ export default function App() {
         return;
       }
       const parent = abs.split("/").slice(0, -1).join("/") || root;
-      await openRoot(parent);
-      await openFile(abs);
+      const opened = await openRoot(parent, null, abs);
+      if (opened) await openFile(abs);
     } catch (e: any) {
       showToast(String(e), "error");
     }
@@ -4836,6 +4921,9 @@ export default function App() {
       })),
       { id: "lang", title: lang === "en" ? t("topbar.lang.title") : t("topbar.lang.title.ar"), hint: lang === "en" ? "عربي" : "EN", run: () => setLang(lang === "en" ? "ar" : "en") },
       { id: "settings", title: t("cmd.settings"), run: () => openSettings() },
+      { id: "users", title: lang === "ar" ? "المستخدمون المحليون…" : "Local users…", hint: "users", run: () => openSettings("users") },
+      { id: "project-lock", title: lang === "ar" ? "قفل المشروع…" : "Project lock…", hint: "lock", run: () => openSettings("projectLock") },
+      ...(root && projectLock?.mode === "locked" ? [{ id: "lock-now", title: lang === "ar" ? "اقفل المشروع الآن" : "Lock project now", hint: "lock", run: () => lockProjectNow() }] : []),
       { id: "about", title: lang === "ar" ? "حول Robo-H… — المؤلف والترخيص والخصوصية" : "About Robo-H… — author, license & privacy", hint: "about", run: () => setShowAbout(true) },
       { id: "open-docs-robot", title: t("cmd.openDocsRobot"), hint: "docs", run: () => { void api.openPath("https://robotframework.org").catch((e: unknown) => showToast(String(e), "error")); } },
       { id: "open-docs-browser", title: t("cmd.openDocsBrowser"), hint: "docs", run: () => { void api.openPath("https://marketsquare.github.io/robotframework-browser/Browser.html").catch((e: unknown) => showToast(String(e), "error")); } },
@@ -4848,7 +4936,7 @@ export default function App() {
     ];
     return cmds;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [root, file, content, cursorTest, cursorKeyword, focusedPane, recents, lang, themeMode, appThemeId, iconPack, zen, quiet, settings.shortcuts]);
+  }, [root, file, content, cursorTest, cursorKeyword, focusedPane, recents, lang, themeMode, appThemeId, iconPack, zen, quiet, settings.shortcuts, projectLock]);
 
   // Global shortcut dispatcher: every row in Settings → Shortcuts routes here.
   useEffect(() => {
@@ -8330,7 +8418,27 @@ export default function App() {
         status={settings.statusbar}
         prefs={{ lang, numerals: settings.locale.numerals, calendar: settings.locale.calendar }}
         left={[
-          { label: <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Folder size={12} /> {root ? root.split("/").slice(-1)[0] : t("topbar.noProject")}</span>, title: root || "no project open" },
+          { label: <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Folder size={12} /> {root ? root.split(/[\\/]/).filter(Boolean).pop() : t("topbar.noProject")}</span>, title: root || "no project open" },
+          {
+            label: <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><UserRound size={12} /> {activeUser ? activeUser.name : (lang === "ar" ? "لا مستخدم" : "No user")}</span>,
+            title: lang === "ar" ? "المستخدم المحلي الحالي — فتح إعدادات المستخدمين" : "Active local user — open Users settings",
+            onClick: () => openSettings("users"),
+          },
+          ...(root && projectLock ? [{
+            label: (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                {projectLock.mode === "locked" ? <Lock size={12} /> : <LockOpen size={12} />}
+                {projectLock.mode === "locked"
+                  ? (lang === "ar" ? "مقفل" : "Locked")
+                  : (lang === "ar" ? "متاح للجميع" : "Open to anyone")}
+              </span>
+            ),
+            tone: (projectLock.mode === "locked" ? "warn" : "ok") as "warn" | "ok",
+            title: projectLock.mode === "locked"
+              ? (lang === "ar" ? "المشروع مقفل — فتح إعدادات القفل" : "Project locked — open lock settings")
+              : (lang === "ar" ? "المشروع متاح للجميع — فتح إعدادات القفل" : "Project available to anyone — open lock settings"),
+            onClick: () => openSettings("projectLock"),
+          }] : []),
           ...(gitBranch ? [{ label: <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><GitBranch size={12} /> {gitBranch}</span>, title: t("sb.branchHint"), onClick: () => focusPanel("git") }] : []),
           ...(projectConfig ? [{ label: <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><FlaskConical size={12} /> {projectConfig.easyrf.run.env}</span>, title: "active env preset — open Env panel", onClick: () => setShowEnv(true) }] : []),
           ...(projectConfig ? [{ label: <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Bot size={12} /> {projectConfig.easyrf.run.log_level}</span>, title: `log level · out: ${projectConfig.easyrf.run.output_dir} — open Env panel`, onClick: () => setShowEnv(true) }] : []),
@@ -8965,8 +9073,35 @@ export default function App() {
           runRequest={runRequest} onConsumedRun={() => setRunRequest(null)} onFinished={handleRunFinished}
           onManage={() => setShowEnv(true)} onClose={() => setShowRun(false)} />
       )}
-      {showSettings && <SettingsModal settings={settings} onChange={updateSettings} onClose={() => { setShowSettings(false); setSettingsTab(undefined); }} onTestToast={(msg, kind) => pushToast(msg, kind)} initialTab={settingsTab} updater={updater} />}
+      {showSettings && (
+        <SettingsModal
+          settings={settings}
+          onChange={updateSettings}
+          onClose={() => { setShowSettings(false); setSettingsTab(undefined); }}
+          onTestToast={(msg, kind) => pushToast(msg, kind)}
+          initialTab={settingsTab}
+          updater={updater}
+          users={localUsers}
+          activeUserId={activeUserId}
+          onUsersChange={setLocalUsers}
+          onActiveUserChange={setActiveUserId}
+          root={root}
+          projectLock={projectLock}
+          onProjectLockChange={handleProjectLockChange}
+          onLockNow={lockProjectNow}
+        />
+      )}
       {showAbout && <AboutModal onClose={() => setShowAbout(false)} onOpenUpdates={() => { setShowAbout(false); openSettings("updates"); }} />}
+      {lockGate && (
+        <ProjectUnlockGate
+          path={lockGate.path}
+          lock={lockGate.lock}
+          users={localUsers}
+          activeUserId={activeUserId}
+          onUnlocked={handleGateUnlocked}
+          onCancel={() => setLockGate(null)}
+        />
+      )}
       {showShortcutsHelp && (
         <ShortcutsHelpModal
           shortcuts={settings.shortcuts}
