@@ -730,3 +730,32 @@ class GenericScrollers(GenericSupport):
         if not self._bool(ok):
             self._fail(f"Element '{locator}' was not found")
         return True
+
+
+
+    @keyword("Generic Scroll Element Vertically To Fraction")
+    def generic_scroll_element_vertically_to_fraction(self, element_locator, fraction=0.5):
+        """Scrolls an element vertically to a fraction (0.0-1.0) of its scrollable height.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``fraction`` (default ``0.5``): Fraction between 0.0 (top) and 1.0 (bottom).
+
+        Returns:
+        Boolean ``True`` when the element was scrolled.
+
+        Example:
+        | ${result}= | Generic Scroll Element Vertically To Fraction | //div | 0.8 |
+        """
+        locator = self._strip_locator(element_locator)
+        value = min(1.0, max(0.0, float(fraction)))
+        ok = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ const el = elements; if (!el) { return false; } const max = Math.max(0, el.scrollHeight - el.clientHeight); "
+            "el.scrollTop = max * Number(arg[0]); return true; }",
+            arg=[value],
+            all_elements=False,
+        )
+        if not self._bool(ok):
+            self._fail(f"Element '{locator}' was not found")
+        return True

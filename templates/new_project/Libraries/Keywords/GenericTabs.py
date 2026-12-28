@@ -567,3 +567,526 @@ class GenericTabs(GenericSupport):
         finally:
             self.web.switch_to_tab(original)
         return url
+
+
+
+    @keyword("Generic Close Tabs By Title")
+    def generic_close_tabs_by_title(self, title_contains):
+        """Closes all tabs whose title contains the given text, keeping the active tab when possible.
+
+        Arguments:
+        - ``title_contains`` (required): Substring matched against each open tab title.
+
+        Returns:
+        Integer number of tabs that were closed.
+
+        Example:
+        | ${result}= | Generic Close Tabs By Title | Terms |
+        """
+        needle = str(title_contains)
+        original = int(self.web.get_active_tab_index())
+        count = int(self.web.get_tab_count())
+        matches = []
+        for index in range(count):
+            self.web.switch_to_tab(index)
+            if needle in str(self.web.get_title() or ""):
+                matches.append(index)
+        if count > 0:
+            self.web.switch_to_tab(original)
+        closed = 0
+        for index in sorted(matches, reverse=True):
+            current_count = int(self.web.get_tab_count())
+            if current_count <= 1:
+                break
+            self.web.switch_to_tab(index)
+            self.web.close_current_tab()
+            if index < original:
+                original -= 1
+            closed += 1
+        remaining = int(self.web.get_tab_count())
+        if remaining > 0:
+            self.web.switch_to_tab(min(max(original, 0), remaining - 1))
+        return closed
+
+    @keyword("Generic Capture Tab URLs")
+    def generic_capture_tab_urls(self):
+        """Returns the URLs of all open browser tabs in index order.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of tab URL strings. The originally active tab is restored afterwards.
+
+        Example:
+        | ${result}= | Generic Capture Tab URLs |
+        """
+        count = int(self.web.get_tab_count())
+        if count <= 0:
+            return []
+        original = int(self.web.get_active_tab_index())
+        urls = []
+        try:
+            for index in range(count):
+                self.web.switch_to_tab(index)
+                urls.append(str(self.web.get_location() or ""))
+        finally:
+            self.web.switch_to_tab(original)
+        return urls
+
+
+
+    @keyword("Generic Assert Tab Title By Index Contains")
+    def generic_assert_tab_title_by_index_contains(self, index, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the title of the tab at index contains the expected text.
+
+        Arguments:
+        - ``index`` (required): Zero-based tab index; negative values count from the end.
+        - ``expected_text`` (required): Text expected inside the tab title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the tab title contains the expected text.
+
+        Example:
+        | ${result}= | Generic Assert Tab Title By Index Contains | 0 | Dashboard |
+        """
+        title = self.generic_capture_tab_title_by_index(index)
+        ok = self._match_text(title, expected_text, "contains", ignore_case)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Tab {index} title was '{title}', expected to contain '{expected_text}'")
+        return ok
+
+
+
+    @keyword("Generic Switch To Tab By Title If Exists")
+    def generic_switch_to_tab_by_title_if_exists(self, title_contains, ignore_case=False):
+        """Switches to the first tab whose title contains the text, or returns False when no match exists.
+
+        Arguments:
+        - ``title_contains`` (required): Substring matched against each open tab title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare titles case-insensitively.
+
+        Returns:
+        Boolean ``True`` when a matching tab was found and activated, otherwise ``False`` (original active tab restored).
+
+        Example:
+        | ${result}= | Generic Switch To Tab By Title If Exists | Dashboard |
+        """
+        needle = str(title_contains)
+        ignore = self._bool(ignore_case)
+        count = int(self.web.get_tab_count())
+        original = int(self.web.get_active_tab_index())
+        for index in range(count):
+            self.web.switch_to_tab(index)
+            title = str(self.web.get_title() or "")
+            matched = needle.lower() in title.lower() if ignore else needle in title
+            if matched:
+                return True
+        if count > 0:
+            self.web.switch_to_tab(original)
+        return False
+
+
+
+    @keyword("Generic Capture Active Tab URL")
+    def generic_capture_active_tab_url(self):
+        """Returns the URL of the currently active browser tab.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String URL of the active tab.
+
+        Example:
+        | ${result}= | Generic Capture Active Tab URL |
+        """
+        return str(self.web.get_location() or "")
+
+    @keyword("Generic Capture Active Tab Title")
+    def generic_capture_active_tab_title(self):
+        """Returns the title of the currently active browser tab.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String title of the active tab.
+
+        Example:
+        | ${result}= | Generic Capture Active Tab Title |
+        """
+        return str(self.web.get_title() or "")
+
+
+
+    @keyword("Generic Assert Tab Exists By URL")
+    def generic_assert_tab_exists_by_url(self, url_contains, fail_on_error=True):
+        """Asserts at least one open tab URL contains the given text.
+
+        Arguments:
+        - ``url_contains`` (required): Substring matched against each open tab URL.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching tab exists. The original active tab is restored.
+
+        Example:
+        | ${result}= | Generic Assert Tab Exists By URL | /dashboard |
+        """
+        needle = str(url_contains)
+        count = int(self.web.get_tab_count())
+        original = int(self.web.get_active_tab_index())
+        found = False
+        try:
+            for index in range(count):
+                self.web.switch_to_tab(index)
+                if needle in str(self.web.get_location() or ""):
+                    found = True
+                    break
+        finally:
+            if count > 0:
+                self.web.switch_to_tab(original)
+        if not found and self._bool(fail_on_error):
+            self._fail(f"No open tab URL contains '{needle}'")
+        return found
+
+    @keyword("Generic Assert Active Tab Title Contains")
+    def generic_assert_active_tab_title_contains(self, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the currently active tab title contains the expected text.
+
+        Arguments:
+        - ``expected_text`` (required): Text expected inside the active tab title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the active tab title contains the text.
+
+        Example:
+        | ${result}= | Generic Assert Active Tab Title Contains | Dashboard |
+        """
+        title = str(self.web.get_title() or "")
+        ok = self._match_text(title, expected_text, "contains", ignore_case)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Active tab title was '{title}', expected to contain '{expected_text}'")
+        return ok
+
+
+
+    @keyword("Generic Switch To Next Tab If Exists")
+    def generic_switch_to_next_tab_if_exists(self):
+        """Switches to the next tab when one exists, otherwise keeps the current tab.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Boolean ``True`` when switched to the next tab, ``False`` when already on the last tab.
+
+        Example:
+        | ${result}= | Generic Switch To Next Tab If Exists |
+        """
+        count = int(self.web.get_tab_count())
+        current = int(self.web.get_active_tab_index())
+        if count <= 0 or current + 1 >= count:
+            return False
+        self.web.switch_to_tab(current + 1)
+        return True
+
+    @keyword("Generic Assert Active Tab URL Contains")
+    def generic_assert_active_tab_url_contains(self, url_contains, fail_on_error=True):
+        """Asserts the currently active tab URL contains the given text.
+
+        Arguments:
+        - ``url_contains`` (required): Substring expected in the active tab URL.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the active tab URL contains the text.
+
+        Example:
+        | ${result}= | Generic Assert Active Tab URL Contains | /dashboard |
+        """
+        actual = str(self.web.get_location() or "")
+        ok = str(url_contains) in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Active tab URL '{actual}' does not contain '{url_contains}'")
+        return ok
+
+
+
+    @keyword("Generic Switch To Previous Tab If Exists")
+    def generic_switch_to_previous_tab_if_exists(self):
+        """Switches to the previous tab when one exists, otherwise keeps the current tab.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Boolean ``True`` when switched to the previous tab, ``False`` when already on the first tab.
+
+        Example:
+        | ${result}= | Generic Switch To Previous Tab If Exists |
+        """
+        count = int(self.web.get_tab_count())
+        current = int(self.web.get_active_tab_index())
+        if count <= 0 or current - 1 < 0:
+            return False
+        self.web.switch_to_tab(current - 1)
+        return True
+
+    @keyword("Generic Close Current Tab If Multiple")
+    def generic_close_current_tab_if_multiple(self):
+        """Closes the active tab only when more than one tab is open.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Boolean ``True`` when the active tab was closed, ``False`` when only one tab exists.
+
+        Example:
+        | ${result}= | Generic Close Current Tab If Multiple |
+        """
+        count = int(self.web.get_tab_count())
+        if count <= 1:
+            return False
+        self.web.close_current_tab()
+        return True
+
+
+
+    @keyword("Generic Assert Active Tab URL Equals")
+    def generic_assert_active_tab_url_equals(self, expected_url, fail_on_error=True):
+        """Asserts the active tab URL equals the expected URL.
+
+        Arguments:
+        - ``expected_url`` (required): Exact expected active tab URL.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the active tab URL equals the expected URL.
+
+        Example:
+        | ${result}= | Generic Assert Active Tab URL Equals | https://example.com/dashboard |
+        """
+        actual = str(self.web.get_location() or "")
+        ok = actual == str(expected_url)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Active tab URL was '{actual}', expected '{expected_url}'")
+        return ok
+
+    @keyword("Generic Assert Active Tab URL Not Contains")
+    def generic_assert_active_tab_url_not_contains(self, url_contains, fail_on_error=True):
+        """Asserts the active tab URL does not contain the given text.
+
+        Arguments:
+        - ``url_contains`` (required): Substring that must not appear in the active tab URL.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the active tab URL does not contain the text.
+
+        Example:
+        | ${result}= | Generic Assert Active Tab URL Not Contains | /login |
+        """
+        actual = str(self.web.get_location() or "")
+        ok = str(url_contains) not in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Active tab URL '{actual}' unexpectedly contains '{url_contains}'")
+        return ok
+
+
+
+    @keyword("Generic Assert Tab URL By Index Contains")
+    def generic_assert_tab_url_by_index_contains(self, index, url_contains, fail_on_error=True):
+        """Asserts the URL of a tab at a zero-based index contains the expected text.
+
+        Arguments:
+        - ``index`` (required): Zero-based tab index.
+        - ``url_contains`` (required): Substring expected in that tab URL.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the tab URL contains the text.
+
+        Example:
+        | ${result}= | Generic Assert Tab URL By Index Contains | 1 | /dashboard |
+        """
+        actual = self.generic_capture_tab_url_by_index(index)
+        ok = str(url_contains) in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Tab {index} URL was '{actual}', expected to contain '{url_contains}'")
+        return ok
+
+    @keyword("Generic Assert Active Tab Index Equals")
+    def generic_assert_active_tab_index_equals(self, expected_index, fail_on_error=True):
+        """Asserts the active tab index equals the expected zero-based index.
+
+        Arguments:
+        - ``expected_index`` (required): Expected zero-based active tab index.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the active tab index matches.
+
+        Example:
+        | ${result}= | Generic Assert Active Tab Index Equals | 0 |
+        """
+        actual = int(self.web.get_active_tab_index())
+        ok = actual == int(expected_index)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Active tab index was {actual}, expected {expected_index}")
+        return ok
+
+
+
+    @keyword("Generic Assert Tab Title By Index Equals")
+    def generic_assert_tab_title_by_index_equals(self, index, expected_title, ignore_case=False, fail_on_error=True):
+        """Asserts the title of the tab at a zero-based index equals the expected title.
+
+        Arguments:
+        - ``index`` (required): Zero-based tab index.
+        - ``expected_title`` (required): Exact expected tab title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the tab title matches.
+
+        Example:
+        | ${result}= | Generic Assert Tab Title By Index Equals | 0 | Dashboard |
+        """
+        title = self.generic_capture_tab_title_by_index(index)
+        ok = self._match_text(title, expected_title, "exact", ignore_case)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Tab {index} title was '{title}', expected '{expected_title}'")
+        return ok
+
+    @keyword("Generic Assert Tab Exists By Title")
+    def generic_assert_tab_exists_by_title(self, title_contains, ignore_case=False, fail_on_error=True):
+        """Asserts at least one open tab title contains the expected text.
+
+        Arguments:
+        - ``title_contains`` (required): Substring expected in a tab title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching tab exists; the original active tab is restored.
+
+        Example:
+        | ${result}= | Generic Assert Tab Exists By Title | Dashboard |
+        """
+        count = int(self.web.get_tab_count())
+        original = int(self.web.get_active_tab_index())
+        found = False
+        titles = []
+        try:
+            for index in range(count):
+                self.web.switch_to_tab(index)
+                title = str(self.web.get_title() or "")
+                titles.append(title)
+                if self._match_text(title, title_contains, "contains", ignore_case):
+                    found = True
+                    break
+        finally:
+            if count > 0:
+                self.web.switch_to_tab(original)
+        if not found and self._bool(fail_on_error):
+            self._fail(f"No tab title contained '{title_contains}' (titles: {titles})")
+        return found
+
+
+
+    @keyword("Generic Close Tab By Index If Exists")
+    def generic_close_tab_by_index_if_exists(self, index):
+        """Closes the tab at a zero-based index when it exists, otherwise returns False.
+
+        Arguments:
+        - ``index`` (required): Zero-based tab index; negative values count from the end.
+
+        Returns:
+        Boolean ``True`` when a tab was closed, ``False`` when the index is out of range.
+
+        Example:
+        | ${result}= | Generic Close Tab By Index If Exists | 1 |
+        """
+        count = int(self.web.get_tab_count())
+        target = int(index)
+        if target < 0:
+            target += count
+        if count <= 0 or target < 0 or target >= count:
+            return False
+        self.web.switch_to_tab(target)
+        self.web.close_current_tab()
+        return True
+
+    @keyword("Generic Assert Tab Count At Least")
+    def generic_assert_tab_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts the number of open browser tabs is at least the minimum.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of open tabs required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the tab count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Tab Count At Least | 1 |
+        """
+        actual = int(self.web.get_tab_count())
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Tab count was {actual}, expected at least {minimum_count}")
+        return ok
+
+
+
+    @keyword("Generic Assert Active Tab Title Equals")
+    def generic_assert_active_tab_title_equals(self, expected_title, ignore_case=False, fail_on_error=True):
+        """Asserts the active tab title equals the expected title.
+
+        Arguments:
+        - ``expected_title`` (required): Exact expected active tab title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the active tab title matches.
+
+        Example:
+        | ${result}= | Generic Assert Active Tab Title Equals | Dashboard |
+        """
+        actual = self.generic_capture_active_tab_title()
+        expected = str(expected_title)
+        ok = actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Active tab title was '{actual}', expected '{expected_title}'")
+        return ok
+
+    @keyword("Generic Assert Active Tab Title Not Contains")
+    def generic_assert_active_tab_title_not_contains(self, title_contains, ignore_case=False, fail_on_error=True):
+        """Asserts the active tab title does not contain the given text.
+
+        Arguments:
+        - ``title_contains`` (required): Substring that must not appear in the active tab title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the active tab title does not contain the text.
+
+        Example:
+        | ${result}= | Generic Assert Active Tab Title Not Contains | Error |
+        """
+        actual = self.generic_capture_active_tab_title()
+        needle = str(title_contains)
+        ok = needle.lower() not in actual.lower() if self._bool(ignore_case) else needle not in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Active tab title '{actual}' unexpectedly contains '{title_contains}'")
+        return ok

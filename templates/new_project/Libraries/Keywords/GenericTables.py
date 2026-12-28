@@ -1466,3 +1466,649 @@ class GenericTables(GenericSupport):
             if self._bool(fail_on_error):
                 self._fail(message)
         return ok
+
+
+
+    @keyword("Generic Capture Table Cell Attribute")
+    def generic_capture_table_cell_attribute(self, table_locator, row_index, column_index, attribute_name, include_header=True):
+        """Returns the value of an HTML attribute on a table cell.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``attribute_name`` (required): HTML attribute name to read from the cell.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        String attribute value, or an empty string when the cell/attribute does not exist.
+
+        Example:
+        | ${result}= | Generic Capture Table Cell Attribute | //table | 0 | 0 | colspan |
+        """
+        locator = self._strip_locator(table_locator)
+        script = (
+            "(elements,arg)=>{ const root = elements; if (!root) { return ''; } "
+            "let rows = Array.from(root.querySelectorAll('tr')); if (!arg[2] && rows.length && rows[0].querySelector('th')) { rows = rows.slice(1); } "
+            "const row = rows[Number(arg[0])]; if (!row) { return ''; } const cells = row.querySelectorAll('th, td'); const cell = cells[Number(arg[1])]; "
+            "if (!cell) { return ''; } return String(cell.getAttribute(String(arg[3])) || ''); }"
+        )
+        result = self.web.evaluate_javascript(
+            locator,
+            script,
+            arg=[int(row_index), int(column_index), self._bool(include_header), str(attribute_name)],
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Assert Table Cell Has Link")
+    def generic_assert_table_cell_has_link(self, table_locator, row_index, column_index, include_header=True, fail_on_error=True):
+        """Asserts a table cell within range contains a link with an href.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the cell exists and contains an anchor with an href.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Has Link | //table | 0 | 1 |
+        """
+        locator = self._strip_locator(table_locator)
+        script = (
+            "(elements,arg)=>{ const root = elements; if (!root) { return false; } "
+            "let rows = Array.from(root.querySelectorAll('tr')); if (!arg[2] && rows.length && rows[0].querySelector('th')) { rows = rows.slice(1); } "
+            "const row = rows[Number(arg[0])]; if (!row) { return false; } const cells = row.querySelectorAll('th, td'); const cell = cells[Number(arg[1])]; "
+            "return Boolean(cell && cell.querySelector('a[href]')); }"
+        )
+        ok = self._bool(self.web.evaluate_javascript(
+            locator,
+            script,
+            arg=[int(row_index), int(column_index), self._bool(include_header)],
+            all_elements=False,
+        ))
+        if not ok:
+            message = f"Table cell ({row_index}, {column_index}) in '{locator}' has no link"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Capture Table Cell Text Length")
+    def generic_capture_table_cell_text_length(self, table_locator, row_index, column_index, include_header=True):
+        """Returns the character length of a table cell's stripped text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Integer character length of the cell text.
+
+        Example:
+        | ${result}= | Generic Capture Table Cell Text Length | //table | 0 | 0 |
+        """
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            self._fail(f"Table cell ({r}, {c}) is out of range for {len(rows)} rows")
+        return len(str(rows[r][c] or ""))
+
+    @keyword("Generic Assert Table Has Footer")
+    def generic_assert_table_has_footer(self, table_locator, fail_on_error=True):
+        """Asserts a table has a footer row (``<tfoot>`` or a final header-style footer row).
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the table has a footer row.
+
+        Example:
+        | ${result}= | Generic Assert Table Has Footer | //table |
+        """
+        locator = self._strip_locator(table_locator)
+        script = (
+            "(elements,arg)=>{ const root = elements; if (!root) { return false; } "
+            "if (root.querySelector('tfoot')) { return true; } const rows = Array.from(root.querySelectorAll('tr')); "
+            "if (rows.length < 2) { return false; } const last = rows[rows.length - 1]; "
+            "const cells = Array.from(last.children); return cells.length > 0 && cells.every((cell) => cell.tagName === 'TH' || cell.getAttribute('scope') === 'row'); }"
+        )
+        ok = self._bool(self.web.evaluate_javascript(locator, script, all_elements=False))
+        if not ok:
+            message = f"Table '{locator}' has no footer row"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Capture Table Column Average")
+    def generic_capture_table_column_average(self, table_locator, column_index, include_header=False):
+        """Returns the average of numeric values in a table column, or None when no numbers exist.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Numeric average rounded to 2 decimals, or ``None`` when the column has no numeric values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Average | //table | 2 |
+        """
+        stats = self.generic_capture_table_column_numeric_stats(table_locator, column_index, include_header=include_header)
+        return stats.get("average")
+
+    @keyword("Generic Assert Table Cell Less Than Or Equal")
+    def generic_assert_table_cell_less_than_or_equal(self, table_locator, row_index, column_index, expected_value, include_header=True, fail_on_error=True):
+        """Asserts a numeric table cell is less than or equal to expected_value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Maximum allowed numeric value.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the numeric cell value is less than or equal to the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Less Than Or Equal | //table | 1 | 2 | 100 |
+        """
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            message = f"Table cell ({r}, {c}) is out of range for {len(rows)} rows"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+            return False
+        raw = str(rows[r][c] or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+        try:
+            actual = float(raw)
+            expected = float(str(expected_value).replace(",", "").strip())
+            ok = actual <= expected
+            message = f"Table cell ({r}, {c}) was {actual}, expected less than or equal to {expected}"
+        except ValueError:
+            ok = False
+            message = f"Table cell ({r}, {c}) value '{raw}' is not numeric"
+        if not ok:
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Capture Table Column Median")
+    def generic_capture_table_column_median(self, table_locator, column_index, include_header=False):
+        """Returns the median of numeric values in a table column, or None when no numbers exist.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Median numeric value, or ``None`` when the column has no numeric values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Median | //table | 2 |
+        """
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        numbers = []
+        for value in values:
+            text = str(value or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+            try:
+                numbers.append(float(text))
+            except ValueError:
+                continue
+        if not numbers:
+            return None
+        numbers.sort()
+        mid = len(numbers) // 2
+        if len(numbers) % 2 == 1:
+            return round(numbers[mid], 2)
+        return round((numbers[mid - 1] + numbers[mid]) / 2.0, 2)
+
+    @keyword("Generic Assert Table Has Header")
+    def generic_assert_table_has_header(self, table_locator, fail_on_error=True):
+        """Asserts a table has a header row (``<thead>`` or first row containing ``<th>``).
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the table has a header row.
+
+        Example:
+        | ${result}= | Generic Assert Table Has Header | //table |
+        """
+        locator = self._strip_locator(table_locator)
+        script = (
+            "(elements,arg)=>{ const root = elements; if (!root) { return false; } "
+            "if (root.querySelector('thead')) { return true; } const first = root.querySelector('tr'); "
+            "return Boolean(first && first.querySelector('th')); }"
+        )
+        ok = self._bool(self.web.evaluate_javascript(locator, script, all_elements=False))
+        if not ok:
+            message = f"Table '{locator}' has no header row"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Capture Table Column Standard Deviation")
+    def generic_capture_table_column_standard_deviation(self, table_locator, column_index, include_header=False):
+        """Returns the population standard deviation of numeric values in a table column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Numeric standard deviation rounded to 2 decimals, or ``None`` when no numeric values exist.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Standard Deviation | //table | 2 |
+        """
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        numbers = []
+        for value in values:
+            text = str(value or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+            try:
+                numbers.append(float(text))
+            except ValueError:
+                continue
+        if not numbers:
+            return None
+        mean = sum(numbers) / len(numbers)
+        variance = sum((n - mean) ** 2 for n in numbers) / len(numbers)
+        return round(variance ** 0.5, 2)
+
+    @keyword("Generic Capture Table Row Cell Count")
+    def generic_capture_table_row_cell_count(self, table_locator, row_index, include_header=True):
+        """Returns the number of cells in a table row.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Integer number of cells in the row.
+
+        Example:
+        | ${result}= | Generic Capture Table Row Cell Count | //table | 0 |
+        """
+        rows = self._rows(table_locator, strip_text=True, include_header=include_header)
+        r = int(row_index)
+        if r < 0 or r >= len(rows):
+            self._fail(f"Table row {r} is out of range for {len(rows)} rows")
+        return len(rows[r])
+
+
+
+    @keyword("Generic Capture Table Column Min Value")
+    def generic_capture_table_column_min_value(self, table_locator, column_index, include_header=False):
+        """Returns the minimum numeric value in a table column, or None when none exist.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Minimum numeric value, or ``None`` when the column has no numeric values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Min Value | //table | 2 |
+        """
+        return self.generic_capture_table_column_numeric_stats(table_locator, column_index, include_header=include_header).get("min")
+
+    @keyword("Generic Capture Table Column Max Value")
+    def generic_capture_table_column_max_value(self, table_locator, column_index, include_header=False):
+        """Returns the maximum numeric value in a table column, or None when none exist.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Maximum numeric value, or ``None`` when the column has no numeric values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Max Value | //table | 2 |
+        """
+        return self.generic_capture_table_column_numeric_stats(table_locator, column_index, include_header=include_header).get("max")
+
+
+
+    @keyword("Generic Capture Table Column Range")
+    def generic_capture_table_column_range(self, table_locator, column_index, include_header=False):
+        """Returns the numeric range (max minus min) of a table column, or None when unavailable.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Numeric range value, or ``None`` when the column has no numeric values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Range | //table | 2 |
+        """
+        stats = self.generic_capture_table_column_numeric_stats(table_locator, column_index, include_header=include_header)
+        if stats.get("min") is None or stats.get("max") is None:
+            return None
+        return round(float(stats["max"]) - float(stats["min"]), 2)
+
+    @keyword("Generic Capture Table Column Numeric Count")
+    def generic_capture_table_column_numeric_count(self, table_locator, column_index, include_header=False):
+        """Returns the count of numeric values in a table column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Integer count of numeric values in the column.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Numeric Count | //table | 2 |
+        """
+        stats = self.generic_capture_table_column_numeric_stats(table_locator, column_index, include_header=include_header)
+        return int(stats.get("count", 0) or 0)
+
+
+
+    @keyword("Generic Assert Table Column Has Duplicates")
+    def generic_assert_table_column_has_duplicates(self, table_locator, column_index, include_header=False, fail_on_error=True):
+        """Asserts a table column contains at least one duplicate non-empty value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column contains duplicate values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Has Duplicates | //table | 0 |
+        """
+        duplicates = self.generic_capture_table_column_duplicate_values(
+            table_locator, column_index, include_header=include_header
+        )
+        ok = len(duplicates) > 0
+        if not ok:
+            message = f"Table '{table_locator}' column {column_index} has no duplicate values"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Cell Not Empty")
+    def generic_assert_table_cell_not_empty(self, table_locator, row_index, column_index, include_header=True, fail_on_error=True):
+        """Asserts a table cell exists and contains non-empty text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the cell exists and has non-empty text.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Not Empty | //table | 1 | 0 |
+        """
+        rows = self._rows(table_locator, True, self._bool(include_header), True)
+        r, c = int(row_index), int(column_index)
+        if r < 0 or r >= len(rows) or c < 0 or c >= len(rows[r]):
+            ok = False
+            message = f"Table cell ({r}, {c}) is out of range for {len(rows)} row(s)"
+        else:
+            actual = "" if rows[r][c] is None else str(rows[r][c]).strip()
+            ok = actual != ""
+            message = f"Table cell ({r}, {c}) is empty"
+        if not ok:
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Assert Table Column All Empty")
+    def generic_assert_table_column_all_empty(self, table_locator, column_index, include_header=False, fail_on_error=True):
+        """Asserts a table column has no non-empty values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when all values in the column are empty.
+
+        Example:
+        | ${result}= | Generic Assert Table Column All Empty | //table | 3 |
+        """
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        non_empty = ["" if value is None else str(value).strip() for value in values if str(value or "").strip() != ""]
+        ok = len(non_empty) == 0
+        if not ok:
+            message = f"Table '{table_locator}' column {column_index} has non-empty values: {non_empty[:5]}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Column Numeric Count At Least")
+    def generic_assert_table_column_numeric_count_at_least(self, table_locator, column_index, minimum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column contains at least the minimum count of numeric values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_count`` (required): Minimum number of numeric values required.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has at least the minimum numeric values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Numeric Count At Least | //table | 2 | 3 |
+        """
+        stats = self.generic_capture_table_column_numeric_stats(
+            table_locator, column_index, include_header=include_header
+        )
+        actual = int(stats.get("count", 0) or 0)
+        ok = actual >= int(minimum_count)
+        if not ok:
+            message = f"Table '{table_locator}' column {column_index} has {actual} numeric value(s), expected at least {minimum_count}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Capture Table Column Unique Count")
+    def generic_capture_table_column_unique_count(self, table_locator, column_index, include_header=False):
+        """Returns the count of unique values in a table column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Integer count of unique column values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Unique Count | //table | 0 |
+        """
+        return len(self.generic_capture_table_unique_column_values(
+            table_locator, column_index, include_header=include_header
+        ))
+
+    @keyword("Generic Capture Table Column Non Empty Count")
+    def generic_capture_table_column_non_empty_count(self, table_locator, column_index, include_header=False):
+        """Returns the count of non-empty values in a table column.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+
+        Returns:
+        Integer count of non-empty column values.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Non Empty Count | //table | 0 |
+        """
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        return sum(1 for value in values if str(value or "").strip() != "")
+
+
+
+    @keyword("Generic Assert Table Column Unique Count At Least")
+    def generic_assert_table_column_unique_count_at_least(self, table_locator, column_index, minimum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column has at least the minimum number of unique values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_count`` (required): Minimum number of unique values required.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has enough unique values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Unique Count At Least | //table | 0 | 3 |
+        """
+        actual = self.generic_capture_table_column_unique_count(table_locator, column_index, include_header=include_header)
+        ok = actual >= int(minimum_count)
+        if not ok:
+            message = f"Table '{table_locator}' column {column_index} has {actual} unique value(s), expected at least {minimum_count}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Column Non Empty Count At Least")
+    def generic_assert_table_column_non_empty_count_at_least(self, table_locator, column_index, minimum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column has at least the minimum number of non-empty values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_count`` (required): Minimum number of non-empty values required.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has enough non-empty values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Non Empty Count At Least | //table | 0 | 2 |
+        """
+        actual = self.generic_capture_table_column_non_empty_count(table_locator, column_index, include_header=include_header)
+        ok = actual >= int(minimum_count)
+        if not ok:
+            message = f"Table '{table_locator}' column {column_index} has {actual} non-empty value(s), expected at least {minimum_count}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Assert Table Column Empty Count At Most")
+    def generic_assert_table_column_empty_count_at_most(self, table_locator, column_index, maximum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column has at most the maximum number of empty values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_count`` (required): Maximum allowed number of empty values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has at most the maximum empty values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Empty Count At Most | //table | 0 | 1 |
+        """
+        values = self.generic_capture_table_column(
+            table_locator, column_index, include_header=include_header
+        )
+        actual = sum(1 for value in values if str(value or "").strip() == "")
+        ok = actual <= int(maximum_count)
+        if not ok:
+            message = f"Table '{table_locator}' column {column_index} has {actual} empty value(s), expected at most {maximum_count}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Row Count At Most")
+    def generic_assert_table_row_count_at_most(self, table_locator, maximum_count, include_header=True, fail_on_error=True):
+        """Asserts a table has at most the maximum number of rows.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``maximum_count`` (required): Maximum allowed number of rows.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the table row count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Row Count At Most | //table | 10 |
+        """
+        rows = self._rows(table_locator, True, self._bool(include_header), True)
+        actual = len(rows)
+        ok = actual <= int(maximum_count)
+        if not ok:
+            message = f"Table '{table_locator}' has {actual} row(s), expected at most {maximum_count}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok

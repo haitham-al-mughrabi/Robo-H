@@ -412,3 +412,61 @@ class GenericKeyboard(GenericSupport):
         """
         locator = self._strip_locator(element_locator) if element_locator else None
         self.web.press_keys(locator, "Shift+Enter")
+
+
+
+    @keyword("Generic Press Control Enter")
+    def generic_press_control_enter(self, element_locator=None):
+        """Presses Control+Enter on an element or the active page.
+
+        Arguments:
+        - ``element_locator`` (default ``None``): XPath or CSS selector for the target element; focuses it before pressing the shortcut when provided.
+
+        Returns:
+        None. The key combination is sent to the element or active page.
+
+        Example:
+        | Generic Press Control Enter | //textarea |
+        """
+        locator = self._strip_locator(element_locator) if element_locator else None
+        self.web.press_keys(locator, "Control+Enter")
+
+
+
+    @keyword("Generic Press Tab Multiple Times")
+    def generic_press_tab_multiple_times(self, count=1, element_locator=None):
+        """Presses Tab the specified number of times to move keyboard focus.
+
+        Arguments:
+        - ``count`` (default ``1``): Number of Tab key presses.
+        - ``element_locator`` (default ``None``): Optional element to focus before pressing Tab.
+
+        Returns:
+        Integer number of Tab presses performed.
+
+        Example:
+        | ${result}= | Generic Press Tab Multiple Times | 3 | //input[@name='first'] |
+        """
+        times = max(0, int(count))
+        locator = self._strip_locator(element_locator) if element_locator else None
+        for _ in range(times):
+            self.web.press_keys(locator, "Tab")
+        return times
+
+
+
+    @keyword("Generic Press Shift End")
+    def generic_press_shift_end(self, element_locator=None):
+        """Presses Shift+End on an element or the active page.
+
+        Arguments:
+        - ``element_locator`` (default ``None``): XPath or CSS selector for the target element; focuses it before pressing the shortcut when provided.
+
+        Returns:
+        None. The key combination is sent to the element or active page.
+
+        Example:
+        | Generic Press Shift End | //input[@name='notes'] |
+        """
+        locator = self._strip_locator(element_locator) if element_locator else None
+        self.web.press_keys(locator, "Shift+End")

@@ -16,6 +16,13 @@ class GenericForms(GenericSupport):
         "if (!form) { form = document.querySelector('form'); } "
     )
 
+    def _finish_assert(self, ok, message, fail_on_error=True):
+        if not ok:
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return bool(ok)
+
     @keyword("Generic Fill Form")
     def generic_fill_form(self, values, form_locator=None):
         """Fills form fields from a dictionary keyed by name/id/placeholder/label.
@@ -1029,3 +1036,673 @@ class GenericForms(GenericSupport):
         if not ok and self._bool(fail_on_error):
             self._fail(f"Form '{locator}' has no submit button")
         return ok
+
+
+
+    @keyword("Generic Assert Form Field Not Empty")
+    def generic_assert_form_field_not_empty(self, field_name, form_locator=None, fail_on_error=True):
+        """Asserts a form field exists and has a non-empty value / is checked.
+
+        Arguments:
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and is not empty.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Not Empty | email |
+        """
+        locator = self._strip_locator(form_locator) if form_locator else "html"
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, empty: true}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, empty: true}; } "
+            "let empty = false; if (field.type === 'checkbox' || field.type === 'radio') { empty = !field.checked; } "
+            "else if (field.tagName === 'SELECT') { empty = field.selectedIndex < 0 || String(field.value || '') === ''; } "
+            "else { empty = String(field.value || '').trim() === ''; } return {found: true, empty: empty}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(not bool(result.get("empty")), f"Form field '{field_name}' is empty", fail_on_error)
+
+    @keyword("Generic Capture Form Field Max Length")
+    def generic_capture_form_field_max_length(self, form_locator, field_name):
+        """Returns the maxlength attribute of a form field as an integer, or None when absent.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        Integer maxlength value, or ``None`` when no maxlength attribute is set.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Max Length | //form | username |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return null; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return null; } const raw = field.getAttribute('maxlength'); "
+            "if (raw === null || raw === '') { return null; } const parsed = parseInt(raw, 10); return Number.isNaN(parsed) ? null : parsed; }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return None if result is None else int(result)
+
+
+
+    @keyword("Generic Capture Form Field Min Length")
+    def generic_capture_form_field_min_length(self, form_locator, field_name):
+        """Returns the minlength attribute of a form field as an integer, or None when absent.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        Integer minlength value, or ``None`` when no minlength attribute is set.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Min Length | //form | username |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return null; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return null; } const raw = field.getAttribute('minlength'); "
+            "if (raw === null || raw === '') { return null; } const parsed = parseInt(raw, 10); return Number.isNaN(parsed) ? null : parsed; }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return None if result is None else int(result)
+
+    @keyword("Generic Assert Form Field Readonly")
+    def generic_assert_form_field_readonly(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and is read-only.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and is read-only.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Readonly | //form | employee_id |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return false; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return false; } return Boolean(field.readOnly || field.hasAttribute('readonly') || field.getAttribute('aria-readonly') === 'true'); }"
+        )
+        ok = self._bool(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False))
+        return self._finish_assert(ok, f"Form field '{field_name}' in '{locator}' is missing or not readonly", fail_on_error)
+
+
+
+    @keyword("Generic Assert Form Field Has Value")
+    def generic_assert_form_field_has_value(self, field_name, expected_value, form_locator=None, fail_on_error=True):
+        """Asserts a form field exists and has the expected value.
+
+        Arguments:
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``expected_value`` (required): Expected field value (boolean text for checkboxes/radios).
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field value matches the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Value | email | user@example.com |
+        """
+        locator = self._strip_locator(form_locator) if form_locator else "html"
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, value: null}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, value: null}; } "
+            "if (field.type === 'checkbox' || field.type === 'radio') { return {found: true, value: Boolean(field.checked)}; } "
+            "if (field.tagName === 'SELECT' && field.multiple) { return {found: true, value: Array.from(field.selectedOptions).map((option) => option.value)}; } "
+            "return {found: true, value: String(field.value !== undefined ? field.value : '')}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        actual = result.get("value")
+        if isinstance(actual, str):
+            ok = actual == str(expected_value)
+        else:
+            ok = str(actual) == str(expected_value)
+        return self._finish_assert(ok, f"Form field '{field_name}' value was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Capture Form Field Autocomplete")
+    def generic_capture_form_field_autocomplete(self, form_locator, field_name):
+        """Returns the autocomplete attribute of a form field, or an empty string when absent.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        String ``autocomplete`` attribute value, or an empty string when not set or field not found.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Autocomplete | //form | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return ''; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return ''; } return String(field.getAttribute('autocomplete') || ''); }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Form Field Pattern")
+    def generic_capture_form_field_pattern(self, form_locator, field_name):
+        """Returns the pattern attribute of a form field, or an empty string when absent.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        String ``pattern`` attribute value, or an empty string when not set or field not found.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Pattern | //form | phone |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return ''; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return ''; } return String(field.getAttribute('pattern') || ''); }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return str(result or "")
+
+    @keyword("Generic Assert Form Field Not Readonly")
+    def generic_assert_form_field_not_readonly(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and is editable (not read-only).
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and is not read-only.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Not Readonly | //form | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return false; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return false; } return !(field.readOnly || field.hasAttribute('readonly') || field.getAttribute('aria-readonly') === 'true'); }"
+        )
+        ok = self._bool(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False))
+        return self._finish_assert(ok, f"Form field '{field_name}' in '{locator}' is missing or readonly", fail_on_error)
+
+
+
+    @keyword("Generic Capture Form Field Step")
+    def generic_capture_form_field_step(self, form_locator, field_name):
+        """Returns the step attribute of a form field, or an empty string when absent.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        String ``step`` attribute value (for example ``1`` or ``0.01``), or empty string.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Step | //form | quantity |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return ''; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return ''; } return String(field.getAttribute('step') || ''); }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return str(result or "")
+
+    @keyword("Generic Assert Form Field Optional")
+    def generic_assert_form_field_optional(self, field_name, form_locator=None, fail_on_error=True):
+        """Asserts a form field exists and is not required.
+
+        Arguments:
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``form_locator`` (default ``None``): Optional form locator; defaults to the first form or page-level lookup.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and is optional.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Optional | nickname |
+        """
+        locator = self._strip_locator(form_locator) if form_locator else "html"
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, required: false}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, required: false}; } "
+            "return {found: true, required: Boolean(field.required || field.hasAttribute('required') || field.getAttribute('aria-required') === 'true')}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(not bool(result.get("required")), f"Form field '{field_name}' is required but expected optional", fail_on_error)
+
+
+
+    @keyword("Generic Capture Form Field Input Mode")
+    def generic_capture_form_field_input_mode(self, form_locator, field_name):
+        """Returns the inputmode attribute/property of a form field, or an empty string.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        String input mode value (for example ``numeric``, ``email`` or ``tel``), or empty string.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Input Mode | //form | phone |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return ''; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return ''; } return String(field.getAttribute('inputmode') || field.inputMode || ''); }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return str(result or "")
+
+    @keyword("Generic Assert Form Field Has Pattern")
+    def generic_assert_form_field_has_pattern(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and defines a non-empty pattern attribute.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and has a non-empty pattern.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Pattern | //form | phone |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, has_pattern: false}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, has_pattern: false}; } "
+            "return {found: true, has_pattern: Boolean(String(field.getAttribute('pattern') || '').trim())}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(bool(result.get("has_pattern")), f"Form field '{field_name}' has no pattern attribute", fail_on_error)
+
+
+
+    @keyword("Generic Capture Form Field Placeholder")
+    def generic_capture_form_field_placeholder(self, form_locator, field_name):
+        """Returns the placeholder attribute of a form field, or an empty string.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        Placeholder string, or empty string when absent.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Placeholder | //form | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return ''; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return ''; } return String(field.getAttribute('placeholder') || ''); }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return str(result or "")
+
+    @keyword("Generic Assert Form Field Has Placeholder")
+    def generic_assert_form_field_has_placeholder(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and defines a non-empty placeholder.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and has a non-empty placeholder.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Placeholder | //form | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, has_placeholder: false}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, has_placeholder: false}; } "
+            "return {found: true, has_placeholder: Boolean(String(field.getAttribute('placeholder') || '').trim())}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(bool(result.get("has_placeholder")), f"Form field '{field_name}' has no placeholder", fail_on_error)
+
+
+
+    @keyword("Generic Capture Form Field Size")
+    def generic_capture_form_field_size(self, form_locator, field_name):
+        """Returns the integer size attribute of a form field, or 0 when unset.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        Integer size value, or 0 when the field has no valid size attribute.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Size | //form | search |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return 0; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return 0; } const raw = field.getAttribute('size'); const num = parseInt(raw || '0', 10); "
+            "return Number.isFinite(num) ? num : 0; }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        try:
+            return int(result or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    @keyword("Generic Assert Form Field Has Autocomplete")
+    def generic_assert_form_field_has_autocomplete(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and defines a non-empty autocomplete attribute.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and has a non-empty autocomplete attribute.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Autocomplete | //form | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, has_autocomplete: false}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, has_autocomplete: false}; } "
+            "return {found: true, has_autocomplete: Boolean(String(field.getAttribute('autocomplete') || '').trim())}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(bool(result.get("has_autocomplete")), f"Form field '{field_name}' has no autocomplete attribute", fail_on_error)
+
+
+
+    @keyword("Generic Capture Form Field Type")
+    def generic_capture_form_field_type(self, form_locator, field_name):
+        """Returns the HTML type of a form field, or an empty string when unavailable.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        Lowercase field type string such as ``text``, ``email``, ``number`` or ``checkbox``.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Type | //form | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return ''; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return ''; } return String(field.type || field.getAttribute('type') || ''); }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return str(result or "")
+
+    @keyword("Generic Assert Form Field Has Min Length")
+    def generic_assert_form_field_has_min_length(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and defines a non-empty minlength attribute.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and has a non-empty minlength attribute.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Min Length | //form | password |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, has_min_length: false}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, has_min_length: false}; } "
+            "return {found: true, has_min_length: Boolean(String(field.getAttribute('minlength') || '').trim())}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(bool(result.get("has_min_length")), f"Form field '{field_name}' has no minlength attribute", fail_on_error)
+
+
+
+    @keyword("Generic Assert Form Field Has Max Length")
+    def generic_assert_form_field_has_max_length(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and defines a non-empty maxlength attribute.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and has a non-empty maxlength attribute.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Max Length | //form | bio |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, has_max_length: false}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, has_max_length: false}; } "
+            "return {found: true, has_max_length: Boolean(String(field.getAttribute('maxlength') || '').trim())}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(bool(result.get("has_max_length")), f"Form field '{field_name}' has no maxlength attribute", fail_on_error)
+
+    @keyword("Generic Assert Form Field Has Size")
+    def generic_assert_form_field_has_size(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and defines a positive size attribute.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and has a positive size attribute.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Size | //form | search |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, has_size: false}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, has_size: false}; } const num = parseInt(String(field.getAttribute('size') || '0'), 10); "
+            "return {found: true, has_size: Number.isFinite(num) && num > 0}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(bool(result.get("has_size")), f"Form field '{field_name}' has no positive size attribute", fail_on_error)
+
+
+
+    @keyword("Generic Assert Form Field Has Type")
+    def generic_assert_form_field_has_type(self, form_locator, field_name, expected_type, fail_on_error=True):
+        """Asserts a form field exists and its HTML type equals the expected type.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``expected_type`` (required): Expected field type such as ``email`` or ``checkbox``.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and its type matches.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Type | //form | email | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, type: ''}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, type: ''}; } "
+            "return {found: true, type: String(field.type || field.getAttribute('type') || '')}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        actual = str(result.get("type", "")).lower()
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        ok = actual == str(expected_type).strip().lower()
+        return self._finish_assert(ok, f"Form field '{field_name}' type was '{actual}', expected '{expected_type}'", fail_on_error)
+
+    @keyword("Generic Assert Form Field Has Step")
+    def generic_assert_form_field_has_step(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and defines a non-empty step attribute.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and has a non-empty step attribute.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Has Step | //form | quantity |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, has_step: false}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, has_step: false}; } "
+            "return {found: true, has_step: Boolean(String(field.getAttribute('step') || '').trim())}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        return self._finish_assert(bool(result.get("has_step")), f"Form field '{field_name}' has no step attribute", fail_on_error)
+
+
+
+    @keyword("Generic Capture Form Field Validation Message")
+    def generic_capture_form_field_validation_message(self, form_locator, field_name):
+        """Returns the browser validation message for a form field, or an empty string.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+
+        Returns:
+        Validation message string, or an empty string when the field is valid or missing.
+
+        Example:
+        | ${result}= | Generic Capture Form Field Validation Message | //form | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return ''; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return ''; } return String(field.validationMessage || ''); }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False)
+        return str(result or "")
+
+    @keyword("Generic Assert Form Field Is Valid")
+    def generic_assert_form_field_is_valid(self, form_locator, field_name, fail_on_error=True):
+        """Asserts a form field exists and passes browser constraint validation.
+
+        Arguments:
+        - ``form_locator`` (required): Form locator or ``html`` for the first form.
+        - ``field_name`` (required): Form field ``name`` or id attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the field exists and is valid.
+
+        Example:
+        | ${result}= | Generic Assert Form Field Is Valid | //form | email |
+        """
+        locator = self._strip_locator(form_locator)
+        script = (
+            self._RESOLVE_FORM
+            + "if (!form) { return {found: false, valid: false, message: 'form not found'}; } const name = String(arg[0]); "
+            "const field = form.querySelector('[name=\"' + CSS.escape(name) + '\"]') || form.querySelector('#' + CSS.escape(name)); "
+            "if (!field) { return {found: false, valid: false, message: 'field not found'}; } "
+            "return {found: true, valid: Boolean(field.checkValidity()), message: String(field.validationMessage || '')}; }"
+        )
+        result = dict(self.web.evaluate_javascript(locator, script, arg=[field_name], all_elements=False) or {})
+        if not result.get("found"):
+            return self._finish_assert(False, f"Form field '{field_name}' was not found in '{locator}'", fail_on_error)
+        ok = bool(result.get("valid"))
+        return self._finish_assert(ok, f"Form field '{field_name}' is invalid: {result.get('message', '')}", fail_on_error)

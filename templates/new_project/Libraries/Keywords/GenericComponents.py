@@ -1240,3 +1240,351 @@ class GenericComponents(GenericSupport):
         )
         result = self.web.evaluate_javascript(locator, script, all_elements=False)
         return dict(result or {})
+
+
+
+    @keyword("Generic Close Modal If Visible")
+    def generic_close_modal_if_visible(self):
+        """Closes the active visible modal/dialog if one exists, otherwise returns False.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Boolean ``True`` when a visible modal was found and its close action clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Close Modal If Visible |
+        """
+        script = (
+            "(elements,arg)=>{ const modal = document.querySelector('[role=dialog], dialog[open], .modal.show, .modal.in, .modal.open, .modal'); "
+            "if (!modal) { return false; } const style = window.getComputedStyle(modal); const rect = modal.getBoundingClientRect(); "
+            "if (style.display === 'none' || style.visibility === 'hidden' || rect.width === 0 || rect.height === 0) { return false; } "
+            "const close = modal.querySelector('[aria-label*=close i], .btn-close, .close, button[data-dismiss=dialog], button[data-dismiss=modal]'); "
+            "if (close) { close.click(); return true; } const buttons = Array.from(modal.querySelectorAll('button')); "
+            "const fallback = buttons.find((b) => ['x', '×', 'close', 'cancel'].includes(String(b.innerText || b.textContent || '').trim().toLowerCase())); "
+            "if (fallback) { fallback.click(); return true; } return false; }"
+        )
+        return self._bool(self.web.evaluate_javascript("body", script, all_elements=False))
+
+    @keyword("Generic Dismiss All Alert Banners")
+    def generic_dismiss_all_alert_banners(self):
+        """Clicks the close button of every visible alert/toast banner on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer number of alert banners closed.
+
+        Example:
+        | ${result}= | Generic Dismiss All Alert Banners |
+        """
+        script = (
+            "(elements,arg)=>{ const banners = Array.from(document.querySelectorAll('[role=alert], .alert, .toast, .notification, .snackbar')); "
+            "let closed = 0; banners.forEach((banner) => { const close = banner.querySelector('[aria-label*=close i], .btn-close, .close, button'); "
+            "if (close) { close.click(); closed += 1; } }); return closed; }"
+        )
+        result = self.web.evaluate_javascript("body", script, all_elements=False)
+        return int(result or 0)
+
+
+
+    @keyword("Generic Capture Alert Banner Count")
+    def generic_capture_alert_banner_count(self):
+        """Returns the number of visible alert/toast banners on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of visible alert banners.
+
+        Example:
+        | ${result}= | Generic Capture Alert Banner Count |
+        """
+        script = (
+            "(elements,arg)=>{ const banners = Array.from(document.querySelectorAll('[role=alert], .alert, .toast, .notification, .snackbar')); "
+            "return banners.filter((banner) => { const style = window.getComputedStyle(banner); const rect = banner.getBoundingClientRect(); "
+            "return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || 1) > 0 && rect.width > 0 && rect.height > 0; }).length; }"
+        )
+        result = self.web.evaluate_javascript("body", script, all_elements=False)
+        return int(result or 0)
+
+
+
+    @keyword("Generic Capture Accordion Expanded Count")
+    def generic_capture_accordion_expanded_count(self, container_locator=None):
+        """Returns the number of currently expanded accordion items.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+
+        Returns:
+        Integer count of expanded accordion items.
+
+        Example:
+        | ${result}= | Generic Capture Accordion Expanded Count |
+        """
+        items = self.generic_capture_accordion_items(container_locator)
+        return sum(1 for item in items if item.get("expanded"))
+
+
+
+    @keyword("Generic Capture Modal Count")
+    def generic_capture_modal_count(self):
+        """Returns the number of visible open modals/dialogs.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of visible open dialogs/modals.
+
+        Example:
+        | ${result}= | Generic Capture Modal Count |
+        """
+        return len(self.generic_capture_open_dialogs())
+
+
+
+    @keyword("Generic Capture Accordion Collapsed Count")
+    def generic_capture_accordion_collapsed_count(self, container_locator=None):
+        """Returns the number of currently collapsed accordion items.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+
+        Returns:
+        Integer count of collapsed accordion items.
+
+        Example:
+        | ${result}= | Generic Capture Accordion Collapsed Count |
+        """
+        items = self.generic_capture_accordion_items(container_locator)
+        return sum(1 for item in items if not item.get("expanded"))
+
+
+
+    @keyword("Generic Capture Accordion Titles")
+    def generic_capture_accordion_titles(self, container_locator=None):
+        """Returns the titles of all accordion items in DOM order.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+
+        Returns:
+        List of accordion title strings.
+
+        Example:
+        | ${result}= | Generic Capture Accordion Titles |
+        """
+        items = self.generic_capture_accordion_items(container_locator)
+        return [str(item.get("title", "")) for item in items]
+
+
+
+    @keyword("Generic Capture Expanded Accordion Titles")
+    def generic_capture_expanded_accordion_titles(self, container_locator=None):
+        """Returns the titles of expanded accordion items in DOM order.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+
+        Returns:
+        List of expanded accordion title strings.
+
+        Example:
+        | ${result}= | Generic Capture Expanded Accordion Titles |
+        """
+        items = self.generic_capture_accordion_items(container_locator)
+        return [str(item.get("title", "")) for item in items if item.get("expanded")]
+
+    @keyword("Generic Capture Chip Count")
+    def generic_capture_chip_count(self, container_locator=None):
+        """Returns the number of visible chips/tags on the page or inside a container.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Integer count of visible chips.
+
+        Example:
+        | ${result}= | Generic Capture Chip Count |
+        """
+        return len(self.generic_capture_chip_texts(container_locator))
+
+
+
+    @keyword("Generic Capture Breadcrumb Count")
+    def generic_capture_breadcrumb_count(self):
+        """Returns the number of breadcrumb items on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of breadcrumb items.
+
+        Example:
+        | ${result}= | Generic Capture Breadcrumb Count |
+        """
+        return len(self.generic_capture_breadcrumb_texts())
+
+    @keyword("Generic Capture Stepper Step Count")
+    def generic_capture_stepper_step_count(self, container_locator=None):
+        """Returns the number of stepper/wizard steps, optionally scoped to a container.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Integer count of stepper steps.
+
+        Example:
+        | ${result}= | Generic Capture Stepper Step Count |
+        """
+        return len(self.generic_capture_stepper_steps(container_locator))
+
+
+
+    @keyword("Generic Capture Toast Count")
+    def generic_capture_toast_count(self):
+        """Returns the number of visible toast/snackbar messages.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of visible toast messages.
+
+        Example:
+        | ${result}= | Generic Capture Toast Count |
+        """
+        return len(self.generic_capture_toast_messages())
+
+    @keyword("Generic Capture Modal Button Count")
+    def generic_capture_modal_button_count(self, modal_locator=None):
+        """Returns the number of buttons in a modal or the first open dialog.
+
+        Arguments:
+        - ``modal_locator`` (default ``None``): Optional modal locator used to scope the search.
+
+        Returns:
+        Integer count of modal buttons.
+
+        Example:
+        | ${result}= | Generic Capture Modal Button Count |
+        """
+        return len(self.generic_capture_modal_buttons(modal_locator))
+
+
+
+    @keyword("Generic Capture Modal Button Texts")
+    def generic_capture_modal_button_texts(self, modal_locator=None):
+        """Returns the text of each button in a modal or the first open dialog.
+
+        Arguments:
+        - ``modal_locator`` (default ``None``): Optional modal locator used to scope the search.
+
+        Returns:
+        List of modal button text strings.
+
+        Example:
+        | ${result}= | Generic Capture Modal Button Texts |
+        """
+        buttons = self.generic_capture_modal_buttons(modal_locator)
+        return [str(button.get("text", "")) for button in buttons]
+
+    @keyword("Generic Capture Active Stepper Step Text")
+    def generic_capture_active_stepper_step_text(self, container_locator=None):
+        """Returns the text of the active stepper/wizard step, or an empty string.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Text of the active step, or an empty string when none is marked active.
+
+        Example:
+        | ${result}= | Generic Capture Active Stepper Step Text |
+        """
+        steps = self.generic_capture_stepper_steps(container_locator)
+        active = next((step for step in steps if step.get("active")), None)
+        return str(active.get("text", "")) if active else ""
+
+
+
+    @keyword("Generic Capture Modal Titles")
+    def generic_capture_modal_titles(self):
+        """Returns the title text of all open modals/dialogs.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of modal title strings in DOM order.
+
+        Example:
+        | ${result}= | Generic Capture Modal Titles |
+        """
+        script = (
+            "(elements,arg)=>{ const modals = Array.from(document.querySelectorAll('[role=dialog], dialog[open], .modal.show, .modal.in, .modal.open')); "
+            "const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return modals.map((modal) => { const heading = modal.querySelector('h1, h2, h3, h4, h5, h6, .modal-title, [role=heading]'); "
+            "if (heading) { return clean(heading.innerText || heading.textContent || ''); } return clean(modal.innerText || modal.textContent || '').slice(0, 120); })"
+            ".filter((title) => title !== ''); }"
+        )
+        result = self.web.evaluate_javascript("body", script, all_elements=False)
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Capture Modal Title Count")
+    def generic_capture_modal_title_count(self):
+        """Returns the number of open modals/dialogs that expose title text.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of modal titles.
+
+        Example:
+        | ${result}= | Generic Capture Modal Title Count |
+        """
+        return len(self.generic_capture_modal_titles())
+
+
+
+    @keyword("Generic Capture Selected Tab Text")
+    def generic_capture_selected_tab_text(self, container_locator=None):
+        """Returns the text of the selected in-page tab, or an empty string when none is selected.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the tabs.
+
+        Returns:
+        Text of the selected tab, or an empty string.
+
+        Example:
+        | ${result}= | Generic Capture Selected Tab Text |
+        """
+        tabs = self.generic_capture_tabs(container_locator)
+        selected = next((tab for tab in tabs if tab.get("selected")), None)
+        return str(selected.get("text", "")) if selected else ""
+
+    @keyword("Generic Capture Last Toast Message")
+    def generic_capture_last_toast_message(self):
+        """Returns the last visible toast/snackbar message text, or an empty string.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Last toast message string, or an empty string when none are visible.
+
+        Example:
+        | ${result}= | Generic Capture Last Toast Message |
+        """
+        messages = self.generic_capture_toast_messages()
+        return str(messages[-1]) if messages else ""

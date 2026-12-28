@@ -754,3 +754,296 @@ class GenericReporting(GenericSupport):
             logger.info(f"<b>{title}</b>", html=True)
         logger.info(content)
         return content
+
+
+
+    @keyword("Generic Attach YAML Text To Logs")
+    def generic_attach_yaml_text_to_logs(self, yaml_text, title=None):
+        """Logs YAML/text content directly to the Robot log.
+
+        Arguments:
+        - ``yaml_text`` (required): YAML or text content to log.
+        - ``title`` (default ``None``): Optional title shown for the attachment.
+
+        Returns:
+        The logged text as a string.
+
+        Example:
+        | ${result}= | Generic Attach YAML Text To Logs | key: value | Payload |
+        """
+        content = str(yaml_text)
+        if title:
+            logger.info(f"<b>{title}</b>", html=True)
+        logger.info(content)
+        return content
+
+
+
+    @keyword("Generic Log List As Bullets")
+    def generic_log_list_as_bullets(self, items, title=None):
+        """Logs each item in a list as a bullet line.
+
+        Arguments:
+        - ``items`` (required): List/tuple of items or newline-separated text to log.
+        - ``title`` (default ``None``): Optional bold title logged before the list.
+
+        Returns:
+        List of the logged item strings.
+
+        Example:
+        | ${result}= | Generic Log List As Bullets | @{items} | Items |
+        """
+        if isinstance(items, (list, tuple)):
+            values = [str(item) for item in items]
+        else:
+            values = [line.strip() for line in str(items).splitlines() if line.strip()]
+        if title:
+            logger.info(f"<b>{title}</b>", html=True)
+        for item in values:
+            logger.info(f"- {item}")
+        return values
+
+
+
+    @keyword("Generic Log Numbered List")
+    def generic_log_numbered_list(self, items, title=None):
+        """Logs each list item as a numbered line.
+
+        Arguments:
+        - ``items`` (required): List/tuple of items or newline-separated text.
+        - ``title`` (default ``None``): Optional bold title logged before the list.
+
+        Returns:
+        List of the logged item strings.
+
+        Example:
+        | ${result}= | Generic Log Numbered List | @{items} | Steps |
+        """
+        if isinstance(items, (list, tuple)):
+            values = [str(item) for item in items]
+        else:
+            values = [line.strip() for line in str(items).splitlines() if line.strip()]
+        if title:
+            logger.info(f"<b>{title}</b>", html=True)
+        for index, item in enumerate(values, start=1):
+            logger.info(f"{index}. {item}")
+        return values
+
+
+
+    @keyword("Generic Log Section Header")
+    def generic_log_section_header(self, title, level=1):
+        """Logs a section header line with optional heading level.
+
+        Arguments:
+        - ``title`` (required): Header text to log.
+        - ``level`` (default ``1``): Heading level (1-6) used to prefix the title with ``#`` characters.
+
+        Returns:
+        The formatted header string.
+
+        Example:
+        | ${result}= | Generic Log Section Header | Checkout Flow | 2 |
+        """
+        lvl = min(6, max(1, int(level)))
+        text = f"{'#' * lvl} {title}"
+        logger.info(f"<b>{text}</b>", html=True)
+        return text
+
+
+
+    @keyword("Generic Log Bold Message")
+    def generic_log_bold_message(self, message):
+        """Logs a message in bold formatting in the Robot log.
+
+        Arguments:
+        - ``message`` (required): Message text to display.
+
+        Returns:
+        None. The message is written to the log in bold HTML.
+
+        Example:
+        | Generic Log Bold Message | Verify checkout totals |
+        """
+        logger.info(f"<b>{message}</b>", html=True)
+
+    @keyword("Generic Log Warning Message")
+    def generic_log_warning_message(self, message):
+        """Logs a warning-level message in the Robot log.
+
+        Arguments:
+        - ``message`` (required): Warning text to display.
+
+        Returns:
+        None. The warning is written to the log.
+
+        Example:
+        | Generic Log Warning Message | Coupon expired before checkout |
+        """
+        logger.warn(str(message))
+
+
+
+    @keyword("Generic Log Success Message")
+    def generic_log_success_message(self, message):
+        """Logs a success message in the Robot log.
+
+        Arguments:
+        - ``message`` (required): Success text to display.
+
+        Returns:
+        None. The message is written to the log with a success prefix.
+
+        Example:
+        | Generic Log Success Message | Login completed |
+        """
+        logger.info(f"SUCCESS: {message}")
+
+    @keyword("Generic Log Error Message")
+    def generic_log_error_message(self, message):
+        """Logs an error-level message in the Robot log.
+
+        Arguments:
+        - ``message`` (required): Error text to display.
+
+        Returns:
+        None. The error message is written to the log.
+
+        Example:
+        | Generic Log Error Message | Payment gateway returned an error |
+        """
+        logger.error(str(message))
+
+
+
+    @keyword("Generic Log Info Message")
+    def generic_log_info_message(self, message):
+        """Logs an info-level message in the Robot log.
+
+        Arguments:
+        - ``message`` (required): Info text to display.
+
+        Returns:
+        None. The message is written to the log at INFO level.
+
+        Example:
+        | Generic Log Info Message | Starting checkout flow |
+        """
+        logger.info(str(message))
+
+    @keyword("Generic Log Debug Message")
+    def generic_log_debug_message(self, message):
+        """Logs a debug-level message in the Robot log.
+
+        Arguments:
+        - ``message`` (required): Debug text to display.
+
+        Returns:
+        None. The message is written to the log at DEBUG level.
+
+        Example:
+        | Generic Log Debug Message | Current cart count is 2 |
+        """
+        logger.debug(str(message))
+
+
+
+    @keyword("Generic Log Divider Line")
+    def generic_log_divider_line(self, character="-", length=60):
+        """Logs a divider line made of repeated characters.
+
+        Arguments:
+        - ``character`` (default ``'-'``): Character or short string used to build the divider.
+        - ``length`` (default ``60``): Number of characters in the divider line.
+
+        Returns:
+        None. The divider line is written to the log.
+
+        Example:
+        | Generic Log Divider Line | - | 60 |
+        """
+        count = max(1, int(length))
+        token = str(character) or "-"
+        logger.info((token * (count // len(token) + 1))[:count])
+
+    @keyword("Generic Log Comma Separated List")
+    def generic_log_comma_separated_list(self, items):
+        """Logs a list of values as a single comma-separated line.
+
+        Arguments:
+        - ``items`` (required): List or iterable of values to join and log.
+
+        Returns:
+        None. The joined text is written to the log.
+
+        Example:
+        | Generic Log Comma Separated List | ${ITEMS} |
+        """
+        values = items if isinstance(items, (list, tuple, set)) else [items]
+        logger.info(", ".join(str(item) for item in values))
+
+
+
+    @keyword("Generic Log Uppercase Message")
+    def generic_log_uppercase_message(self, message):
+        """Logs a message converted to uppercase.
+
+        Arguments:
+        - ``message`` (required): Text to convert and log.
+
+        Returns:
+        None. The uppercase text is written to the log.
+
+        Example:
+        | Generic Log Uppercase Message | starting checkout |
+        """
+        logger.info(str(message).upper())
+
+    @keyword("Generic Log List As Pipe Separated")
+    def generic_log_list_as_pipe_separated(self, items):
+        """Logs a list of values joined by pipe separators.
+
+        Arguments:
+        - ``items`` (required): List or iterable of values to join and log.
+
+        Returns:
+        None. The pipe-separated text is written to the log.
+
+        Example:
+        | Generic Log List As Pipe Separated | ${ITEMS} |
+        """
+        values = items if isinstance(items, (list, tuple, set)) else [items]
+        logger.info(" | ".join(str(item) for item in values))
+
+
+
+    @keyword("Generic Log Dictionary Keys")
+    def generic_log_dictionary_keys(self, mapping):
+        """Logs the keys of a dictionary as a comma-separated list.
+
+        Arguments:
+        - ``mapping`` (required): Dictionary whose keys should be logged.
+
+        Returns:
+        None. The key names are written to the log.
+
+        Example:
+        | Generic Log Dictionary Keys | ${DATA} |
+        """
+        keys = list(mapping.keys()) if hasattr(mapping, "keys") else []
+        logger.info(", ".join(str(key) for key in keys))
+
+    @keyword("Generic Log Lowercase Message")
+    def generic_log_lowercase_message(self, message):
+        """Logs a message converted to lowercase.
+
+        Arguments:
+        - ``message`` (required): Text to convert and log.
+
+        Returns:
+        None. The lowercase text is written to the log.
+
+        Example:
+        | Generic Log Lowercase Message | CHECKOUT COMPLETE |
+        """
+        logger.info(str(message).lower())

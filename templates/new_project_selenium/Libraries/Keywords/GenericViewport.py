@@ -369,3 +369,346 @@ class GenericViewport(GenericSupport):
         elif expected == "portrait" and width > height:
             width, height = height, width
         return self.generic_set_viewport_size(width, height)
+
+
+
+    @keyword("Generic Assert Viewport Size At Least")
+    def generic_assert_viewport_size_at_least(self, minimum_width, minimum_height, fail_on_error=True):
+        """Asserts the viewport is at least the given width and height in pixels.
+
+        Arguments:
+        - ``minimum_width`` (required): Minimum required viewport width in pixels.
+        - ``minimum_height`` (required): Minimum required viewport height in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when both viewport dimensions meet the minimums.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Size At Least | 1024 | 768 |
+        """
+        size = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return { width: window.innerWidth || document.documentElement.clientWidth || 0, "
+            "height: window.innerHeight || document.documentElement.clientHeight || 0 }; }",
+            all_elements=False,
+        )
+        size = dict(size or {})
+        width = float(size.get("width", 0) or 0)
+        height = float(size.get("height", 0) or 0)
+        ok = width >= float(minimum_width) and height >= float(minimum_height)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport was {width}x{height}, expected at least {minimum_width}x{minimum_height}")
+        return ok
+
+
+
+    @keyword("Generic Capture Viewport Width")
+    def generic_capture_viewport_width(self):
+        """Returns the current viewport width in pixels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer viewport width in pixels.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Width |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Math.round(window.innerWidth || document.documentElement.clientWidth || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Capture Viewport Height")
+    def generic_capture_viewport_height(self):
+        """Returns the current viewport height in pixels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer viewport height in pixels.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Height |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Math.round(window.innerHeight || document.documentElement.clientHeight || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+
+
+    @keyword("Generic Capture Viewport Area")
+    def generic_capture_viewport_area(self):
+        """Returns the viewport area in pixels (width multiplied by height).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer viewport area in square pixels.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Area |
+        """
+        return int(self.generic_capture_viewport_width()) * int(self.generic_capture_viewport_height())
+
+    @keyword("Generic Assert Viewport Area At Least")
+    def generic_assert_viewport_area_at_least(self, minimum_area, fail_on_error=True):
+        """Asserts the viewport area is at least the minimum number of square pixels.
+
+        Arguments:
+        - ``minimum_area`` (required): Minimum viewport area in square pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when viewport width * height is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Area At Least | 1024 |
+        """
+        area = self.generic_capture_viewport_area()
+        ok = area >= int(minimum_area)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport area was {area}, expected at least {minimum_area}")
+        return ok
+
+
+
+    @keyword("Generic Assert Viewport Is Mobile")
+    def generic_assert_viewport_is_mobile(self, max_width=768, fail_on_error=True):
+        """Asserts the current viewport width is within the mobile breakpoint.
+
+        Arguments:
+        - ``max_width`` (default ``768``): Maximum viewport width in pixels considered mobile.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when viewport width is at most ``max_width`` pixels.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Is Mobile |
+        """
+        width = self.generic_capture_viewport_width()
+        ok = width <= int(max_width)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport width was {width}px, expected at most {max_width}px for mobile")
+        return ok
+
+    @keyword("Generic Assert Viewport Is Desktop")
+    def generic_assert_viewport_is_desktop(self, min_width=1024, fail_on_error=True):
+        """Asserts the current viewport width meets the desktop breakpoint.
+
+        Arguments:
+        - ``min_width`` (default ``1024``): Minimum viewport width in pixels considered desktop.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when viewport width is at least ``min_width`` pixels.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Is Desktop |
+        """
+        width = self.generic_capture_viewport_width()
+        ok = width >= int(min_width)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport width was {width}px, expected at least {min_width}px for desktop")
+        return ok
+
+
+
+    @keyword("Generic Assert Viewport Width Equals")
+    def generic_assert_viewport_width_equals(self, expected_width, fail_on_error=True):
+        """Asserts the viewport width equals the expected pixel value.
+
+        Arguments:
+        - ``expected_width`` (required): Expected viewport width in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the viewport width matches.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Width Equals | 1280 |
+        """
+        width = self.generic_capture_viewport_width()
+        ok = width == int(expected_width)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport width was {width}px, expected {expected_width}px")
+        return ok
+
+    @keyword("Generic Assert Viewport Height Equals")
+    def generic_assert_viewport_height_equals(self, expected_height, fail_on_error=True):
+        """Asserts the viewport height equals the expected pixel value.
+
+        Arguments:
+        - ``expected_height`` (required): Expected viewport height in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the viewport height matches.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Height Equals | 720 |
+        """
+        height = self.generic_capture_viewport_height()
+        ok = height == int(expected_height)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport height was {height}px, expected {expected_height}px")
+        return ok
+
+
+
+    @keyword("Generic Capture Viewport Diagonal")
+    def generic_capture_viewport_diagonal(self):
+        """Returns the viewport diagonal length in pixels (rounded).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer rounded viewport diagonal in pixels.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Diagonal |
+        """
+        width = float(self.generic_capture_viewport_width())
+        height = float(self.generic_capture_viewport_height())
+        return int(round((width * width + height * height) ** 0.5))
+
+    @keyword("Generic Assert Viewport Diagonal At Least")
+    def generic_assert_viewport_diagonal_at_least(self, minimum_diagonal, fail_on_error=True):
+        """Asserts the viewport diagonal is at least the minimum number of pixels.
+
+        Arguments:
+        - ``minimum_diagonal`` (required): Minimum diagonal length in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the viewport diagonal is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Diagonal At Least | 800 |
+        """
+        actual = self.generic_capture_viewport_diagonal()
+        ok = actual >= int(minimum_diagonal)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport diagonal was {actual}px, expected at least {minimum_diagonal}px")
+        return ok
+
+
+
+    @keyword("Generic Assert Viewport Is Landscape")
+    def generic_assert_viewport_is_landscape(self, fail_on_error=True):
+        """Asserts the current viewport orientation is landscape (width greater than height).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when viewport width is greater than viewport height.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Is Landscape |
+        """
+        width = self.generic_capture_viewport_width()
+        height = self.generic_capture_viewport_height()
+        ok = width > height
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport was {width}x{height}, expected landscape orientation")
+        return ok
+
+    @keyword("Generic Assert Viewport Is Portrait")
+    def generic_assert_viewport_is_portrait(self, fail_on_error=True):
+        """Asserts the current viewport orientation is portrait (height greater than width).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when viewport height is greater than viewport width.
+
+        Example:
+        | ${result}= | Generic Assert Viewport Is Portrait |
+        """
+        width = self.generic_capture_viewport_width()
+        height = self.generic_capture_viewport_height()
+        ok = height > width
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Viewport was {width}x{height}, expected portrait orientation")
+        return ok
+
+
+
+    @keyword("Generic Capture Viewport Shortest Side")
+    def generic_capture_viewport_shortest_side(self):
+        """Returns the shorter side of the viewport in pixels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer shorter side length in pixels.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Shortest Side |
+        """
+        width = int(self.generic_capture_viewport_width())
+        height = int(self.generic_capture_viewport_height())
+        return min(width, height)
+
+    @keyword("Generic Capture Viewport Longest Side")
+    def generic_capture_viewport_longest_side(self):
+        """Returns the longer side of the viewport in pixels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer longer side length in pixels.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Longest Side |
+        """
+        width = int(self.generic_capture_viewport_width())
+        height = int(self.generic_capture_viewport_height())
+        return max(width, height)
+
+
+
+    @keyword("Generic Capture Viewport Center X")
+    def generic_capture_viewport_center_x(self):
+        """Returns the horizontal center of the viewport in pixels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer X coordinate of the viewport center.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Center X |
+        """
+        return int(self.generic_capture_viewport_width()) // 2
+
+    @keyword("Generic Capture Viewport Center Y")
+    def generic_capture_viewport_center_y(self):
+        """Returns the vertical center of the viewport in pixels.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer Y coordinate of the viewport center.
+
+        Example:
+        | ${result}= | Generic Capture Viewport Center Y |
+        """
+        return int(self.generic_capture_viewport_height()) // 2

@@ -474,3 +474,507 @@ class GenericUploaders(GenericSupport):
         self.generic_upload_file(element_locator, file_path)
         expected = expected_file_name or os_module.path.basename(str(file_path))
         return self.generic_verify_file_selected(element_locator, expected, fail_on_error=fail_on_error)
+
+
+
+    @keyword("Generic Capture Upload Field File Count")
+    def generic_capture_upload_field_file_count(self, element_locator):
+        """Returns the number of files currently selected in a file input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer count of selected files (0 when none or when the input has no files).
+
+        Example:
+        | ${result}= | Generic Capture Upload Field File Count | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files) { return 0; } return elements.files.length; }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Upload Field Accept Types Contains")
+    def generic_assert_upload_field_accept_types_contains(self, element_locator, expected_type, fail_on_error=True):
+        """Asserts a file input's accept attribute allows the expected type/token.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_type`` (required): Expected accept token such as ``.pdf``, ``image/png`` or ``image/*``.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the accept list contains the expected token (wildcards like ``image/*`` match image types).
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accept Types Contains | //input[@type='file'] | .pdf |
+        """
+        accepted = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        wanted = str(expected_type).strip().lower()
+        ok = any(
+            token == wanted
+            or (token.endswith("/*") and wanted.startswith(token[:-1]))
+            or (wanted.endswith("/*") and token.startswith(wanted[:-1]))
+            for token in accepted
+        )
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field accept types {accepted} do not include '{expected_type}'")
+        return ok
+
+
+
+    @keyword("Generic Capture Upload Field First File Name")
+    def generic_capture_upload_field_first_file_name(self, element_locator):
+        """Returns the file name of the first selected file in a file input, or an empty string.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        First selected file name, or an empty string when no file is selected.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field First File Name | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return ''; } return String(elements.files[0].name || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Assert Upload Field Accept Types Not Empty")
+    def generic_assert_upload_field_accept_types_not_empty(self, element_locator, fail_on_error=True):
+        """Asserts a file input defines at least one accepted file type in its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the accept attribute contains at least one type token.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accept Types Not Empty | //input[@type='file'] |
+        """
+        accepted = self.generic_capture_upload_field_accept_types(element_locator)
+        ok = len(accepted) > 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has no accept types")
+        return ok
+
+
+
+    @keyword("Generic Capture Upload Field File Names")
+    def generic_capture_upload_field_file_names(self, element_locator):
+        """Returns the list of selected file names in a file input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        List of selected file-name strings.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field File Names | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files) { return []; } return Array.from(elements.files).map((file) => String(file.name || '')); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Capture Upload Field Total Size Bytes")
+    def generic_capture_upload_field_total_size_bytes(self, element_locator):
+        """Returns the total size in bytes of selected files in a file input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer total size in bytes (0 when no file is selected).
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Total Size Bytes | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files) { return 0; } return Array.from(elements.files).reduce((sum, file) => sum + Number(file.size || 0), 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+
+
+    @keyword("Generic Assert Upload Field File Count At Least")
+    def generic_assert_upload_field_file_count_at_least(self, element_locator, minimum_count, fail_on_error=True):
+        """Asserts a file input has at least the minimum number of selected files.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_count`` (required): Minimum number of selected files required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected file count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Count At Least | //input[@type='file'] | 1 |
+        """
+        actual = self.generic_capture_upload_field_file_count(element_locator)
+        ok = int(actual) >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has {actual} selected file(s), expected at least {minimum_count}")
+        return ok
+
+
+
+    @keyword("Generic Assert Upload Field Has File")
+    def generic_assert_upload_field_has_file(self, element_locator, fail_on_error=True):
+        """Asserts a file input has at least one selected file.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when at least one file is selected.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Has File | //input[@type='file'] |
+        """
+        count = self.generic_capture_upload_field_file_count(element_locator)
+        ok = int(count) > 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has no selected file")
+        return ok
+
+    @keyword("Generic Assert Upload Field First File Name Equals")
+    def generic_assert_upload_field_first_file_name_equals(self, element_locator, expected_file_name, fail_on_error=True):
+        """Asserts the first selected file name in a file input equals the expected name.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_file_name`` (required): Expected first file name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first selected file name matches.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field First File Name Equals | //input[@type='file'] | contract.pdf |
+        """
+        actual = self.generic_capture_upload_field_first_file_name(element_locator)
+        ok = str(actual) == str(expected_file_name)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' first file name was '{actual}', expected '{expected_file_name}'")
+        return ok
+
+
+
+    @keyword("Generic Capture Upload Field Accept Types Count")
+    def generic_capture_upload_field_accept_types_count(self, element_locator):
+        """Returns the number of accepted file type tokens declared by a file input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer count of accept tokens (0 when no accept attribute is set).
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Accept Types Count | //input[@type='file'] |
+        """
+        return len(self.generic_capture_upload_field_accept_types(element_locator))
+
+
+
+    @keyword("Generic Capture Upload Field Accept Attribute")
+    def generic_capture_upload_field_accept_attribute(self, element_locator):
+        """Returns the raw accept attribute value of a file input, or an empty string.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Raw accept attribute string, or an empty string when unset.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Accept Attribute | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(elements.getAttribute('accept') || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Assert Upload Field Accepts Image")
+    def generic_assert_upload_field_accepts_image(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts image files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts image types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Image | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        image_extensions = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp", ".tif", ".tiff", ".avif")
+        ok = any(
+            token in ("image/*", "*/*", "*") or token.startswith("image/") or token.endswith(image_extensions)
+            for token in tokens
+        )
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include image formats")
+        return ok
+
+
+
+    @keyword("Generic Assert Upload Field Accepts Pdf")
+    def generic_assert_upload_field_accepts_pdf(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts PDF files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts PDF types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Pdf | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        ok = any(token in ("application/pdf", "*/*", "*") or token.endswith(".pdf") for token in tokens)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include PDF")
+        return ok
+
+    @keyword("Generic Capture Upload Field First File Size Bytes")
+    def generic_capture_upload_field_first_file_size_bytes(self, element_locator):
+        """Returns the size in bytes of the first selected file, or -1 when no file is selected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer file size in bytes, or ``-1`` when no file is selected.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field First File Size Bytes | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return -1; } return Number(elements.files[0].size || 0); }",
+            all_elements=False,
+        )
+        try:
+            return int(result)
+        except (TypeError, ValueError):
+            return -1
+
+
+
+    @keyword("Generic Capture Upload Field Last File Name")
+    def generic_capture_upload_field_last_file_name(self, element_locator):
+        """Returns the file name of the last selected file, or an empty string when none is selected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        File name string of the last selected file, or an empty string.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Last File Name | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return ''; } return String(elements.files[elements.files.length - 1].name || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Assert Upload Field File Count At Most")
+    def generic_assert_upload_field_file_count_at_most(self, element_locator, maximum_count, fail_on_error=True):
+        """Asserts a file input has selected at most the maximum number of files.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_count`` (required): Maximum allowed number of selected files.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected file count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Count At Most | //input[@type='file'] | 3 |
+        """
+        actual = int(self.generic_capture_upload_field_file_count(element_locator))
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has {actual} file(s), expected at most {maximum_count}")
+        return ok
+
+
+
+    @keyword("Generic Assert Upload Field Accepts Video")
+    def generic_assert_upload_field_accepts_video(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts video files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts video types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Video | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        video_extensions = (".mp4", ".mov", ".avi", ".mkv", ".webm", ".wmv", ".m4v", ".mpeg", ".mpg", ".3gp", ".flv")
+        ok = any(
+            token in ("video/*", "*/*", "*") or token.startswith("video/") or token.endswith(video_extensions)
+            for token in tokens
+        )
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include video formats")
+        return ok
+
+    @keyword("Generic Capture Upload Field Last File Size Bytes")
+    def generic_capture_upload_field_last_file_size_bytes(self, element_locator):
+        """Returns the size in bytes of the last selected file, or -1 when no file is selected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer file size in bytes, or ``-1`` when no file is selected.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Last File Size Bytes | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return -1; } return Number(elements.files[elements.files.length - 1].size || 0); }",
+            all_elements=False,
+        )
+        try:
+            return int(result)
+        except (TypeError, ValueError):
+            return -1
+
+
+
+    @keyword("Generic Assert Upload Field Accepts Audio")
+    def generic_assert_upload_field_accepts_audio(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts audio files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts audio types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Audio | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        audio_extensions = (".mp3", ".wav", ".ogg", ".m4a", ".aac", ".flac", ".wma", ".aiff", ".opus")
+        ok = any(
+            token in ("audio/*", "*/*", "*") or token.startswith("audio/") or token.endswith(audio_extensions)
+            for token in tokens
+        )
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include audio formats")
+        return ok
+
+    @keyword("Generic Capture Upload Field File Extensions")
+    def generic_capture_upload_field_file_extensions(self, element_locator):
+        """Returns lowercase file extensions (with leading dot) for selected upload files.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        List of file extension strings such as ``.pdf``; files without extensions are skipped.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field File Extensions | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files) { return []; } "
+            "return Array.from(elements.files).map((file) => { const name = String(file.name || ''); const idx = name.lastIndexOf('.'); "
+            "return idx >= 0 ? name.slice(idx).toLowerCase() : ''; }).filter((ext) => ext !== ''); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+
+
+    @keyword("Generic Assert Upload Field First File Name Ends With")
+    def generic_assert_upload_field_first_file_name_ends_with(self, element_locator, expected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts the first selected file name ends with the expected suffix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_suffix`` (required): Expected suffix of the first file name.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first file name ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field First File Name Ends With | //input[@type='file'] | .pdf |
+        """
+        actual = self.generic_capture_upload_field_first_file_name(element_locator)
+        suffix = str(expected_suffix)
+        ok = str(actual).lower().endswith(suffix.lower()) if self._bool(ignore_case) else str(actual).endswith(suffix)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"First selected file name was '{actual}', expected to end with '{expected_suffix}'")
+        return ok
+
+    @keyword("Generic Capture Upload Field Last File Extension")
+    def generic_capture_upload_field_last_file_extension(self, element_locator):
+        """Returns the lowercase extension (with leading dot) of the last selected file, or an empty string.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        File extension string such as ``.pdf``, or an empty string when unavailable.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Last File Extension | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return ''; } "
+            "const name = String(elements.files[elements.files.length - 1].name || ''); const idx = name.lastIndexOf('.'); "
+            "return idx >= 0 ? name.slice(idx).toLowerCase() : ''; }",
+            all_elements=False,
+        )
+        return str(result or "")

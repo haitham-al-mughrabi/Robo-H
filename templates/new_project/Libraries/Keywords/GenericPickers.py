@@ -1594,3 +1594,613 @@ class GenericPickers(GenericSupport):
             all_elements=False,
         )
         return [str(item) for item in (result or [])]
+
+
+
+    @keyword("Generic Select Dropdown Option By Value Exact")
+    def generic_select_dropdown_option_by_value_exact(self, select_locator, value):
+        """Selects the dropdown option whose value exactly matches the given value.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``value`` (required): Exact option value to select.
+
+        Returns:
+        Dictionary with ``value``, ``text`` and ``index`` of the selected option.
+
+        Example:
+        | ${result}= | Generic Select Dropdown Option By Value Exact | //select | SA |
+        """
+        locator = self._strip_locator(select_locator)
+        script = (
+            "(elements,arg)=>{ if (!elements || !elements.options) { return null; } const wanted = String(arg[0]); "
+            "const options = Array.from(elements.options); const match = options.find((option) => String(option.value) === wanted); "
+            "if (!match) { return null; } options.forEach((option) => { option.selected = false; }); match.selected = true; "
+            "elements.dispatchEvent(new Event('input', {bubbles: true})); elements.dispatchEvent(new Event('change', {bubbles: true})); "
+            "return { value: match.value, text: String(match.textContent || '').trim(), index: match.index }; }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[str(value)], all_elements=False)
+        if not result:
+            self._fail(f"No dropdown option in '{locator}' has value exactly '{value}'")
+        return dict(result)
+
+    @keyword("Generic Capture Dropdown Option Labels")
+    def generic_capture_dropdown_option_labels(self, select_locator):
+        """Returns the visible labels of all options in a dropdown.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        List of trimmed option label strings.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Option Labels | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options) { return []; } return Array.from(elements.options)"
+            ".map((option) => String(option.textContent || '').replace(/\\s+/g, ' ').trim()); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Capture Dropdown Selected Option Text")
+    def generic_capture_dropdown_selected_option_text(self, select_locator):
+        """Returns the visible text of the currently selected dropdown option.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Trimmed text of the selected option, or an empty string when nothing is selected.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Selected Option Text | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options || elements.selectedIndex < 0) { return ''; } "
+            "const option = elements.options[elements.selectedIndex]; return String(option.textContent || '').replace(/\\s+/g, ' ').trim(); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Dropdown Option Values")
+    def generic_capture_dropdown_option_values(self, select_locator):
+        """Returns the value attributes of all options in a dropdown.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        List of option value strings.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Option Values | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options) { return []; } return Array.from(elements.options).map((option) => String(option.value)); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Assert Dropdown Option Count At Least")
+    def generic_assert_dropdown_option_count_at_least(self, select_locator, minimum_count, fail_on_error=True):
+        """Asserts a dropdown contains at least the minimum number of options.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``minimum_count`` (required): Minimum number of options required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the dropdown has at least the minimum number of options.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Option Count At Least | //select | 3 |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options) { return -1; } return elements.options.length; }",
+            all_elements=False,
+        )
+        actual = int(result) if result is not None else -1
+        ok = actual >= int(minimum_count)
+        if not ok:
+            message = f"Dropdown '{locator}' has {actual} options, expected at least {minimum_count}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Select First Dropdown Option")
+    def generic_select_first_dropdown_option(self, select_locator):
+        """Selects the first option (index 0) in a dropdown.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Dictionary with ``value``, ``text`` and ``index`` of the selected option.
+
+        Example:
+        | ${result}= | Generic Select First Dropdown Option | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        script = (
+            "(elements,arg)=>{ if (!elements || !elements.options || !elements.options.length) { return null; } "
+            "const options = Array.from(elements.options); options.forEach((option) => { option.selected = false; }); "
+            "const first = options[0]; first.selected = true; elements.selectedIndex = 0; "
+            "elements.dispatchEvent(new Event('input', {bubbles: true})); elements.dispatchEvent(new Event('change', {bubbles: true})); "
+            "return { value: first.value, text: String(first.textContent || '').trim(), index: 0 }; }"
+        )
+        result = self.web.evaluate_javascript(locator, script, all_elements=False)
+        if not result:
+            self._fail(f"Dropdown '{locator}' has no options")
+        return dict(result)
+
+    @keyword("Generic Assert Dropdown Has No Options")
+    def generic_assert_dropdown_has_no_options(self, select_locator, fail_on_error=True):
+        """Asserts a dropdown contains zero options.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the dropdown has no options.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Has No Options | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options) { return -1; } return elements.options.length; }",
+            all_elements=False,
+        )
+        actual = int(result) if result is not None else -1
+        ok = actual == 0
+        if not ok:
+            message = f"Dropdown '{locator}' has {actual} options, expected none"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+
+
+    @keyword("Generic Select Last Dropdown Option")
+    def generic_select_last_dropdown_option(self, select_locator):
+        """Selects the last option in a dropdown.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Dictionary with ``value``, ``text`` and ``index`` of the selected option.
+
+        Example:
+        | ${result}= | Generic Select Last Dropdown Option | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        script = (
+            "(elements,arg)=>{ if (!elements || !elements.options || !elements.options.length) { return null; } "
+            "const options = Array.from(elements.options); options.forEach((option) => { option.selected = false; }); "
+            "const last = options[options.length - 1]; last.selected = true; elements.selectedIndex = options.length - 1; "
+            "elements.dispatchEvent(new Event('input', {bubbles: true})); elements.dispatchEvent(new Event('change', {bubbles: true})); "
+            "return { value: last.value, text: String(last.textContent || '').trim(), index: options.length - 1 }; }"
+        )
+        result = self.web.evaluate_javascript(locator, script, all_elements=False)
+        if not result:
+            self._fail(f"Dropdown '{locator}' has no options")
+        return dict(result)
+
+    @keyword("Generic Capture Dropdown Selected Option Count")
+    def generic_capture_dropdown_selected_option_count(self, select_locator):
+        """Returns the number of selected options in a dropdown.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Integer count of selected options.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Selected Option Count | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options) { return 0; } return Array.from(elements.selectedOptions || []).length; }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+
+
+    @keyword("Generic Assert Dropdown Selected Option Index")
+    def generic_assert_dropdown_selected_option_index(self, select_locator, expected_index, fail_on_error=True):
+        """Asserts the selectedIndex of a dropdown equals the expected index.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_index`` (required): Expected zero-based selected option index.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the dropdown selectedIndex matches.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Selected Option Index | //select | 2 |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || elements.tagName !== 'SELECT') { return -1; } return Number(elements.selectedIndex); }",
+            all_elements=False,
+        )
+        actual = int(result) if result is not None else -1
+        ok = actual == int(expected_index)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Dropdown '{locator}' selectedIndex was {actual}, expected {expected_index}")
+        return ok
+
+    @keyword("Generic Capture Dropdown Option By Index")
+    def generic_capture_dropdown_option_by_index(self, select_locator, index):
+        """Returns value, text and index for the dropdown option at the given zero-based index.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``index`` (required): Zero-based option index.
+
+        Returns:
+        Dictionary with ``value``, ``text`` and ``index``.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Option By Index | //select | 0 |
+        """
+        locator = self._strip_locator(select_locator)
+        script = (
+            "(elements,arg)=>{ if (!elements || !elements.options) { return null; } const idx = Number(arg[0]); "
+            "const option = elements.options[idx]; if (!option) { return null; } "
+            "return { value: String(option.value), text: String(option.textContent || '').replace(/\\s+/g, ' ').trim(), index: idx }; }"
+        )
+        result = self.web.evaluate_javascript(locator, script, arg=[int(index)], all_elements=False)
+        if not result:
+            self._fail(f"Dropdown '{locator}' has no option at index {index}")
+        return dict(result)
+
+
+
+    @keyword("Generic Capture Dropdown First Option Text")
+    def generic_capture_dropdown_first_option_text(self, select_locator):
+        """Returns the visible text of the first option in a dropdown, or empty string.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Trimmed text of the first option, or an empty string when no options exist.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown First Option Text | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options || !elements.options.length) { return ''; } return String(elements.options[0].textContent || '').replace(/\\s+/g, ' ').trim(); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Dropdown Last Option Text")
+    def generic_capture_dropdown_last_option_text(self, select_locator):
+        """Returns the visible text of the last option in a dropdown, or empty string.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Trimmed text of the last option, or an empty string when no options exist.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Last Option Text | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options || !elements.options.length) { return ''; } const last = elements.options[elements.options.length - 1]; return String(last.textContent || '').replace(/\\s+/g, ' ').trim(); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Dropdown First Option Value")
+    def generic_capture_dropdown_first_option_value(self, select_locator):
+        """Returns the value of the first option in a dropdown, or an empty string.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Value string of the first option, or an empty string when no options exist.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown First Option Value | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options || !elements.options.length) { return ''; } return String(elements.options[0].value || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Dropdown Last Option Value")
+    def generic_capture_dropdown_last_option_value(self, select_locator):
+        """Returns the value of the last option in a dropdown, or an empty string.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+
+        Returns:
+        Value string of the last option, or an empty string when no options exist.
+
+        Example:
+        | ${result}= | Generic Capture Dropdown Last Option Value | //select |
+        """
+        locator = self._strip_locator(select_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.options || !elements.options.length) { return ''; } const last = elements.options[elements.options.length - 1]; return String(last.value || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Assert Dropdown First Option Text Equals")
+    def generic_assert_dropdown_first_option_text_equals(self, select_locator, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the first dropdown option's text equals the expected text.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_text`` (required): Expected first option text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first option text matches.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown First Option Text Equals | //select | Select a country |
+        """
+        actual = self.generic_capture_dropdown_first_option_text(select_locator)
+        expected = str(expected_text)
+        ok = str(actual).lower() == expected.lower() if self._bool(ignore_case) else str(actual) == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"First dropdown option text was '{actual}', expected '{expected_text}'")
+        return ok
+
+    @keyword("Generic Assert Dropdown Last Option Text Equals")
+    def generic_assert_dropdown_last_option_text_equals(self, select_locator, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the last dropdown option's text equals the expected text.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_text`` (required): Expected last option text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last option text matches.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Last Option Text Equals | //select | Saudi Arabia |
+        """
+        actual = self.generic_capture_dropdown_last_option_text(select_locator)
+        expected = str(expected_text)
+        ok = str(actual).lower() == expected.lower() if self._bool(ignore_case) else str(actual) == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Last dropdown option text was '{actual}', expected '{expected_text}'")
+        return ok
+
+
+
+    @keyword("Generic Assert Dropdown First Option Value Equals")
+    def generic_assert_dropdown_first_option_value_equals(self, select_locator, expected_value, fail_on_error=True):
+        """Asserts the first dropdown option's value equals the expected value.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_value`` (required): Expected first option value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first option value matches.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown First Option Value Equals | //select | none |
+        """
+        actual = self.generic_capture_dropdown_first_option_value(select_locator)
+        ok = str(actual) == str(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"First dropdown option value was '{actual}', expected '{expected_value}'")
+        return ok
+
+    @keyword("Generic Assert Dropdown Last Option Value Equals")
+    def generic_assert_dropdown_last_option_value_equals(self, select_locator, expected_value, fail_on_error=True):
+        """Asserts the last dropdown option's value equals the expected value.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_value`` (required): Expected last option value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last option value matches.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Last Option Value Equals | //select | SA |
+        """
+        actual = self.generic_capture_dropdown_last_option_value(select_locator)
+        ok = str(actual) == str(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Last dropdown option value was '{actual}', expected '{expected_value}'")
+        return ok
+
+
+
+    @keyword("Generic Assert Dropdown First Option Text Contains")
+    def generic_assert_dropdown_first_option_text_contains(self, select_locator, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the first dropdown option's text contains the expected text.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_text`` (required): Substring expected inside the first option text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first option text contains the expected substring.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown First Option Text Contains | //select | Select |
+        """
+        actual = self.generic_capture_dropdown_first_option_text(select_locator)
+        expected = str(expected_text)
+        ok = expected.lower() in str(actual).lower() if self._bool(ignore_case) else expected in str(actual)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"First dropdown option text was '{actual}', expected to contain '{expected_text}'")
+        return ok
+
+    @keyword("Generic Assert Dropdown Last Option Text Contains")
+    def generic_assert_dropdown_last_option_text_contains(self, select_locator, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the last dropdown option's text contains the expected text.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_text`` (required): Substring expected inside the last option text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last option text contains the expected substring.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Last Option Text Contains | //select | Arabia |
+        """
+        actual = self.generic_capture_dropdown_last_option_text(select_locator)
+        expected = str(expected_text)
+        ok = expected.lower() in str(actual).lower() if self._bool(ignore_case) else expected in str(actual)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Last dropdown option text was '{actual}', expected to contain '{expected_text}'")
+        return ok
+
+
+
+    @keyword("Generic Assert Dropdown Has Option By Text")
+    def generic_assert_dropdown_has_option_by_text(self, select_locator, option_text, ignore_case=False, fail_on_error=True):
+        """Asserts a dropdown contains an option whose visible text matches.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``option_text`` (required): Visible option text to look for.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching option text exists.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Has Option By Text | //select | Saudi Arabia |
+        """
+        labels = self.generic_capture_dropdown_option_labels(select_locator)
+        needle = str(option_text)
+        if self._bool(ignore_case):
+            ok = any(needle.lower() == label.lower() for label in labels)
+        else:
+            ok = needle in labels
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Dropdown options {labels} do not include text '{option_text}'")
+        return ok
+
+    @keyword("Generic Assert Dropdown Has Option By Value")
+    def generic_assert_dropdown_has_option_by_value(self, select_locator, option_value, fail_on_error=True):
+        """Asserts a dropdown contains an option whose value attribute matches.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``option_value`` (required): Option value to look for.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching option value exists.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Has Option By Value | //select | SA |
+        """
+        values = self.generic_capture_dropdown_option_values(select_locator)
+        ok = str(option_value) in values
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Dropdown values {values} do not include '{option_value}'")
+        return ok
+
+
+
+    @keyword("Generic Assert Dropdown Selected Option Text Equals")
+    def generic_assert_dropdown_selected_option_text_equals(self, select_locator, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the selected dropdown option's visible text equals the expected text.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_text`` (required): Exact expected selected option text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected option text matches.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Selected Option Text Equals | //select | Saudi Arabia |
+        """
+        actual = self.generic_capture_dropdown_selected_option_text(select_locator)
+        expected = str(expected_text)
+        ok = str(actual).lower() == expected.lower() if self._bool(ignore_case) else str(actual) == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Selected dropdown option text was '{actual}', expected '{expected_text}'")
+        return ok
+
+    @keyword("Generic Assert Dropdown Selected Option Value Equals")
+    def generic_assert_dropdown_selected_option_value_equals(self, select_locator, expected_value, fail_on_error=True):
+        """Asserts the selected dropdown option's value equals the expected value.
+
+        Arguments:
+        - ``select_locator`` (required): XPath or CSS selector for the ``<select>`` element.
+        - ``expected_value`` (required): Exact expected selected option value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected option value matches.
+
+        Example:
+        | ${result}= | Generic Assert Dropdown Selected Option Value Equals | //select | SA |
+        """
+        values = self.generic_capture_dropdown_selected_option_values(select_locator)
+        actual = values[0] if values else ""
+        ok = str(actual) == str(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Selected dropdown option value was '{actual}', expected '{expected_value}'")
+        return ok

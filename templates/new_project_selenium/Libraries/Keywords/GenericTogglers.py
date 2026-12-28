@@ -738,3 +738,502 @@ class GenericTogglers(GenericSupport):
         if not self._bool(ok):
             self._fail(f"Checkbox with name '{field_name}' was not found")
         return True
+
+
+
+    @keyword("Generic Assert Radio Button Group Selected")
+    def generic_assert_radio_button_group_selected(self, group_name, expected_value, fail_on_error=True):
+        """Asserts a radio button group has the expected value selected.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group name attribute.
+        - ``expected_value`` (required): Expected selected radio button value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected radio value matches the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected | plan | annual |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); "
+            "const radio = Array.from(document.querySelectorAll('input[type=radio]')).find((item) => item.getAttribute('name') === group && item.checked); "
+            "return radio ? String(radio.value) : null; }"
+        )
+        actual = self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False)
+        expected = str(expected_value)
+        ok = actual is not None and str(actual) == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected '{actual}', expected '{expected}'")
+        return ok
+
+    @keyword("Generic Toggle Checkbox By Name")
+    def generic_toggle_checkbox_by_name(self, field_name):
+        """Toggles a page-level checkbox matched by name and returns its new checked state.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox ``name`` attribute.
+
+        Returns:
+        Boolean new checked state after toggling.
+
+        Example:
+        | ${result}= | Generic Toggle Checkbox By Name | agree_terms |
+        """
+        script = (
+            "(elements,arg)=>{ const name = String(arg[0]); "
+            "const box = document.querySelector('input[type=checkbox][name=\"' + CSS.escape(name) + '\"]'); "
+            "if (!box) { return null; } box.checked = !box.checked; "
+            "box.dispatchEvent(new Event('input', {bubbles: true})); box.dispatchEvent(new Event('change', {bubbles: true})); "
+            "return Boolean(box.checked); }"
+        )
+        state = self.web.evaluate_javascript("html", script, arg=[str(field_name)], all_elements=False)
+        if state is None:
+            self._fail(f"Checkbox with name '{field_name}' was not found")
+        return bool(state)
+
+
+
+    @keyword("Generic Set Radio Button Group Value")
+    def generic_set_radio_button_group_value(self, group_name, value):
+        """Selects the radio button in a named group matching the given value.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``value`` (required): Radio option value to select.
+
+        Returns:
+        Boolean ``True`` when a matching radio button was selected.
+
+        Example:
+        | ${result}= | Generic Set Radio Button Group Value | plan | annual |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); const wanted = String(arg[1]); "
+            "const radios = Array.from(document.querySelectorAll('input[type=radio]')).filter((item) => item.getAttribute('name') === group); "
+            "const target = radios.find((item) => String(item.value) === wanted); if (!target) { return false; } "
+            "radios.forEach((item) => { item.checked = false; }); target.checked = true; "
+            "target.dispatchEvent(new Event('input', {bubbles: true})); target.dispatchEvent(new Event('change', {bubbles: true})); return true; }"
+        )
+        ok = self._bool(self.web.evaluate_javascript("html", script, arg=[str(group_name), str(value)], all_elements=False))
+        if not ok:
+            self._fail(f"Radio button value '{value}' was not found in group '{group_name}'")
+        return True
+
+    @keyword("Generic Capture Radio Button Group Value")
+    def generic_capture_radio_button_group_value(self, group_name):
+        """Returns the selected value of a named radio button group, or None.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+
+        Returns:
+        String value of the checked radio button, or ``None`` when none is selected.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Group Value | plan |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); "
+            "const selected = Array.from(document.querySelectorAll('input[type=radio]')).find((item) => item.getAttribute('name') === group && item.checked); "
+            "return selected ? String(selected.value) : null; }"
+        )
+        result = self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False)
+        return None if result is None else str(result)
+
+
+
+    @keyword("Generic Uncheck Checkbox By Name")
+    def generic_uncheck_checkbox_by_name(self, field_name):
+        """Unchecks a page-level checkbox matched by its name attribute.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox ``name`` attribute.
+
+        Returns:
+        Boolean ``True`` when the checkbox was found and unchecked.
+
+        Example:
+        | ${result}= | Generic Uncheck Checkbox By Name | agree_terms |
+        """
+        return self.generic_set_checkbox_by_name_checked(field_name, checked=False)
+
+    @keyword("Generic Assert Any Radio Button Selected")
+    def generic_assert_any_radio_button_selected(self, group_name, fail_on_error=True):
+        """Asserts at least one radio button in a named group is selected.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when any radio button in the group is checked.
+
+        Example:
+        | ${result}= | Generic Assert Any Radio Button Selected | plan |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); return Array.from(document.querySelectorAll('input[type=radio]'))"
+            ".some((item) => item.getAttribute('name') === group && item.checked); }"
+        )
+        ok = self._bool(self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No radio button is selected in group '{group_name}'")
+        return ok
+
+
+
+    @keyword("Generic Check Checkbox By Name")
+    def generic_check_checkbox_by_name(self, field_name):
+        """Checks a page-level checkbox matched by its name attribute.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox ``name`` attribute.
+
+        Returns:
+        Boolean ``True`` when the checkbox was found and checked.
+
+        Example:
+        | ${result}= | Generic Check Checkbox By Name | agree_terms |
+        """
+        return self.generic_set_checkbox_by_name_checked(field_name, checked=True)
+
+    @keyword("Generic Capture Radio Button Group Count")
+    def generic_capture_radio_button_group_count(self, group_name):
+        """Returns the number of radio buttons in a named group.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+
+        Returns:
+        Integer count of radio buttons in the group.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Group Count | plan |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); return Array.from(document.querySelectorAll('input[type=radio]'))"
+            ".filter((item) => item.getAttribute('name') === group).length; }"
+        )
+        result = self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False)
+        return int(result or 0)
+
+
+
+    @keyword("Generic Capture Checkbox State By Name")
+    def generic_capture_checkbox_state_by_name(self, field_name):
+        """Returns the checked state of a page-level checkbox matched by name.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox ``name`` attribute.
+
+        Returns:
+        Boolean checked state; fails when the checkbox is not found.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox State By Name | agree_terms |
+        """
+        script = (
+            "(elements,arg)=>{ const name = String(arg[0]); "
+            "const box = document.querySelector('input[type=checkbox][name=\"' + CSS.escape(name) + '\"]'); "
+            "return box ? Boolean(box.checked) : null; }"
+        )
+        state = self.web.evaluate_javascript("html", script, arg=[str(field_name)], all_elements=False)
+        if state is None:
+            self._fail(f"Checkbox with name '{field_name}' was not found")
+        return bool(state)
+
+    @keyword("Generic Capture Radio Button Group Labels")
+    def generic_capture_radio_button_group_labels(self, group_name):
+        """Returns visible labels (or values when no label) for radio buttons in a named group.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+
+        Returns:
+        List of label strings in DOM order.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Group Labels | plan |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('input[type=radio]')).filter((item) => item.getAttribute('name') === group).map((item) => { "
+            "let label = ''; if (item.labels && item.labels.length) { label = clean(Array.from(item.labels).map((l) => l.innerText || l.textContent || '').join(' ')); } "
+            "if (!label) { label = clean(item.getAttribute('aria-label') || item.value || ''); } return label; }); }"
+        )
+        result = self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False)
+        return [str(item) for item in (result or [])]
+
+
+
+    @keyword("Generic Assert Checkbox By Name Unchecked")
+    def generic_assert_checkbox_by_name_unchecked(self, field_name, fail_on_error=True):
+        """Asserts a page-level checkbox matched by name exists and is unchecked.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox ``name`` attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checkbox exists and is unchecked.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox By Name Unchecked | agree_terms |
+        """
+        return self.generic_assert_checkbox_by_name_checked(field_name, expected=False, fail_on_error=fail_on_error)
+
+    @keyword("Generic Capture Radio Button Group Selected Label")
+    def generic_capture_radio_button_group_selected_label(self, group_name):
+        """Returns the visible label (or value) of the selected radio in a named group.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+
+        Returns:
+        Label/value string of the selected radio, or an empty string when none is selected.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Group Selected Label | plan |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "const radio = Array.from(document.querySelectorAll('input[type=radio]')).find((item) => item.getAttribute('name') === group && item.checked); "
+            "if (!radio) { return ''; } let label = ''; if (radio.labels && radio.labels.length) { label = clean(Array.from(radio.labels).map((l) => l.innerText || l.textContent || '').join(' ')); } "
+            "if (!label) { label = clean(radio.getAttribute('aria-label') || radio.value || ''); } return label; }"
+        )
+        result = self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False)
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Checked Checkbox Count")
+    def generic_capture_checked_checkbox_count(self, container_locator=None):
+        """Returns the number of checked checkboxes, optionally scoped to a container.
+
+        Arguments:
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+
+        Returns:
+        Integer count of checked checkboxes.
+
+        Example:
+        | ${result}= | Generic Capture Checked Checkbox Count |
+        """
+        return len(self.generic_capture_checked_checkbox_values(container_locator))
+
+    @keyword("Generic Capture Indeterminate Checkbox Count")
+    def generic_capture_indeterminate_checkbox_count(self):
+        """Returns the number of checkboxes currently in the indeterminate state.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of indeterminate checkboxes.
+
+        Example:
+        | ${result}= | Generic Capture Indeterminate Checkbox Count |
+        """
+        return len(self.generic_capture_indeterminate_checkboxes())
+
+
+
+    @keyword("Generic Capture Checkbox Names")
+    def generic_capture_checkbox_names(self):
+        """Returns the name (or id fallback) of every checkbox on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of checkbox name/id strings in DOM order.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox Names |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('input[type=checkbox]'))"
+            ".map((box) => String(box.name || box.id || '')).filter((value) => value !== ''); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Capture Selected Radio Button Count")
+    def generic_capture_selected_radio_button_count(self):
+        """Returns the number of currently selected radio buttons on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of checked radio inputs.
+
+        Example:
+        | ${result}= | Generic Capture Selected Radio Button Count |
+        """
+        return len(self.generic_capture_selected_radio_buttons())
+
+
+
+    @keyword("Generic Capture Disabled Checkboxes Count")
+    def generic_capture_disabled_checkboxes_count(self):
+        """Returns the number of disabled checkboxes on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of disabled checkboxes.
+
+        Example:
+        | ${result}= | Generic Capture Disabled Checkboxes Count |
+        """
+        return len(self.generic_capture_disabled_checkboxes())
+
+    @keyword("Generic Capture Unchecked Checkboxes Count")
+    def generic_capture_unchecked_checkboxes_count(self):
+        """Returns the number of unchecked checkboxes on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of unchecked checkboxes.
+
+        Example:
+        | ${result}= | Generic Capture Unchecked Checkboxes Count |
+        """
+        return len(self.generic_capture_unchecked_checkboxes())
+
+
+
+    @keyword("Generic Capture Checkbox Ids")
+    def generic_capture_checkbox_ids(self):
+        """Returns the id attribute of every checkbox on the page that has one.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of checkbox id strings in DOM order.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox Ids |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('input[type=checkbox]'))"
+            ".map((box) => String(box.id || '')).filter((value) => value !== ''); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Capture Radio Button Group Option Values")
+    def generic_capture_radio_button_group_option_values(self, group_name):
+        """Returns the option values of all radio buttons in a named group.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+
+        Returns:
+        List of radio option value strings for the group.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Group Option Values | plan |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const group = String(arg[0]); return Array.from(document.querySelectorAll('input[type=radio]'))"
+            ".filter((radio) => radio.getAttribute('name') === group).map((radio) => String(radio.value || '')); }",
+            arg=[str(group_name)],
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+
+
+    @keyword("Generic Assert Radio Button Group Has Option Value")
+    def generic_assert_radio_button_group_has_option_value(self, group_name, option_value, fail_on_error=True):
+        """Asserts a named radio button group contains an option with the given value.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``option_value`` (required): Option value expected inside the group.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the group contains the option value.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Has Option Value | plan | annual |
+        """
+        values = self.generic_capture_radio_button_group_option_values(group_name)
+        ok = str(option_value) in values
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has values {values}, expected '{option_value}'")
+        return ok
+
+    @keyword("Generic Capture Checkbox Label By Name")
+    def generic_capture_checkbox_label_by_name(self, field_name):
+        """Returns the resolved visible label of a checkbox matched by name, or an empty string.
+
+        Arguments:
+        - ``field_name`` (required): Checkbox ``name`` attribute.
+
+        Returns:
+        Resolved label string, or an empty string when the checkbox is missing or unlabeled.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox Label By Name | agree_terms |
+        """
+        script = (
+            "(elements,arg)=>{ const name = String(arg[0]); const box = document.querySelector('input[type=checkbox][name=\"' + CSS.escape(name) + '\"]'); "
+            "if (!box) { return ''; } const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); let label = ''; "
+            "if (box.labels && box.labels.length) { label = clean(Array.from(box.labels).map((l) => l.innerText || l.textContent || '').join(' ')); } "
+            "if (!label && box.closest) { const wrap = box.closest('label'); if (wrap) { label = clean(wrap.innerText || wrap.textContent || ''); } } "
+            "if (!label) { label = clean(box.getAttribute('aria-label') || box.getAttribute('title') || box.value || ''); } return label; }"
+        )
+        result = self.web.evaluate_javascript("html", script, arg=[field_name], all_elements=False)
+        return str(result or "")
+
+
+
+    @keyword("Generic Assert Checkbox By Label Unchecked")
+    def generic_assert_checkbox_by_label_unchecked(self, label_text, fail_on_error=True):
+        """Asserts a checkbox matched by label/aria-label exists and is unchecked.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text used to locate the checkbox.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checkbox exists and is unchecked.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox By Label Unchecked | Newsletter |
+        """
+        return self.generic_assert_checkbox_by_label_checked(label_text, expected=False, fail_on_error=fail_on_error)
+
+    @keyword("Generic Assert Radio Button Group Option Count At Least")
+    def generic_assert_radio_button_group_option_count_at_least(self, group_name, minimum_count, fail_on_error=True):
+        """Asserts a radio button group has at least the minimum number of options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``minimum_count`` (required): Minimum number of radio options required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the group has at least the minimum options.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Option Count At Least | plan | 2 |
+        """
+        actual = self.generic_capture_radio_button_group_count(group_name)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} option(s), expected at least {minimum_count}")
+        return ok

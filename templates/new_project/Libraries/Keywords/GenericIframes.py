@@ -1,3 +1,4 @@
+import re
 from robot.api.deco import keyword
 
 from Libraries.Utilities.GenericSupport import GenericSupport
@@ -650,3 +651,560 @@ class GenericIframes(GenericSupport):
             return False
         self.generic_iframe_click(frame_selector, inner_selector, scroll_to_element=scroll_to_element)
         return True
+
+
+
+    @keyword("Generic Iframe Assert Text Not Contains")
+    def generic_iframe_assert_text_not_contains(self, frame_selector, unexpected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the body text of a same-origin iframe does not contain the given text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``unexpected_text`` (required): Text that must not appear in the iframe body.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the iframe body does not contain the text.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Text Not Contains | iframe | Error |
+        """
+        actual = self.generic_iframe_get_text(frame_selector, "body", strip_text=True)
+        matched = self._match_text(actual, unexpected_text, "contains", ignore_case)
+        ok = not matched
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe '{frame_selector}' text unexpectedly contained '{unexpected_text}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Enabled")
+    def generic_iframe_assert_element_enabled(self, frame_selector, inner_selector, fail_on_error=True):
+        """Asserts an element inside a same-origin iframe exists and is enabled.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element exists and is not disabled.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Enabled | iframe | button.submit |
+        """
+        enabled = self._bool(self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } return !inner.disabled && inner.getAttribute('aria-disabled') !== 'true'; }",
+        ))
+        if not enabled and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' is missing or disabled")
+        return enabled
+
+
+
+    @keyword("Generic Iframe Assert Element Disabled")
+    def generic_iframe_assert_element_disabled(self, frame_selector, inner_selector, fail_on_error=True):
+        """Asserts an element inside a same-origin iframe exists and is disabled.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element exists and is disabled.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Disabled | iframe | button.submit |
+        """
+        disabled = self._bool(self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } return Boolean(inner.disabled || inner.getAttribute('aria-disabled') === 'true'); }",
+        ))
+        if not disabled and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' is missing or not disabled")
+        return disabled
+
+
+
+    @keyword("Generic Iframe Assert Element Text Not Contains")
+    def generic_iframe_assert_element_text_not_contains(self, frame_selector, inner_selector, unexpected_text, ignore_case=False, fail_on_error=True):
+        """Asserts an iframe element's text does not contain the given text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``unexpected_text`` (required): Text that must not appear in the element.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element text does not contain the text.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Text Not Contains | iframe | .status | Error |
+        """
+        actual = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        matched = self._match_text(actual, unexpected_text, "contains", ignore_case)
+        ok = not matched
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' text unexpectedly contained '{unexpected_text}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Readonly")
+    def generic_iframe_assert_element_readonly(self, frame_selector, inner_selector, fail_on_error=True):
+        """Asserts an element inside a same-origin iframe exists and is read-only.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element exists and is read-only.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Readonly | iframe | .reference |
+        """
+        readonly = self._bool(self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return false; } return Boolean(inner.readOnly || inner.hasAttribute('readonly') || inner.getAttribute('aria-readonly') === 'true'); }",
+        ))
+        if not readonly and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' in '{frame_selector}' is missing or not readonly")
+        return readonly
+
+
+
+    @keyword("Generic Iframe Assert Text Equals")
+    def generic_iframe_assert_text_equals(self, frame_selector, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the body text of a same-origin iframe equals the expected text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``expected_text`` (required): Exact expected iframe body text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the iframe body text equals the expected text.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Text Equals | iframe | Hello |
+        """
+        actual = self.generic_iframe_get_text(frame_selector, "body", strip_text=True)
+        ok = self._match_text(actual, expected_text, "exact", ignore_case)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe '{frame_selector}' text was '{actual}', expected '{expected_text}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Text Equals")
+    def generic_iframe_assert_element_text_equals(self, frame_selector, inner_selector, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts an iframe element's text equals the expected text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``expected_text`` (required): Exact expected element text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element text equals the expected text.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Text Equals | iframe | .status | Ready |
+        """
+        actual = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        ok = self._match_text(actual, expected_text, "exact", ignore_case)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' text was '{actual}', expected '{expected_text}'")
+        return ok
+
+
+
+    @keyword("Generic Iframe Capture Element Text Length")
+    def generic_iframe_capture_element_text_length(self, frame_selector, inner_selector):
+        """Returns the character length of an iframe element's stripped visible text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Integer length of the element text.
+
+        Example:
+        | ${result}= | Generic Iframe Capture Element Text Length | iframe | .inner |
+        """
+        text = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        return len(str(text))
+
+    @keyword("Generic Iframe Assert Element Text Empty")
+    def generic_iframe_assert_element_text_empty(self, frame_selector, inner_selector, fail_on_error=True):
+        """Asserts an iframe element exists and has empty visible text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element text is empty.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Text Empty | iframe | .inner |
+        """
+        text = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        ok = str(text).strip() == ""
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' text was '{text}', expected empty")
+        return ok
+
+
+
+    @keyword("Generic Iframe Assert Element Text Starts With")
+    def generic_iframe_assert_element_text_starts_with(self, frame_selector, inner_selector, expected_prefix, ignore_case=False, fail_on_error=True):
+        """Asserts an iframe element's text starts with the expected prefix.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``expected_prefix`` (required): Required text prefix.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element text starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Text Starts With | iframe | .status | Order |
+        """
+        actual = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        prefix = str(expected_prefix)
+        ok = str(actual).lower().startswith(prefix.lower()) if self._bool(ignore_case) else str(actual).startswith(prefix)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' text was '{actual}', expected prefix '{expected_prefix}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Value Equals")
+    def generic_iframe_assert_element_value_equals(self, frame_selector, inner_selector, expected_value, fail_on_error=True):
+        """Asserts an iframe input/textarea/select element's value equals the expected value.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``expected_value`` (required): Expected element value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element value equals the expected value.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Value Equals | iframe | .email-field | user@example.com |
+        """
+        value = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return null; } return String(inner.value !== undefined ? inner.value : ''); }",
+        )
+        ok = value is not None and str(value) == str(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' value was '{value}', expected '{expected_value}'")
+        return ok
+
+
+
+    @keyword("Generic Iframe Capture Element Value")
+    def generic_iframe_capture_element_value(self, frame_selector, inner_selector):
+        """Returns the current value of an input/textarea/select inside an iframe.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+
+        Returns:
+        Element value string, or an empty string when unavailable.
+
+        Example:
+        | ${result}= | Generic Iframe Capture Element Value | iframe | .email-field |
+        """
+        value = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return ''; } return String(inner.value !== undefined ? inner.value : ''); }",
+        )
+        return str(value or "")
+
+    @keyword("Generic Iframe Assert Element Text Ends With")
+    def generic_iframe_assert_element_text_ends_with(self, frame_selector, inner_selector, expected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts an iframe element's text ends with the expected suffix.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``expected_suffix`` (required): Required text suffix.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element text ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Text Ends With | iframe | .status | complete |
+        """
+        actual = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        suffix = str(expected_suffix)
+        ok = str(actual).lower().endswith(suffix.lower()) if self._bool(ignore_case) else str(actual).endswith(suffix)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' text was '{actual}', expected suffix '{expected_suffix}'")
+        return ok
+
+
+
+    @keyword("Generic Iframe Assert Element Text Not Equals")
+    def generic_iframe_assert_element_text_not_equals(self, frame_selector, inner_selector, unexpected_text, ignore_case=False, fail_on_error=True):
+        """Asserts an iframe element's text does not equal the unexpected text.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``unexpected_text`` (required): Text that must not match the element text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element text differs from the unexpected text.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Text Not Equals | iframe | .status | Error |
+        """
+        actual = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        unexpected = str(unexpected_text)
+        ok = str(actual).lower() != unexpected.lower() if self._bool(ignore_case) else str(actual) != unexpected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' text was '{actual}', expected something other than '{unexpected_text}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Value Not Equals")
+    def generic_iframe_assert_element_value_not_equals(self, frame_selector, inner_selector, unexpected_value, fail_on_error=True):
+        """Asserts an iframe input/textarea/select element's value differs from the unexpected value.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``unexpected_value`` (required): Value that must not match the element value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element exists and its value differs.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Value Not Equals | iframe | .email-field | guest@example.com |
+        """
+        value = self._run(
+            frame_selector,
+            inner_selector,
+            "if (!inner) { return null; } return String(inner.value !== undefined ? inner.value : ''); }",
+        )
+        ok = value is not None and str(value) != str(unexpected_value)
+        if not ok and self._bool(fail_on_error):
+            if value is None:
+                self._fail(f"Iframe element '{inner_selector}' was not found")
+            self._fail(f"Iframe element '{inner_selector}' value was '{value}', expected something other than '{unexpected_value}'")
+        return ok
+
+
+
+    @keyword("Generic Iframe Assert Element Attribute Equals")
+    def generic_iframe_assert_element_attribute_equals(self, frame_selector, inner_selector, attribute_name, expected_value, fail_on_error=True):
+        """Asserts an iframe element's attribute equals the expected value.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``expected_value`` (required): Expected attribute value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element attribute exists and equals the expected value.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Attribute Equals | iframe | .submit | type | submit |
+        """
+        actual = self.generic_iframe_get_attribute(frame_selector, inner_selector, attribute_name)
+        ok = actual is not None and str(actual) == str(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' attribute '{attribute_name}' was '{actual}', expected '{expected_value}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Has Attribute")
+    def generic_iframe_assert_element_has_attribute(self, frame_selector, inner_selector, attribute_name, fail_on_error=True):
+        """Asserts an iframe element exists and has the given attribute.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``attribute_name`` (required): HTML attribute name expected to exist.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element has the attribute.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Has Attribute | iframe | .submit | disabled |
+        """
+        actual = self.generic_iframe_get_attribute(frame_selector, inner_selector, attribute_name)
+        ok = actual is not None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' has no attribute '{attribute_name}'")
+        return ok
+
+
+
+    @keyword("Generic Iframe Assert Element Attribute Not Equals")
+    def generic_iframe_assert_element_attribute_not_equals(self, frame_selector, inner_selector, attribute_name, unexpected_value, fail_on_error=True):
+        """Asserts an iframe element's attribute is absent or differs from the unexpected value.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``unexpected_value`` (required): Attribute value that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the attribute is absent or differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Attribute Not Equals | iframe | .submit | type | button |
+        """
+        actual = self.generic_iframe_get_attribute(frame_selector, inner_selector, attribute_name)
+        ok = actual is None or str(actual) != str(unexpected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' attribute '{attribute_name}' was '{actual}', expected something other than '{unexpected_value}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Attribute Contains")
+    def generic_iframe_assert_element_attribute_contains(self, frame_selector, inner_selector, attribute_name, expected_substring, fail_on_error=True):
+        """Asserts an iframe element's attribute contains the expected substring.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``expected_substring`` (required): Substring expected inside the attribute value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the attribute contains the expected substring.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Attribute Contains | iframe | .btn | class | primary |
+        """
+        actual = self.generic_iframe_get_attribute(frame_selector, inner_selector, attribute_name)
+        ok = actual is not None and str(expected_substring) in str(actual)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' attribute '{attribute_name}' was '{actual}', expected to contain '{expected_substring}'")
+        return ok
+
+
+
+    @keyword("Generic Iframe Assert Element Attribute Starts With")
+    def generic_iframe_assert_element_attribute_starts_with(self, frame_selector, inner_selector, attribute_name, expected_prefix, fail_on_error=True):
+        """Asserts an iframe element's attribute starts with the expected prefix.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``expected_prefix`` (required): Required attribute value prefix.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the attribute exists and starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Attribute Starts With | iframe | .btn | class | btn- |
+        """
+        actual = self.generic_iframe_get_attribute(frame_selector, inner_selector, attribute_name)
+        ok = actual is not None and str(actual).startswith(str(expected_prefix))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' attribute '{attribute_name}' was '{actual}', expected prefix '{expected_prefix}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Attribute Ends With")
+    def generic_iframe_assert_element_attribute_ends_with(self, frame_selector, inner_selector, attribute_name, expected_suffix, fail_on_error=True):
+        """Asserts an iframe element's attribute ends with the expected suffix.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``expected_suffix`` (required): Required attribute value suffix.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the attribute exists and ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Attribute Ends With | iframe | .btn | class | -primary |
+        """
+        actual = self.generic_iframe_get_attribute(frame_selector, inner_selector, attribute_name)
+        ok = actual is not None and str(actual).endswith(str(expected_suffix))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' attribute '{attribute_name}' was '{actual}', expected suffix '{expected_suffix}'")
+        return ok
+
+
+
+    @keyword("Generic Iframe Assert Element Attribute Matches Regex")
+    def generic_iframe_assert_element_attribute_matches_regex(self, frame_selector, inner_selector, attribute_name, pattern, fail_on_error=True):
+        """Asserts an iframe element's attribute matches the given regular expression.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``pattern`` (required): Regular expression pattern that must match the attribute value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the attribute exists and matches the regex.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Attribute Matches Regex | iframe | .btn | class | ^btn-\\\\d+$ |
+        """
+        actual = self.generic_iframe_get_attribute(frame_selector, inner_selector, attribute_name)
+        ok = actual is not None and re.search(str(pattern), str(actual)) is not None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' attribute '{attribute_name}' was '{actual}', expected to match '{pattern}'")
+        return ok
+
+    @keyword("Generic Iframe Assert Element Text Matches Regex")
+    def generic_iframe_assert_element_text_matches_regex(self, frame_selector, inner_selector, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts an iframe element's text matches the given regular expression.
+
+        Arguments:
+        - ``frame_selector`` (required): Selector for the same-origin iframe.
+        - ``inner_selector`` (required): Selector for the element inside the iframe.
+        - ``pattern`` (required): Regular expression pattern that must match the element text.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element text matches the regex.
+
+        Example:
+        | ${result}= | Generic Iframe Assert Element Text Matches Regex | iframe | .status | ^Order #\\\\d+$ |
+        """
+        actual = self.generic_iframe_get_text(frame_selector, inner_selector, strip_text=True)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), str(actual), flags) is not None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframe element '{inner_selector}' text was '{actual}', expected to match '{pattern}'")
+        return ok

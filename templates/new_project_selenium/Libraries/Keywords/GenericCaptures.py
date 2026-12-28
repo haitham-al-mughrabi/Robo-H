@@ -1872,3 +1872,552 @@ class GenericCaptures(GenericSupport):
             all_elements=False,
         )
         return dict(result or {})
+
+
+
+    @keyword("Generic Capture Element Font Family")
+    def generic_capture_element_font_family(self, element_locator):
+        """Returns the computed CSS font-family of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``font-family`` value.
+
+        Example:
+        | ${result}= | Generic Capture Element Font Family | //h1 |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).fontFamily || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Line Height")
+    def generic_capture_element_line_height(self, element_locator):
+        """Returns the computed CSS line-height of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``line-height`` value (for example ``24px`` or ``normal``).
+
+        Example:
+        | ${result}= | Generic Capture Element Line Height | //p |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).lineHeight || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Text Align")
+    def generic_capture_element_text_align(self, element_locator):
+        """Returns the computed CSS text-align of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``text-align`` value (for example ``left``, ``center`` or ``right``).
+
+        Example:
+        | ${result}= | Generic Capture Element Text Align | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).textAlign || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Letter Spacing")
+    def generic_capture_element_letter_spacing(self, element_locator):
+        """Returns the computed CSS letter-spacing of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``letter-spacing`` value (for example ``normal`` or ``0.5px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Letter Spacing | //h1 |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).letterSpacing || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Text Transform")
+    def generic_capture_element_text_transform(self, element_locator):
+        """Returns the computed CSS text-transform of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``text-transform`` value (``none``, ``uppercase``, ``lowercase`` or ``capitalize``).
+
+        Example:
+        | ${result}= | Generic Capture Element Text Transform | //button |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).textTransform || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Position")
+    def generic_capture_element_position(self, element_locator):
+        """Returns the computed CSS position value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``position`` value (for example ``static``, ``relative``, ``absolute`` or ``fixed``).
+
+        Example:
+        | ${result}= | Generic Capture Element Position | //header |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).position || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Text Overflow")
+    def generic_capture_element_text_overflow(self, element_locator):
+        """Returns the computed CSS text-overflow value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``text-overflow`` value (for example ``clip`` or ``ellipsis``).
+
+        Example:
+        | ${result}= | Generic Capture Element Text Overflow | //h1 |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).textOverflow || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Flex Direction")
+    def generic_capture_element_flex_direction(self, element_locator):
+        """Returns the computed CSS flex-direction of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``flex-direction`` value (for example ``row`` or ``column``).
+
+        Example:
+        | ${result}= | Generic Capture Element Flex Direction | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).flexDirection || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Justify Content")
+    def generic_capture_element_justify_content(self, element_locator):
+        """Returns the computed CSS justify-content of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``justify-content`` value (for example ``center``, ``space-between`` or ``flex-start``).
+
+        Example:
+        | ${result}= | Generic Capture Element Justify Content | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).justifyContent || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Align Items")
+    def generic_capture_element_align_items(self, element_locator):
+        """Returns the computed CSS align-items of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``align-items`` value (for example ``center``, ``flex-start`` or ``stretch``).
+
+        Example:
+        | ${result}= | Generic Capture Element Align Items | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).alignItems || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Flex Wrap")
+    def generic_capture_element_flex_wrap(self, element_locator):
+        """Returns the computed CSS flex-wrap of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``flex-wrap`` value (``nowrap``, ``wrap`` or ``wrap-reverse``).
+
+        Example:
+        | ${result}= | Generic Capture Element Flex Wrap | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).flexWrap || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Row Gap")
+    def generic_capture_element_row_gap(self, element_locator):
+        """Returns the computed CSS row-gap of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``row-gap`` value (for example ``normal`` or ``12px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Row Gap | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const s = window.getComputedStyle(elements); return String(s.rowGap || s.gap || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Column Gap")
+    def generic_capture_element_column_gap(self, element_locator):
+        """Returns the computed CSS column-gap of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``column-gap`` value (for example ``normal`` or ``12px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Column Gap | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const s = window.getComputedStyle(elements); return String(s.columnGap || s.gap || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Border Radius")
+    def generic_capture_element_border_radius(self, element_locator):
+        """Returns the computed CSS border-radius of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-radius value (for example ``8px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Radius | //button |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).borderRadius || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Transform")
+    def generic_capture_element_transform(self, element_locator):
+        """Returns the computed CSS transform of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed transform value (for example ``none`` or ``matrix(...)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Transform | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).transform || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Padding")
+    def generic_capture_element_padding(self, element_locator):
+        """Returns the computed CSS padding shorthand of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``padding`` value (for example ``8px`` or ``8px 16px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).padding || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Margin")
+    def generic_capture_element_margin(self, element_locator):
+        """Returns the computed CSS margin shorthand of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``margin`` value (for example ``0px`` or ``8px 16px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).margin || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Border Width")
+    def generic_capture_element_border_width(self, element_locator):
+        """Returns the computed CSS border-width shorthand of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``border-width`` value (for example ``1px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Width | //button |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).borderWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Font Weight")
+    def generic_capture_element_font_weight(self, element_locator):
+        """Returns the computed CSS font-weight of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``font-weight`` value (for example ``400``, ``700`` or ``bold``).
+
+        Example:
+        | ${result}= | Generic Capture Element Font Weight | //h1 |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).fontWeight || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Padding Left")
+    def generic_capture_element_padding_left(self, element_locator):
+        """Returns the computed CSS padding-left of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``padding-left`` value (for example ``16px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding Left | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).paddingLeft || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Padding Top")
+    def generic_capture_element_padding_top(self, element_locator):
+        """Returns the computed CSS padding-top of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``padding-top`` value (for example ``8px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding Top | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).paddingTop || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Padding Right")
+    def generic_capture_element_padding_right(self, element_locator):
+        """Returns the computed CSS padding-right of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``padding-right`` value (for example ``16px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding Right | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).paddingRight || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Padding Bottom")
+    def generic_capture_element_padding_bottom(self, element_locator):
+        """Returns the computed CSS padding-bottom of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``padding-bottom`` value (for example ``8px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding Bottom | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).paddingBottom || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+
+
+    @keyword("Generic Capture Element Margin Left")
+    def generic_capture_element_margin_left(self, element_locator):
+        """Returns the computed CSS margin-left of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``margin-left`` value (for example ``8px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin Left | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).marginLeft || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Margin Top")
+    def generic_capture_element_margin_top(self, element_locator):
+        """Returns the computed CSS margin-top of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``margin-top`` value (for example ``8px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin Top | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).marginTop || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")

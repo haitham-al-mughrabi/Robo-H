@@ -690,3 +690,501 @@ class GenericAccessibility(GenericSupport):
         if not ok and self._bool(fail_on_error):
             self._fail("Page has no non-empty meta description")
         return ok
+
+
+
+    @keyword("Generic Assert Page Has Viewport Meta")
+    def generic_assert_page_has_viewport_meta(self, fail_on_error=True):
+        """Asserts the page has a meta viewport tag with non-empty content.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a non-empty meta viewport tag exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Viewport Meta |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const meta = document.querySelector('meta[name=viewport i]'); "
+            "if (!meta) { return false; } return String(meta.getAttribute('content') || '').trim().length > 0; }",
+            all_elements=False,
+        )
+        ok = self._bool(result)
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no non-empty meta viewport tag")
+        return ok
+
+    @keyword("Generic Capture Empty Links")
+    def generic_capture_empty_links(self):
+        """Returns anchors that have no href, visible text, accessible label or image alt text.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of HTML snippets (truncated) for empty anchors.
+
+        Example:
+        | ${result}= | Generic Capture Empty Links |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('a')).filter((link) => { "
+            "const href = link.getAttribute('href'); const text = clean(link.innerText || link.textContent || ''); "
+            "const label = clean(link.getAttribute('aria-label') || link.getAttribute('title') || ''); "
+            "const imgAlt = clean(Array.from(link.querySelectorAll('img')).map((img) => img.getAttribute('alt') || '').join(' ')); "
+            "return !href && !text && !label && !imgAlt; }).map((link) => link.outerHTML ? String(link.outerHTML).slice(0, 140) : 'a'); }",
+            all_elements=False,
+        )
+        return [str(item) for item in (result or [])]
+
+
+
+    @keyword("Generic Assert Page Has Skip Link")
+    def generic_assert_page_has_skip_link(self, fail_on_error=True):
+        """Asserts the page has a working skip-to-content link targeting an existing element.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a skip link points to an existing target element.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Skip Link |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const links = Array.from(document.querySelectorAll('a[href^=\"#\"]')); "
+            "return links.some((link) => { const href = String(link.getAttribute('href') || ''); if (href.length < 2) { return false; } "
+            "let target = null; try { target = document.querySelector(href); } catch (e) { return false; } if (!target) { return false; } "
+            "const text = String(link.innerText || link.textContent || '').trim().toLowerCase(); "
+            "const cls = String(link.className || '').toLowerCase(); return cls.includes('skip') || text.includes('skip') || text.includes('تخطي') || text.includes('تجاوز'); }); }",
+            all_elements=False,
+        )
+        ok = self._bool(result)
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no working skip link to an existing anchor target")
+        return ok
+
+    @keyword("Generic Capture Document Direction")
+    def generic_capture_document_direction(self):
+        """Returns the page document direction (``ltr`` or ``rtl``).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String direction value ``ltr`` or ``rtl``.
+
+        Example:
+        | ${result}= | Generic Capture Document Direction |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const root = document.documentElement; const body = document.body; "
+            "const raw = (root && root.getAttribute('dir')) || (body && body.getAttribute('dir')) || "
+            "window.getComputedStyle(root).direction || (body ? window.getComputedStyle(body).direction : '') || 'ltr'; "
+            "return String(raw).toLowerCase() === 'rtl' ? 'rtl' : 'ltr'; }",
+            all_elements=False,
+        )
+        return str(result or "ltr").lower()
+
+
+
+    @keyword("Generic Assert Page Has No Positive Tabindex")
+    def generic_assert_page_has_no_positive_tabindex(self, fail_on_error=True):
+        """Asserts no element uses a positive tabindex value greater than zero.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no element has a positive tabindex.
+
+        Example:
+        | ${result}= | Generic Assert Page Has No Positive Tabindex |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('[tabindex]')).filter((el) => { "
+            "const value = parseInt(el.getAttribute('tabindex'), 10); return !Number.isNaN(value) && value > 0; }).map((el) => ({ tag: String(el.tagName || '').toLowerCase(), id: el.id || '', tabindex: el.getAttribute('tabindex') })); }",
+            all_elements=False,
+        )
+        offenders = list(result or [])
+        ok = len(offenders) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Elements with positive tabindex found: {offenders}")
+        return ok
+
+
+
+    @keyword("Generic Capture Tabindex Elements")
+    def generic_capture_tabindex_elements(self):
+        """Returns elements that declare a tabindex attribute with tag, id, text and value.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of dictionaries with ``tag``, ``id``, ``text`` and ``tabindex`` keys.
+
+        Example:
+        | ${result}= | Generic Capture Tabindex Elements |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('[tabindex]')).map((el) => ({ tag: String(el.tagName || '').toLowerCase(), "
+            "id: el.id || '', text: clean(el.innerText || el.textContent || el.getAttribute('aria-label') || '').slice(0, 80), "
+            "tabindex: parseInt(el.getAttribute('tabindex'), 10) || 0 })); }",
+            all_elements=False,
+        )
+        return [dict(item) for item in (result or [])]
+
+
+
+    @keyword("Generic Capture Heading Count")
+    def generic_capture_heading_count(self):
+        """Returns the total number of heading elements (h1-h6) on the page.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer count of heading elements.
+
+        Example:
+        | ${result}= | Generic Capture Heading Count |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll('h1, h2, h3, h4, h5, h6').length; }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Page Has Heading Count At Least")
+    def generic_assert_page_has_heading_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts the page has at least the minimum number of heading elements.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of heading elements required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the heading count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Heading Count At Least | 2 |
+        """
+        actual = self.generic_capture_heading_count()
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page has {actual} heading(s), expected at least {minimum_count}")
+        return ok
+
+
+
+    @keyword("Generic Assert Page Has Navigation Landmark")
+    def generic_assert_page_has_navigation_landmark(self, fail_on_error=True):
+        """Asserts the page exposes a navigation landmark (``<nav>`` or role=navigation).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a navigation landmark exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Navigation Landmark |
+        """
+        ok = self._bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Boolean(document.querySelector('nav, [role=navigation]')); }",
+            all_elements=False,
+        ))
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no <nav> element or role='navigation' landmark")
+        return ok
+
+
+
+    @keyword("Generic Assert Page Has Banner Landmark")
+    def generic_assert_page_has_banner_landmark(self, fail_on_error=True):
+        """Asserts the page exposes a banner landmark (``<header>`` or role=banner).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a banner landmark exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Banner Landmark |
+        """
+        ok = self._bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Boolean(document.querySelector('header, [role=banner]')); }",
+            all_elements=False,
+        ))
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no <header> element or role='banner' landmark")
+        return ok
+
+    @keyword("Generic Assert Page Has Contentinfo Landmark")
+    def generic_assert_page_has_contentinfo_landmark(self, fail_on_error=True):
+        """Asserts the page exposes a contentinfo landmark (``<footer>`` or role=contentinfo).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a contentinfo landmark exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Contentinfo Landmark |
+        """
+        ok = self._bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Boolean(document.querySelector('footer, [role=contentinfo]')); }",
+            all_elements=False,
+        ))
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no <footer> element or role='contentinfo' landmark")
+        return ok
+
+
+
+    @keyword("Generic Assert Page Has Search Landmark")
+    def generic_assert_page_has_search_landmark(self, fail_on_error=True):
+        """Asserts the page exposes a search landmark (``<search>`` or role=search).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a search landmark exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Search Landmark |
+        """
+        ok = self._bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Boolean(document.querySelector('search, [role=search]')); }",
+            all_elements=False,
+        ))
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no <search> element or role='search' landmark")
+        return ok
+
+    @keyword("Generic Assert Page Has Complementary Landmark")
+    def generic_assert_page_has_complementary_landmark(self, fail_on_error=True):
+        """Asserts the page exposes a complementary landmark (``<aside>`` or role=complementary).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a complementary landmark exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Complementary Landmark |
+        """
+        ok = self._bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Boolean(document.querySelector('aside, [role=complementary]')); }",
+            all_elements=False,
+        ))
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no <aside> element or role='complementary' landmark")
+        return ok
+
+
+
+    @keyword("Generic Assert Page Has Form Landmark")
+    def generic_assert_page_has_form_landmark(self, fail_on_error=True):
+        """Asserts the page exposes a form landmark (``<form>`` with accessible name or role=form).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a form landmark exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Form Landmark |
+        """
+        ok = self._bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Boolean(document.querySelector('form[aria-label], form[aria-labelledby], [role=form]')); }",
+            all_elements=False,
+        ))
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no labeled <form> element or role='form' landmark")
+        return ok
+
+    @keyword("Generic Assert Page Has Region Landmark")
+    def generic_assert_page_has_region_landmark(self, fail_on_error=True):
+        """Asserts the page exposes a region landmark (``section`` with accessible name or role=region).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a region landmark exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Region Landmark |
+        """
+        ok = self._bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return Boolean(document.querySelector('section[aria-label], section[aria-labelledby], [role=region]')); }",
+            all_elements=False,
+        ))
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no labeled <section> element or role='region' landmark")
+        return ok
+
+
+
+    @keyword("Generic Assert Page Has No Autoplay Media")
+    def generic_assert_page_has_no_autoplay_media(self, fail_on_error=True):
+        """Asserts the page has no audio or video elements with the autoplay attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no autoplay media elements exist.
+
+        Example:
+        | ${result}= | Generic Assert Page Has No Autoplay Media |
+        """
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll('video[autoplay], audio[autoplay]').length; }",
+            all_elements=False,
+        ) or 0)
+        ok = count == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page contains {count} autoplay media element(s)")
+        return ok
+
+    @keyword("Generic Assert All Icon Buttons Have Labels")
+    def generic_assert_all_icon_buttons_have_labels(self, fail_on_error=True):
+        """Asserts icon-only buttons have an accessible label via text, aria-label, aria-labelledby or title.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no icon-only buttons are missing accessible labels.
+
+        Example:
+        | ${result}= | Generic Assert All Icon Buttons Have Labels |
+        """
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const clean = (value) => String(value || '').replace(/\\s+/g, ' ').trim(); "
+            "const buttons = Array.from(document.querySelectorAll('button, [role=button]')); "
+            "return buttons.filter((button) => { const hasIcon = Boolean(button.querySelector('svg, img, i, [class*=icon i]')); "
+            "if (!hasIcon) { return false; } const text = clean(button.innerText || button.textContent || ''); "
+            "return text === '' && clean(button.getAttribute('aria-label')) === '' && clean(button.getAttribute('aria-labelledby')) === '' && clean(button.getAttribute('title')) === ''; }).length; }",
+            all_elements=False,
+        ) or 0)
+        ok = count == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page has {count} icon-only button(s) without accessible labels")
+        return ok
+
+
+
+    @keyword("Generic Capture Links Without Href")
+    def generic_capture_links_without_href(self):
+        """Returns visible text of anchors that have no href or an empty href.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of link text strings for anchors missing an href.
+
+        Example:
+        | ${result}= | Generic Capture Links Without Href |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('a'))"
+            ".filter((link) => !link.hasAttribute('href') || String(link.getAttribute('href') || '').trim() === '')"
+            ".map((link) => String(link.innerText || link.textContent || '').replace(/\\s+/g, ' ').trim()); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Links Have Href")
+    def generic_assert_all_links_have_href(self, fail_on_error=True):
+        """Asserts every anchor element on the page has a non-empty href attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when all anchors have an href attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Links Have Href |
+        """
+        missing = self.generic_capture_links_without_href()
+        ok = len(missing) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {len(missing)} link(s) without href: {missing[:5]}")
+        return ok
+
+
+
+    @keyword("Generic Capture Document Title Length")
+    def generic_capture_document_title_length(self):
+        """Returns the character length of the document title.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Integer length of ``document.title``.
+
+        Example:
+        | ${result}= | Generic Capture Document Title Length |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return String(document.title || '').length; }",
+            all_elements=False,
+        )
+        try:
+            return int(result or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    @keyword("Generic Assert Page Title Length At Least")
+    def generic_assert_page_title_length_at_least(self, minimum_length, fail_on_error=True):
+        """Asserts the document title length is at least the minimum number of characters.
+
+        Arguments:
+        - ``minimum_length`` (required): Minimum required title character length.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the title length is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Title Length At Least | 3 |
+        """
+        actual = self.generic_capture_document_title_length()
+        ok = actual >= int(minimum_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Document title length was {actual}, expected at least {minimum_length}")
+        return ok

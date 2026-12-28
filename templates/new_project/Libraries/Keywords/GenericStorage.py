@@ -1,4 +1,5 @@
 import json
+import re
 
 from robot.api.deco import keyword
 
@@ -1033,3 +1034,589 @@ class GenericStorage(GenericSupport):
             all_elements=False,
         )
         return [str(item) for item in (result or [])]
+
+
+
+    @keyword("Generic Copy Local Storage Item")
+    def generic_copy_local_storage_item(self, source_key, target_key):
+        """Copies a localStorage value from source_key to target_key.
+
+        Arguments:
+        - ``source_key`` (required): Existing localStorage key to copy from.
+        - ``target_key`` (required): localStorage key to write the value to.
+
+        Returns:
+        The copied value as a string. Fails when the source key does not exist.
+
+        Example:
+        | ${result}= | Generic Copy Local Storage Item | draft_cart | cart |
+        """
+        script = (
+            "(elements,arg)=>{ const source = String(arg[0]); const target = String(arg[1]); "
+            "const value = window.localStorage.getItem(source); if (value === null) { return null; } "
+            "window.localStorage.setItem(target, value); return value; }"
+        )
+        value = self.web.evaluate_javascript("html", script, arg=[str(source_key), str(target_key)], all_elements=False)
+        if value is None:
+            self._fail(f"localStorage key '{source_key}' was not found")
+        return str(value)
+
+    @keyword("Generic Copy Session Storage Item")
+    def generic_copy_session_storage_item(self, source_key, target_key):
+        """Copies a sessionStorage value from source_key to target_key.
+
+        Arguments:
+        - ``source_key`` (required): Existing sessionStorage key to copy from.
+        - ``target_key`` (required): sessionStorage key to write the value to.
+
+        Returns:
+        The copied value as a string. Fails when the source key does not exist.
+
+        Example:
+        | ${result}= | Generic Copy Session Storage Item | temp_token | auth_token |
+        """
+        script = (
+            "(elements,arg)=>{ const source = String(arg[0]); const target = String(arg[1]); "
+            "const value = window.sessionStorage.getItem(source); if (value === null) { return null; } "
+            "window.sessionStorage.setItem(target, value); return value; }"
+        )
+        value = self.web.evaluate_javascript("html", script, arg=[str(source_key), str(target_key)], all_elements=False)
+        if value is None:
+            self._fail(f"sessionStorage key '{source_key}' was not found")
+        return str(value)
+
+
+
+    @keyword("Generic Rename Local Storage Key")
+    def generic_rename_local_storage_key(self, old_key, new_key):
+        """Renames a localStorage key while preserving its string value.
+
+        Arguments:
+        - ``old_key`` (required): Existing localStorage key name.
+        - ``new_key`` (required): New localStorage key name.
+
+        Returns:
+        The moved value as a string.
+
+        Example:
+        | ${result}= | Generic Rename Local Storage Key | draft_cart | cart |
+        """
+        script = (
+            "(elements,arg)=>{ const oldKey = String(arg[0]); const newKey = String(arg[1]); "
+            "const value = window.localStorage.getItem(oldKey); if (value === null) { return null; } "
+            "window.localStorage.setItem(newKey, value); window.localStorage.removeItem(oldKey); return value; }"
+        )
+        value = self.web.evaluate_javascript("html", script, arg=[str(old_key), str(new_key)], all_elements=False)
+        if value is None:
+            self._fail(f"localStorage key '{old_key}' was not found")
+        return str(value)
+
+    @keyword("Generic Rename Session Storage Key")
+    def generic_rename_session_storage_key(self, old_key, new_key):
+        """Renames a sessionStorage key while preserving its string value.
+
+        Arguments:
+        - ``old_key`` (required): Existing sessionStorage key name.
+        - ``new_key`` (required): New sessionStorage key name.
+
+        Returns:
+        The moved value as a string.
+
+        Example:
+        | ${result}= | Generic Rename Session Storage Key | tmp_token | auth_token |
+        """
+        script = (
+            "(elements,arg)=>{ const oldKey = String(arg[0]); const newKey = String(arg[1]); "
+            "const value = window.sessionStorage.getItem(oldKey); if (value === null) { return null; } "
+            "window.sessionStorage.setItem(newKey, value); window.sessionStorage.removeItem(oldKey); return value; }"
+        )
+        value = self.web.evaluate_javascript("html", script, arg=[str(old_key), str(new_key)], all_elements=False)
+        if value is None:
+            self._fail(f"sessionStorage key '{old_key}' was not found")
+        return str(value)
+
+
+
+    @keyword("Generic Set Local Storage Item If Absent")
+    def generic_set_local_storage_item_if_absent(self, key, value):
+        """Sets a localStorage item only when the key does not already exist.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``value`` (required): Value to store when the key is absent.
+
+        Returns:
+        Boolean ``True`` when the item was stored, ``False`` when the key already existed.
+
+        Example:
+        | ${result}= | Generic Set Local Storage Item If Absent | theme | dark |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const value = String(arg[1]); "
+            "if (window.localStorage.getItem(key) !== null) { return false; } "
+            "window.localStorage.setItem(key, value); return true; }"
+        )
+        return self._bool(self.web.evaluate_javascript("html", script, arg=[str(key), str(value)], all_elements=False))
+
+    @keyword("Generic Set Session Storage Item If Absent")
+    def generic_set_session_storage_item_if_absent(self, key, value):
+        """Sets a sessionStorage item only when the key does not already exist.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``value`` (required): Value to store when the key is absent.
+
+        Returns:
+        Boolean ``True`` when the item was stored, ``False`` when the key already existed.
+
+        Example:
+        | ${result}= | Generic Set Session Storage Item If Absent | token | abc123 |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const value = String(arg[1]); "
+            "if (window.sessionStorage.getItem(key) !== null) { return false; } "
+            "window.sessionStorage.setItem(key, value); return true; }"
+        )
+        return self._bool(self.web.evaluate_javascript("html", script, arg=[str(key), str(value)], all_elements=False))
+
+
+
+    @keyword("Generic Remove Local Storage Item If Exists")
+    def generic_remove_local_storage_item_if_exists(self, key):
+        """Removes a localStorage item if present.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+
+        Returns:
+        Boolean ``True`` when an item existed and was removed, ``False`` otherwise.
+
+        Example:
+        | ${result}= | Generic Remove Local Storage Item If Exists | draft_cart |
+        """
+        script = "(elements,arg)=>{ const key = String(arg[0]); if (window.localStorage.getItem(key) === null) { return false; } window.localStorage.removeItem(key); return true; }"
+        return self._bool(self.web.evaluate_javascript("html", script, arg=[str(key)], all_elements=False))
+
+    @keyword("Generic Remove Session Storage Item If Exists")
+    def generic_remove_session_storage_item_if_exists(self, key):
+        """Removes a sessionStorage item if present.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+
+        Returns:
+        Boolean ``True`` when an item existed and was removed, ``False`` otherwise.
+
+        Example:
+        | ${result}= | Generic Remove Session Storage Item If Exists | temp_token |
+        """
+        script = "(elements,arg)=>{ const key = String(arg[0]); if (window.sessionStorage.getItem(key) === null) { return false; } window.sessionStorage.removeItem(key); return true; }"
+        return self._bool(self.web.evaluate_javascript("html", script, arg=[str(key)], all_elements=False))
+
+
+
+    @keyword("Generic Assert Local Storage Item Not Empty")
+    def generic_assert_local_storage_item_not_empty(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and has a non-empty value.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the item exists and is non-empty.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Not Empty | auth_token |
+        """
+        value = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.getItem(String(arg[0])); }",
+            arg=[str(key)],
+            all_elements=False,
+        )
+        ok = value is not None and str(value) != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"localStorage key '{key}' is missing or empty")
+        return ok
+
+    @keyword("Generic Assert Session Storage Item Not Empty")
+    def generic_assert_session_storage_item_not_empty(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and has a non-empty value.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the item exists and is non-empty.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Not Empty | token |
+        """
+        value = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.getItem(String(arg[0])); }",
+            arg=[str(key)],
+            all_elements=False,
+        )
+        ok = value is not None and str(value) != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"sessionStorage key '{key}' is missing or empty")
+        return ok
+
+
+
+    @keyword("Generic Assert Local Storage Key Count At Least")
+    def generic_assert_local_storage_key_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts localStorage holds at least the minimum number of keys.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of localStorage keys required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the localStorage key count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Key Count At Least | 1 |
+        """
+        actual = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.length; }",
+            all_elements=False,
+        ) or 0)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"localStorage has {actual} key(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Session Storage Key Count At Least")
+    def generic_assert_session_storage_key_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts sessionStorage holds at least the minimum number of keys.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of sessionStorage keys required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the sessionStorage key count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Key Count At Least | 1 |
+        """
+        actual = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.length; }",
+            all_elements=False,
+        ) or 0)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"sessionStorage has {actual} key(s), expected at least {minimum_count}")
+        return ok
+
+
+
+    @keyword("Generic Assert Local Storage Key Count At Most")
+    def generic_assert_local_storage_key_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts localStorage holds at most the maximum number of keys.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of localStorage keys.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the localStorage key count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Key Count At Most | 20 |
+        """
+        actual = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.length; }",
+            all_elements=False,
+        ) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"localStorage has {actual} key(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Session Storage Key Count At Most")
+    def generic_assert_session_storage_key_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts sessionStorage holds at most the maximum number of keys.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of sessionStorage keys.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the sessionStorage key count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Key Count At Most | 20 |
+        """
+        actual = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.length; }",
+            all_elements=False,
+        ) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"sessionStorage has {actual} key(s), expected at most {maximum_count}")
+        return ok
+
+
+
+    @keyword("Generic Assert Local Storage Not Empty")
+    def generic_assert_local_storage_not_empty(self, fail_on_error=True):
+        """Asserts localStorage contains at least one key.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when localStorage has at least one key.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Not Empty |
+        """
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.length; }",
+            all_elements=False,
+        ) or 0)
+        ok = count > 0
+        if not ok and self._bool(fail_on_error):
+            self._fail("localStorage is empty")
+        return ok
+
+    @keyword("Generic Assert Session Storage Not Empty")
+    def generic_assert_session_storage_not_empty(self, fail_on_error=True):
+        """Asserts sessionStorage contains at least one key.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when sessionStorage has at least one key.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Not Empty |
+        """
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.length; }",
+            all_elements=False,
+        ) or 0)
+        ok = count > 0
+        if not ok and self._bool(fail_on_error):
+            self._fail("sessionStorage is empty")
+        return ok
+
+
+
+    @keyword("Generic Assert Local Storage Key Count Equals")
+    def generic_assert_local_storage_key_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts localStorage holds exactly the expected number of keys.
+
+        Arguments:
+        - ``expected_count`` (required): Exact expected number of localStorage keys.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the localStorage key count matches.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Key Count Equals | 3 |
+        """
+        actual = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.length; }",
+            all_elements=False,
+        ) or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"localStorage has {actual} key(s), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Session Storage Key Count Equals")
+    def generic_assert_session_storage_key_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts sessionStorage holds exactly the expected number of keys.
+
+        Arguments:
+        - ``expected_count`` (required): Exact expected number of sessionStorage keys.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the sessionStorage key count matches.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Key Count Equals | 3 |
+        """
+        actual = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.length; }",
+            all_elements=False,
+        ) or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"sessionStorage has {actual} key(s), expected {expected_count}")
+        return ok
+
+
+
+    @keyword("Generic Assert Local Storage Item Equals")
+    def generic_assert_local_storage_item_equals(self, key, expected_value, fail_on_error=True):
+        """Asserts localStorage[key] equals the expected value.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``expected_value`` (required): Exact expected stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value matches.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Equals | theme | dark |
+        """
+        actual = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.getItem(String(arg[0])); }",
+            arg=[key],
+            all_elements=False,
+        )
+        return self._finish_assert(
+            actual is not None and str(actual) == str(expected_value),
+            f"localStorage['{key}'] was '{actual}', expected '{expected_value}'",
+            fail_on_error,
+        )
+
+    @keyword("Generic Assert Session Storage Item Equals")
+    def generic_assert_session_storage_item_equals(self, key, expected_value, fail_on_error=True):
+        """Asserts sessionStorage[key] equals the expected value.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``expected_value`` (required): Exact expected stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value matches.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Equals | step | 2 |
+        """
+        actual = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.getItem(String(arg[0])); }",
+            arg=[key],
+            all_elements=False,
+        )
+        return self._finish_assert(
+            actual is not None and str(actual) == str(expected_value),
+            f"sessionStorage['{key}'] was '{actual}', expected '{expected_value}'",
+            fail_on_error,
+        )
+
+
+
+    @keyword("Generic Assert Local Storage Value Matches Regex")
+    def generic_assert_local_storage_value_matches_regex(self, key, pattern, fail_on_error=True):
+        """Asserts localStorage[key] matches the given regular expression.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``pattern`` (required): Regular expression pattern that must match the stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value matches the regex pattern.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Value Matches Regex | theme | ^d(ark|ay)$ |
+        """
+        actual = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.getItem(String(arg[0])); }",
+            arg=[key],
+            all_elements=False,
+        )
+        ok = actual is not None and re.search(str(pattern), str(actual)) is not None
+        return self._finish_assert(
+            ok,
+            f"localStorage['{key}'] was '{actual}', expected to match '{pattern}'",
+            fail_on_error,
+        )
+
+    @keyword("Generic Assert Session Storage Value Matches Regex")
+    def generic_assert_session_storage_value_matches_regex(self, key, pattern, fail_on_error=True):
+        """Asserts sessionStorage[key] matches the given regular expression.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``pattern`` (required): Regular expression pattern that must match the stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value matches the regex pattern.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Value Matches Regex | step | ^[0-9]+$ |
+        """
+        actual = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.getItem(String(arg[0])); }",
+            arg=[key],
+            all_elements=False,
+        )
+        ok = actual is not None and re.search(str(pattern), str(actual)) is not None
+        return self._finish_assert(
+            ok,
+            f"sessionStorage['{key}'] was '{actual}', expected to match '{pattern}'",
+            fail_on_error,
+        )
+
+
+
+    @keyword("Generic Capture Local Storage Item Length")
+    def generic_capture_local_storage_item_length(self, key):
+        """Returns the character length of the localStorage value for a key, or -1 when absent.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+
+        Returns:
+        Integer character length of the stored value, or ``-1`` when the key does not exist.
+
+        Example:
+        | ${result}= | Generic Capture Local Storage Item Length | token |
+        """
+        value = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.localStorage.getItem(String(arg[0])); }",
+            arg=[key],
+            all_elements=False,
+        )
+        return -1 if value is None else len(str(value))
+
+    @keyword("Generic Capture Session Storage Item Length")
+    def generic_capture_session_storage_item_length(self, key):
+        """Returns the character length of the sessionStorage value for a key, or -1 when absent.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+
+        Returns:
+        Integer character length of the stored value, or ``-1`` when the key does not exist.
+
+        Example:
+        | ${result}= | Generic Capture Session Storage Item Length | token |
+        """
+        value = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return window.sessionStorage.getItem(String(arg[0])); }",
+            arg=[key],
+            all_elements=False,
+        )
+        return -1 if value is None else len(str(value))

@@ -786,3 +786,445 @@ class GenericGetters(GenericSupport):
         """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         return f"//{tag}[contains(@aria-label,{self._xpath_literal(label_fragment)})]"
+
+
+
+    @keyword("Generic Locator Creator By Role And Name")
+    def generic_locator_creator_by_role_and_name(self, role, accessible_name):
+        """Creates an XPath locator for an element with the given ARIA role and accessible name.
+
+        Arguments:
+        - ``role`` (required): ARIA role value to match.
+        - ``accessible_name`` (required): Accessible name matched against visible text, aria-label or title.
+
+        Returns:
+        XPath locator string matching the role and accessible name.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Role And Name | button | Save |
+        """
+        role_lit = self._xpath_literal(role)
+        name_lit = self._xpath_literal(accessible_name)
+        return (
+            f"//*[@role={role_lit} and (normalize-space(.)={name_lit} "
+            f"or @aria-label={name_lit} or @title={name_lit})]"
+        )
+
+    @keyword("Generic Locator Creator By Aria Label Exact")
+    def generic_locator_creator_by_aria_label_exact(self, label, element_type=None):
+        """Creates an XPath locator for an element whose aria-label equals the given text.
+
+        Arguments:
+        - ``label`` (required): Exact aria-label text to match.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string matching the exact aria-label.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Aria Label Exact | Close | button |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[@aria-label={self._xpath_literal(label)}]"
+
+
+
+    @keyword("Generic Locator Creator By Placeholder Exact")
+    def generic_locator_creator_by_placeholder_exact(self, placeholder, element_type=None):
+        """Creates an XPath locator for an element whose placeholder attribute exactly matches the text.
+
+        Arguments:
+        - ``placeholder`` (required): Exact placeholder attribute value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string matching the exact placeholder.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Placeholder Exact | Search | input |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[@placeholder={self._xpath_literal(placeholder)}]"
+
+    @keyword("Generic Locator Creator By Aria Labelledby Contains")
+    def generic_locator_creator_by_aria_labelledby_contains(self, id_fragment, element_type=None):
+        """Creates an XPath locator for an element whose aria-labelledby contains the given id fragment.
+
+        Arguments:
+        - ``id_fragment`` (required): Substring matched inside the ``aria-labelledby`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string matching ``aria-labelledby`` containing the fragment.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Aria Labelledby Contains | label-name |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[contains(@aria-labelledby,{self._xpath_literal(id_fragment)})]"
+
+
+
+    @keyword("Generic Locator Creator By Tag And Text Contains")
+    def generic_locator_creator_by_tag_and_text_contains(self, tag_name, text):
+        """Creates an XPath locator for a tag whose normalized text contains the given text.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name to match.
+        - ``text`` (required): Text substring expected inside the element text.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Tag And Text Contains | button | Save |
+        """
+        return f"//{tag_name}[contains(normalize-space(.),{self._xpath_literal(text)})]"
+
+    @keyword("Generic Locator Creator By Aria Label Starts With")
+    def generic_locator_creator_by_aria_label_starts_with(self, label_prefix, element_type=None):
+        """Creates an XPath locator for an element whose aria-label starts with the prefix.
+
+        Arguments:
+        - ``label_prefix`` (required): Required prefix of the ``aria-label`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Aria Label Starts With | Close |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@aria-label,{self._xpath_literal(label_prefix)})]"
+
+
+
+    @keyword("Generic Locator Creator By Title Starts With")
+    def generic_locator_creator_by_title_starts_with(self, title_prefix, element_type=None):
+        """Creates an XPath locator for an element whose title attribute starts with the prefix.
+
+        Arguments:
+        - ``title_prefix`` (required): Required prefix of the ``title`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Title Starts With | Edit |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@title,{self._xpath_literal(title_prefix)})]"
+
+    @keyword("Generic Locator Creator By Placeholder Starts With")
+    def generic_locator_creator_by_placeholder_starts_with(self, placeholder_prefix, element_type=None):
+        """Creates an XPath locator for an element whose placeholder starts with the prefix.
+
+        Arguments:
+        - ``placeholder_prefix`` (required): Required prefix of the ``placeholder`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Placeholder Starts With | Enter | input |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@placeholder,{self._xpath_literal(placeholder_prefix)})]"
+
+
+
+    @keyword("Generic Locator Creator By Name Starts With")
+    def generic_locator_creator_by_name_starts_with(self, name_prefix, element_type=None):
+        """Creates an XPath locator for an element whose name attribute starts with the prefix.
+
+        Arguments:
+        - ``name_prefix`` (required): Required prefix of the ``name`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Name Starts With | billing_ | input |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@name,{self._xpath_literal(name_prefix)})]"
+
+    @keyword("Generic Locator Creator By Aria Label Ends With")
+    def generic_locator_creator_by_aria_label_ends_with(self, label_suffix, element_type=None):
+        """Creates an XPath locator for an element whose aria-label ends with the suffix.
+
+        Arguments:
+        - ``label_suffix`` (required): Required suffix of the ``aria-label`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Aria Label Ends With | required |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        lit = self._xpath_literal(label_suffix)
+        return f"//{tag}[substring(@aria-label, string-length(@aria-label) - string-length({lit}) + 1) = {lit}]"
+
+
+
+    @keyword("Generic Locator Creator By Name Ends With")
+    def generic_locator_creator_by_name_ends_with(self, name_suffix, element_type=None):
+        """Creates an XPath locator for an element whose name attribute ends with the suffix.
+
+        Arguments:
+        - ``name_suffix`` (required): Required suffix of the ``name`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Name Ends With | _email | input |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        lit = self._xpath_literal(name_suffix)
+        return f"//{tag}[substring(@name, string-length(@name) - string-length({lit}) + 1) = {lit}]"
+
+    @keyword("Generic Locator Creator By Class Starts With")
+    def generic_locator_creator_by_class_starts_with(self, class_prefix, element_type=None):
+        """Creates an XPath locator for an element whose class attribute starts with the prefix.
+
+        Arguments:
+        - ``class_prefix`` (required): Required prefix of the class attribute value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Class Starts With | btn- | button |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(normalize-space(@class),{self._xpath_literal(class_prefix)})]"
+
+
+
+    @keyword("Generic Locator Creator By Id Ends With")
+    def generic_locator_creator_by_id_ends_with(self, id_suffix, element_type=None):
+        """Creates an XPath locator for an element whose id attribute ends with the suffix.
+
+        Arguments:
+        - ``id_suffix`` (required): Required suffix of the ``id`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Id Ends With | -submit | button |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        lit = self._xpath_literal(id_suffix)
+        return f"//{tag}[substring(@id, string-length(@id) - string-length({lit}) + 1) = {lit}]"
+
+    @keyword("Generic Locator Creator By Href Starts With")
+    def generic_locator_creator_by_href_starts_with(self, href_prefix, element_type="a"):
+        """Creates an XPath locator for a link whose href starts with the given prefix.
+
+        Arguments:
+        - ``href_prefix`` (required): Required prefix of the href attribute.
+        - ``element_type`` (default ``'a'``): Optional tag name to restrict the XPath; defaults to ``a``.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Href Starts With | /docs |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@href,{self._xpath_literal(href_prefix)})]"
+
+
+
+    @keyword("Generic Locator Creator By Test Id Starts With")
+    def generic_locator_creator_by_test_id_starts_with(self, test_id_prefix, element_type=None):
+        """Creates an XPath locator for an element whose data-testid starts with the prefix.
+
+        Arguments:
+        - ``test_id_prefix`` (required): Required prefix of the ``data-testid`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Test Id Starts With | order- |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@data-testid,{self._xpath_literal(test_id_prefix)})]"
+
+    @keyword("Generic Locator Creator By Title Ends With")
+    def generic_locator_creator_by_title_ends_with(self, title_suffix, element_type=None):
+        """Creates an XPath locator for an element whose title attribute ends with the suffix.
+
+        Arguments:
+        - ``title_suffix`` (required): Required suffix of the ``title`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Title Ends With | tooltip |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        lit = self._xpath_literal(title_suffix)
+        return f"//{tag}[substring(@title, string-length(@title) - string-length({lit}) + 1) = {lit}]"
+
+
+
+    @keyword("Generic Locator Creator By Image Alt Starts With")
+    def generic_locator_creator_by_image_alt_starts_with(self, alt_prefix, element_type="img"):
+        """Creates an XPath locator for an image whose alt attribute starts with the prefix.
+
+        Arguments:
+        - ``alt_prefix`` (required): Required prefix of the ``alt`` attribute.
+        - ``element_type`` (default ``'img'``): Optional tag name to restrict the XPath; defaults to ``img``.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Image Alt Starts With | Product -
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@alt,{self._xpath_literal(alt_prefix)})]"
+
+    @keyword("Generic Locator Creator By Placeholder Ends With")
+    def generic_locator_creator_by_placeholder_ends_with(self, placeholder_suffix, element_type=None):
+        """Creates an XPath locator for an element whose placeholder ends with the suffix.
+
+        Arguments:
+        - ``placeholder_suffix`` (required): Required suffix of the ``placeholder`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Placeholder Ends With | required |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        lit = self._xpath_literal(placeholder_suffix)
+        return f"//{tag}[substring(@placeholder, string-length(@placeholder) - string-length({lit}) + 1) = {lit}]"
+
+
+
+    @keyword("Generic Locator Creator By Id Starts With")
+    def generic_locator_creator_by_id_starts_with(self, id_prefix, element_type=None):
+        """Creates an XPath locator for an element whose id attribute starts with the prefix.
+
+        Arguments:
+        - ``id_prefix`` (required): Required prefix of the ``id`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Id Starts With | user- |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@id,{self._xpath_literal(id_prefix)})]"
+
+    @keyword("Generic Locator Creator By Class Ends With")
+    def generic_locator_creator_by_class_ends_with(self, class_suffix, element_type=None):
+        """Creates an XPath locator for an element whose class attribute ends with the suffix.
+
+        Arguments:
+        - ``class_suffix`` (required): Required suffix of the class attribute value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Class Ends With | -active |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        lit = self._xpath_literal(class_suffix)
+        return f"//{tag}[substring(@class, string-length(@class) - string-length({lit}) + 1) = {lit}]"
+
+
+
+    @keyword("Generic Locator Creator By Placeholder Not Contains")
+    def generic_locator_creator_by_placeholder_not_contains(self, placeholder_fragment, element_type=None):
+        """Creates an XPath locator for an element whose placeholder does not contain the fragment.
+
+        Arguments:
+        - ``placeholder_fragment`` (required): Substring that must not appear in the placeholder.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Placeholder Not Contains | optional |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[not(contains(@placeholder,{self._xpath_literal(placeholder_fragment)}))]"
+
+    @keyword("Generic Locator Creator By Test Id Ends With")
+    def generic_locator_creator_by_test_id_ends_with(self, test_id_suffix, element_type=None):
+        """Creates an XPath locator for an element whose data-testid ends with the suffix.
+
+        Arguments:
+        - ``test_id_suffix`` (required): Required suffix of the ``data-testid`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Test Id Ends With | -submit |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        lit = self._xpath_literal(test_id_suffix)
+        return f"//{tag}[substring(@data-testid, string-length(@data-testid) - string-length({lit}) + 1) = {lit}]"
+
+
+
+    @keyword("Generic Locator Creator By Href Not Contains")
+    def generic_locator_creator_by_href_not_contains(self, href_fragment, element_type="a"):
+        """Creates an XPath locator for a link whose href does not contain the fragment.
+
+        Arguments:
+        - ``href_fragment`` (required): Substring that must not appear in the href.
+        - ``element_type`` (default ``'a'``): Optional tag name to restrict the XPath; defaults to ``a``.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Href Not Contains | /logout |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[not(contains(@href,{self._xpath_literal(href_fragment)}))]"
+
+    @keyword("Generic Locator Creator By Name Not Contains")
+    def generic_locator_creator_by_name_not_contains(self, name_fragment, element_type=None):
+        """Creates an XPath locator for an element whose name does not contain the fragment.
+
+        Arguments:
+        - ``name_fragment`` (required): Substring that must not appear in the ``name`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any element.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Name Not Contains | temp_ |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[not(contains(@name,{self._xpath_literal(name_fragment)}))]"
