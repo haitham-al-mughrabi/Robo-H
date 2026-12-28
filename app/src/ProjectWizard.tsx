@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { api, type AiProvider } from "./api";
+import { api, type AiProvider, type TemplateLibraries } from "./api";
 import { useT, type TKey } from "./i18n";
+import { TemplateLibraryPicker } from "./TemplateLibraries";
 import type { LucideIcon } from "lucide-react";
 import { Database, FileText, FlaskConical, Folder, FolderOpen, GitBranch, Globe, Package, Plug, Sprout, Terminal, X } from "lucide-react";
 
@@ -244,6 +245,10 @@ export default function ProjectWizard({ onClose, onCreated, initialTemplate }: {
   const [scaffoldDone, setScaffoldDone] = useState(false);
   const [template, setTemplate] = useState<TemplateId>(initialTemplate ?? "browser");
   const [excludedGroups, setExcludedGroups] = useState<string[]>([]);
+  const [libCatalog, setLibCatalog] = useState<TemplateLibraries | null>(null);
+  const [libCatalogErr, setLibCatalogErr] = useState("");
+  const [selectedGenerics, setSelectedGenerics] = useState<string[] | null>(null);
+  const [selectedGenerators, setSelectedGenerators] = useState<string[] | null>(null);
   const [pythons, setPythons] = useState<{ path: string; version: string; source: string }[]>([]);
   const [pythonSel, setPythonSel] = useState("");
   const [envMode, setEnvMode] = useState<"venv" | "system">("venv");
@@ -273,11 +278,41 @@ export default function ProjectWizard({ onClose, onCreated, initialTemplate }: {
 
   const mainLib = MAIN_LIBS[template];
   const isFull = template !== "minimal";
+  const hasTemplateLibs = template === "browser" || template === "selenium" || template === "minimal";
 
   useEffect(() => {
     if (preset !== "custom") setPkgs(PRESETS[template][preset]);
     setInitBrowser(mainLib === "browser");
   }, [template, preset]);
+
+  useEffect(() => {
+    if (!hasTemplateLibs) {
+      setLibCatalog(null);
+      setLibCatalogErr("");
+      return;
+    }
+    let alive = true;
+    setLibCatalogErr("");
+    api.templateLibraries(template)
+      .then((d) => {
+        if (!alive) return;
+        setLibCatalog(d.available ? d : null);
+        setSelectedGenerics((prev) =>
+          prev === null ? d.generics.map((x) => x.file) : prev.filter((f) => d.generics.some((x) => x.file === f))
+        );
+        setSelectedGenerators((prev) =>
+          prev === null ? d.generators.map((x) => x.file) : prev.filter((f) => d.generators.some((x) => x.file === f))
+        );
+      })
+      .catch((e: any) => {
+        if (!alive) return;
+        setLibCatalog(null);
+        setLibCatalogErr(String(e?.message ?? e));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [template, hasTemplateLibs]);
 
   const dest = useMemo(() => {
     const slug = slugify(name) || "untitled";
@@ -383,7 +418,13 @@ export default function ProjectWizard({ onClose, onCreated, initialTemplate }: {
       const excludes = isFull ? [...new Set(excludedPrefixes)] : [];
       log(`scaffold [${template}] → ${dest}`);
       if (excludes.length) log(t("wizard.logExcluding", { l: excludes.join(", ") }));
-      await api.scaffoldNewProject(dest, template === "browser" ? undefined : template, excludes);
+      await api.scaffoldNewProject(
+        dest,
+        template === "browser" ? undefined : template,
+        excludes,
+        hasTemplateLibs ? selectedGenerics : null,
+        hasTemplateLibs ? selectedGenerators : null,
+      );
       setScaffoldDone(true);
 
       try {
@@ -586,6 +627,18 @@ export default function ProjectWizard({ onClose, onCreated, initialTemplate }: {
                     </>
                   )}
                   {!isFull && <div className="muted">{t("wizard.minimalOnly")}</div>}
+                  {hasTemplateLibs && libCatalog && (
+                    <TemplateLibraryPicker
+                      data={libCatalog}
+                      selectedGenerics={selectedGenerics ?? libCatalog.generics.map((x) => x.file)}
+                      selectedGenerators={selectedGenerators ?? libCatalog.generators.map((x) => x.file)}
+                      onChangeGenerics={setSelectedGenerics}
+                      onChangeGenerators={setSelectedGenerators}
+                    />
+                  )}
+                  {hasTemplateLibs && libCatalogErr && (
+                    <div style={{ color: "var(--red)", fontSize: 12, marginTop: 6 }}>{libCatalogErr}</div>
+                  )}
                   <details className="tpl-details">
                     <summary>{t("wizard.templateContents")}</summary>
                     <TemplateTree template={template} />
@@ -739,6 +792,12 @@ export default function ProjectWizard({ onClose, onCreated, initialTemplate }: {
                   <ol className="review-list icons">
                     <li><span className="rv-ic" aria-hidden="true"><Folder size={14} /></span><span>{t("wizard.rvScaffold")} <b>{template}</b> {t("wizard.rvTemplate")} → <span className="mono-break">{dest || "…"}</span></span></li>
                     {excludedPrefixes.length > 0 && <li><span className="rv-ic" aria-hidden="true"><FileText size={14} /></span><span>{t("wizard.rvSkip", { n: excludedPrefixes.length })}</span></li>}
+                    {hasTemplateLibs && libCatalog && (
+                      <li><span className="rv-ic" aria-hidden="true"><Package size={14} /></span><span>{t("wizard.rvLibs", {
+                        g: selectedGenerics?.length ?? libCatalog.generics.length,
+                        d: selectedGenerators?.length ?? libCatalog.generators.length,
+                      })}</span></li>
+                    )}
                     {envMode === "venv" && mkVenv && <li><span className="rv-ic" aria-hidden="true"><Terminal size={14} /></span><span>{t("wizard.rvVenv")} <span className="mono-break">{venvName.trim() || ".venv"}</span>{pythonSel ? ` with ${pythonSel}` : ""}</span></li>}
                     {envMode === "system" && <li><span className="rv-ic" aria-hidden="true"><Terminal size={14} /></span><span>{t("wizard.rvSystem")}</span></li>}
                     {installDeps && <li><span className="rv-ic" aria-hidden="true"><Package size={14} /></span><span>{t("wizard.rvPip", { n: pkgs.split(/\s+/).filter(Boolean).length })}</span></li>}

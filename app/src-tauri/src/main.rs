@@ -1835,6 +1835,456 @@ fn copy_dir_all_except(src: &Path, dst: &Path, template_root: &Path, exclude: &[
     Ok(())
 }
 
+fn template_dir_for(folder: &str) -> Result<PathBuf, String> {
+    let exe_template = std::env::current_exe()
+        .ok()
+        .and_then(|e| find_project_root(&e))
+        .map(|r| r.join("templates").join(folder));
+    // Dev fallback: relative to CARGO_MANIFEST_DIR at compile time.
+    let template_dir = exe_template.unwrap_or_else(|| {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../../templates/{folder}"))
+    });
+    if !template_dir.exists() {
+        return Err(format!("template not found at {}", template_dir.display()));
+    }
+    Ok(template_dir)
+}
+
+/// Map a UI template id to its template folder. API/flat templates do not
+/// ship the Generic/DataGenerator library layer.
+fn ui_template_folder(template: Option<&str>) -> Result<Option<&'static str>, String> {
+    match template.unwrap_or("browser").trim().to_lowercase().as_str() {
+        "" | "browser" | "minimal" => Ok(Some("new_project")),
+        "selenium" => Ok(Some("new_project_selenium")),
+        "api" | "simple" | "data" => Ok(None),
+        other => Err(format!("unknown template: {other}")),
+    }
+}
+
+fn is_generic_library_file(name: &str) -> bool {
+    name.starts_with("Generic") && name.ends_with(".py")
+}
+
+fn is_generator_library_file(name: &str) -> bool {
+    name.ends_with("Generator.py")
+}
+
+fn list_selectable_libraries(template_dir: &Path, dir_rel: &str, pred: fn(&str) -> bool) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(template_dir.join(dir_rel)) {
+        for e in rd.flatten() {
+            if !e.path().is_file() {
+                continue;
+            }
+            if let Some(file) = e.file_name().to_str() {
+                if pred(file) {
+                    out.push((format!("{dir_rel}/{file}"), file.to_string()));
+                }
+            }
+        }
+    }
+    out.sort_by(|a, b| a.1.cmp(&b.1));
+    out
+}
+
+fn split_camel_words(s: &str) -> Vec<String> {
+    let chars: Vec<char> = s.chars().collect();
+    let mut words = Vec::new();
+    let mut cur = String::new();
+    for i in 0..chars.len() {
+        let c = chars[i];
+        if c == '_' || c == '-' || c == ' ' {
+            if !cur.is_empty() {
+                words.push(std::mem::take(&mut cur));
+            }
+            continue;
+        }
+        let prev = if i > 0 { Some(chars[i - 1]) } else { None };
+        let next = if i + 1 < chars.len() { Some(chars[i + 1]) } else { None };
+        let boundary = !cur.is_empty()
+            && c.is_uppercase()
+            && (prev.map(|p| p.is_lowercase() || p.is_ascii_digit()).unwrap_or(false)
+                || (prev.map(|p| p.is_uppercase()).unwrap_or(false)
+                    && next.map(|n| n.is_lowercase()).unwrap_or(false)));
+        if boundary {
+            words.push(std::mem::take(&mut cur));
+        }
+        cur.push(c);
+    }
+    if !cur.is_empty() {
+        words.push(cur);
+    }
+    words
+}
+
+fn humanize_library_stem(stem: &str) -> String {
+    if let Some(rest) = stem.strip_prefix("Generic") {
+        let words = split_camel_words(rest);
+        if !words.is_empty() {
+            return format!("Generic {}", words.join(" "));
+        }
+    }
+    let base = stem
+        .strip_suffix("DataGenerator")
+        .or_else(|| stem.strip_suffix("Generator"))
+        .unwrap_or(stem);
+    if base.is_empty() {
+        return stem.to_string();
+    }
+    split_camel_words(base).join(" ")
+}
+
+/// First paragraph of the first class docstring in a template library file.
+fn extract_class_doc(src: &str) -> String {
+    let lines: Vec<&str> = src.lines().collect();
+    let mut class_line = None;
+    for (i, l) in lines.iter().enumerate() {
+        if l.trim_start().starts_with("class ") {
+            class_line = Some(i);
+            break;
+        }
+    }
+    let Some(start) = class_line else { return String::new() };
+    let mut doc_lines: Vec<String> = Vec::new();
+    let mut quote: Option<&str> = None;
+    for (offset, line) in lines.iter().enumerate().skip(start) {
+        let trimmed = line.trim();
+        if quote.is_none() {
+            if offset != start && (trimmed.starts_with("def ") || trimmed.starts_with('@')) {
+                break;
+            }
+            let pos = line.find("\"\"\"").or_else(|| line.find("'''"));
+            if let Some(pos) = pos {
+                let q = if line[pos..].starts_with("\"\"\"") { "\"\"\"" } else { "'''" };
+                let rest = &line[pos + 3..];
+                if let Some(end) = rest.find(q) {
+                    doc_lines.push(rest[..end].to_string());
+                    break;
+                }
+                quote = Some(q);
+                if !rest.trim().is_empty() {
+                    doc_lines.push(rest.trim().to_string());
+                }
+            }
+        } else if let Some(q) = quote {
+            if let Some(end) = line.find(q) {
+                doc_lines.push(line[..end].to_string());
+                break;
+            }
+            doc_lines.push(trimmed.to_string());
+        }
+    }
+    let mut para: Vec<&str> = Vec::new();
+    for l in &doc_lines {
+        let t = l.trim();
+        if t.is_empty() {
+            if !para.is_empty() {
+                break;
+            }
+            continue;
+        }
+        if t.starts_with("Examples:")
+            || t.starts_with("Arguments:")
+            || t.starts_with("Returns:")
+            || t.starts_with("Example:")
+        {
+            break;
+        }
+        para.push(t);
+    }
+    let joined = para.join(" ");
+    if joined.chars().count() > 240 {
+        let mut s: String = joined.chars().take(237).collect();
+        s.push('…');
+        s
+    } else {
+        joined
+    }
+}
+
+fn clean_py_filename(name: &str) -> Option<String> {
+    let trimmed = name.trim();
+    let base = Path::new(trimmed).file_name()?.to_str()?;
+    if !base.ends_with(".py") || base.len() <= 3 {
+        return None;
+    }
+    if !base.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.') {
+        return None;
+    }
+    Some(base.to_string())
+}
+
+/// `Libraries.Foo.Bar` imports resolved to template-relative `.py` paths.
+fn import_library_rel_paths(src: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for raw in src.lines() {
+        let line = raw.trim_start();
+        if line.starts_with('#') {
+            continue;
+        }
+        let module = if let Some(rest) = line.strip_prefix("from ") {
+            rest.split_whitespace().next()
+        } else if let Some(rest) = line.strip_prefix("import ") {
+            rest.split(|c: char| c == ',' || c.is_whitespace()).next()
+        } else {
+            None
+        };
+        if let Some(rest) = module.and_then(|m| m.strip_prefix("Libraries.")) {
+            let parts: Vec<&str> = rest.split('.').filter(|s| !s.is_empty()).collect();
+            if !parts.is_empty() {
+                out.push(format!("Libraries/{}.py", parts.join("/")));
+            }
+        }
+    }
+    out
+}
+
+fn collect_library_closure(template_dir: &Path, initial: &[String]) -> std::collections::BTreeSet<String> {
+    let mut out = std::collections::BTreeSet::new();
+    let mut stack: Vec<String> = initial.to_vec();
+    while let Some(rel) = stack.pop() {
+        if !out.insert(rel.clone()) {
+            continue;
+        }
+        if let Ok(src) = std::fs::read_to_string(template_dir.join(&rel)) {
+            for dep in import_library_rel_paths(&src) {
+                if template_dir.join(&dep).is_file() && !out.contains(&dep) {
+                    stack.push(dep);
+                }
+            }
+        }
+    }
+    out
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct TemplateLibraryInfo {
+    file: String,
+    name: String,
+    title: String,
+    description: String,
+    keywords: usize,
+    installed: bool,
+    /// "missing" | "current" | "outdated"
+    status: String,
+}
+
+#[derive(Debug, Serialize)]
+struct TemplateLibraries {
+    template: String,
+    available: bool,
+    generics: Vec<TemplateLibraryInfo>,
+    generators: Vec<TemplateLibraryInfo>,
+}
+
+#[derive(Debug, Serialize)]
+struct SyncReport {
+    copied: Vec<String>,
+    updated: Vec<String>,
+    unchanged: usize,
+}
+
+fn build_library_info(template_dir: &Path, project_root: Option<&Path>, rel: &str, file: &str) -> TemplateLibraryInfo {
+    let src = std::fs::read_to_string(template_dir.join(rel)).unwrap_or_default();
+    let stem = file.trim_end_matches(".py");
+    let keywords = src.match_indices("@keyword").count();
+    let mut installed = false;
+    let mut status = "missing";
+    if let Some(root) = project_root {
+        let dest = root.join(rel);
+        if dest.is_file() {
+            installed = true;
+            let same = match (std::fs::read(&dest), std::fs::read(template_dir.join(rel))) {
+                (Ok(a), Ok(b)) => a == b,
+                _ => false,
+            };
+            status = if same { "current" } else { "outdated" };
+        }
+    }
+    TemplateLibraryInfo {
+        file: file.to_string(),
+        name: stem.to_string(),
+        title: humanize_library_stem(stem),
+        description: extract_class_doc(&src),
+        keywords,
+        installed,
+        status: status.to_string(),
+    }
+}
+
+/// Lists the Generic UI libraries and DataGenerator libraries shipped with
+/// a template, optionally with per-file install/update status for a project.
+#[tauri::command]
+fn template_libraries(template: Option<String>, project_root: Option<String>) -> Result<TemplateLibraries, String> {
+    let requested = template.clone().unwrap_or_else(|| "browser".to_string());
+    let folder = match ui_template_folder(template.as_deref())? {
+        Some(f) => f,
+        None => {
+            return Ok(TemplateLibraries {
+                template: requested,
+                available: false,
+                generics: Vec::new(),
+                generators: Vec::new(),
+            });
+        }
+    };
+    let template_dir = template_dir_for(folder)?;
+    let root = project_root.filter(|p| !p.trim().is_empty()).map(PathBuf::from);
+    if let Some(r) = &root {
+        if !r.is_dir() {
+            return Err(format!("not a directory: {}", r.display()));
+        }
+    }
+    let generics = list_selectable_libraries(&template_dir, "Libraries/Keywords", is_generic_library_file)
+        .into_iter()
+        .map(|(rel, file)| build_library_info(&template_dir, root.as_deref(), &rel, &file))
+        .collect();
+    let generators = list_selectable_libraries(&template_dir, "Libraries/Utilities", is_generator_library_file)
+        .into_iter()
+        .map(|(rel, file)| build_library_info(&template_dir, root.as_deref(), &rel, &file))
+        .collect();
+    Ok(TemplateLibraries {
+        template: requested,
+        available: true,
+        generics,
+        generators,
+    })
+}
+
+fn copy_library_rels(template_dir: &Path, project_root: &Path, rels: &std::collections::BTreeSet<String>) -> Result<SyncReport, String> {
+    let mut copied = Vec::new();
+    let mut updated = Vec::new();
+    let mut unchanged = 0usize;
+    for rel in rels {
+        let Ok(bytes) = std::fs::read(template_dir.join(rel)) else { continue };
+        let dest = project_root.join(rel);
+        if dest.is_file() {
+            let same = std::fs::read(&dest).map(|b| b == bytes).unwrap_or(false);
+            if same {
+                unchanged += 1;
+                continue;
+            }
+        }
+        if let Some(parent) = dest.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        let was_present = dest.is_file();
+        std::fs::write(&dest, &bytes).map_err(|e| e.to_string())?;
+        if was_present {
+            updated.push(rel.clone());
+        } else {
+            copied.push(rel.clone());
+        }
+    }
+    Ok(SyncReport { copied, updated, unchanged })
+}
+
+/// Add or update selected Generic / DataGenerator files in an existing
+/// project from the app's bundled template (never touches pip packages).
+#[tauri::command]
+fn sync_template_libraries(
+    project_root: String,
+    template: Option<String>,
+    generics: Vec<String>,
+    generators: Vec<String>,
+) -> Result<SyncReport, String> {
+    let root = PathBuf::from(&project_root);
+    if !root.is_dir() {
+        return Err(format!("not a directory: {project_root}"));
+    }
+    let Some(folder) = ui_template_folder(template.as_deref())? else {
+        return Err("template libraries are only available for Browser and Selenium projects".to_string());
+    };
+    let template_dir = template_dir_for(folder)?;
+    let wanted_generics: std::collections::HashSet<String> =
+        generics.iter().filter_map(|s| clean_py_filename(s)).collect();
+    let wanted_generators: std::collections::HashSet<String> =
+        generators.iter().filter_map(|s| clean_py_filename(s)).collect();
+    let mut initial = Vec::new();
+    for (rel, file) in list_selectable_libraries(&template_dir, "Libraries/Keywords", is_generic_library_file) {
+        if wanted_generics.contains(&file) {
+            initial.push(rel);
+        }
+    }
+    for (rel, file) in list_selectable_libraries(&template_dir, "Libraries/Utilities", is_generator_library_file) {
+        if wanted_generators.contains(&file) {
+            initial.push(rel);
+        }
+    }
+    let closure = collect_library_closure(&template_dir, &initial);
+    copy_library_rels(&template_dir, &root, &closure)
+}
+
+fn walk_template_py(dir: &Path, base: &Path, out: &mut Vec<String>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            walk_template_py(&p, base, out);
+        } else if p.extension().map(|x| x == "py").unwrap_or(false) {
+            if let Ok(rel) = p.strip_prefix(base) {
+                out.push(rel.to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+}
+
+/// Refresh every bundled library file that the project already has
+/// (`Libraries/**/*.py` — Generic keywords, helpers, generators, variables)
+/// with the latest version shipped by the app, plus any missing imports.
+#[tauri::command]
+fn update_template_libraries(project_root: String, template: Option<String>) -> Result<SyncReport, String> {
+    let root = PathBuf::from(&project_root);
+    if !root.is_dir() {
+        return Err(format!("not a directory: {project_root}"));
+    }
+    let Some(folder) = ui_template_folder(template.as_deref())? else {
+        return Err("template libraries are only available for Browser and Selenium projects".to_string());
+    };
+    let template_dir = template_dir_for(folder)?;
+    let mut template_files = Vec::new();
+    walk_template_py(&template_dir.join("Libraries"), &template_dir, &mut template_files);
+    let initial: Vec<String> = template_files
+        .into_iter()
+        .filter(|rel| root.join(rel).is_file())
+        .collect();
+    let closure = collect_library_closure(&template_dir, &initial);
+    copy_library_rels(&template_dir, &root, &closure)
+}
+
+fn apply_scaffold_library_selection(
+    dst: &Path,
+    template_dir: &Path,
+    generics: Option<Vec<String>>,
+    generators: Option<Vec<String>>,
+) -> Result<(), String> {
+    let categories: [(&str, fn(&str) -> bool, Option<Vec<String>>); 2] = [
+        ("Libraries/Keywords", is_generic_library_file as fn(&str) -> bool, generics),
+        ("Libraries/Utilities", is_generator_library_file as fn(&str) -> bool, generators),
+    ];
+    for (dir_rel, pred, selection) in categories {
+        let Some(provided) = selection else { continue };
+        let wanted: std::collections::HashSet<String> =
+            provided.iter().filter_map(|s| clean_py_filename(s)).collect();
+        let all = list_selectable_libraries(template_dir, dir_rel, pred);
+        let initial: Vec<String> = all
+            .iter()
+            .filter(|(_, file)| wanted.contains(file))
+            .map(|(rel, _)| rel.clone())
+            .collect();
+        let closure = collect_library_closure(template_dir, &initial);
+        for (rel, _) in &all {
+            if !closure.contains(rel) {
+                let p = dst.join(rel);
+                if p.exists() {
+                    std::fs::remove_file(&p).map_err(|e| e.to_string())?;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Minimal smoke test used when the samples a suite imports were excluded.
 const MINIMAL_SMOKE: &str = r#"*** Settings ***
 Documentation     Minimal smoke test — replace with real tests.
@@ -1858,7 +2308,13 @@ fn minimal_excludes() -> Vec<String> {
 }
 
 #[tauri::command]
-fn scaffold_new_project(dest: String, template: Option<String>, exclude: Vec<String>) -> Result<(), String> {
+fn scaffold_new_project(
+    dest: String,
+    template: Option<String>,
+    exclude: Vec<String>,
+    generics: Option<Vec<String>>,
+    generators: Option<Vec<String>>,
+) -> Result<(), String> {
     let dst = PathBuf::from(&dest);
     if dst.exists() {
         let non_empty = std::fs::read_dir(&dst)
@@ -1879,17 +2335,7 @@ fn scaffold_new_project(dest: String, template: Option<String>, exclude: Vec<Str
         "data" => ("new_project_data", vec![]),
         _ => ("new_project", vec![]),
     };
-    let exe_template = std::env::current_exe()
-        .ok()
-        .and_then(|e| find_project_root(&e))
-        .map(|r| r.join("templates").join(folder));
-    // Dev fallback: relative to CARGO_MANIFEST_DIR at compile time.
-    let template_dir = exe_template.unwrap_or_else(|| {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../../templates/{folder}"))
-    });
-    if !template_dir.exists() {
-        return Err(format!("template not found at {}", template_dir.display()));
-    }
+    let template_dir = template_dir_for(folder)?;
     let allowed: std::collections::HashSet<String> = template_exclude_prefixes()
         .into_iter()
         .map(|s| s.to_string())
@@ -1902,8 +2348,11 @@ fn scaffold_new_project(dest: String, template: Option<String>, exclude: Vec<Str
             .map(|x| x.trim_matches('/').to_string()),
     );
     skip.dedup();
-    copy_dir_all_except(&template_dir, &PathBuf::from(&dest), &template_dir, &skip)
+    copy_dir_all_except(&template_dir, &dst, &template_dir, &skip)
         .map_err(|e| e.to_string())?;
+    if folder == "new_project" || folder == "new_project_selenium" {
+        apply_scaffold_library_selection(&dst, &template_dir, generics, generators)?;
+    }
     // If sample flows were excluded but the sample suite kept, swap it for a
     // self-contained smoke test so the project still runs out of the box.
     // (The API template names its suite ApiSmoke.robot.)
@@ -7979,6 +8428,7 @@ fn build_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::
     let file_new_pylib = menu_item(app, "file-new-pylib", "New Python Library…", None)?;
     let file_new_variables = menu_item(app, "file-new-variables", "New Variables File…", None)?;
     let file_new_project = menu_item(app, "file-new-project", "New Project…", None)?;
+    let file_project_libraries = menu_item(app, "manage-libraries", "Project Libraries…", None)?;
     let file_new_window = menu_item(app, "file-new-window", "New Window", Some("CmdOrCtrl+Shift+N"))?;
     let file_open = menu_item(app, "file-open", "Open Project…", Some("CmdOrCtrl+O"))?;
     let file_open_folder = menu_item(app, "file-open-folder", "Open Folder…", None)?;
@@ -8015,6 +8465,7 @@ fn build_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::
             &file_new_variables,
             &PredefinedMenuItem::separator(app)?,
             &file_new_project,
+            &file_project_libraries,
             &file_new_window,
             &PredefinedMenuItem::separator(app)?,
             &file_open,
@@ -8051,6 +8502,7 @@ fn build_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::
             &file_new_variables,
             &PredefinedMenuItem::separator(app)?,
             &file_new_project,
+            &file_project_libraries,
             &file_new_window,
             &PredefinedMenuItem::separator(app)?,
             &file_open,
@@ -8361,6 +8813,7 @@ fn main() {
             list_tree, list_dir, read_file, paths_exist, open_file_full, write_file, parse_file, validate_layer,
             validate_project,
             resolve_import, prepare_insert, scaffold_new_project,
+            template_libraries, sync_template_libraries, update_template_libraries,
             keyword_template, detect_python, run_tests, run_tests_live, index_workspace,
             list_results, results_summary, search_text,
             create_dir, create_file, generate_sized_file, rename_path, move_path, delete_path,
@@ -8976,7 +9429,7 @@ mod tests {
             let tag = if want_browser_setup { "b" } else if lib == "selenium" { "s" } else { "m" };
             let dir = std::env::temp_dir().join(format!("easyrf-scaffold-test-{}-{tag}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
-            scaffold_new_project(dir.to_string_lossy().to_string(), tpl, vec![]).unwrap();
+            scaffold_new_project(dir.to_string_lossy().to_string(), tpl, vec![], None, None).unwrap();
             // Generic UI keywords live in shared Python libraries; both
             // Browser and Selenium templates ship the same implementation.
             assert!(!dir.join("POM").join("Keywords").join("UI").join("Generic").exists());
@@ -9046,7 +9499,7 @@ mod tests {
         ] {
             let dir = std::env::temp_dir().join(format!("easyrf-scaffold-{tpl}-test-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
-            scaffold_new_project(dir.to_string_lossy().to_string(), Some(tpl.to_string()), vec![]).unwrap();
+            scaffold_new_project(dir.to_string_lossy().to_string(), Some(tpl.to_string()), vec![], None, None).unwrap();
             // Flat: no POM at all.
             assert!(!dir.join("POM").exists(), "{tpl} must not contain POM");
             assert!(dir.join(suite).exists(), "{tpl} missing {suite}");
@@ -9067,7 +9520,7 @@ mod tests {
     fn scaffold_api_variant_is_self_contained() {
         let dir = std::env::temp_dir().join(format!("easyrf-scaffold-api-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        scaffold_new_project(dir.to_string_lossy().to_string(), Some("api".to_string()), vec![]).unwrap();
+        scaffold_new_project(dir.to_string_lossy().to_string(), Some("api".to_string()), vec![], None, None).unwrap();
         // No UI layer at all; API stack present.
         assert!(!dir.join("POM").join("Keywords").join("UI").exists());
         assert!(!dir.join("POM").join("Locators").exists());
@@ -9100,6 +9553,8 @@ mod tests {
             dir.to_string_lossy().to_string(),
             Some("api".to_string()),
             vec!["POM/Keywords/API/Calls".into(), "POM/Keywords/API/Actions".into()],
+            None,
+            None,
         )
         .unwrap();
         assert!(!dir.join("POM").join("Keywords").join("API").join("Calls").join("Shared").join("Health.resource").exists());
@@ -9116,6 +9571,8 @@ mod tests {
             dir.to_string_lossy().to_string(),
             Some("browser".to_string()),
             vec!["POM/Keywords/UI/Pages".into(), "POM/Keywords/API/Calls".into(), "POM/Keywords/API/Actions".into()],
+            None,
+            None,
         )
         .unwrap();
         // samples gone (files), core kept — empty parent dirs may remain
@@ -9129,12 +9586,82 @@ mod tests {
         // unknown exclude tokens are ignored, full scaffold unaffected
         let dir2 = std::env::temp_dir().join(format!("easyrf-exclude-test2-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir2);
-        scaffold_new_project(dir2.to_string_lossy().to_string(), Some("browser".to_string()), vec!["Nope/Nothing".into()])
+        scaffold_new_project(dir2.to_string_lossy().to_string(), Some("browser".to_string()), vec!["Nope/Nothing".into()], None, None)
             .unwrap();
         assert!(dir2.join("Tests").join("Smoke.robot").exists());
         assert!(!std::fs::read_to_string(dir2.join("Tests").join("Smoke.robot")).unwrap().contains("Template Is Alive"));
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::remove_dir_all(&dir2);
+    }
+
+    #[test]
+    fn scaffold_library_selection_sync_and_update() {
+        let dir = std::env::temp_dir().join(format!("easyrf-lib-select-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        scaffold_new_project(
+            dir.to_string_lossy().to_string(),
+            Some("browser".to_string()),
+            vec![],
+            Some(vec!["GenericReporting.py".into()]),
+            Some(vec!["ClinicDataGenerator.py".into()]),
+        )
+        .unwrap();
+        let kw = dir.join("Libraries").join("Keywords");
+        let util = dir.join("Libraries").join("Utilities");
+        assert!(kw.join("GenericReporting.py").exists());
+        assert!(!kw.join("GenericClickables.py").exists());
+        assert!(util.join("ClinicDataGenerator.py").exists());
+        // Dependencies of the selected generator survive even when not selected.
+        for dep in ["IdentityGenerator.py", "HealthDataGenerator.py", "AppointmentDataGenerator.py", "DateTimeGenerator.py"] {
+            assert!(util.join(dep).exists(), "missing dependency {dep}");
+        }
+        assert!(util.join("GenericSupport.py").exists());
+        assert!(!util.join("WineryDataGenerator.py").exists());
+
+        let listed = template_libraries(Some("browser".into()), Some(dir.to_string_lossy().to_string())).unwrap();
+        assert!(listed.available);
+        let reporting = listed.generics.iter().find(|x| x.file == "GenericReporting.py").unwrap();
+        assert_eq!(reporting.status, "current");
+        assert!(reporting.keywords > 0);
+        assert!(!reporting.title.is_empty());
+        let clickables = listed.generics.iter().find(|x| x.file == "GenericClickables.py").unwrap();
+        assert_eq!(clickables.status, "missing");
+        let clinic = listed.generators.iter().find(|x| x.file == "ClinicDataGenerator.py").unwrap();
+        assert_eq!(clinic.status, "current");
+        let winery = listed.generators.iter().find(|x| x.file == "WineryDataGenerator.py").unwrap();
+        assert_eq!(winery.status, "missing");
+
+        // Local edits are detected as outdated and restored by update.
+        std::fs::write(kw.join("GenericReporting.py"), "# stale local copy\n").unwrap();
+        let listed = template_libraries(Some("browser".into()), Some(dir.to_string_lossy().to_string())).unwrap();
+        assert_eq!(listed.generics.iter().find(|x| x.file == "GenericReporting.py").unwrap().status, "outdated");
+        let report = update_template_libraries(dir.to_string_lossy().to_string(), Some("browser".into())).unwrap();
+        assert!(report.updated.iter().any(|x| x == "Libraries/Keywords/GenericReporting.py"), "got {:?}", report.updated);
+        let template_src = std::fs::read_to_string(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../templates/new_project/Libraries/Keywords/GenericReporting.py"),
+        )
+        .unwrap();
+        assert_eq!(std::fs::read_to_string(kw.join("GenericReporting.py")).unwrap(), template_src);
+        // Update only touches installed files; missing selections stay absent.
+        assert!(!kw.join("GenericClickables.py").exists());
+
+        // Adding a new generator copies it and reports the new file.
+        let report = sync_template_libraries(
+            dir.to_string_lossy().to_string(),
+            Some("browser".into()),
+            vec![],
+            vec!["WineryDataGenerator.py".into()],
+        )
+        .unwrap();
+        assert!(report.copied.iter().any(|x| x == "Libraries/Utilities/WineryDataGenerator.py"), "got {:?}", report.copied);
+        assert!(util.join("WineryDataGenerator.py").exists());
+        assert!(!kw.join("GenericClickables.py").exists());
+
+        let api = template_libraries(Some("api".into()), None).unwrap();
+        assert!(!api.available);
+        assert!(api.generics.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     fn scaffold_file_set(root: &std::path::Path) -> std::collections::BTreeSet<String> {
@@ -9172,7 +9699,7 @@ mod tests {
         let mk = |tag: &str, tpl: Option<String>| {
             let dir = std::env::temp_dir().join(format!("easyrf-minimal-parity-{tag}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
-            scaffold_new_project(dir.to_string_lossy().to_string(), tpl, vec![]).unwrap();
+            scaffold_new_project(dir.to_string_lossy().to_string(), tpl, vec![], None, None).unwrap();
             dir
         };
         let full_dir = mk("full", Some("browser".to_string()));

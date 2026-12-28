@@ -92,6 +92,24 @@ export type ProjectConfig = {
   robot_toml_path?: string;
 };
 
+/** One library file shipped with a UI template (Generic keyword or DataGenerator). */
+export type TemplateLibrary = {
+  file: string;
+  name: string;
+  title: string;
+  description: string;
+  keywords: number;
+  installed: boolean;
+  status: "missing" | "current" | "outdated";
+};
+export type TemplateLibraries = {
+  template: string;
+  available: boolean;
+  generics: TemplateLibrary[];
+  generators: TemplateLibrary[];
+};
+export type LibrarySyncReport = { copied: string[]; updated: string[]; unchanged: number };
+
 /** "Open in Robo-H" target resolved by the backend. */
 export type OpenTarget = { root: string; file?: string | null };
 export type IntegrationStatus = {
@@ -182,7 +200,14 @@ export const api = {
     invoke<{ kind: ImportKind; statement: string }>("resolve_import", { source, hint }),
   prepareInsert: (content: string, source: string, hint: string | undefined, lineText: string) =>
     invoke<{ statement: string; alreadyImported: boolean; content: string }>("prepare_insert", { content, source, hint, lineText }),
-  scaffoldNewProject: (dest: string, template?: string, exclude?: string[]) => invoke<void>("scaffold_new_project", { dest, template, exclude: exclude ?? [] }),
+  scaffoldNewProject: (dest: string, template?: string, exclude?: string[], generics?: string[] | null, generators?: string[] | null) =>
+    invoke<void>("scaffold_new_project", { dest, template, exclude: exclude ?? [], generics: generics ?? null, generators: generators ?? null }),
+  templateLibraries: (template?: string, projectRoot?: string) =>
+    invoke<TemplateLibraries>("template_libraries", { template: template ?? null, projectRoot: projectRoot ?? null }),
+  syncTemplateLibraries: (projectRoot: string, template: string, generics: string[], generators: string[]) =>
+    invoke<LibrarySyncReport>("sync_template_libraries", { projectRoot, template, generics, generators }),
+  updateTemplateLibraries: (projectRoot: string, template: string) =>
+    invoke<LibrarySyncReport>("update_template_libraries", { projectRoot, template }),
   gitInit: (projectRoot: string, remote?: string, author?: string, email?: string, branch?: string) => invoke<string>("git_init", { projectRoot, remote, author, email, branch }),
   gitStatus: (projectRoot: string) => invoke<{ branch: string; ahead: number; behind: number; staged: { path: string; code: string }[]; unstaged: { path: string; code: string }[]; untracked: string[]; clean: boolean }>("git_status", { projectRoot }),
   gitLog: (projectRoot: string, cap?: number) => invoke<{ hash: string; author: string; date: string; message: string }[]>("git_log", { projectRoot, cap: cap ?? null }),

@@ -59,6 +59,7 @@ import HoverPreview from "./HoverPreview";
 import UsagesModal from "./UsagesModal";
 import ProjectWizard, { type TemplateId } from "./ProjectWizard";
 import ProjectSetupModal from "./ProjectSetupModal";
+import { TemplateLibrariesModal } from "./TemplateLibraries";
 import AiPanel from "./AiPanel";
 import SettingsModal from "./SettingsModal";
 import AboutModal from "./AboutModal";
@@ -704,6 +705,7 @@ export default function App() {
     setShowSettings(true);
   }
   const [showEnv, setShowEnv] = useState(false);
+  const [showTemplateLibraries, setShowTemplateLibraries] = useState(false);
   const [showRun, setShowRun] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [paletteFilter, setPaletteFilter] = useState<"all" | "cmd" | "file">("all");
@@ -3932,6 +3934,10 @@ export default function App() {
       { id: "openNewWindow", title: t("cmd.openNewWindow"), hint: "folder", run: () => browseOpenNew() },
       { id: "newWindow", title: t("cmd.newWindow"), hint: "window", run: () => { void api.openNewWindow().catch((e: unknown) => showToast(String(e), "error")); } },
       { id: "new-proj", title: t("cmd.new"), run: () => openWizard() },
+      { id: "manage-libraries", title: t("cmd.manageLibs"), hint: "libraries", run: () => {
+        if (root) setShowTemplateLibraries(true);
+        else showToast(t("libs.openProject"), "info");
+      } },
       { id: "close", title: t("cmd.close"), run: () => closeProject() },
       { id: "save", title: t("cmd.save"), hint: "⌘S", run: () => save() },
       { id: "save-all", title: t("cmd.saveAll"), hint: "⇧⌘S", run: () => void saveAll() },
@@ -5809,7 +5815,7 @@ export default function App() {
       case "docs": return <DocsPanel root={root} onJump={openAt} />;
       case "dupes": return <DupesPanel root={root} onJump={openAt} />;
       case "health": return <HealthPanel root={root} onFocus={focusPanel} refreshKey={saveSeq} />;
-      case "libs": return <LibsPanel root={root} python={settings.robot.python} onInsert={(text) => void onInsert(text)} />;
+      case "libs": return <LibsPanel root={root} python={settings.robot.python} onInsert={(text) => void onInsert(text)} onManageLibraries={() => setShowTemplateLibraries(true)} />;
       case "widgets": return <WidgetsPanel root={root} settings={settings} onSettings={(s) => updateSettings(s)} onFocus={focusPanel} onOpenEnv={() => setShowEnv(true)} onOpenRun={openRun} refreshKey={saveSeq} onJump={(f, line) => openAt(f, line)} problems={{ fileCount: diagnostics.length + rfDiags.length, projectCount: problemsCount, fileName: file ?? "" }} />;
       case "datagen": return <DataGenPanel onInsert={(text) => void onInsert(text)} />;
       case "performance": return (
@@ -9067,6 +9073,25 @@ export default function App() {
         <ProjectSetupModal root={root} config={projectConfig}
           onSaved={setProjectConfig} onClose={() => setShowEnv(false)}
           onOpenFile={(p) => { setShowEnv(false); openFile(p); }} />
+      )}
+      {showTemplateLibraries && root && (
+        <TemplateLibrariesModal
+          root={root}
+          template={
+            projectConfig?.easyrf.run.main_library === "selenium"
+              ? "selenium"
+              : projectConfig?.easyrf.run.main_library === "requests"
+                ? "api"
+                : projectConfig?.easyrf.run.main_library === "stdlib"
+                  ? "simple"
+                  : "browser"
+          }
+          onClose={() => setShowTemplateLibraries(false)}
+          onSynced={() => {
+            refreshTree();
+            void refreshGitBadges();
+          }}
+        />
       )}
       {showRun && (
         <RunModal root={root} settings={settings} config={projectConfig}

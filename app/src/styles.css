@@ -7407,3 +7407,34 @@ html[data-term-design="neon"] .term-pane.busy, .term-root[data-term-design="neon
   .user-add-grid .user-add-check { grid-column: 1; }
   .user-add-btn { grid-column: 1; }
 }
+
+/* ---------- Template library picker / project libraries manager ---------- */
+.lib-picker { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.lib-picker-group { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); min-width: 0; }
+.lib-picker-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.lib-picker-head b { font-size: 12.5px; }
+.lib-picker-search { width: 100%; font-size: 12px !important; padding: 6px 9px !important; border-radius: 8px !important; }
+.lib-picker-list { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+.libmgr-body .lib-picker-list { max-height: 230px; }
+.lib-pick-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 5px 7px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
+.lib-pick-row:hover { background: var(--panel2); }
+.lib-pick-row.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+.lib-pick-row.current { cursor: default; opacity: 0.82; }
+.lib-pick-row input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); flex: none; }
+.lib-pick-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lib-pick-title { min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.lib-pick-title b { font-size: 12px; font-weight: 650; }
+.lib-pick-file { font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow-wrap: anywhere; }
+.lib-pick-desc { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.lib-status { font-size: 10px !important; white-space: nowrap; }
+.lib-status.current { color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, var(--border)); }
+.lib-status.outdated { color: var(--yellow); border-color: color-mix(in srgb, var(--yellow) 40%, var(--border)); }
+.lib-status.missing { color: var(--muted); }
+.libmgr-modal { width: 940px; max-width: 96vw; }
+.libmgr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.libmgr-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.libmgr-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.libmgr-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-inline-end: 4px; }
+.libmgr-report { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); font-size: 12px; }
+.libmgr-report details { margin-top: 4px; }
+.libmgr-report summary { cursor: pointer; color: var(--muted); font-size: 11.5px; }

@@ -12,10 +12,11 @@ const SUGGESTIONS = ["Browser", "SeleniumLibrary", "Collections", "String", "Dat
 // (or .py path) via `robot.libdoc`. Search, read plain-text docs, insert
 // the keyword name into the open file. Add the `Library` import yourself —
 // the Imports panel flags it when missing.
-export default function LibsPanel({ root, python, onInsert }: {
+export default function LibsPanel({ root, python, onInsert, onManageLibraries }: {
   root: string;
   python: string;
   onInsert: (text: string) => void;
+  onManageLibraries?: () => void;
 }) {
   const { t } = useT();
   const [lib, setLib] = useState("Browser");
@@ -72,6 +73,9 @@ export default function LibsPanel({ root, python, onInsert }: {
         <button className="primary" disabled={busy || !lib.trim()} onClick={() => void load()}>
           {busy ? t("libs.loading") : t("libs.load")}
         </button>
+        {onManageLibraries && (
+          <button onClick={onManageLibraries} title={t("libs.manage")}>{t("libs.manage")}</button>
+        )}
         <input value={filter} onChange={(e) => setFilter(e.target.value)}
           placeholder={t("libs.filterPh")} style={{ flex: "1 1 140px", minWidth: 0, maxWidth: "100%" }} />
         {spec && <span className="muted" style={{ fontSize: 12 }}>{t("libs.count", { n: spec.keywords.length })}</span>}
