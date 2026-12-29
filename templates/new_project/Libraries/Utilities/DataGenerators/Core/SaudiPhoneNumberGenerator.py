@@ -1,7 +1,8 @@
 import random
-from robot.api.deco import keyword
+from robot.api.deco import keyword, library
 
 
+@library(doc_format='ROBOT')
 class SaudiPhoneNumberGenerator:
     """
     Robot Framework library for generating Saudi Arabian phone numbers.
@@ -13,7 +14,8 @@ class SaudiPhoneNumberGenerator:
     """
     
     ROBOT_LIBRARY_SCOPE = 'GLOBAL'
-    ROBOT_LIBRARY_VERSION = '2.0'
+    ROBOT_LIBRARY_VERSION = '1.0.0'
+    ROBOT_AUTO_KEYWORDS = False
     
     # Mobile network prefixes by carrier
     MOBILE_PREFIXES = {

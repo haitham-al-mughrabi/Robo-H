@@ -12,6 +12,9 @@ class SaudiAddressGenerator:
     cities, neighborhoods, street names, building numbers and postal codes.
     """
 
+    ROBOT_LIBRARY_SCOPE = 'GLOBAL'
+    ROBOT_LIBRARY_VERSION = '1.0.0'
+
     def __init__(self):
         """
         Initialize the data for Saudi Arabian administrative areas, cities,

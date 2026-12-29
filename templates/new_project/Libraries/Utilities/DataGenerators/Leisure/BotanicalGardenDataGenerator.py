@@ -101,7 +101,7 @@ class BotanicalGardenDataGenerator:
         Dictionary with keys: ``garden_id``, ``garden_code``, ``name``, ``director_name``, ``head_botanist``, ``garden_manager``, ``city``, ``district``, ``address``, ``phone``, ``email``, ``website``, ``area_hectares``, ``zones_count``, ``zones``, ``plant_types``, ``species_count``, ``rare_species_count``, ``greenhouses_count``, ``conservatory``, ``seed_bank``, ``herbarium``, ``research_labs``, ``educational_programs``, ``guided_tours``, ``workshops``, ``plant_sales``, ``cafe``, ``gift_shop``, ``library``, ``wheelchair_accessible``, ``parking_spaces``, ``opening_hours``, ``ticket_price_adult``, ``ticket_price_child``, ``annual_pass_price``, ``guided_tour_price``, ``workshop_price``, ``staff_count``, ``rating``, ``reviews_count``, ``currency``, ``status``, ``notes``.
 
         Example:
-        | ${result}= | Generate Botanical Garden |
+        | ${result}= | Generate Botanical Garden Park |
         """
         city = city or random.choice(self.CITIES)
         name = name or f"{random.choice(self.GARDEN_NAMES)} {city}"

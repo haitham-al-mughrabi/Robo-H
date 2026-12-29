@@ -13,6 +13,9 @@ class BirthdateGenerator:
     in various formats for testing purposes.
     """
 
+    ROBOT_LIBRARY_SCOPE = 'GLOBAL'
+    ROBOT_LIBRARY_VERSION = '1.0.0'
+
     def __init__(self):
         self.date_formats = FORMATS
 

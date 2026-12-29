@@ -521,7 +521,7 @@ class SaudiMoneyDataGenerator:
             "salary_slip_id": f"sal_{secrets.token_hex(4)}",
             "period": f"{today.year}-{today.month:02d}",
             "period_start": today.replace(day=1).isoformat(),
-            "period_end": (today.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1),
+            "period_end": ((today.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)).isoformat(),
             "basic_salary": basic,
             "housing_allowance": housing,
             "transport_allowance": transport,

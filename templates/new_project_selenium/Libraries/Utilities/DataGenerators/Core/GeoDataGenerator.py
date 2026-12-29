@@ -486,31 +486,54 @@ class GeoDataGenerator:
 
     @keyword("Parse DMS")
     def parse_dms(self, dms: str) -> dict:
-        """Parses degrees/minutes/seconds (``24°42'49.0"N``) to decimal
-        degrees (round-trips with ``Format DMS``).
+        """Parses degrees/minutes/seconds to decimal degrees.
+
+        Accepts either one coordinate (``24°42'49.0"N``) or the comma-separated
+        latitude/longitude pair produced by ``Format DMS``.
 
         Arguments:
-            dms: DMS string with N/S/E/W hemisphere suffix.
+            dms: DMS string with N/S/E/W hemisphere suffix, or a
+                latitude/longitude pair produced by ``Format DMS``.
 
         Returns:
-            Dictionary with decimal and hemisphere keys.
+            For a single coordinate: dictionary with decimal and hemisphere
+            keys. For a coordinate pair: dictionary with latitude, longitude,
+            latitude_hemisphere and longitude_hemisphere keys.
 
         Example:
         | ${dec}= | Parse DMS | 24°42'49.0"N |
+        | ${pair}= | Parse DMS | 24°42'49.0"N, 46°40'31.1"E |
         """
         import re as _re
-        text = str(dms).strip()
-        match = _re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*°\s*(\d+(?:\.\d+)?)\s*'\s*(\d+(?:\.\d+)?)\s*\"\s*([NSEW])\s*", text)
-        if not match:
-            raise ValueError(f"Invalid DMS '{dms}'. Use DD°MM'SS.s\"H form.")
-        degrees, minutes, seconds, hemi = match.groups()
-        minutes_f, seconds_f = float(minutes), float(seconds)
-        if not minutes_f < 60.0 or not seconds_f < 60.0:
-            raise ValueError(f"Invalid DMS '{dms}' (minutes/seconds < 60).")
-        decimal = float(degrees) + minutes_f / 60.0 + seconds_f / 3600.0
-        if hemi in ("S", "W"):
-            decimal = -decimal
-        return {"decimal": round(decimal, 6), "hemisphere": hemi}
+        pattern = _re.compile(r"\s*(\d+(?:\.\d+)?)\s*°\s*(\d+(?:\.\d+)?)\s*'\s*(\d+(?:\.\d+)?)\s*\"\s*([NSEW])\s*")
+        parts = [part.strip() for part in str(dms).split(",")]
+
+        def _parse_one(part):
+            match = pattern.fullmatch(part)
+            if not match:
+                raise ValueError(f"Invalid DMS '{dms}'. Use DD°MM'SS.s\"H form.")
+            degrees, minutes, seconds, hemi = match.groups()
+            minutes_f, seconds_f = float(minutes), float(seconds)
+            if not minutes_f < 60.0 or not seconds_f < 60.0:
+                raise ValueError(f"Invalid DMS '{dms}' (minutes/seconds < 60).")
+            decimal = float(degrees) + minutes_f / 60.0 + seconds_f / 3600.0
+            if hemi in ("S", "W"):
+                decimal = -decimal
+            return {"decimal": round(decimal, 6), "hemisphere": hemi}
+
+        if len(parts) == 1:
+            return _parse_one(parts[0])
+        if len(parts) == 2:
+            latitude, longitude = _parse_one(parts[0]), _parse_one(parts[1])
+            if latitude["hemisphere"] not in ("N", "S") or longitude["hemisphere"] not in ("E", "W"):
+                raise ValueError("DMS pair must be latitude (N/S) followed by longitude (E/W).")
+            return {
+                "latitude": latitude["decimal"],
+                "longitude": longitude["decimal"],
+                "latitude_hemisphere": latitude["hemisphere"],
+                "longitude_hemisphere": longitude["hemisphere"],
+            }
+        raise ValueError(f"Invalid DMS '{dms}'. Use DD°MM'SS.s\"H form.")
 
     @keyword("Generate NMEA RMC")
     def generate_nmea_rmc(self, latitude, longitude, speed_knots: float = 5.5,

@@ -5,12 +5,15 @@ from dateutil import parser
 from dateutil.relativedelta import relativedelta
 import random
 
-@library(scope="GLOBAL", auto_keywords=False)
+@library(scope="GLOBAL", auto_keywords=False, doc_format='ROBOT')
 class FutureDateGenerator:
     """
     Simplified future date generator for Robot Framework.
     Days/months/years ahead + all formats. Dict optional.
     """
+
+    ROBOT_LIBRARY_SCOPE = 'GLOBAL'
+    ROBOT_LIBRARY_VERSION = '1.0.0'
 
     def __init__(self):
         self.today = datetime.now()

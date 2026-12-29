@@ -28,6 +28,9 @@ class FileGenerator:
     Supports Arabic text with proper fallbacks.
     """
 
+    ROBOT_LIBRARY_SCOPE = 'GLOBAL'
+    ROBOT_LIBRARY_VERSION = '1.0.0'
+
     def __init__(self):
         self.original_text = None
         self.extension = None

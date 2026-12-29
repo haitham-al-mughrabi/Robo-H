@@ -12,6 +12,9 @@ class NationalityGenerator:
     Uses external countries_data.py for easy maintenance.
     """
 
+    ROBOT_LIBRARY_SCOPE = 'GLOBAL'
+    ROBOT_LIBRARY_VERSION = '1.0.0'
+
     def __init__(self):
         self.nationalities = NATIONALITIES
     
