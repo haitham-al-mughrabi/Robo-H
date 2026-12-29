@@ -410,7 +410,7 @@ class SpeechTherapyClinicDataGenerator:
             "sessions_included": sessions,
             "sessions_used": random.randint(0, sessions),
             "sessions_remaining": 0,
-            "therapy_methods": random.sample(clinic.get("methods", self.METHODS), k=random.randint(1, 3)),
+            "therapy_methods": random.sample(clinic.get("methods", self.METHODS), k=min(len(clinic.get("methods", self.METHODS)), random.randint(1, 3))),
             "goals": random.sample(["Improve articulation", "Increase vocabulary", "Reduce stuttering", "Improve social communication", "Clearer voice", "Safe swallowing", "Phonological awareness"], k=random.randint(2, 4)),
             "parent_training_included": random.choice([True, True, False]),
             "review_weeks": random.choice([3, 4, 6, 8]),

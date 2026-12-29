@@ -278,7 +278,7 @@ class CobblerDataGenerator:
         for _ in range(items_count):
             shoe_type = random.choice(self.SHOE_TYPES)
             brand = random.choice(self.BRANDS)
-            services = random.sample(self.REPAIR_SERVICES[:12], k=random.randint(1, 2))
+            services = random.sample(self.REPAIR_SERVICES[:12], k=min(len(self.REPAIR_SERVICES[:12]), random.randint(1, 2)))
             price = round(random.uniform(35, 220) * len(services), 2)
             items.append({"item_type": shoe_type, "brand": brand, "material": random.choice(self.MATERIALS), "condition": random.choice(self.CONDITIONS), "services": services, "price": price, "notes": random.choice(["", "Worn heel on left", "Sole separating at toe", "Zipper stuck", "Stitching loose", "Color faded"])})
         subtotal = round(sum(i["price"] for i in items), 2)

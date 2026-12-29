@@ -111,7 +111,7 @@ class AquacultureDataGenerator:
             "longitude": round(random.uniform(35.0, 50.0), 5),
             "system_type": system_type,
             "main_species": species,
-            "secondary_species": random.sample([s for s in self.SPECIES if s != species], k=random.randint(0, 2)),
+            "secondary_species": random.sample([s for s in self.SPECIES if s != species], k=min(len([s for s in self.SPECIES if s != species]), random.randint(0, 2))),
             "water_source": random.choice(self.WATER_SOURCES),
             "total_area_hectares": round(random.uniform(0.5, 200), 2),
             "ponds_count": ponds,

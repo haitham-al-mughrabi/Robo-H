@@ -1,7 +1,4 @@
 import os
-from docx import Document
-from docx.oxml.ns import qn
-from docx.shared import Pt
 from robot.api.deco import keyword, library
 from PIL import Image, ImageDraw, ImageFont, features
 
@@ -254,6 +251,11 @@ class FileGenerator:
 
     def _generate_word(self) -> str:
         """Generate Word document."""
+        try:
+            from docx import Document
+            from docx.shared import Pt
+        except ImportError as exc:
+            raise ImportError("python-docx is required to generate DOCX files. Install it with: pip install python-docx") from exc
         output_file = os.path.join(self.output_path, f"{self.file_name}.docx")
         
         doc = Document()

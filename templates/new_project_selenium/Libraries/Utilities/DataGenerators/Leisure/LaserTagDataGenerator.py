@@ -583,7 +583,7 @@ class LaserTagDataGenerator:
             "start_time": random.choice(["10:00", "12:00", "14:00", "16:00", "18:00"]),
             "duration_hours": random.choice([4, 6, 8, 10]),
             "format": random.choice(["Single Elimination", "Double Elimination", "Round Robin", "Group + Knockout", "Team Ladder", "King of the Hill"]),
-            "game_modes": random.sample(arena.get("game_modes", self.GAME_MODES), k=random.randint(2, 4)),
+            "game_modes": random.sample(arena.get("game_modes", self.GAME_MODES), k=min(len(arena.get("game_modes", self.GAME_MODES)), random.randint(2, 4))),
             "teams_max": teams * 2,
             "teams_registered": teams,
             "players_per_team": random.choice([3, 4, 5, 6]),

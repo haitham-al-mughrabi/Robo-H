@@ -429,7 +429,7 @@ class CleaningServicesDataGenerator:
         job = job or self.generate_cleaning_job()
         overall = int(score) if score is not None else random.randint(65, 100)
         areas = {}
-        for area in random.sample(list(self.CHECKLIST.keys()), k=random.randint(2, 4)):
+        for area in random.sample(list(self.CHECKLIST.keys()), k=min(len(list(self.CHECKLIST.keys())), random.randint(2, 4))):
             area_score = max(0, min(100, overall + random.randint(-15, 10)))
             areas[area] = {"score": area_score, "passed": area_score >= 80, "notes": random.choice(["", "Clean", "Minor dust", "Needs re-clean", "Excellent"])}
         issues = [f"{area}: {data['notes']}" for area, data in areas.items() if not data["passed"]] or [f"{area}: {data['notes']}" for area, data in areas.items() if data["notes"] not in ("", "Clean", "Excellent")][:2]

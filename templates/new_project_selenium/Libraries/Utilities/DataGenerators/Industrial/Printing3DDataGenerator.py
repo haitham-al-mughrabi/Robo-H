@@ -195,7 +195,7 @@ class Printing3DDataGenerator:
         }
 
     @keyword("Generate 3D Model")
-    def generate_3d_model(self, name=None, category=None, file_format=None, dimensions_mm=None, price=None):
+    def generate_3d_model(self, name=None, category=None, file_format=None, dimensions_mm=None, price=None, recommended_technology=None):
         """Generates a 3D model with category, format, dimensions, supports, print time and price.
 
         Arguments:
@@ -204,6 +204,7 @@ class Printing3DDataGenerator:
         - ``file_format`` (default ``None``): Optional file format value; the default or a generated value is used when omitted.
         - ``dimensions_mm`` (default ``None``): Optional dimensions mm value; the default or a generated value is used when omitted.
         - ``price`` (default ``None``): Optional price override (SAR).
+        - ``recommended_technology`` (default ``None``): Optional additive manufacturing technology override.
 
         Returns:
         Dictionary with keys: ``model_id``, ``model_code``, ``name``, ``category``, ``file_format``, ``file_size_mb``, ``dimensions_mm``, ``volume_cm3``, ``triangle_count``, ``watertight``, ``manifold``, ``needs_supports``, ``support_volume_percent``, ``recommended_material``, ``recommended_technology``, ``recommended_layer_height_micron``, ``infill_percent``, ``wall_count``, ``estimated_print_time_minutes``, ``estimated_material_g``, ``resolution_quality``, ``designer``, ``client``, ``license``, ``version``, ``price``, ``currency``, ``tags``, ``preview_image``, ``downloadable``, ``status``.
@@ -237,7 +238,7 @@ class Printing3DDataGenerator:
             "needs_supports": random.choice([True, True, False]),
             "support_volume_percent": random.randint(0, 35),
             "recommended_material": random.choice(self.FILAMENT_TYPES[:11]),
-            "recommended_technology": random.choice(["FDM", "FDM", "SLA", "SLS"]),
+            "recommended_technology": recommended_technology or random.choice(["FDM", "FDM", "SLA", "SLS"]),
             "recommended_layer_height_micron": random.choice([50, 100, 150, 200]),
             "infill_percent": random.choice([10, 15, 20, 25, 40, 60, 100]),
             "wall_count": random.choice([2, 3, 4, 5]),

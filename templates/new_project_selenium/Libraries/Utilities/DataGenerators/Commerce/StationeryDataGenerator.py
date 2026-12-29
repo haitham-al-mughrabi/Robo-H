@@ -388,7 +388,7 @@ class StationeryDataGenerator:
         frequency = frequency or random.choice(["Monthly", "Bi-Weekly", "Quarterly", "Term-based"])
         price_map = {"Personal Monthly Box": 120, "Office Essentials": 350, "Student Box": 95, "Art & Craft Box": 165, "Executive Desk Box": 420, "School Term Box": 480}
         price = float(price_map.get(plan, 150))
-        items = random.sample([p[0] for p in self.PRODUCTS], k=random.randint(4, 9))
+        items = random.sample([p[0] for p in self.PRODUCTS], k=min(len([p[0] for p in self.PRODUCTS]), random.randint(4, 9)))
         start = date.today() - timedelta(days=random.randint(0, 120))
         next_delivery = date.today() + timedelta(days=random.choice([1, 3, 7, 14, 30]))
         return {

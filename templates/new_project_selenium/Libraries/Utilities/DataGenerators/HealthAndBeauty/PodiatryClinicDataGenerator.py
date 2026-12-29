@@ -520,7 +520,7 @@ class PodiatryClinicDataGenerator:
             "visits_included": visits,
             "visits_used": random.randint(0, visits),
             "goals": random.sample(["Reduce pain", "Improve mobility", "Heal wound", "Diabetic foot protection", "Return to sport", "Improve footwear fit"], k=random.randint(2, 4)),
-            "treatment_items": random.sample(clinic.get("treatment_types", self.TREATMENT_TYPES), k=random.randint(1, 3)),
+            "treatment_items": random.sample(clinic.get("treatment_types", self.TREATMENT_TYPES), k=min(len(clinic.get("treatment_types", self.TREATMENT_TYPES)), random.randint(1, 3))),
             "orthotic_included": random.choice([True, False]),
             "home_exercises": random.sample(["Calf stretches", "Towel curls", "Ankle mobility", "Foot intrinsic exercises", "Night splint"], k=random.randint(1, 3)),
             "review_weeks": random.choice([2, 3, 4]),

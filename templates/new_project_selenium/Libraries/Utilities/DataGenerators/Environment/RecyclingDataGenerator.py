@@ -287,7 +287,7 @@ class RecyclingDataGenerator:
             "tare_weight_kg": round(random.uniform(500, 3000), 1),
             "net_weight_kg": weight,
             "contamination_percent": contamination,
-            "contaminants_found": random.sample([c for c in self.CONTAMINANTS if c != "None"], k=random.randint(0, 3)),
+            "contaminants_found": random.sample([c for c in self.CONTAMINANTS if c != "None"], k=min(len([c for c in self.CONTAMINANTS if c != "None"]), random.randint(0, 3))),
             "accepted_weight_kg": accepted_weight,
             "rejected_weight_kg": round(weight - accepted_weight, 1),
             "moisture_percent": round(random.uniform(0, 18), 1),
@@ -322,7 +322,7 @@ class RecyclingDataGenerator:
         batch = batch or self.generate_material_batch()
         contamination = round(random.uniform(0, 35), 1)
         categories = {}
-        for category in random.sample([c for c in self.CONTAMINANTS if c != "None"], k=random.randint(1, 4)):
+        for category in random.sample([c for c in self.CONTAMINANTS if c != "None"], k=min(len([c for c in self.CONTAMINANTS if c != "None"]), random.randint(1, 4))):
             categories[category] = round(random.uniform(0.1, max(0.2, contamination)), 1)
         passed = contamination <= 10
         return {

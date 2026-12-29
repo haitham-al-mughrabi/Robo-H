@@ -408,7 +408,7 @@ class GolfDataGenerator:
         rental_day = date.fromisoformat(str(rental_date)[:10]) if rental_date else date.today() + timedelta(days=random.choice([0, 1, 2, 3]))
         days_count = int(days) if days is not None else random.choice([1, 1, 1, 2, 3])
         catalog = [("Full Set Clubs", 150), ("Driver", 60), ("Trolley", 30), ("Golf Cart", 100), ("Golf Balls (dozen)", 45), ("Golf Shoes", 40), ("Umbrella", 15), ("Glove", 25), ("Range Balls (100)", 35)]
-        selected = items or random.sample(catalog, k=random.randint(1, 4))
+        selected = items or random.sample(catalog, k=min(len(catalog), random.randint(1, 4)))
         lines = []
         subtotal = 0.0
         for item in selected:

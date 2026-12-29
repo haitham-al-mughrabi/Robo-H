@@ -87,7 +87,7 @@ class ExperimentDataGenerator:
             "name": name or f"{random.choice(['Checkout', 'Onboarding', 'Pricing', 'Homepage', 'Search', 'Signup'])} Experiment {random.randint(1, 99)}",
             "hypothesis": "Variant B will improve the primary metric compared with control.",
             "primary_metric": metric,
-            "secondary_metrics": random.sample([m for m in self.METRICS if m != metric], k=random.randint(1, 2)),
+            "secondary_metrics": random.sample([m for m in self.METRICS if m != metric], k=min(len([m for m in self.METRICS if m != metric]), random.randint(1, 2))),
             "status": status or random.choice(self.STATUSES),
             "platform": random.choice(self.PLATFORMS),
             "segment": random.choice(self.SEGMENTS),

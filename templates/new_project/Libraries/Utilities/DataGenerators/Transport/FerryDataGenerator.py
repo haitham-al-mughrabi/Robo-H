@@ -162,7 +162,7 @@ class FerryDataGenerator:
             "max_speed_knots": round(random.uniform(20, 45), 1),
             "fuel_type": random.choice(["Marine Diesel", "Marine Gas Oil", "LNG", "Hybrid Electric"]),
             "fuel_capacity_liters": int(random.uniform(30000, 600000)),
-            "seating_classes": random.sample(self.TICKET_CLASSES[:5], k=random.randint(2, 5)),
+            "seating_classes": random.sample(self.TICKET_CLASSES[:5], k=min(len(self.TICKET_CLASSES[:5]), random.randint(2, 5))),
             "amenities": random.sample(["Cafe", "Restaurant", "Prayer Room", "Wi-Fi", "Kids Area", "Shaded Deck", "VIP Lounge", "Duty Free", "Charging Stations", "Pet Area", "Wheelchair Access", "Car Deck"], k=random.randint(3, 8)),
             "life_boats": max(2, int(capacity / random.uniform(100, 250))),
             "life_jackets": capacity + random.randint(20, 200),

@@ -392,7 +392,7 @@ class AccountingDataGenerator:
         lines = []
         total_budget = 0.0
         total_actual = 0.0
-        for acct_code, acct_name, acct_type in random.sample([a for a in self.ACCOUNTS if a[2] == "Expense"], k=min(count, 10)):
+        for acct_code, acct_name, acct_type in random.sample([a for a in self.ACCOUNTS if a[2] == "Expense"], k=min(len([a for a in self.ACCOUNTS if a[2] == "Expense"]), min(count, 10))):
             budget_value = round(random.uniform(5000, 300000), 2)
             actual = round(budget_value * random.uniform(0.4, 1.25), 2)
             total_budget += budget_value

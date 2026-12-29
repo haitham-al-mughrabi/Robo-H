@@ -435,7 +435,7 @@ class PetCareDataGenerator:
         if services:
             lines = [{"description": str(desc), "quantity": 1, "unit_price": round(float(price), 2), "line_total": round(float(price), 2)} for desc, price in services] if all(isinstance(item, (list, tuple)) for item in services) else [{"description": str(desc), "quantity": 1, "unit_price": round(random.uniform(40, 250), 2), "line_total": 0.0} for desc in services]
         else:
-            names = random.sample([s[0] for s in self.GROOMING_SERVICES], k=random.randint(1, 3))
+            names = random.sample([s[0] for s in self.GROOMING_SERVICES], k=min(len([s[0] for s in self.GROOMING_SERVICES]), random.randint(1, 3)))
             lines = [{"description": name, "quantity": 1, "unit_price": round(random.uniform(40, 260), 2), "line_total": 0.0} for name in names]
         for line in lines:
             line["line_total"] = round(line["quantity"] * line["unit_price"], 2)

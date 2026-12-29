@@ -117,7 +117,7 @@ class StreetFoodDataGenerator:
             "district": random.choice(self.DISTRICTS),
             "stall_type": stall_type,
             "cuisine": cuisine,
-            "menu_specialties": random.sample([c for c in self.CUISINES if c != cuisine], k=random.randint(1, 3)) + [cuisine],
+            "menu_specialties": random.sample([c for c in self.CUISINES if c != cuisine], k=min(len([c for c in self.CUISINES if c != cuisine]), random.randint(1, 3))) + [cuisine],
             "phone": f"+9665{random.choice('0345689')}{''.join(random.choices('0123456789', k=7))}",
             "email": f"vendor_{secrets.token_hex(3)}@streetfood.example.sa",
             "instagram_handle": f"@{name.split()[0].lower()}_{random.randint(10, 99)}",

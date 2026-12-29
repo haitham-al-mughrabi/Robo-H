@@ -100,7 +100,7 @@ class DrivingSchoolDataGenerator:
             "name": name,
             "gender": random.choice(["male", "male", "female"]),
             "license_number": f"TR-{random.randint(100000, 999999)}",
-            "license_categories": list(dict.fromkeys([license_category] + random.sample(self.LICENSE_CATEGORIES[:5], k=random.randint(0, 2)))),
+            "license_categories": list(dict.fromkeys([license_category] + random.sample(self.LICENSE_CATEGORIES[:5], k=min(len(self.LICENSE_CATEGORIES[:5]), random.randint(0, 2))))),
             "transmissions": [transmission] if transmission else random.sample(["Automatic", "Manual"], k=random.randint(1, 2)),
             "experience_years": years,
             "teaching_years": max(0, years - random.randint(0, 3)),

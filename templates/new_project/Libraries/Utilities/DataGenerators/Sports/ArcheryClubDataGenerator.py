@@ -571,7 +571,7 @@ class ArcheryClubDataGenerator:
             "discipline": random.choice(self.DISCIPLINES),
             "bow_categories": random.sample(self.BOW_TYPES, k=random.randint(2, 5)),
             "age_categories": random.sample(self.AGE_GROUPS, k=random.randint(2, 5)),
-            "gender_categories": random.sample(self.GENDERS + ["Mixed Team"], k=random.randint(1, 3)),
+            "gender_categories": random.sample(self.GENDERS + ["Mixed Team"], k=min(len(self.GENDERS + ["Mixed Team"]), random.randint(1, 3))),
             "rounds": random.sample(["Qualification 70m", "Qualification 50m", "Qualification 18m", "Individual Elimination", "Team Elimination", "Mixed Team", "Final 70m", "Decider"], k=random.randint(2, 5)),
             "registration_deadline": (day - timedelta(days=random.randint(1, 14))).isoformat(),
             "entry_fee": fee,

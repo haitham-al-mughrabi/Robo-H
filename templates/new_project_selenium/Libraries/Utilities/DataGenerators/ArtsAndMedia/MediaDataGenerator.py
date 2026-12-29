@@ -198,7 +198,8 @@ class MediaDataGenerator:
         asset = asset or self.generate_video_asset()
         quality = quality or random.choice(self.STREAM_QUALITIES)
         started = self._now() - timedelta(minutes=random.randint(1, 120))
-        duration = random.randint(15, int(asset.get("duration_seconds", 600)))
+        asset_duration = max(1, int(asset.get("duration_seconds", 600) or 600))
+        duration = random.randint(min(15, asset_duration), asset_duration)
         ended = started + timedelta(seconds=duration)
         bandwidth = random.randint(500, 25000)
         return {

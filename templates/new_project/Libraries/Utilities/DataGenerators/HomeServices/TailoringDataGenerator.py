@@ -464,7 +464,7 @@ class TailoringDataGenerator:
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([-3, 0, 0, 1, 2, 3, 5, 7]))
         items = []
         total = 0.0
-        for garment in random.sample(self.GARMENT_TYPES[:12], k=random.randint(1, 3)):
+        for garment in random.sample(self.GARMENT_TYPES[:12], k=min(len(self.GARMENT_TYPES[:12]), random.randint(1, 3))):
             adjustments = random.sample(["Shorten sleeves", "Shorten hem", "Take in waist", "Let out waist", "Adjust shoulders", "Replace zipper", "Fix lining", "Replace buttons", "Taper legs", "Resize collar"], k=random.randint(1, 3))
             price = round(random.uniform(40, 320), 2)
             total += price

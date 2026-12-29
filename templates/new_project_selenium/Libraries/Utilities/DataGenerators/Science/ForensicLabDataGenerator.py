@@ -158,7 +158,7 @@ class ForensicLabDataGenerator:
             "name": name,
             "title": random.choice(["Forensic Scientist", "Senior Forensic Scientist", "Chief Examiner", "Forensic Specialist", "Lab Manager", "Toxicologist", "DNA Analyst", "Digital Forensics Examiner"]),
             "discipline": discipline,
-            "secondary_disciplines": random.sample([d for d in self.DISCIPLINES if d != discipline], k=random.randint(0, 2)),
+            "secondary_disciplines": random.sample([d for d in self.DISCIPLINES if d != discipline], k=min(len([d for d in self.DISCIPLINES if d != discipline]), random.randint(0, 2))),
             "lab_id": lab.get("lab_id"),
             "lab_name": lab.get("name"),
             "city": lab.get("city"),
@@ -494,7 +494,7 @@ class ForensicLabDataGenerator:
         """
         case = case or self.generate_forensic_case()
         day = date.today() + timedelta(days=int(days_from_now) if days_from_now is not None else random.choice([0, 0, 1, 2, 5, 10]))
-        conclusions = random.sample(self.CONCLUSIONS[:6], k=random.randint(1, 3))
+        conclusions = random.sample(self.CONCLUSIONS[:6], k=min(len(self.CONCLUSIONS[:6]), random.randint(1, 3)))
         return {
             "report_id": f"frep_{secrets.token_hex(5)}",
             "report_number": f"FRP-{day.year}-{random.randint(10000, 99999)}",

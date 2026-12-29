@@ -176,7 +176,7 @@ class MartialArtsDataGenerator:
             "rank_display": f"{top_rank} Belt {dan} Dan",
             "experience_years": years,
             "teaching_years": max(0, years - random.randint(0, 5)),
-            "specialties": random.sample([d for d in self.DISCIPLINES if d != discipline], k=random.randint(0, 2)) + [random.choice(["Kids Coaching", "Competition Prep", "Self-Defense", "Conditioning", "Kata", "Sparring", "Grappling"])],
+            "specialties": random.sample([d for d in self.DISCIPLINES if d != discipline], k=min(len([d for d in self.DISCIPLINES if d != discipline]), random.randint(0, 2))) + [random.choice(["Kids Coaching", "Competition Prep", "Self-Defense", "Conditioning", "Kata", "Sparring", "Grappling"])],
             "certifications": random.sample(["First Aid", "CPR", "Coaching License", "Referee Certification", "Strength & Conditioning", "Safeguarding Children", "National Team Coach"], k=random.randint(2, 5)),
             "city": random.choice(self.CITIES),
             "phone": f"+9665{random.choice(['0', '3', '4', '5', '6', '8', '9'])}{''.join(random.choices('0123456789', k=7))}",

@@ -381,6 +381,8 @@ class VolleyballClubDataGenerator:
         if home == away:
             home = 3 if random.choice([True, False]) else home
             away = 3 if home != 3 else 2
+        seating_capacity = int(court.get("seating_capacity", 300) or 0) or 100
+        attendance = random.randint(min(20, seating_capacity), seating_capacity)
         record = {
             "match_id": f"vbm_{secrets.token_hex(4)}",
             "match_code": f"MATCH-{day.strftime('%Y%m%d')}-{random.randint(100, 999)}",
@@ -398,7 +400,7 @@ class VolleyballClubDataGenerator:
             "winner": home_team if home > away else away_team,
             "result": "Home Win" if home > away else "Away Win",
             "duration_minutes": random.randint(55, 150),
-            "attendance": random.randint(20, int(court.get("seating_capacity", 300) or 300) if int(court.get("seating_capacity", 300) or 0) > 0 else 100),
+            "attendance": attendance,
             "referee_name": self._person(),
             "streamed": random.choice([True, False]),
             "mvp_player": self._person(),

@@ -140,7 +140,7 @@ class CeramicsDataGenerator:
         }
 
     @keyword("Generate Pottery Piece")
-    def generate_pottery_piece(self, name=None, form=None, clay_type=None, glaze=None, method=None, status=None):
+    def generate_pottery_piece(self, name=None, form=None, clay_type=None, glaze=None, method=None, stage=None, status=None):
         """Generates a pottery piece with clay, glaze, dimensions, stage and price.
 
         Arguments:
@@ -149,6 +149,7 @@ class CeramicsDataGenerator:
         - ``clay_type`` (default ``None``): Optional clay type override; a realistic value is chosen when omitted.
         - ``glaze`` (default ``None``): Optional glaze value; the default or a generated value is used when omitted.
         - ``method`` (default ``None``): Optional method value; the default or a generated value is used when omitted.
+        - ``stage`` (default ``None``): Optional pottery stage override; a realistic stage is chosen when omitted.
         - ``status`` (default ``None``): Optional status override; a realistic status is chosen when omitted.
 
         Returns:
@@ -183,7 +184,7 @@ class CeramicsDataGenerator:
             },
             "weight_g": random.randint(80, 6500),
             "wall_thickness_mm": round(random.uniform(2.0, 12.0), 1),
-            "stage": random.choice(self.STAGES),
+            "stage": stage or random.choice(self.STAGES),
             "firing_cone": random.choice(list(self.CONE_TEMPS.keys())),
             "food_safe": random.choice([True, True, False]),
             "dishwasher_safe": random.choice([True, False]),

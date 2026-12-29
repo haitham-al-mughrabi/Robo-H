@@ -148,7 +148,7 @@ class DentalDataGenerator:
         """
         patient = patient or self.generate_dental_patient()
         day = date.fromisoformat(str(chart_date)[:10]) if chart_date else date.today() - timedelta(days=random.randint(0, 180))
-        teeth = random.sample(range(11, 49), k=random.randint(2, 8))
+        teeth = random.sample(range(11, 49), k=min(len(range(11, 49)), random.randint(2, 8)))
         findings = []
         for tooth in teeth:
             tooth_state = condition or random.choice(self.CONDITIONS + ["Healthy", "Healthy"])
@@ -177,7 +177,7 @@ class DentalDataGenerator:
             "bite_status": random.choice(["Normal", "Overbite", "Underbite", "Crossbite", "Open bite"]),
             "tmj_findings": random.choice(["Normal", "Clicking", "Tenderness", "Limited opening"]),
             "oral_hygiene": random.choice(["excellent", "good", "fair", "poor"]),
-            "recommended_treatment": random.sample([p[0] for p in self.PROCEDURES], k=random.randint(0, 3)),
+            "recommended_treatment": random.sample([p[0] for p in self.PROCEDURES], k=min(len([p[0] for p in self.PROCEDURES]), random.randint(0, 3))),
             "next_follow_up_date": (day + timedelta(days=random.choice([30, 90, 180]))).isoformat(),
             "notes": random.choice(["", "Patient informed about hygiene", "Recommend night guard", "Monitor sensitive tooth"]),
             "status": random.choice(["completed", "completed", "reviewed", "updated"]),
@@ -272,7 +272,7 @@ class DentalDataGenerator:
             "duration_minutes": duration,
             "clinic_branch": random.choice(["Riyadh Olaya Clinic", "Riyadh Malqa Clinic", "Jeddah Tahlia Clinic", "Dammam Corniche Clinic", "Khobar Mall Clinic"]),
             "chair_number": f"Chair {random.randint(1, 12)}",
-            "procedure_planned": random.sample([p[0] for p in self.PROCEDURES], k=random.randint(1, 2)),
+            "procedure_planned": random.sample([p[0] for p in self.PROCEDURES], k=min(len([p[0] for p in self.PROCEDURES]), random.randint(1, 2))),
             "estimated_fee": base_fee,
             "insurance_used": patient.get("insurance") != "Self-Pay" and random.choice([True, True, False]),
             "coverage_percent": patient.get("insurance_coverage_percent", 0),

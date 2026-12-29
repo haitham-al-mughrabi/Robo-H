@@ -606,7 +606,7 @@ class DermatologyClinicDataGenerator:
             "overall_score": overall,
             "skin_age": max(16, int(patient.get("age", 30)) + random.randint(-5, 12)),
             "concerns": random.sample(["Large pores", "Dehydration", "Redness", "Dark spots", "Fine lines", "Acne marks", "Dullness", "Sun damage"], k=random.randint(2, 4)),
-            "recommended_treatments": random.sample(clinic.get("treatments", self.TREATMENTS), k=random.randint(2, 4)),
+            "recommended_treatments": random.sample(clinic.get("treatments", self.TREATMENTS), k=min(len(clinic.get("treatments", self.TREATMENTS)), random.randint(2, 4))),
             "recommended_home_care": random.sample(["Gentle cleanser", "Hyaluronic serum", "Niacinamide", "Sunscreen SPF50", "Retinol", "Ceramide cream"], k=random.randint(2, 4)),
             "photo_comparison": random.choice([True, True, False]),
             "treatment_plan_created": random.choice([True, True, False]),

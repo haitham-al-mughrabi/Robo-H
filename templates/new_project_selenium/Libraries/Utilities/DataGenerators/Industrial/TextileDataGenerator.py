@@ -107,7 +107,7 @@ class TextileDataGenerator:
         color = color or random.choice(self.COLORS)
         width = int(width_cm) if width_cm is not None else random.choice([110, 140, 150, 160, 180, 220, 280])
         length = float(length_m) if length_m is not None else round(random.uniform(20, 250), 1)
-        defects = random.sample([d for d in self.DEFECTS if d != "None"], k=random.randint(0, 3))
+        defects = random.sample([d for d in self.DEFECTS if d != "None"], k=min(len([d for d in self.DEFECTS if d != "None"]), random.randint(0, 3)))
         defect_points = len(defects) * random.randint(1, 4)
         grade = "A" if defect_points <= 4 else ("B" if defect_points <= 10 else "C")
         composition = random.choice([f"100% {fabric_type}", f"60% {fabric_type} 40% Polyester", f"80% {fabric_type} 20% Viscose", f"95% {fabric_type} 5% Lycra", "50% Cotton 50% Polyester"])
@@ -366,7 +366,7 @@ class TextileDataGenerator:
         """
         roll = roll or self.generate_fabric_roll()
         order = order or self.generate_textile_production_order(fabric_type=roll.get("fabric_type"))
-        defect_list = random.sample([d for d in self.DEFECTS if d != "None"], k=random.randint(0, 3))
+        defect_list = random.sample([d for d in self.DEFECTS if d != "None"], k=min(len([d for d in self.DEFECTS if d != "None"]), random.randint(0, 3)))
         points = len(defect_list) * random.randint(1, 4)
         max_points = random.choice([10, 15, 20, 25])
         passed = points <= max_points

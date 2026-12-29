@@ -253,7 +253,7 @@ class AuditLogDataGenerator:
         before, after = {}, {}
         for field in fields:
             values = pool.get(field, ["old", "new"])
-            old_value, new_value = random.sample(values, 2) if len(values) >= 2 else (values[0], values[-1])
+            old_value, new_value = random.sample(values, min(len(values), 2)) if len(values) >= 2 else (values[0], values[-1])
             before[field] = old_value
             after[field] = new_value
         return {

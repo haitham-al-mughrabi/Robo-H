@@ -195,7 +195,7 @@ class StaffingAgencyDataGenerator:
             "email": f"recruiter_{secrets.token_hex(3)}@staffing.example.sa",
             "employee_id": f"EMP-{random.randint(100000, 999999)}",
             "role": random.choice(["Recruiter", "Senior Recruiter", "Talent Acquisition Specialist", "Account Manager", "Team Lead", "Branch Manager", "Executive Recruiter"]),
-            "specializations": random.sample(agency.get("job_categories", self.JOB_CATEGORIES), k=random.randint(1, 4)),
+            "specializations": random.sample(agency.get("job_categories", self.JOB_CATEGORIES), k=min(len(agency.get("job_categories", self.JOB_CATEGORIES)), random.randint(1, 4))),
             "employment_type": random.choice(["Full-time", "Full-time", "Contract"]),
             "experience_years": random.randint(1, 20),
             "languages": random.sample(["Arabic", "English", "Hindi", "Urdu", "Tagalog", "French"], k=random.randint(1, 3)),

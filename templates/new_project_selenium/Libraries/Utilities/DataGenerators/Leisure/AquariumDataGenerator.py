@@ -549,7 +549,7 @@ class AquariumDataGenerator:
             "end_at": self._iso(start + timedelta(minutes=duration)),
             "duration_minutes": duration,
             "feeding_type": random.choice(["Public feeding show", "Diver feeding", "Surface feeding", "Hand feeding", "Enrichment feeding", "Keeper talk"]),
-            "target_animals": random.sample(exhibit.get("featured_animals", self.ANIMAL_TYPES), k=random.randint(1, 3)),
+            "target_animals": random.sample(exhibit.get("featured_animals", self.ANIMAL_TYPES), k=min(len(exhibit.get("featured_animals", self.ANIMAL_TYPES)), random.randint(1, 3))),
             "food_type": random.choice(["Small fish", "Squid", "Krill", "Shrimp", "Pellets", "Algae sheets", "Mussels", "Fruit and vegetables"]),
             "food_weight_kg": round(random.uniform(1, 80), 1),
             "feeding_duration_minutes": random.choice([5, 10, 15, 20]),

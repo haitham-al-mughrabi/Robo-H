@@ -106,7 +106,7 @@ class FoodTruckDataGenerator:
             "owner_company": random.choice(self.OWNERS),
             "owner_phone": f"+9665{random.choice(['0', '3', '4', '5', '6', '8', '9'])}{''.join(random.choices('0123456789', k=7))}",
             "cuisine": cuisine,
-            "secondary_cuisines": random.sample([c for c in self.CUISINES if c != cuisine], k=random.randint(0, 2)),
+            "secondary_cuisines": random.sample([c for c in self.CUISINES if c != cuisine], k=min(len([c for c in self.CUISINES if c != cuisine]), random.randint(0, 2))),
             "truck_type": random.choice(self.TRUCK_TYPES),
             "service_modes": random.sample(self.SERVICE_MODES, k=random.randint(1, 4)),
             "city": city,

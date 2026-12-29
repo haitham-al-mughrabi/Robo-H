@@ -162,7 +162,7 @@ class CloudKitchenDataGenerator:
             "city": kitchen.get("city"),
             "district": kitchen.get("district"),
             "cuisine": cuisine,
-            "secondary_cuisines": random.sample([c for c in self.CUISINES if c != cuisine], k=random.randint(0, 2)),
+            "secondary_cuisines": random.sample([c for c in self.CUISINES if c != cuisine], k=min(len([c for c in self.CUISINES if c != cuisine]), random.randint(0, 2))),
             "concept": random.choice(["Single cuisine", "Multi-cuisine", "Chef-driven", "Franchise", "Combo meals", "Healthy menu"]),
             "menu_items_count": random.randint(8, 45),
             "average_prep_minutes": random.randint(8, 25),

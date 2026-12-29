@@ -159,7 +159,7 @@ class PhysiotherapyDataGenerator:
             "name": name,
             "gender": random.choice(["male", "female"]),
             "specialty": specialty,
-            "sub_specialties": random.sample([s for s in self.SPECIALTIES if s != specialty], k=random.randint(0, 2)),
+            "sub_specialties": random.sample([s for s in self.SPECIALTIES if s != specialty], k=min(len([s for s in self.SPECIALTIES if s != specialty]), random.randint(0, 2))),
             "clinic_id": clinic.get("clinic_id"),
             "clinic_name": clinic.get("name"),
             "city": clinic.get("city"),

@@ -294,7 +294,7 @@ class MealPrepDataGenerator:
             "district": random.choice(self.DISTRICTS),
             "address": f"Building {random.randint(1, 999)}, {random.choice(['King Fahd Road', 'Olaya Street', 'Tahlia Street', 'North Street'])}",
             "plan_type": plan_type or random.choice(kitchen.get("plan_types", self.PLAN_TYPES)),
-            "dietary_preferences": random.sample(kitchen.get("dietary_preferences", self.DIETARY_PREFERENCES), k=random.randint(1, 3)),
+            "dietary_preferences": random.sample(kitchen.get("dietary_preferences", self.DIETARY_PREFERENCES), k=min(len(kitchen.get("dietary_preferences", self.DIETARY_PREFERENCES)), random.randint(1, 3))),
             "allergies": random.sample(self.ALLERGENS, k=random.randint(0, 2)),
             "meals_per_week": random.choice([5, 10, 12, 15, 20, 25]),
             "target_calories": random.choice([1400, 1600, 1800, 2000, 2200, 2500, 3000]),

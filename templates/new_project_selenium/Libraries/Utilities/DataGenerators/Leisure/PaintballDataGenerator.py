@@ -546,7 +546,7 @@ class PaintballDataGenerator:
             "start_time": random.choice(["07:00", "08:00", "09:00", "10:00"]),
             "end_time": random.choice(["17:00", "18:00", "19:00", "20:00"]),
             "format": random.choice(["Single Elimination", "Double Elimination", "Round Robin", "Group Stage + Knockout", "Scenario Campaign"]),
-            "game_modes": random.sample(field.get("game_modes", self.GAME_MODES), k=random.randint(2, 4)),
+            "game_modes": random.sample(field.get("game_modes", self.GAME_MODES), k=min(len(field.get("game_modes", self.GAME_MODES)), random.randint(2, 4))),
             "teams_max": teams * 2,
             "teams_registered": teams,
             "players_per_team": random.choice([3, 4, 5, 6, 8]),

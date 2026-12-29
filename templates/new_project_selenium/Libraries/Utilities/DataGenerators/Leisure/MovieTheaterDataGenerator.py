@@ -223,7 +223,7 @@ class MovieTheaterDataGenerator:
             "title": title,
             "original_title": random.choice([title, f"{title} - Original", f"{title} ({random.randint(1, 3)})"]),
             "genre": genre,
-            "sub_genres": random.sample([g for g in self.GENRES if g != genre], k=random.randint(0, 2)),
+            "sub_genres": random.sample([g for g in self.GENRES if g != genre], k=min(len([g for g in self.GENRES if g != genre]), random.randint(0, 2))),
             "language": language or random.choice(self.LANGUAGES),
             "subtitles": random.sample(["Arabic", "English", "French", "Spanish", "Hindi"], k=random.randint(1, 2)),
             "release_date": release.isoformat(),

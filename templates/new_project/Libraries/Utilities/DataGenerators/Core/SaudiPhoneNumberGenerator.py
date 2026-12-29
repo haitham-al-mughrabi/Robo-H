@@ -247,7 +247,7 @@ class SaudiPhoneNumberGenerator:
         Example:
             | ${is_valid} = | Validate Saudi Mobile Number Format | +966 50 123 4567 |
         """
-        clean_number = phone_number.replace(' ', '').replace('-', '')
+        clean_number = str(phone_number).replace(' ', '').replace('-', '')
         
         # Check international formats
         if clean_number.startswith('+966') or clean_number.startswith('00966'):

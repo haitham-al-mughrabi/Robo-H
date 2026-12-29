@@ -169,7 +169,7 @@ class ApiKeyGenerator:
 
         if roles is None:
             pool = ["admin", "manager", "user", "auditor"]
-            roles = random.sample(pool, random.randint(1, 2))
+            roles = random.sample(pool, min(len(pool), random.randint(1, 2)))
         elif isinstance(roles, str):
             roles = [roles]
         header = segment({"alg": "HS256", "typ": "JWT"})

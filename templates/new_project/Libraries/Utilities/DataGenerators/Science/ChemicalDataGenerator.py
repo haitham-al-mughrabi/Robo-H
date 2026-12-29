@@ -28,7 +28,7 @@ class ChemicalDataGenerator:
         ("Methanol", "67-56-1", "Flammable/Toxic", "H225, H301, H311, H331, H370"),
         ("Sulfuric Acid", "7664-93-9", "Corrosive", "H290, H314"),
     ]
-    HAZARD_CLASSES = ["Flammable", "Corrosive", "Oxidizer", "Toxic", "Compressed Gas", "Irritant", "Carcinogen", "Environmental Hazard"]
+    HAZARD_CLASSES = ["Flammable", "Corrosive", "Oxidizer", "Toxic", "Toxic Gas", "Flammable/Toxic", "Compressed Gas", "Irritant", "Carcinogen", "Environmental Hazard"]
     STORAGE_CONDITIONS = ["Room temperature", "Cool and dry", "Refrigerated 2-8C", "Flammable cabinet", "Corrosive cabinet", "Inert atmosphere"]
     UNITS = ["ppm", "mg/m3", "mg/L", "g/L", "%"]
     PICTograms = ["Flame", "Corrosion", "Exclamation Mark", "Skull and Crossbones", "Health Hazard", "Gas Cylinder", "Environment"]
@@ -103,7 +103,7 @@ class ChemicalDataGenerator:
             "hazard_class": hazard_class,
             "hazard_codes": [code.strip() for code in h_codes.split(",")],
             "pictograms": random.sample(self.PICTograms, k=random.randint(1, 3)),
-            "signal_word": "Danger" if hazard_class in ("Corrosive", "Toxic", "Carcinogen") else "Warning",
+            "signal_word": "Danger" if any(term in hazard_class for term in ("Corrosive", "Toxic", "Carcinogen")) else "Warning",
             "formula": random.choice(["C3H6O", "NaOH", "HCl", "C2H5OH", "H2O2", "NH3", "CH3OH", "H2SO4"]),
             "molecular_weight": round(random.uniform(18, 400), 2),
             "storage_condition": random.choice(self.STORAGE_CONDITIONS),
@@ -200,7 +200,7 @@ class ChemicalDataGenerator:
             "unit": random.choice(["L", "kg", "mL", "g"]),
             "container_count": random.randint(1, 20),
             "compatible_storage": random.choice([True, True, True, False]),
-            "incompatible_with": random.sample([item[0] for item in self.CHEMICALS if item[0] != chemical.get("name")], k=random.randint(0, 2)),
+            "incompatible_with": random.sample([item[0] for item in self.CHEMICALS if item[0] != chemical.get("name")], k=min(len([item[0] for item in self.CHEMICALS if item[0] != chemical.get("name")]), random.randint(0, 2))),
             "last_inventory_check": (date.today() - timedelta(days=random.randint(1, 90))).isoformat(),
             "custodian": f"emp_{secrets.token_hex(3)}",
         }

@@ -290,8 +290,8 @@ class BobaTeaShopDataGenerator:
             "default_sugar": random.choice(self.SUGAR_LEVELS),
             "default_ice": random.choice(self.ICE_LEVELS),
             "milk_type": random.choice(["Fresh milk", "Lactose-free", "Oat milk", "Coconut milk", "Non-dairy creamer", "No milk"]),
-            "included_toppings": random.sample(shop.get("toppings", self.TOPPINGS), k=random.randint(0, 2)),
-            "optional_toppings": random.sample(shop.get("toppings", self.TOPPINGS), k=random.randint(3, 6)),
+            "included_toppings": random.sample(shop.get("toppings", self.TOPPINGS), k=min(len(shop.get("toppings", self.TOPPINGS)), random.randint(0, 2))),
+            "optional_toppings": random.sample(shop.get("toppings", self.TOPPINGS), k=min(len(shop.get("toppings", self.TOPPINGS)), random.randint(3, 6))),
             "topping_price": float(shop.get("topping_price", 4.0)),
             "popular": random.choice([True, True, False]),
             "cups_sold_today": random.randint(0, 180),
@@ -431,7 +431,7 @@ class BobaTeaShopDataGenerator:
         qty = int(quantity) if quantity is not None else random.randint(1, 4)
         day = date.fromisoformat(str(order_date)) if order_date else self._date_from_days(0)
         unit_price = float(item.get("price", 18.0))
-        toppings = random.sample(shop.get("toppings", self.TOPPINGS), k=random.randint(0, 2))
+        toppings = random.sample(shop.get("toppings", self.TOPPINGS), k=min(len(shop.get("toppings", self.TOPPINGS)), random.randint(0, 2)))
         topping_price = float(shop.get("topping_price", 4.0))
         toppings_total = round(topping_price * len(toppings) * qty, 2)
         subtotal = round(unit_price * qty + toppings_total, 2)

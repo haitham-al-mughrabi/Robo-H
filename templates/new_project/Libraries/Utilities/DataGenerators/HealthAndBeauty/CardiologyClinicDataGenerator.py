@@ -294,7 +294,7 @@ class CardiologyClinicDataGenerator:
             "diagnosis": random.choice(["Confirmed " + str(condition), condition, "Suspected " + str(condition), "Controlled " + str(condition)]),
             "severity": random.choice(["Mild", "Moderate", "Severe"]),
             "symptoms": random.sample(["Chest pain", "Shortness of breath", "Palpitations", "Fatigue", "Dizziness", "Swelling", "None"], k=random.randint(1, 3)),
-            "recommended_tests": random.sample(clinic.get("procedures", self.PROCEDURES), k=random.randint(1, 3)),
+            "recommended_tests": random.sample(clinic.get("procedures", self.PROCEDURES), k=min(len(clinic.get("procedures", self.PROCEDURES)), random.randint(1, 3))),
             "recommended_medication": random.choice(self.MEDICATIONS),
             "lifestyle_advice": random.sample(["Low-salt diet", "Regular walking", "Stop smoking", "Weight management", "Stress reduction", "Cardiac rehab"], k=random.randint(1, 3)),
             "follow_up_weeks": random.choice([2, 4, 6, 12, 24]),

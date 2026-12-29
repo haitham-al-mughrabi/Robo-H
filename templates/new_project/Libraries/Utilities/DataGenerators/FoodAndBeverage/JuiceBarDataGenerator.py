@@ -169,13 +169,13 @@ class JuiceBarDataGenerator:
         """
         bar = bar or self.generate_juice_bar()
         size = size if size in self.SIZES else random.choice(list(self.SIZES.keys()))
-        bases = random.sample(bar.get("base_ingredients", self.BASE_INGREDIENTS), k=random.randint(2, 4))
+        bases = random.sample(bar.get("base_ingredients", self.BASE_INGREDIENTS), k=min(len(bar.get("base_ingredients", self.BASE_INGREDIENTS)), random.randint(2, 4)))
         name = name or f"{bases[0]} {' & '.join(bases[1:2])} {random.choice(['Blend', 'Boost', 'Glow', 'Detox', 'Zing', 'Fresh'])}"
         scale = self.SIZES[size]
         default_price = round(float(bar.get("base_price", 15.0)) * scale + random.uniform(2, 8) * scale, 2)
         unit_price = round(float(price) if price is not None else default_price, 2)
         cost = round(unit_price * random.uniform(0.28, 0.48), 2)
-        boosters = random.sample(bar.get("boosters", self.BOOSTERS), k=random.randint(0, 3))
+        boosters = random.sample(bar.get("boosters", self.BOOSTERS), k=min(len(bar.get("boosters", self.BOOSTERS)), random.randint(0, 3)))
         record = {
             "recipe_id": f"jbr_{secrets.token_hex(4)}",
             "recipe_code": f"REC-{random.randint(1000, 9999)}",
@@ -254,7 +254,7 @@ class JuiceBarDataGenerator:
             "calories": int(round(float(recipe.get("calories", 180)) * scale)),
             "sugar_grams": round(float(recipe.get("sugar_grams", 20)) * scale, 1),
             "prepared_volume_ml": {"Small": 250, "Regular": 350, "Large": 500, "Bottle 500ml": 500, "Bottle 1L": 1000}.get(size, 350),
-            "boosters_available": random.sample(bar.get("boosters", self.BOOSTERS), k=random.randint(3, 6)),
+            "boosters_available": random.sample(bar.get("boosters", self.BOOSTERS), k=min(len(bar.get("boosters", self.BOOSTERS)), random.randint(3, 6))),
             "booster_price": float(bar.get("booster_price", 5.0)),
             "popular": random.choice([True, True, False]),
             "units_sold_today": random.randint(0, 180),
@@ -381,7 +381,7 @@ class JuiceBarDataGenerator:
         qty = int(quantity) if quantity is not None else random.randint(1, 4)
         day = date.fromisoformat(str(order_date)) if order_date else self._date_from_days(0)
         unit_price = float(item.get("price", 18.0))
-        boosters = random.sample(item.get("boosters_available", bar.get("boosters", self.BOOSTERS)), k=random.randint(0, 2)) if item.get("boosters_available") else []
+        boosters = random.sample(item.get("boosters_available", bar.get("boosters", self.BOOSTERS)), k=min(len(item.get("boosters_available", bar.get("boosters", self.BOOSTERS))), random.randint(0, 2))) if item.get("boosters_available") else []
         booster_price = float(bar.get("booster_price", 5.0))
         boosters_total = round(booster_price * len(boosters) * qty, 2)
         subtotal = round(unit_price * qty + boosters_total, 2)

@@ -420,7 +420,7 @@ class AutoRepairDataGenerator:
             "shop_id": shop.get("shop_id"),
             "shop_name": shop.get("name"),
             "specialty": specialty,
-            "secondary_specialties": random.sample([s for s in self.SERVICE_TYPES if s != specialty], k=random.randint(1, 3)),
+            "secondary_specialties": random.sample([s for s in self.SERVICE_TYPES if s != specialty], k=min(len([s for s in self.SERVICE_TYPES if s != specialty]), random.randint(1, 3))),
             "certifications": random.sample(["ASE Master Technician", "Toyota Certified", "Hyundai Certified", "EV High Voltage Safety", "Hybrid Specialist", "AC Refrigerant License", "Body Paint Certification", "Diesel Technician"], k=random.randint(1, 4)),
             "experience_years": random.randint(1, 25),
             "languages": random.sample(["Arabic", "English", "Urdu", "Hindi", "Filipino"], k=random.randint(1, 2)),
@@ -535,7 +535,7 @@ class AutoRepairDataGenerator:
         inspection_type = inspection_type or random.choice(["Multi-Point Inspection", "Pre-Purchase Inspection", "Annual Inspection", "Brake Inspection", "Tire Inspection", "Pre-Delivery Inspection", "Insurance Inspection", "Roadworthy Check"])
         items = ["Brakes", "Tires", "Battery", "Engine oil", "Coolant", "Belts & hoses", "Lights", "Wipers", "Air filter", "Cabin filter", "Suspension", "Steering", "Exhaust", "Transmission", "AC", "Spare tire", "Jack & tools", "First aid kit"]
         results = []
-        for item in random.sample(items, k=random.randint(8, 14)):
+        for item in random.sample(items, k=min(len(items), random.randint(8, 14))):
             results.append({"item": item, "result": random.choice(["pass", "pass", "pass", "pass", "attention", "fail"]), "note": random.choice(["", "", "Monitor at next service", "Replace soon", "Needs immediate attention"])})
         fails = sum(1 for r in results if r["result"] == "fail")
         attentions = sum(1 for r in results if r["result"] == "attention")

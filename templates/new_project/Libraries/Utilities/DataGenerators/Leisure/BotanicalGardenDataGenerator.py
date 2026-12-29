@@ -340,7 +340,7 @@ class BotanicalGardenDataGenerator:
             "duration_minutes": duration,
             "group_size": group,
             "theme": theme or random.choice(["Highlights Tour", "Desert Plants", "Medicinal Herbs", "Orchids & Tropicals", "Botany for Kids", "Photography Walk", "Conservation Tour", "Butterfly & Pollinators"]),
-            "zones_visited": random.sample(garden.get("zones", self.ZONES), k=random.randint(2, 5)),
+            "zones_visited": random.sample(garden.get("zones", self.ZONES), k=min(len(garden.get("zones", self.ZONES)), random.randint(2, 5))),
             "language": random.choice(guide.get("languages", ["Arabic", "English"])),
             "price_per_person": price,
             "subtotal": subtotal,

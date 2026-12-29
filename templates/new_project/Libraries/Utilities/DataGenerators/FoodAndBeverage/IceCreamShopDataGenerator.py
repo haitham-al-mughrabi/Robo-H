@@ -389,7 +389,7 @@ class IceCreamShopDataGenerator:
         qty = int(quantity) if quantity is not None else random.randint(1, 5)
         day = date.fromisoformat(str(order_date)) if order_date else self._date_from_days(0)
         unit_price = float(item.get("price", 18.0))
-        toppings = random.sample(shop.get("toppings", self.TOPPINGS), k=random.randint(0, 2))
+        toppings = random.sample(shop.get("toppings", self.TOPPINGS), k=min(len(shop.get("toppings", self.TOPPINGS)), random.randint(0, 2)))
         topping_price = float(shop.get("topping_price", 4.0))
         toppings_total = round(topping_price * len(toppings) * qty, 2)
         subtotal = round(unit_price * qty + toppings_total, 2)

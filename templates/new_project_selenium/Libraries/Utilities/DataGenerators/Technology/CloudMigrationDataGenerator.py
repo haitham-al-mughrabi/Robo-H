@@ -161,6 +161,7 @@ class CloudMigrationDataGenerator:
         """
         company = company or self.generate_cloud_migration_company()
         name = name or self._person()
+        providers = company.get("providers", self.PROVIDERS)
         record = {
             "architect_id": f"cma_{secrets.token_hex(4)}",
             "architect_code": f"ARCH-{random.randint(1000, 9999)}",
@@ -172,7 +173,7 @@ class CloudMigrationDataGenerator:
             "specialty": specialty or random.choice(["Enterprise Architecture", "Cloud Security", "Data Engineering", "Application Modernization", "Kubernetes", "FinOps", "Network Architecture", "Database Migration"]),
             "certifications": random.sample(["AWS Solutions Architect Professional", "AWS Security Specialty", "Azure Solutions Architect Expert", "Google Cloud Professional Architect", "CKA", "CISSP", "TOGAF"], k=random.randint(2, 5)),
             "experience_years": random.randint(3, 25),
-            "providers_expertise": random.sample(company.get("providers", self.PROVIDERS), k=random.randint(1, 4)),
+            "providers_expertise": random.sample(providers, k=min(len(providers), random.randint(1, 4))),
             "projects_delivered": random.randint(5, 120),
             "migrations_completed": random.randint(3, 80),
             "languages": random.sample(["Arabic", "English", "French", "Urdu", "Tagalog"], k=random.randint(1, 3)),

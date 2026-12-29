@@ -207,7 +207,7 @@ class PizzeriaDataGenerator:
         pizzeria = pizzeria or self.generate_pizzeria()
         size = size if size in self.SIZES else random.choice(self.SIZES)
         crust = crust or random.choice(pizzeria.get("crust_types", self.CRUST_TYPES))
-        default_toppings = random.sample(pizzeria.get("toppings", self.TOPPINGS), k=random.randint(2, 5))
+        default_toppings = random.sample(pizzeria.get("toppings", self.TOPPINGS), k=min(len(pizzeria.get("toppings", self.TOPPINGS)), random.randint(2, 5)))
         name = name or f"{random.choice(['Margherita', 'Pepperoni', 'BBQ Chicken', 'Four Cheese', 'Veggie', 'Beef Supreme', 'Hawaiian', 'Truffle Mushroom'])} {size}"
         base = {"Personal": 22.0, "Small": 28.0, "Medium": 38.0, "Large": 48.0, "Family": 62.0}.get(size, 40.0)
         computed = round(base + max(0, len(default_toppings) - 2) * 5.0 + (6.0 if crust in ("Stuffed Crust", "Gluten-Free", "Cheese Crust") else 0.0), 2)

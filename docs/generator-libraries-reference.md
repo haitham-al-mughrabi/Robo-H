@@ -2,7 +2,7 @@
 
 Reference for the recently added Python test-data libraries under `Libraries/Utilities/DataGenerators/<Category>/`. Every library:
 
-- Uses only the Python standard library plus `robot.api.deco`.
+- Uses the Python standard library plus `robot.api.deco`; date helpers may use `python-dateutil`/`hijri-converter`, and `FileGenerator` uses `Pillow` and `python-docx`. Both template `requirements.txt` files include these dependencies.
 - Declares `ROBOT_LIBRARY_SCOPE = 'GLOBAL'` and `ROBOT_LIBRARY_VERSION = '1.0.0'`.
 - Is byte-identical in the Browser (`templates/new_project`) and Selenium (`templates/new_project_selenium`) templates.
 - Returns Python dictionaries/lists that can be stored in Robot variables, asserted on, or passed into the next generator to keep IDs and relationships consistent.

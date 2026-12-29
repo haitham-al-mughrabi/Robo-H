@@ -569,6 +569,6 @@ class VendingMachineDataGenerator:
             "uptime_percent": round(random.uniform(88, 100), 1),
             "power_consumption_kwh": round(days * float(machine.get("power_consumption_kwh_day", 8)), 1),
             "restock_recommended": random.choice([True, False]),
-            "underperforming_skus": random.sample([p[0] for p in self.PRODUCTS], k=random.randint(0, 3)),
+            "underperforming_skus": random.sample([p[0] for p in self.PRODUCTS], k=min(len([p[0] for p in self.PRODUCTS]), random.randint(0, 3))),
             "status": random.choice(["final", "final", "preliminary"]),
         }

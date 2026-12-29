@@ -159,7 +159,8 @@ class SkiResortDataGenerator:
         if difficulty not in self.SLOPE_DIFFICULTIES:
             difficulty = "Blue"
         length = round(random.uniform(0.3, 12.0), 1)
-        base = random.randint(1400, int(resort.get("top_elevation_m", 2500)) - 50)
+        top_elevation = max(1450, int(resort.get("top_elevation_m", 2500) or 2500))
+        base = random.randint(1400, top_elevation - 50)
         drop = random.randint(30, 750)
         return {
             "slope_id": f"sks_{secrets.token_hex(4)}",

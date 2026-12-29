@@ -89,7 +89,7 @@ class SpaceDataGenerator:
             "name": name or f"Mission {random.choice(['Noor', 'Falak', 'Saudisat', 'Desert Star', 'Horizon', 'Atlas'])} {random.randint(1, 99)}",
             "mission_type": mission_type,
             "lead_agency": agency or random.choice(self.AGENCIES),
-            "partner_agencies": random.sample([a for a in self.AGENCIES if a != (agency or "")], k=random.randint(0, 2)),
+            "partner_agencies": random.sample([a for a in self.AGENCIES if a != (agency or "")], k=min(len([a for a in self.AGENCIES if a != (agency or "")]), random.randint(0, 2))),
             "status": status or random.choice(self.STATUSES),
             "start_date": start.isoformat(),
             "launch_date": (start + timedelta(days=random.randint(30, 500))).isoformat() if random.random() < 0.7 else None,

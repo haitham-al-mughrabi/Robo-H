@@ -155,7 +155,7 @@ class BakeryDataGenerator:
             ("Yeast", "g", (5, 80)), ("Salt", "g", (5, 50)), ("Vanilla Extract", "ml", (5, 60)),
             ("Cocoa Powder", "kg", (0.1, 1.0)), ("Pistachio Paste", "kg", (0.1, 0.8)), ("Date Paste", "kg", (0.2, 1.5)),
         ]
-        chosen = ingredients or random.sample([i[0] for i in ingredient_pool], k=random.randint(4, 7))
+        chosen = ingredients or random.sample([i[0] for i in ingredient_pool], k=min(len([i[0] for i in ingredient_pool]), random.randint(4, 7)))
         lines = []
         for name_item in chosen:
             found = next((i for i in ingredient_pool if i[0].lower() == str(name_item).lower()), None) or (str(name_item), "g", (50, 1000))

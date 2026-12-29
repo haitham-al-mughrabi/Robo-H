@@ -230,7 +230,7 @@ class NutritionDataGenerator:
             "name": f"{random.choice(['Ahmed', 'Sara', 'Khalid', 'Noura', 'Omar'])} {random.choice(['Al-Harbi', 'Al-Qahtani', 'Al-Otaibi'])}",
             "preference": preference,
             "allergies": random.sample(self.ALLERGENS, k=random.randint(0, 2)),
-            "disliked_foods": random.sample([f for f in ["Broccoli", "Olives", "Eggplant", "Cilantro", "Liver", "Tofu"]], k=random.randint(0, 2)),
+            "disliked_foods": random.sample([f for f in ["Broccoli", "Olives", "Eggplant", "Cilantro", "Liver", "Tofu"]], k=min(len([f for f in ["Broccoli", "Olives", "Eggplant", "Cilantro", "Liver", "Tofu"]]), random.randint(0, 2))),
             "daily_calorie_goal": random.choice([1500, 1800, 2000, 2200, 2500]),
             "activity_level": random.choice(["sedentary", "light", "moderate", "active", "athlete"]),
             "goal": random.choice(["weight_loss", "maintain", "muscle_gain", "health"]),

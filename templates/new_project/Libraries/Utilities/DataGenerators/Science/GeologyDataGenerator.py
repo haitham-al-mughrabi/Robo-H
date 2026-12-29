@@ -122,7 +122,7 @@ class GeologyDataGenerator:
             "altitude_m": random.randint(10, 2300),
             "area_hectares": area,
             "primary_mineral": mineral,
-            "secondary_minerals": random.sample([m for m in self.MINERALS if m != mineral], k=random.randint(0, 3)),
+            "secondary_minerals": random.sample([m for m in self.MINERALS if m != mineral], k=min(len([m for m in self.MINERALS if m != mineral]), random.randint(0, 3))),
             "main_rock_type": random.choice(self.ROCK_TYPES),
             "geological_formation": random.choice(self.FORMATIONS),
             "alteration_type": random.choice(self.ALTERATIONS),

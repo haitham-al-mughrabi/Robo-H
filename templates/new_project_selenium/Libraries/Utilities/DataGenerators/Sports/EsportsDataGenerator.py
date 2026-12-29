@@ -415,7 +415,7 @@ class EsportsDataGenerator:
         items = []
         count = random.randint(1, 3)
         subtotal = 0.0
-        for product_name, base_price in random.sample(product_types, k=count):
+        for product_name, base_price in random.sample(product_types, k=min(len(product_types), count)):
             if product_type and product_type.lower() not in product_name.lower() and count > 1:
                 continue
             qty = int(quantity) if quantity is not None else random.randint(1, 5)

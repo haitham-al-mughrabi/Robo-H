@@ -171,7 +171,7 @@ class WineryDataGenerator:
         if wine_type not in self.WINE_TYPES:
             wine_type = "Red Wine"
         vintage = random.randint(2015, 2025)
-        grapes = random.sample(winery.get("grape_varieties", self.GRAPE_VARIETIES), k=random.randint(1, 3))
+        grapes = random.sample(winery.get("grape_varieties", self.GRAPE_VARIETIES), k=min(len(winery.get("grape_varieties", self.GRAPE_VARIETIES)), random.randint(1, 3)))
         stock = random.randint(0, 500)
         bottle_price = round(random.uniform(60, 1500), 2)
         return {

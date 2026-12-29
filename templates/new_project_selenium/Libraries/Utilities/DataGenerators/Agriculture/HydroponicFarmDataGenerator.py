@@ -229,7 +229,7 @@ class HydroponicFarmDataGenerator:
             "sensor_count": random.randint(4, 80),
             "irrigation_automated": True,
             "co2_injection": random.choice([True, False]),
-            "current_crops": random.sample(farm.get("crops", self.CROP_TYPES), k=random.randint(1, 4)),
+            "current_crops": random.sample(farm.get("crops", self.CROP_TYPES), k=min(len(farm.get("crops", self.CROP_TYPES)), random.randint(1, 4))),
             "last_sanitized_date": self._date_from_days(-random.randint(1, 60)).isoformat(),
             "farm": farm,
             "status": status or random.choice(["active", "active", "active", "planting", "harvesting", "sanitizing", "maintenance", "idle"]),

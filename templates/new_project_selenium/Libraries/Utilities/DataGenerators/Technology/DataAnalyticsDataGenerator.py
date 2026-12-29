@@ -361,7 +361,7 @@ class DataAnalyticsDataGenerator:
             "budget_remaining": round(total_budget - cost_to_date, 2),
             "progress_percent": round(min(100.0, actual_hours / max(1.0, estimated_hours) * random.uniform(65.0, 100.0)), 1),
             "team_size": random.randint(1, 8),
-            "tools": random.sample(company.get("tools", self.TOOLS), k=random.randint(2, 5)),
+            "tools": random.sample(company.get("tools", self.TOOLS), k=min(len(company.get("tools", self.TOOLS)), random.randint(2, 5))),
             "deliverables": random.sample(["Data model", "ETL pipelines", "Power BI dashboard", "Data quality rules", "Migration plan", "Governance policy", "ML prototype", "User training"], k=random.randint(2, 4)),
             "data_sources_count": random.randint(2, 25),
             "cloud": random.choice(company.get("cloud_partners", ["Azure", "AWS", "Snowflake"])),

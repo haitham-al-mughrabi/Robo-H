@@ -318,7 +318,7 @@ class PoolMaintenanceDataGenerator:
             "water_replaced_percent": random.choice([0, 0, 0, 10, 25, 50, 100]),
             "filter_pressure_before_bar": round(random.uniform(0.8, 2.2), 2),
             "filter_pressure_after_bar": round(random.uniform(0.6, 1.5), 2),
-            "issues_found": random.sample([i for i in self.ISSUES] + ["None"], k=random.randint(1, 2)),
+            "issues_found": random.sample([i for i in self.ISSUES] + ["None"], k=min(len([i for i in self.ISSUES] + ["None"]), random.randint(1, 2))),
             "repairs_needed": random.choice([False, False, False, True]),
             "recommended_repairs": random.sample(self.ISSUES, k=random.randint(0, 2)),
             "photos_count": random.randint(0, 10),

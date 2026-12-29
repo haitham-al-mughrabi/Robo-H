@@ -112,7 +112,7 @@ class CruiseDataGenerator:
             "length_m": round(random.uniform(120, 365), 1),
             "beam_m": round(random.uniform(20, 50), 1),
             "speed_knots": round(random.uniform(16, 26), 1),
-            "home_ports": random.sample(self.PORTS[:10], k=random.randint(1, 3)),
+            "home_ports": random.sample(self.PORTS[:10], k=min(len(self.PORTS[:10]), random.randint(1, 3))),
             "sailing_regions": random.sample(["Red Sea", "Arabian Gulf", "Mediterranean", "Caribbean", "Northern Europe", "Alaska", "Asia", "Transatlantic"], k=random.randint(1, 3)),
             "restaurants_count": random.randint(3, 25),
             "bars_count": random.randint(2, 20),

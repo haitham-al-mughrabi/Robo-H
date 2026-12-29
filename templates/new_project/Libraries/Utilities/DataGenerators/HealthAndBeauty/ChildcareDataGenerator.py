@@ -168,7 +168,7 @@ class ChildcareDataGenerator:
         birth = self._birth_date(months)
         guardian_first = random.choice(self.FIRST_NAMES)
         guardian_relation = random.choice(["Father", "Mother", "Legal Guardian"])
-        allergies = random.sample([a for a in self.ALLERGIES if a != "None"], k=random.randint(0, 2))
+        allergies = random.sample([a for a in self.ALLERGIES if a != "None"], k=min(len([a for a in self.ALLERGIES if a != "None"]), random.randint(0, 2)))
         id_body = f"1{random.randint(10, 99)}{random.randint(100000, 999999)}{random.randint(0, 9)}"
         return {
             "child_id": f"chd_{secrets.token_hex(4)}",

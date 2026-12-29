@@ -287,7 +287,7 @@ class OrthopedicClinicDataGenerator:
             "diagnosis": random.choice(["Confirmed " + str(condition), condition, "Suspected " + str(condition), "Chronic " + str(condition)]),
             "severity": random.choice(["Mild", "Moderate", "Severe"]),
             "range_of_motion": random.choice(["Full", "Mildly limited", "Moderately limited", "Severely limited"]),
-            "recommended_imaging": random.sample(clinic.get("procedures", self.PROCEDURES), k=random.randint(0, 2)),
+            "recommended_imaging": random.sample(clinic.get("procedures", self.PROCEDURES), k=min(len(clinic.get("procedures", self.PROCEDURES)), random.randint(0, 2))),
             "recommended_treatment": random.choice(["Conservative", "Physiotherapy", "Medication", "Injection", "Surgery", "Observation"]),
             "surgery_recommended": random.choice([False, False, False, True]),
             "follow_up_weeks": random.choice([2, 4, 6, 8, 12]),
