@@ -759,3 +759,1232 @@ class GenericScrollers(GenericSupport):
         if not self._bool(ok):
             self._fail(f"Element '{locator}' was not found")
         return True
+
+    @keyword("Generic Capture Element Scroll Top")
+    def generic_capture_element_scroll_top(self, element_locator):
+        """Returns the rounded vertical scrollTop position of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+
+        Returns:
+        Integer number of pixels scrolled from the top.
+
+        Example:
+        | ${result}= | Generic Capture Element Scroll Top | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return 0; } return Math.round(elements.scrollTop || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Capture Element Scroll Left")
+    def generic_capture_element_scroll_left(self, element_locator):
+        """Returns the rounded horizontal scrollLeft position of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+
+        Returns:
+        Integer number of pixels scrolled from the left.
+
+        Example:
+        | ${result}= | Generic Capture Element Scroll Left | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return 0; } return Math.round(elements.scrollLeft || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Capture Element Scroll Height")
+    def generic_capture_element_scroll_height(self, element_locator):
+        """Returns the total scrollable height of an element in pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+
+        Returns:
+        Integer scrollHeight value (0 when the element is missing).
+
+        Example:
+        | ${result}= | Generic Capture Element Scroll Height | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return 0; } return Math.round(elements.scrollHeight || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Capture Element Scroll Width")
+    def generic_capture_element_scroll_width(self, element_locator):
+        """Returns the total scrollable width of an element in pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+
+        Returns:
+        Integer scrollWidth value (0 when the element is missing).
+
+        Example:
+        | ${result}= | Generic Capture Element Scroll Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return 0; } return Math.round(elements.scrollWidth || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Page Scroll Percentage At Least")
+    def generic_assert_page_scroll_percentage_at_least(self, minimum_percent, fail_on_error=True):
+        """Asserts the vertical page scroll percentage is at least the minimum.
+
+        Arguments:
+        - ``minimum_percent`` (required): Minimum scroll percentage (0-100).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page scroll percentage is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Percentage At Least | 50 |
+        """
+        actual = float(self.generic_capture_page_scroll_percentage())
+        ok = actual >= float(minimum_percent)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll percentage was {actual}, expected at least {minimum_percent}")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Percentage At Most")
+    def generic_assert_page_scroll_percentage_at_most(self, maximum_percent, fail_on_error=True):
+        """Asserts the vertical page scroll percentage is at most the maximum.
+
+        Arguments:
+        - ``maximum_percent`` (required): Maximum scroll percentage (0-100).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page scroll percentage is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Percentage At Most | 100 |
+        """
+        actual = float(self.generic_capture_page_scroll_percentage())
+        ok = actual <= float(maximum_percent)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll percentage was {actual}, expected at most {maximum_percent}")
+        return ok
+
+    @keyword("Generic Capture Element Scroll Percentage")
+    def generic_capture_element_scroll_percentage(self, element_locator):
+        """Returns how far an element is scrolled vertically as a percentage (0-100).
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+
+        Returns:
+        Numeric floating-point vertical scroll percentage.
+
+        Example:
+        | ${result}= | Generic Capture Element Scroll Percentage | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return 0.0; } const max = Math.max(0, elements.scrollHeight - elements.clientHeight); "
+            "if (max <= 0) { return 100.0; } const raw = (elements.scrollTop || 0) / max * 100.0; "
+            "return Math.round(Math.min(100, Math.max(0, raw)) * 100) / 100; }",
+            all_elements=False,
+        )
+        return float(result or 0.0)
+
+    @keyword("Generic Assert Element Scroll Percentage At Least")
+    def generic_assert_element_scroll_percentage_at_least(self, element_locator, minimum_percent, fail_on_error=True):
+        """Asserts an element's vertical scroll percentage is at least the minimum.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``minimum_percent`` (required): Minimum scroll percentage (0-100).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll percentage is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Percentage At Least | //div | 50 |
+        """
+        actual = float(self.generic_capture_element_scroll_percentage(element_locator))
+        ok = actual >= float(minimum_percent)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll percentage was {actual}, expected at least {minimum_percent}")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Percentage At Most")
+    def generic_assert_element_scroll_percentage_at_most(self, element_locator, maximum_percent, fail_on_error=True):
+        """Asserts an element's vertical scroll percentage is at most the maximum.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``maximum_percent`` (required): Maximum scroll percentage (0-100).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll percentage is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Percentage At Most | //div | 50 |
+        """
+        actual = float(self.generic_capture_element_scroll_percentage(element_locator))
+        ok = actual <= float(maximum_percent)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll percentage was {actual}, expected at most {maximum_percent}")
+        return ok
+
+    @keyword("Generic Scroll Page To Percentage")
+    def generic_scroll_page_to_percentage(self, percent):
+        """Scrolls the page vertically to the given percentage of its maximum scroll position.
+
+        Arguments:
+        - ``percent`` (required): Target scroll percentage (0-100).
+
+        Returns:
+        Boolean ``True`` after the scroll position is updated.
+
+        Example:
+        | ${result}= | Generic Scroll Page To Percentage | 50 |
+        """
+        value = max(0.0, min(100.0, float(percent)))
+        self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const root = document.documentElement; const max = Math.max(0, root.scrollHeight - window.innerHeight); "
+            "const target = max * Number(arg[0]) / 100.0; window.scrollTo(0, target); return true; }",
+            arg=[value],
+            all_elements=False,
+        )
+        return True
+
+    @keyword("Generic Scroll Element To Percentage")
+    def generic_scroll_element_to_percentage(self, element_locator, percent):
+        """Scrolls an element vertically to the given percentage of its maximum scroll position.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``percent`` (required): Target scroll percentage (0-100).
+
+        Returns:
+        Boolean ``True`` after the element scroll position is updated.
+
+        Example:
+        | ${result}= | Generic Scroll Element To Percentage | //div | 50 |
+        """
+        locator = self._strip_locator(element_locator)
+        value = max(0.0, min(100.0, float(percent)))
+        self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return false; } const max = Math.max(0, elements.scrollHeight - elements.clientHeight); "
+            "elements.scrollTop = max * Number(arg[0]) / 100.0; return true; }",
+            arg=[value],
+            all_elements=False,
+        )
+        return True
+
+    @keyword("Generic Assert Element Scroll Percentage Equals")
+    def generic_assert_element_scroll_percentage_equals(self, element_locator, expected_percent, tolerance=1.0, fail_on_error=True):
+        """Asserts an element's vertical scroll percentage equals the expected value within tolerance.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``expected_percent`` (required): Expected scroll percentage (0-100).
+        - ``tolerance`` (default ``1.0``): Allowed absolute difference in percentage points.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll percentage is within tolerance.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Percentage Equals | //div | 50 |
+        """
+        actual = float(self.generic_capture_element_scroll_percentage(element_locator))
+        ok = abs(actual - float(expected_percent)) <= abs(float(tolerance))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll percentage was {actual}, expected {expected_percent} (+/- {tolerance})")
+        return ok
+
+    @keyword("Generic Capture Element Scroll Remaining")
+    def generic_capture_element_scroll_remaining(self, element_locator):
+        """Returns the remaining vertical scroll distance of an element in pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+
+        Returns:
+        Integer number of pixels remaining to the bottom.
+
+        Example:
+        | ${result}= | Generic Capture Element Scroll Remaining | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return 0; } const max = Math.max(0, elements.scrollHeight - elements.clientHeight); "
+            "return Math.round(Math.max(0, max - (elements.scrollTop || 0))); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Element Scroll Remaining At Most")
+    def generic_assert_element_scroll_remaining_at_most(self, element_locator, maximum_pixels, fail_on_error=True):
+        """Asserts an element's remaining vertical scroll distance is at most the maximum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``maximum_pixels`` (required): Maximum allowed remaining scroll distance in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when remaining scroll distance is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Remaining At Most | //div | 10 |
+        """
+        actual = self.generic_capture_element_scroll_remaining(element_locator)
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' remaining scroll was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Capture Page Scroll Remaining")
+    def generic_capture_page_scroll_remaining(self, element_locator=None):
+        """Returns the remaining vertical scroll distance of the page in pixels.
+
+        Arguments:
+        - ``element_locator`` (default ``None``): Optional ignored compatibility parameter; the document page is measured.
+
+        Returns:
+        Integer number of pixels remaining to the bottom of the page.
+
+        Example:
+        | ${result}= | Generic Capture Page Scroll Remaining |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const root = document.documentElement; const max = Math.max(0, root.scrollHeight - window.innerHeight); "
+            "const current = window.pageYOffset || root.scrollTop || 0; return Math.round(Math.max(0, max - current)); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Page Scroll Remaining At Most")
+    def generic_assert_page_scroll_remaining_at_most(self, maximum_pixels, fail_on_error=True):
+        """Asserts the page's remaining vertical scroll distance is at most the maximum pixels.
+
+        Arguments:
+        - ``maximum_pixels`` (required): Maximum allowed remaining scroll distance in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when remaining page scroll distance is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Remaining At Most | 10 |
+        """
+        actual = self.generic_capture_page_scroll_remaining()
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page remaining scroll was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Capture Page Horizontal Scroll Remaining")
+    def generic_capture_page_horizontal_scroll_remaining(self, element_locator=None):
+        """Returns the remaining horizontal scroll distance of the page in pixels.
+
+        Arguments:
+        - ``element_locator`` (default ``None``): Optional ignored compatibility parameter; the document page is measured.
+
+        Returns:
+        Integer number of pixels remaining to the right edge of the page.
+
+        Example:
+        | ${result}= | Generic Capture Page Horizontal Scroll Remaining |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const root = document.documentElement; const max = Math.max(0, root.scrollWidth - window.innerWidth); "
+            "const current = window.pageXOffset || root.scrollLeft || 0; return Math.round(Math.max(0, max - current)); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Page Horizontal Scroll Remaining At Most")
+    def generic_assert_page_horizontal_scroll_remaining_at_most(self, maximum_pixels, fail_on_error=True):
+        """Asserts the page's remaining horizontal scroll distance is at most the maximum pixels.
+
+        Arguments:
+        - ``maximum_pixels`` (required): Maximum allowed remaining horizontal scroll distance in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when remaining page horizontal scroll distance is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Horizontal Scroll Remaining At Most | 10 |
+        """
+        actual = self.generic_capture_page_horizontal_scroll_remaining()
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page remaining horizontal scroll was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Capture Page Scroll Left")
+    def generic_capture_page_scroll_left(self, element_locator=None):
+        """Returns the current horizontal scroll offset of the page in pixels.
+
+        Arguments:
+        - ``element_locator`` (default ``None``): Optional ignored compatibility parameter; the document page is measured.
+
+        Returns:
+        Integer horizontal scroll offset in pixels from the left edge.
+
+        Example:
+        | ${result}= | Generic Capture Page Scroll Left |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const root = document.documentElement; return Math.round(window.pageXOffset || root.scrollLeft || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Page Scroll Left At Most")
+    def generic_assert_page_scroll_left_at_most(self, maximum_pixels, fail_on_error=True):
+        """Asserts the page horizontal scroll offset is at most the maximum pixels.
+
+        Arguments:
+        - ``maximum_pixels`` (required): Maximum allowed horizontal scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the horizontal scroll offset is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Left At Most | 10 |
+        """
+        actual = self.generic_capture_page_scroll_left()
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page horizontal scroll offset was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Capture Page Scroll Top")
+    def generic_capture_page_scroll_top(self, element_locator=None):
+        """Returns the current vertical scroll offset of the page in pixels.
+
+        Arguments:
+        - ``element_locator`` (default ``None``): Optional ignored compatibility parameter; the document page is measured.
+
+        Returns:
+        Integer vertical scroll offset in pixels from the top edge.
+
+        Example:
+        | ${result}= | Generic Capture Page Scroll Top |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const root = document.documentElement; return Math.round(window.pageYOffset || root.scrollTop || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Page Scroll Top At Least")
+    def generic_assert_page_scroll_top_at_least(self, minimum_pixels, fail_on_error=True):
+        """Asserts the page vertical scroll offset is at least the minimum pixels.
+
+        Arguments:
+        - ``minimum_pixels`` (required): Minimum required vertical scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the vertical scroll offset is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Top At Least | 100 |
+        """
+        actual = self.generic_capture_page_scroll_top()
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page vertical scroll offset was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Top At Most")
+    def generic_assert_page_scroll_top_at_most(self, maximum_pixels, fail_on_error=True):
+        """Asserts the page vertical scroll offset is at most the maximum pixels.
+
+        Arguments:
+        - ``maximum_pixels`` (required): Maximum allowed vertical scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the vertical scroll offset is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Top At Most | 500 |
+        """
+        actual = self.generic_capture_page_scroll_top()
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page vertical scroll offset was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Left At Least")
+    def generic_assert_page_scroll_left_at_least(self, minimum_pixels, fail_on_error=True):
+        """Asserts the page horizontal scroll offset is at least the minimum pixels.
+
+        Arguments:
+        - ``minimum_pixels`` (required): Minimum required horizontal scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the horizontal scroll offset is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Left At Least | 10 |
+        """
+        actual = self.generic_capture_page_scroll_left()
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page horizontal scroll offset was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Top Not Equals")
+    def generic_assert_page_scroll_top_not_equals(self, unexpected_pixels, fail_on_error=True):
+        """Asserts the page vertical scroll offset differs from the unexpected pixels.
+
+        Arguments:
+        - ``unexpected_pixels`` (required): Vertical scroll offset in pixels that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the vertical scroll offset differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Top Not Equals | 0 |
+        """
+        actual = self.generic_capture_page_scroll_top()
+        ok = actual != int(unexpected_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page vertical scroll offset was unexpectedly {actual}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Left Not Equals")
+    def generic_assert_page_scroll_left_not_equals(self, unexpected_pixels, fail_on_error=True):
+        """Asserts the page horizontal scroll offset differs from the unexpected pixels.
+
+        Arguments:
+        - ``unexpected_pixels`` (required): Horizontal scroll offset in pixels that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the horizontal scroll offset differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Left Not Equals | 0 |
+        """
+        actual = self.generic_capture_page_scroll_left()
+        ok = actual != int(unexpected_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page horizontal scroll offset was unexpectedly {actual}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Percentage Not Equals")
+    def generic_assert_page_scroll_percentage_not_equals(self, unexpected_percent, tolerance=0.1, fail_on_error=True):
+        """Asserts the page scroll percentage differs from the unexpected percentage.
+
+        Arguments:
+        - ``unexpected_percent`` (required): Scroll percentage that must not match.
+        - ``tolerance`` (default ``0.1``): Absolute difference treated as equal.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page scroll percentage differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Percentage Not Equals | 50 |
+        """
+        actual = float(self.generic_capture_page_scroll_percentage() or 0.0)
+        ok = abs(actual - float(unexpected_percent)) > float(tolerance)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll percentage was {actual}, expected something other than {unexpected_percent}")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Percentage Not Equals")
+    def generic_assert_element_scroll_percentage_not_equals(self, element_locator, unexpected_percent, tolerance=1.0, fail_on_error=True):
+        """Asserts an element's vertical scroll percentage differs from the unexpected percentage.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``unexpected_percent`` (required): Scroll percentage that must not match.
+        - ``tolerance`` (default ``1.0``): Absolute difference treated as equal.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll percentage differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Percentage Not Equals | //div | 0 |
+        """
+        actual = float(self.generic_capture_element_scroll_percentage(element_locator) or 0.0)
+        ok = abs(actual - float(unexpected_percent)) > float(tolerance)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll percentage was {actual}, expected something other than {unexpected_percent}")
+        return ok
+
+    @keyword("Generic Assert Page Not Scrolled To Bottom")
+    def generic_assert_page_not_scrolled_to_bottom(self, fail_on_error=True):
+        """Asserts the page still has remaining vertical scroll distance.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page has not reached the bottom.
+
+        Example:
+        | ${result}= | Generic Assert Page Not Scrolled To Bottom |
+        """
+        remaining = int(self.generic_capture_page_scroll_remaining())
+        ok = remaining > 0
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page is already scrolled to the bottom")
+        return ok
+
+    @keyword("Generic Assert Element Not Scrolled To Bottom")
+    def generic_assert_element_not_scrolled_to_bottom(self, element_locator, fail_on_error=True):
+        """Asserts a scrollable element still has remaining vertical scroll distance.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element has not reached the bottom.
+
+        Example:
+        | ${result}= | Generic Assert Element Not Scrolled To Bottom | //div |
+        """
+        remaining = int(self.generic_capture_element_scroll_remaining(element_locator) or 0)
+        ok = remaining > 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' is already scrolled to the bottom")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Remaining At Least")
+    def generic_assert_page_scroll_remaining_at_least(self, minimum_pixels, fail_on_error=True):
+        """Asserts the page's remaining vertical scroll distance is at least the minimum pixels.
+
+        Arguments:
+        - ``minimum_pixels`` (required): Minimum required remaining scroll distance in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when remaining page scroll distance is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Remaining At Least | 20 |
+        """
+        actual = int(self.generic_capture_page_scroll_remaining() or 0)
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page remaining scroll was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Remaining At Least")
+    def generic_assert_element_scroll_remaining_at_least(self, element_locator, minimum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's remaining vertical scroll distance is at least the minimum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``minimum_pixels`` (required): Minimum required remaining scroll distance in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when remaining element scroll distance is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Remaining At Least | ${LOCATOR} | 20 |
+        """
+        actual = int(self.generic_capture_element_scroll_remaining(element_locator) or 0)
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' remaining scroll was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Horizontal Scroll Remaining At Least")
+    def generic_assert_page_horizontal_scroll_remaining_at_least(self, minimum_pixels, fail_on_error=True):
+        """Asserts the page's remaining horizontal scroll distance is at least the minimum pixels.
+
+        Arguments:
+        - ``minimum_pixels`` (required): Minimum required remaining horizontal scroll distance in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when remaining page horizontal scroll distance is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Horizontal Scroll Remaining At Least | 20 |
+        """
+        actual = int(self.generic_capture_page_horizontal_scroll_remaining() or 0)
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page remaining horizontal scroll was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Horizontal Scroll Remaining Not Equals")
+    def generic_assert_page_horizontal_scroll_remaining_not_equals(self, unexpected_pixels, fail_on_error=True):
+        """Asserts the page's remaining horizontal scroll distance differs from the unexpected pixels.
+
+        Arguments:
+        - ``unexpected_pixels`` (required): Remaining horizontal scroll distance in pixels that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when remaining page horizontal scroll distance differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Page Horizontal Scroll Remaining Not Equals | 0 |
+        """
+        actual = int(self.generic_capture_page_horizontal_scroll_remaining() or 0)
+        ok = actual != int(unexpected_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page remaining horizontal scroll was {actual}px, expected something other than {unexpected_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Top Greater Than")
+    def generic_assert_page_scroll_top_greater_than(self, minimum_pixels, fail_on_error=True):
+        """Asserts the page's current vertical scroll offset is greater than the minimum pixels.
+
+        Arguments:
+        - ``minimum_pixels`` (required): Minimum vertical scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page vertical scroll offset is greater than the threshold.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Top Greater Than | 100 |
+        """
+        actual = int(self.generic_capture_page_scroll_top() or 0)
+        ok = actual > int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll top was {actual}px, expected greater than {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Left Greater Than")
+    def generic_assert_page_scroll_left_greater_than(self, minimum_pixels, fail_on_error=True):
+        """Asserts the page's current horizontal scroll offset is greater than the minimum pixels.
+
+        Arguments:
+        - ``minimum_pixels`` (required): Minimum horizontal scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page horizontal scroll offset is greater than the threshold.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Left Greater Than | 20 |
+        """
+        actual = int(self.generic_capture_page_scroll_left() or 0)
+        ok = actual > int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll left was {actual}px, expected greater than {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Top At Least")
+    def generic_assert_element_scroll_top_at_least(self, element_locator, minimum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's vertical scroll offset is at least the minimum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``minimum_pixels`` (required): Minimum required vertical scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll top is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Top At Least | ${LOCATOR} | 20 |
+        """
+        actual = int(self.generic_capture_element_scroll_top(element_locator) or 0)
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll top was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Top At Most")
+    def generic_assert_element_scroll_top_at_most(self, element_locator, maximum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's vertical scroll offset is at most the maximum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``maximum_pixels`` (required): Maximum allowed vertical scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll top is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Top At Most | ${LOCATOR} | 100 |
+        """
+        actual = int(self.generic_capture_element_scroll_top(element_locator) or 0)
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll top was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Left At Least")
+    def generic_assert_element_scroll_left_at_least(self, element_locator, minimum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's horizontal scroll offset is at least the minimum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``minimum_pixels`` (required): Minimum required horizontal scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll left is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Left At Least | ${LOCATOR} | 20 |
+        """
+        actual = int(self.generic_capture_element_scroll_left(element_locator) or 0)
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll left was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Left At Most")
+    def generic_assert_element_scroll_left_at_most(self, element_locator, maximum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's horizontal scroll offset is at most the maximum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``maximum_pixels`` (required): Maximum allowed horizontal scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll left is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Left At Most | ${LOCATOR} | 100 |
+        """
+        actual = int(self.generic_capture_element_scroll_left(element_locator) or 0)
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll left was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Top Not Equals")
+    def generic_assert_element_scroll_top_not_equals(self, element_locator, unexpected_pixels, fail_on_error=True):
+        """Asserts a scrollable element's vertical scroll offset differs from the unexpected pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``unexpected_pixels`` (required): Vertical scroll offset in pixels that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll top differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Top Not Equals | ${LOCATOR} | 0 |
+        """
+        actual = int(self.generic_capture_element_scroll_top(element_locator) or 0)
+        ok = actual != int(unexpected_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll top was {actual}px, expected something other than {unexpected_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Left Not Equals")
+    def generic_assert_element_scroll_left_not_equals(self, element_locator, unexpected_pixels, fail_on_error=True):
+        """Asserts a scrollable element's horizontal scroll offset differs from the unexpected pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``unexpected_pixels`` (required): Horizontal scroll offset in pixels that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll left differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Left Not Equals | ${LOCATOR} | 0 |
+        """
+        actual = int(self.generic_capture_element_scroll_left(element_locator) or 0)
+        ok = actual != int(unexpected_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll left was {actual}px, expected something other than {unexpected_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Top Equals")
+    def generic_assert_element_scroll_top_equals(self, element_locator, expected_pixels, fail_on_error=True):
+        """Asserts a scrollable element's vertical scroll offset equals the expected pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``expected_pixels`` (required): Expected vertical scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll top matches the expected pixels.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Top Equals | ${LOCATOR} | 120 |
+        """
+        actual = int(self.generic_capture_element_scroll_top(element_locator) or 0)
+        ok = actual == int(expected_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll top was {actual}px, expected {expected_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Left Equals")
+    def generic_assert_element_scroll_left_equals(self, element_locator, expected_pixels, fail_on_error=True):
+        """Asserts a scrollable element's horizontal scroll offset equals the expected pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``expected_pixels`` (required): Expected horizontal scroll offset in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll left matches the expected pixels.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Left Equals | ${LOCATOR} | 80 |
+        """
+        actual = int(self.generic_capture_element_scroll_left(element_locator) or 0)
+        ok = actual == int(expected_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll left was {actual}px, expected {expected_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Height At Least")
+    def generic_assert_element_scroll_height_at_least(self, element_locator, minimum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's scroll height is at least the minimum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``minimum_pixels`` (required): Minimum required scroll height in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll height is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Height At Least | ${LOCATOR} | 500 |
+        """
+        actual = int(self.generic_capture_element_scroll_height(element_locator) or 0)
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll height was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Height At Most")
+    def generic_assert_element_scroll_height_at_most(self, element_locator, maximum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's scroll height is at most the maximum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``maximum_pixels`` (required): Maximum allowed scroll height in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll height is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Height At Most | ${LOCATOR} | 2000 |
+        """
+        actual = int(self.generic_capture_element_scroll_height(element_locator) or 0)
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll height was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Width At Least")
+    def generic_assert_element_scroll_width_at_least(self, element_locator, minimum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's scroll width is at least the minimum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``minimum_pixels`` (required): Minimum required scroll width in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll width is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Width At Least | ${LOCATOR} | 500 |
+        """
+        actual = int(self.generic_capture_element_scroll_width(element_locator) or 0)
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll width was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Width At Most")
+    def generic_assert_element_scroll_width_at_most(self, element_locator, maximum_pixels, fail_on_error=True):
+        """Asserts a scrollable element's scroll width is at most the maximum pixels.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``maximum_pixels`` (required): Maximum allowed scroll width in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll width is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Width At Most | ${LOCATOR} | 2000 |
+        """
+        actual = int(self.generic_capture_element_scroll_width(element_locator) or 0)
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll width was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Width Greater Than")
+    def generic_assert_element_scroll_width_greater_than(self, element_locator, threshold_pixels, fail_on_error=True):
+        """Asserts a scrollable element's scroll width is strictly greater than the threshold.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``threshold_pixels`` (required): Scroll width threshold in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll width is greater than the threshold.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Width Greater Than | ${LOCATOR} | 500 |
+        """
+        actual = int(self.generic_capture_element_scroll_width(element_locator) or 0)
+        ok = actual > int(threshold_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll width was {actual}px, expected greater than {threshold_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Element Scroll Width Less Than")
+    def generic_assert_element_scroll_width_less_than(self, element_locator, threshold_pixels, fail_on_error=True):
+        """Asserts a scrollable element's scroll width is strictly less than the threshold.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the scrollable element.
+        - ``threshold_pixels`` (required): Scroll width threshold in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element scroll width is less than the threshold.
+
+        Example:
+        | ${result}= | Generic Assert Element Scroll Width Less Than | ${LOCATOR} | 2000 |
+        """
+        actual = int(self.generic_capture_element_scroll_width(element_locator) or 0)
+        ok = actual < int(threshold_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Element '{element_locator}' scroll width was {actual}px, expected less than {threshold_pixels}px")
+        return ok
+
+    def _capture_page_scroll_width(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const doc = document.documentElement; const body = document.body; return Math.max(doc ? (doc.scrollWidth || 0) : 0, body ? (body.scrollWidth || 0) : 0, window.innerWidth || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Page Scroll Width At Least")
+    def generic_assert_page_scroll_width_at_least(self, minimum_pixels, fail_on_error=True):
+        """Asserts the page scroll width is at least the minimum pixels.
+
+        Arguments:
+        - ``minimum_pixels`` (required): Minimum required page scroll width in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page scroll width is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Width At Least | 1000 |
+        """
+        actual = self._capture_page_scroll_width()
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll width was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Width At Most")
+    def generic_assert_page_scroll_width_at_most(self, maximum_pixels, fail_on_error=True):
+        """Asserts the page scroll width is at most the maximum pixels.
+
+        Arguments:
+        - ``maximum_pixels`` (required): Maximum allowed page scroll width in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page scroll width is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Width At Most | 2000 |
+        """
+        actual = self._capture_page_scroll_width()
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll width was {actual}px, expected at most {maximum_pixels}px")
+        return ok
+
+    def _page_has_horizontal_scrollbar(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const doc = document.documentElement; const body = document.body; "
+            "const scrollWidth = Math.max(doc ? (doc.scrollWidth || 0) : 0, body ? (body.scrollWidth || 0) : 0); "
+            "return scrollWidth > ((window.innerWidth || 0) + 1); }",
+            all_elements=False,
+        )
+        return bool(result)
+
+    @keyword("Generic Assert Page Has Horizontal Scrollbar")
+    def generic_assert_page_has_horizontal_scrollbar(self, fail_on_error=True):
+        """Asserts the page document is wider than the viewport and has horizontal overflow.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page has horizontal overflow.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Horizontal Scrollbar |
+        """
+        ok = self._page_has_horizontal_scrollbar()
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no horizontal scrollbar/overflow")
+        return ok
+
+    @keyword("Generic Assert Page Has No Horizontal Scrollbar")
+    def generic_assert_page_has_no_horizontal_scrollbar(self, fail_on_error=True):
+        """Asserts the page document is not wider than the viewport and has no horizontal overflow.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page has no horizontal overflow.
+
+        Example:
+        | ${result}= | Generic Assert Page Has No Horizontal Scrollbar |
+        """
+        ok = not self._page_has_horizontal_scrollbar()
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has an unexpected horizontal scrollbar/overflow")
+        return ok
+
+    def _page_has_vertical_scrollbar(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const doc = document.documentElement; const body = document.body; "
+            "const scrollHeight = Math.max(doc ? (doc.scrollHeight || 0) : 0, body ? (body.scrollHeight || 0) : 0); "
+            "return scrollHeight > ((window.innerHeight || 0) + 1); }",
+            all_elements=False,
+        )
+        return bool(result)
+
+    @keyword("Generic Assert Page Has Vertical Scrollbar")
+    def generic_assert_page_has_vertical_scrollbar(self, fail_on_error=True):
+        """Asserts the page document is taller than the viewport and has vertical overflow.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page has vertical overflow.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Vertical Scrollbar |
+        """
+        ok = self._page_has_vertical_scrollbar()
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has no vertical scrollbar/overflow")
+        return ok
+
+    @keyword("Generic Assert Page Has No Vertical Scrollbar")
+    def generic_assert_page_has_no_vertical_scrollbar(self, fail_on_error=True):
+        """Asserts the page document is not taller than the viewport and has no vertical overflow.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page has no vertical overflow.
+
+        Example:
+        | ${result}= | Generic Assert Page Has No Vertical Scrollbar |
+        """
+        ok = not self._page_has_vertical_scrollbar()
+        if not ok and self._bool(fail_on_error):
+            self._fail("Page has an unexpected vertical scrollbar/overflow")
+        return ok
+
+    def _capture_page_scroll_height(self):
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ const doc = document.documentElement; const body = document.body; return Math.max(doc ? (doc.scrollHeight || 0) : 0, body ? (body.scrollHeight || 0) : 0, window.innerHeight || 0); }",
+            all_elements=False,
+        )
+        return int(result or 0)
+
+    @keyword("Generic Assert Page Scroll Height At Least")
+    def generic_assert_page_scroll_height_at_least(self, minimum_pixels, fail_on_error=True):
+        """Asserts the page scroll height is at least the minimum pixels.
+
+        Arguments:
+        - ``minimum_pixels`` (required): Minimum required page scroll height in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page scroll height is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Height At Least | 800 |
+        """
+        actual = self._capture_page_scroll_height()
+        ok = actual >= int(minimum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll height was {actual}px, expected at least {minimum_pixels}px")
+        return ok
+
+    @keyword("Generic Assert Page Scroll Height At Most")
+    def generic_assert_page_scroll_height_at_most(self, maximum_pixels, fail_on_error=True):
+        """Asserts the page scroll height is at most the maximum pixels.
+
+        Arguments:
+        - ``maximum_pixels`` (required): Maximum allowed page scroll height in pixels.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the page scroll height is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Scroll Height At Most | 3000 |
+        """
+        actual = self._capture_page_scroll_height()
+        ok = actual <= int(maximum_pixels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page scroll height was {actual}px, expected at most {maximum_pixels}px")
+        return ok

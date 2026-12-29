@@ -1620,3 +1620,1356 @@ class GenericStorage(GenericSupport):
             all_elements=False,
         )
         return -1 if value is None else len(str(value))
+
+    @keyword("Generic Assert Local Storage Item Length At Least")
+    def generic_assert_local_storage_item_length_at_least(self, key, minimum_length, fail_on_error=True):
+        """Asserts a localStorage value exists and has at least the minimum character length.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``minimum_length`` (required): Minimum required number of characters in the stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value length is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Length At Least | token | 10 |
+        """
+        actual = self.generic_capture_local_storage_item_length(key)
+        ok = int(actual) >= int(minimum_length)
+        return self._finish_assert(
+            ok,
+            f"localStorage['{key}'] length was {actual}, expected at least {minimum_length}",
+            fail_on_error,
+        )
+
+    @keyword("Generic Assert Session Storage Item Length At Least")
+    def generic_assert_session_storage_item_length_at_least(self, key, minimum_length, fail_on_error=True):
+        """Asserts a sessionStorage value exists and has at least the minimum character length.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``minimum_length`` (required): Minimum required number of characters in the stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value length is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Length At Least | step | 3 |
+        """
+        actual = self.generic_capture_session_storage_item_length(key)
+        ok = int(actual) >= int(minimum_length)
+        return self._finish_assert(
+            ok,
+            f"sessionStorage['{key}'] length was {actual}, expected at least {minimum_length}",
+            fail_on_error,
+        )
+
+    @keyword("Generic Assert Local Storage Item Length At Most")
+    def generic_assert_local_storage_item_length_at_most(self, key, maximum_length, fail_on_error=True):
+        """Asserts a localStorage value exists and has at most the maximum character length.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``maximum_length`` (required): Maximum allowed number of characters in the stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value exists and its length is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Length At Most | token | 120 |
+        """
+        actual = self.generic_capture_local_storage_item_length(key)
+        ok = actual >= 0 and int(actual) <= int(maximum_length)
+        return self._finish_assert(
+            ok,
+            f"localStorage['{key}'] length was {actual}, expected present and at most {maximum_length}",
+            fail_on_error,
+        )
+
+    @keyword("Generic Assert Session Storage Item Length At Most")
+    def generic_assert_session_storage_item_length_at_most(self, key, maximum_length, fail_on_error=True):
+        """Asserts a sessionStorage value exists and has at most the maximum character length.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``maximum_length`` (required): Maximum allowed number of characters in the stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value exists and its length is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Length At Most | step | 30 |
+        """
+        actual = self.generic_capture_session_storage_item_length(key)
+        ok = actual >= 0 and int(actual) <= int(maximum_length)
+        return self._finish_assert(
+            ok,
+            f"sessionStorage['{key}'] length was {actual}, expected present and at most {maximum_length}",
+            fail_on_error,
+        )
+
+    @keyword("Generic Assert Local Storage Item Length Equals")
+    def generic_assert_local_storage_item_length_equals(self, key, expected_length, fail_on_error=True):
+        """Asserts a localStorage value exists and has exactly the expected character length.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``expected_length`` (required): Exact expected character length of the stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value length equals the expected length.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Length Equals | token | 64 |
+        """
+        actual = self.generic_capture_local_storage_item_length(key)
+        ok = actual >= 0 and int(actual) == int(expected_length)
+        return self._finish_assert(
+            ok,
+            f"localStorage['{key}'] length was {actual}, expected present with length {expected_length}",
+            fail_on_error,
+        )
+
+    @keyword("Generic Assert Session Storage Item Length Equals")
+    def generic_assert_session_storage_item_length_equals(self, key, expected_length, fail_on_error=True):
+        """Asserts a sessionStorage value exists and has exactly the expected character length.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``expected_length`` (required): Exact expected character length of the stored value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored value length equals the expected length.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Length Equals | step | 12 |
+        """
+        actual = self.generic_capture_session_storage_item_length(key)
+        ok = actual >= 0 and int(actual) == int(expected_length)
+        return self._finish_assert(
+            ok,
+            f"sessionStorage['{key}'] length was {actual}, expected present with length {expected_length}",
+            fail_on_error,
+        )
+
+    @keyword("Generic Assert Local Storage Item Is Valid JSON")
+    def generic_assert_local_storage_item_is_valid_json(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and contains valid JSON text.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the item exists and parses as valid JSON.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Valid JSON | session |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { JSON.parse(raw); return true; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not valid JSON", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Valid JSON")
+    def generic_assert_session_storage_item_is_valid_json(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and contains valid JSON text.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the item exists and parses as valid JSON.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Valid JSON | flow |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { JSON.parse(raw); return true; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not valid JSON", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Array")
+    def generic_assert_local_storage_item_is_array(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a JSON array.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is an array.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Array | cart |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return Array.isArray(JSON.parse(raw)); } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a JSON array", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Array")
+    def generic_assert_session_storage_item_is_array(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a JSON array.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is an array.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Array | steps |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return Array.isArray(JSON.parse(raw)); } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a JSON array", fail_on_error)
+
+    @keyword("Generic Set Local Storage Item And Verify")
+    def generic_set_local_storage_item_and_verify(self, key, value):
+        """Sets a localStorage item and verifies the stored value matches.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``value`` (required): Value to store and verify.
+
+        Returns:
+        Boolean ``True`` when the stored value matches the supplied value.
+
+        Example:
+        | ${result}= | Generic Set Local Storage Item And Verify | theme | dark |
+        """
+        script = (
+            "(elements,arg)=>{ window.localStorage.setItem(String(arg[0]), String(arg[1])); "
+            "return window.localStorage.getItem(String(arg[0])) === String(arg[1]); }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key, value], all_elements=False))
+        if not ok:
+            self._fail(f"localStorage['{key}'] could not be verified as '{value}'")
+        return True
+
+    @keyword("Generic Set Session Storage Item And Verify")
+    def generic_set_session_storage_item_and_verify(self, key, value):
+        """Sets a sessionStorage item and verifies the stored value matches.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``value`` (required): Value to store and verify.
+
+        Returns:
+        Boolean ``True`` when the stored value matches the supplied value.
+
+        Example:
+        | ${result}= | Generic Set Session Storage Item And Verify | step | 2 |
+        """
+        script = (
+            "(elements,arg)=>{ window.sessionStorage.setItem(String(arg[0]), String(arg[1])); "
+            "return window.sessionStorage.getItem(String(arg[0])) === String(arg[1]); }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key, value], all_elements=False))
+        if not ok:
+            self._fail(f"sessionStorage['{key}'] could not be verified as '{value}'")
+        return True
+
+    @keyword("Generic Assert Local Storage Item Is Object")
+    def generic_assert_local_storage_item_is_object(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a JSON object (not an array).
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a plain object.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Object | profile |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); "
+            "return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed); } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a JSON object", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Object")
+    def generic_assert_session_storage_item_is_object(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a JSON object (not an array).
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a plain object.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Object | checkout |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); "
+            "return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed); } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a JSON object", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Boolean")
+    def generic_assert_local_storage_item_is_boolean(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a JSON boolean.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a boolean.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Boolean | darkMode |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return typeof JSON.parse(raw) === 'boolean'; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a JSON boolean", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Boolean")
+    def generic_assert_session_storage_item_is_boolean(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a JSON boolean.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a boolean.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Boolean | acceptedCookies |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return typeof JSON.parse(raw) === 'boolean'; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a JSON boolean", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Number")
+    def generic_assert_local_storage_item_is_number(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a JSON number.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a number.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Number | cartCount |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return typeof JSON.parse(raw) === 'number'; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a JSON number", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Number")
+    def generic_assert_session_storage_item_is_number(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a JSON number.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a number.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Number | step |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return typeof JSON.parse(raw) === 'number'; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a JSON number", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is String")
+    def generic_assert_local_storage_item_is_string(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a JSON string.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a string.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is String | token |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return typeof JSON.parse(raw) === 'string'; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a JSON string", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is String")
+    def generic_assert_session_storage_item_is_string(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a JSON string.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a string.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is String | userName |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return typeof JSON.parse(raw) === 'string'; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a JSON string", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Null")
+    def generic_assert_local_storage_item_is_null(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as JSON null.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is null.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Null | selectedItem |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return JSON.parse(raw) === null; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a JSON null value", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Null")
+    def generic_assert_session_storage_item_is_null(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as JSON null.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is null.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Null | selectedItem |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return JSON.parse(raw) === null; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a JSON null value", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Empty String")
+    def generic_assert_local_storage_item_is_empty_string(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as an empty JSON string.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is an empty string.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Empty String | searchQuery |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return JSON.parse(raw) === ''; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not an empty JSON string", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Empty String")
+    def generic_assert_session_storage_item_is_empty_string(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as an empty JSON string.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is an empty string.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Empty String | searchQuery |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { return JSON.parse(raw) === ''; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not an empty JSON string", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Non Empty String")
+    def generic_assert_local_storage_item_is_non_empty_string(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a non-empty JSON string.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a non-empty string.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Non Empty String | token |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'string' && parsed.length > 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a non-empty JSON string", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Non Empty String")
+    def generic_assert_session_storage_item_is_non_empty_string(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a non-empty JSON string.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a non-empty string.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Non Empty String | userName |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'string' && parsed.length > 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a non-empty JSON string", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Positive Number")
+    def generic_assert_local_storage_item_is_positive_number(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a positive JSON number.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON number is greater than zero.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Positive Number | cartCount |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && parsed > 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a positive JSON number", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Positive Number")
+    def generic_assert_session_storage_item_is_positive_number(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a positive JSON number.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON number is greater than zero.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Positive Number | step |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && parsed > 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a positive JSON number", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Negative Number")
+    def generic_assert_local_storage_item_is_negative_number(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a negative JSON number.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON number is less than zero.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Negative Number | balanceDelta |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && parsed < 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a negative JSON number", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Negative Number")
+    def generic_assert_session_storage_item_is_negative_number(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a negative JSON number.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON number is less than zero.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Negative Number | balanceDelta |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && parsed < 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a negative JSON number", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Zero Number")
+    def generic_assert_local_storage_item_is_zero_number(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as the JSON number zero.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON number equals zero.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Zero Number | cartCount |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && parsed === 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not the JSON number 0", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Zero Number")
+    def generic_assert_session_storage_item_is_zero_number(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as the JSON number zero.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON number equals zero.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Zero Number | cartCount |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && parsed === 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not the JSON number 0", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Integer")
+    def generic_assert_local_storage_item_is_integer(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a JSON integer.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is an integer.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Integer | cartCount |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed); } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a JSON integer", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Integer")
+    def generic_assert_session_storage_item_is_integer(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a JSON integer.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is an integer.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Integer | step |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed); } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a JSON integer", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Float")
+    def generic_assert_local_storage_item_is_float(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a finite non-integer JSON number.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a finite float.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Float | taxRate |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isFinite(parsed) && !Number.isInteger(parsed); } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a JSON float", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Float")
+    def generic_assert_session_storage_item_is_float(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a finite non-integer JSON number.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a finite float.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Float | progress |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isFinite(parsed) && !Number.isInteger(parsed); } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a JSON float", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Negative Integer")
+    def generic_assert_local_storage_item_is_negative_integer(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a negative JSON integer.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a negative integer.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Negative Integer | balance |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed) && parsed < 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a negative integer", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Negative Integer")
+    def generic_assert_session_storage_item_is_negative_integer(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a negative JSON integer.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a negative integer.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Negative Integer | delta |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed) && parsed < 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a negative integer", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Positive Integer")
+    def generic_assert_local_storage_item_is_positive_integer(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a positive JSON integer.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a positive integer.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Positive Integer | count |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed) && parsed > 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a positive integer", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Positive Integer")
+    def generic_assert_session_storage_item_is_positive_integer(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a positive JSON integer.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a positive integer.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Positive Integer | step |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed) && parsed > 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a positive integer", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Non Negative Integer")
+    def generic_assert_local_storage_item_is_non_negative_integer(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a non-negative JSON integer.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a non-negative integer.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Non Negative Integer | cartCount |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed) && parsed >= 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a non-negative integer", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Non Negative Integer")
+    def generic_assert_session_storage_item_is_non_negative_integer(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a non-negative JSON integer.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a non-negative integer.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Non Negative Integer | step |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed) && parsed >= 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a non-negative integer", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Non Positive Integer")
+    def generic_assert_local_storage_item_is_non_positive_integer(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a non-positive JSON integer.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a non-positive integer.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Non Positive Integer | delta |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed) && parsed <= 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a non-positive integer", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Non Positive Integer")
+    def generic_assert_session_storage_item_is_non_positive_integer(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a non-positive JSON integer.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a non-positive integer.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Non Positive Integer | delta |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isInteger(parsed) && parsed <= 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a non-positive integer", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Negative Float")
+    def generic_assert_local_storage_item_is_negative_float(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a negative finite non-integer JSON number.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a negative float.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Negative Float | delta |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isFinite(parsed) && !Number.isInteger(parsed) && parsed < 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a negative float", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Negative Float")
+    def generic_assert_session_storage_item_is_negative_float(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a negative finite non-integer JSON number.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a negative float.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Negative Float | delta |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isFinite(parsed) && !Number.isInteger(parsed) && parsed < 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a negative float", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Non Negative Float")
+    def generic_assert_local_storage_item_is_non_negative_float(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a non-negative finite non-integer JSON number.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a non-negative float.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Non Negative Float | rate |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isFinite(parsed) && !Number.isInteger(parsed) && parsed >= 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a non-negative float", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Non Negative Float")
+    def generic_assert_session_storage_item_is_non_negative_float(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a non-negative finite non-integer JSON number.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a non-negative float.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Non Negative Float | progress |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isFinite(parsed) && !Number.isInteger(parsed) && parsed >= 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a non-negative float", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Is Positive Float")
+    def generic_assert_local_storage_item_is_positive_float(self, key, fail_on_error=True):
+        """Asserts a localStorage item exists and parses as a positive finite non-integer JSON number.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a positive float.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Is Positive Float | rate |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.localStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isFinite(parsed) && !Number.isInteger(parsed) && parsed > 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"localStorage['{key}'] was missing or not a positive float", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Is Positive Float")
+    def generic_assert_session_storage_item_is_positive_float(self, key, fail_on_error=True):
+        """Asserts a sessionStorage item exists and parses as a positive finite non-integer JSON number.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the stored JSON value is a positive float.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Is Positive Float | progress |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const raw = window.sessionStorage.getItem(key); "
+            "if (raw === null) { return false; } try { const parsed = JSON.parse(raw); return typeof parsed === 'number' && Number.isFinite(parsed) && !Number.isInteger(parsed) && parsed > 0; } catch (error) { return false; } }"
+        )
+        ok = bool(self.web.evaluate_javascript("html", script, arg=[key], all_elements=False))
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was missing or not a positive float", fail_on_error)
+
+    def _capture_storage_item_type(self, storage_name, key):
+        script = (
+            "(elements,arg)=>{ const storageName = String(arg[0]); const key = String(arg[1]); "
+            "const storage = storageName === 'session' ? window.sessionStorage : window.localStorage; "
+            "const raw = storage.getItem(key); if (raw === null) { return 'missing'; } "
+            "try { const parsed = JSON.parse(raw); if (parsed === null) { return 'null'; } "
+            "if (Array.isArray(parsed)) { return 'array'; } return typeof parsed; } "
+            "catch (error) { return 'string'; } }"
+        )
+        result = self.web.evaluate_javascript(
+            "html", script, arg=[str(storage_name), str(key)], all_elements=False
+        )
+        return str(result or "missing")
+
+    @keyword("Generic Capture Local Storage Item Type")
+    def generic_capture_local_storage_item_type(self, key):
+        """Returns the parsed value type of a localStorage item.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+
+        Returns:
+        Type string such as ``string``, ``number``, ``boolean``, ``object``, ``array``, ``null`` or ``missing``.
+
+        Example:
+        | ${result}= | Generic Capture Local Storage Item Type | rate |
+        """
+        return self._capture_storage_item_type("local", key)
+
+    @keyword("Generic Capture Session Storage Item Type")
+    def generic_capture_session_storage_item_type(self, key):
+        """Returns the parsed value type of a sessionStorage item.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+
+        Returns:
+        Type string such as ``string``, ``number``, ``boolean``, ``object``, ``array``, ``null`` or ``missing``.
+
+        Example:
+        | ${result}= | Generic Capture Session Storage Item Type | progress |
+        """
+        return self._capture_storage_item_type("session", key)
+
+    @keyword("Generic Assert Local Storage Item Type Equals")
+    def generic_assert_local_storage_item_type_equals(self, key, expected_type, ignore_case=False, fail_on_error=True):
+        """Asserts a localStorage item's parsed type equals the expected type.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``expected_type`` (required): Expected type such as ``string``, ``number``, ``boolean``, ``object``, ``array``, ``null`` or ``missing``.
+        - ``ignore_case`` (default ``False``): When ``True``, compare type names case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the localStorage item type matches.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Type Equals | rate | number |
+        """
+        actual = self._capture_storage_item_type("local", key)
+        expected = str(expected_type)
+        ok = actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+        return self._finish_assert(ok, f"localStorage['{key}'] type was '{actual}', expected '{expected_type}'", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Type Equals")
+    def generic_assert_session_storage_item_type_equals(self, key, expected_type, ignore_case=False, fail_on_error=True):
+        """Asserts a sessionStorage item's parsed type equals the expected type.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``expected_type`` (required): Expected type such as ``string``, ``number``, ``boolean``, ``object``, ``array``, ``null`` or ``missing``.
+        - ``ignore_case`` (default ``False``): When ``True``, compare type names case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the sessionStorage item type matches.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Type Equals | progress | number |
+        """
+        actual = self._capture_storage_item_type("session", key)
+        expected = str(expected_type)
+        ok = actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+        return self._finish_assert(ok, f"sessionStorage['{key}'] type was '{actual}', expected '{expected_type}'", fail_on_error)
+
+    def _capture_storage_item_key(self, storage_name, index):
+        script = (
+            "(elements,arg)=>{ const storageName = String(arg[0]); const idx = Number(arg[1]); "
+            "const storage = storageName === 'session' ? window.sessionStorage : window.localStorage; "
+            "const keys = []; for (let i = 0; i < storage.length; i += 1) { const key = storage.key(i); if (key !== null) { keys.push(key); } } "
+            "return idx >= 0 && idx < keys.length ? keys[idx] : ''; }"
+        )
+        result = self.web.evaluate_javascript(
+            "html", script, arg=[str(storage_name), int(index)], all_elements=False
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Local Storage Item Key At Index")
+    def generic_capture_local_storage_item_key_at_index(self, index):
+        """Returns the localStorage key at a zero-based index, or an empty string when out of range.
+
+        Arguments:
+        - ``index`` (required): Zero-based key index in localStorage.
+
+        Returns:
+        localStorage key string, or an empty string when the index is out of range.
+
+        Example:
+        | ${result}= | Generic Capture Local Storage Item Key At Index | 0 |
+        """
+        return self._capture_storage_item_key("local", index)
+
+    @keyword("Generic Capture Session Storage Item Key At Index")
+    def generic_capture_session_storage_item_key_at_index(self, index):
+        """Returns the sessionStorage key at a zero-based index, or an empty string when out of range.
+
+        Arguments:
+        - ``index`` (required): Zero-based key index in sessionStorage.
+
+        Returns:
+        sessionStorage key string, or an empty string when the index is out of range.
+
+        Example:
+        | ${result}= | Generic Capture Session Storage Item Key At Index | 0 |
+        """
+        return self._capture_storage_item_key("session", index)
+
+    def _capture_storage_item_value_at_index(self, storage_name, index):
+        script = (
+            "(elements,arg)=>{ const storageName = String(arg[0]); const idx = Number(arg[1]); "
+            "const storage = storageName === 'session' ? window.sessionStorage : window.localStorage; "
+            "const keys = []; for (let i = 0; i < storage.length; i += 1) { const key = storage.key(i); if (key !== null) { keys.push(key); } } "
+            "if (idx < 0 || idx >= keys.length) { return ''; } const value = storage.getItem(keys[idx]); return value === null ? '' : String(value); }"
+        )
+        result = self.web.evaluate_javascript(
+            "html", script, arg=[str(storage_name), int(index)], all_elements=False
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Local Storage Item Value At Index")
+    def generic_capture_local_storage_item_value_at_index(self, index):
+        """Returns the localStorage value at a zero-based key index, or an empty string.
+
+        Arguments:
+        - ``index`` (required): Zero-based key index in localStorage.
+
+        Returns:
+        localStorage value string at the index, or an empty string when out of range.
+
+        Example:
+        | ${result}= | Generic Capture Local Storage Item Value At Index | 0 |
+        """
+        return self._capture_storage_item_value_at_index("local", index)
+
+    @keyword("Generic Capture Session Storage Item Value At Index")
+    def generic_capture_session_storage_item_value_at_index(self, index):
+        """Returns the sessionStorage value at a zero-based key index, or an empty string.
+
+        Arguments:
+        - ``index`` (required): Zero-based key index in sessionStorage.
+
+        Returns:
+        sessionStorage value string at the index, or an empty string when out of range.
+
+        Example:
+        | ${result}= | Generic Capture Session Storage Item Value At Index | 0 |
+        """
+        return self._capture_storage_item_value_at_index("session", index)
+
+    def _read_storage_item(self, storage_name, key):
+        script = (
+            "(elements,arg)=>{ const storageName = String(arg[0]); const key = String(arg[1]); "
+            "const storage = storageName === 'session' ? window.sessionStorage : window.localStorage; "
+            "const value = storage.getItem(key); return value === null ? null : String(value); }"
+        )
+        result = self.web.evaluate_javascript(
+            "html", script, arg=[str(storage_name), str(key)], all_elements=False
+        )
+        return None if result is None else str(result)
+
+    @keyword("Generic Assert Local Storage Item Starts With")
+    def generic_assert_local_storage_item_starts_with(self, key, expected_prefix, ignore_case=False, fail_on_error=True):
+        """Asserts a localStorage item exists and starts with the expected prefix.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``expected_prefix`` (required): Prefix expected at the start of the value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the value starts with the expected prefix.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Starts With | token | eyJ |
+        """
+        actual = self._read_storage_item("local", key)
+        prefix = str(expected_prefix)
+        if actual is None:
+            ok = False
+        elif self._bool(ignore_case):
+            ok = actual.lower().startswith(prefix.lower())
+        else:
+            ok = actual.startswith(prefix)
+        return self._finish_assert(ok, f"localStorage['{key}'] was '{actual}', expected to start with '{expected_prefix}'", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Starts With")
+    def generic_assert_session_storage_item_starts_with(self, key, expected_prefix, ignore_case=False, fail_on_error=True):
+        """Asserts a sessionStorage item exists and starts with the expected prefix.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``expected_prefix`` (required): Prefix expected at the start of the value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the value starts with the expected prefix.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Starts With | step | checkout- |
+        """
+        actual = self._read_storage_item("session", key)
+        prefix = str(expected_prefix)
+        if actual is None:
+            ok = False
+        elif self._bool(ignore_case):
+            ok = actual.lower().startswith(prefix.lower())
+        else:
+            ok = actual.startswith(prefix)
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was '{actual}', expected to start with '{expected_prefix}'", fail_on_error)
+
+    @keyword("Generic Assert Local Storage Item Ends With")
+    def generic_assert_local_storage_item_ends_with(self, key, expected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts a localStorage item exists and ends with the expected suffix.
+
+        Arguments:
+        - ``key`` (required): localStorage key name.
+        - ``expected_suffix`` (required): Suffix expected at the end of the value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the value ends with the expected suffix.
+
+        Example:
+        | ${result}= | Generic Assert Local Storage Item Ends With | token | .jpg |
+        """
+        actual = self._read_storage_item("local", key)
+        suffix = str(expected_suffix)
+        if actual is None:
+            ok = False
+        elif self._bool(ignore_case):
+            ok = actual.lower().endswith(suffix.lower())
+        else:
+            ok = actual.endswith(suffix)
+        return self._finish_assert(ok, f"localStorage['{key}'] was '{actual}', expected to end with '{expected_suffix}'", fail_on_error)
+
+    @keyword("Generic Assert Session Storage Item Ends With")
+    def generic_assert_session_storage_item_ends_with(self, key, expected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts a sessionStorage item exists and ends with the expected suffix.
+
+        Arguments:
+        - ``key`` (required): sessionStorage key name.
+        - ``expected_suffix`` (required): Suffix expected at the end of the value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the value ends with the expected suffix.
+
+        Example:
+        | ${result}= | Generic Assert Session Storage Item Ends With | step | ready |
+        """
+        actual = self._read_storage_item("session", key)
+        suffix = str(expected_suffix)
+        if actual is None:
+            ok = False
+        elif self._bool(ignore_case):
+            ok = actual.lower().endswith(suffix.lower())
+        else:
+            ok = actual.endswith(suffix)
+        return self._finish_assert(ok, f"sessionStorage['{key}'] was '{actual}', expected to end with '{expected_suffix}'", fail_on_error)

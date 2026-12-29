@@ -470,3 +470,207 @@ class GenericKeyboard(GenericSupport):
         """
         locator = self._strip_locator(element_locator) if element_locator else None
         self.web.press_keys(locator, "Shift+End")
+
+    @keyword("Generic Press Enter Multiple Times")
+    def generic_press_enter_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Enter repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Enter.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Enter Multiple Times | 2 |
+        """
+        return self.generic_press_key_multiple_times("Enter", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Escape Multiple Times")
+    def generic_press_escape_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Escape repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Escape.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Escape Multiple Times | 2 |
+        """
+        return self.generic_press_key_multiple_times("Escape", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Backspace Multiple Times")
+    def generic_press_backspace_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Backspace repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Backspace.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Backspace Multiple Times | 3 | //input |
+        """
+        return self.generic_press_key_multiple_times("Backspace", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Delete Multiple Times")
+    def generic_press_delete_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Delete repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Delete.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Delete Multiple Times | 2 | //input |
+        """
+        return self.generic_press_key_multiple_times("Delete", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Arrow Down Multiple Times")
+    def generic_press_arrow_down_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Arrow Down repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Arrow Down.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Arrow Down Multiple Times | 3 | //input |
+        """
+        return self.generic_press_key_multiple_times("ArrowDown", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Arrow Up Multiple Times")
+    def generic_press_arrow_up_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Arrow Up repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Arrow Up.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Arrow Up Multiple Times | 3 | //input |
+        """
+        return self.generic_press_key_multiple_times("ArrowUp", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Page Down Multiple Times")
+    def generic_press_page_down_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Page Down repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Page Down.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Page Down Multiple Times | 3 |
+        """
+        return self.generic_press_key_multiple_times("PageDown", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Page Up Multiple Times")
+    def generic_press_page_up_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Page Up repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Page Up.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Page Up Multiple Times | 3 |
+        """
+        return self.generic_press_key_multiple_times("PageUp", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Home Multiple Times")
+    def generic_press_home_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Home repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Home.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Home Multiple Times | 2 | //input |
+        """
+        return self.generic_press_key_multiple_times("Home", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press End Multiple Times")
+    def generic_press_end_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses End repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press End.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press End Multiple Times | 2 | //input |
+        """
+        return self.generic_press_key_multiple_times("End", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Arrow Left Multiple Times")
+    def generic_press_arrow_left_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Arrow Left repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Arrow Left.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Arrow Left Multiple Times | 3 | //input |
+        """
+        return self.generic_press_key_multiple_times("ArrowLeft", times=times, element_locator=element_locator, delay_ms=delay_ms)
+
+    @keyword("Generic Press Arrow Right Multiple Times")
+    def generic_press_arrow_right_multiple_times(self, times=2, element_locator=None, delay_ms=0):
+        """Presses Arrow Right repeatedly on an element or the active page.
+
+        Arguments:
+        - ``times`` (default ``2``): Number of times to press Arrow Right.
+        - ``element_locator`` (default ``None``): Optional XPath or CSS selector for the target element.
+        - ``delay_ms`` (default ``0``): Delay in milliseconds between key presses.
+
+        Returns:
+        Integer number of key presses sent.
+
+        Example:
+        | ${result}= | Generic Press Arrow Right Multiple Times | 3 | //input |
+        """
+        return self.generic_press_key_multiple_times("ArrowRight", times=times, element_locator=element_locator, delay_ms=delay_ms)

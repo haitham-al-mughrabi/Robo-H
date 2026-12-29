@@ -1399,3 +1399,107 @@ class GenericShadowDom(GenericSupport):
         if not ok and self._bool(fail_on_error):
             self._fail(f"Shadow DOM element '{css_selector}' text was '{actual}', expected to match '{pattern}'")
         return ok
+
+    @keyword("Generic Shadow Assert Attribute Not Matches Regex")
+    def generic_shadow_assert_attribute_not_matches_regex(self, css_selector, attribute_name, pattern, fail_on_error=True):
+        """Asserts a Shadow DOM element's attribute does not match the given regular expression.
+
+        Arguments:
+        - ``css_selector`` (required): CSS selector resolved across open Shadow DOM roots.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``pattern`` (required): Regular expression pattern that must not match the attribute value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the attribute is missing or does not match the regex.
+
+        Example:
+        | ${result}= | Generic Shadow Assert Attribute Not Matches Regex | button.save | class | ^disabled- |
+        """
+        if not self.generic_shadow_element_exists(css_selector):
+            if self._bool(fail_on_error):
+                self._fail(f"Shadow DOM element '{css_selector}' was not found")
+            return False
+        actual = self._run(css_selector, "if (!el) { return null; } return el.getAttribute(String(arg[1])); }", arg=[attribute_name])
+        ok = actual is None or re.search(str(pattern), str(actual)) is None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Shadow DOM element '{css_selector}' attribute '{attribute_name}' was '{actual}', expected not to match '{pattern}'")
+        return ok
+
+    @keyword("Generic Shadow Assert Text Not Matches Regex")
+    def generic_shadow_assert_text_not_matches_regex(self, css_selector, pattern, ignore_case=True, fail_on_error=True):
+        """Asserts a Shadow DOM element's text does not match the given regular expression.
+
+        Arguments:
+        - ``css_selector`` (required): CSS selector resolved across open Shadow DOM roots.
+        - ``pattern`` (required): Regular expression pattern that must not match the element text.
+        - ``ignore_case`` (default ``True``): When ``True``, match case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element text does not match the regex.
+
+        Example:
+        | ${result}= | Generic Shadow Assert Text Not Matches Regex | .toast | error |
+        """
+        if not self.generic_shadow_element_exists(css_selector):
+            if self._bool(fail_on_error):
+                self._fail(f"Shadow DOM element '{css_selector}' was not found")
+            return False
+        actual = self.generic_shadow_get_text(css_selector, strip_text=True)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), str(actual), flags) is None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Shadow DOM element '{css_selector}' text was '{actual}', expected not to match '{pattern}'")
+        return ok
+
+    @keyword("Generic Shadow Assert Element Text Length At Least")
+    def generic_shadow_assert_element_text_length_at_least(self, css_selector, minimum_length, strip_text=True, fail_on_error=True):
+        """Asserts a Shadow DOM element exists and its text length is at least the minimum.
+
+        Arguments:
+        - ``css_selector`` (required): CSS selector resolved across open Shadow DOM roots.
+        - ``minimum_length`` (required): Minimum required character length.
+        - ``strip_text`` (default ``True``): When ``True``, collapse whitespace before measuring.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element exists and its text length is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Shadow Assert Element Text Length At Least | .status | 3 |
+        """
+        if not self.generic_shadow_element_exists(css_selector):
+            if self._bool(fail_on_error):
+                self._fail(f"Shadow DOM element '{css_selector}' was not found")
+            return False
+        actual = self.generic_shadow_capture_text_length(css_selector, strip_text=strip_text)
+        ok = int(actual) >= int(minimum_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Shadow DOM element '{css_selector}' text length was {actual}, expected at least {minimum_length}")
+        return ok
+
+    @keyword("Generic Shadow Assert Attribute Not Empty")
+    def generic_shadow_assert_attribute_not_empty(self, css_selector, attribute_name, fail_on_error=True):
+        """Asserts a Shadow DOM element exists and its attribute value is not empty.
+
+        Arguments:
+        - ``css_selector`` (required): CSS selector resolved across open Shadow DOM roots.
+        - ``attribute_name`` (required): HTML attribute name expected to be non-empty.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the element exists and the attribute has a non-empty trimmed value.
+
+        Example:
+        | ${result}= | Generic Shadow Assert Attribute Not Empty | button.save | aria-label |
+        """
+        if not self.generic_shadow_element_exists(css_selector):
+            if self._bool(fail_on_error):
+                self._fail(f"Shadow DOM element '{css_selector}' was not found")
+            return False
+        value = self.generic_shadow_capture_attribute(css_selector, attribute_name)
+        ok = value is not None and str(value).strip() != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Shadow DOM element '{css_selector}' attribute '{attribute_name}' was empty or missing")
+        return ok

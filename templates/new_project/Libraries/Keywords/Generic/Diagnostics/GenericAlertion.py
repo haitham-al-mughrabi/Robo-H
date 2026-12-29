@@ -128,3 +128,71 @@ class GenericAlertion:
             prompt_input=str(prompt_input or ""),
             timeout=timeout,
         )
+
+    @keyword("Generic Accept Alert If Present")
+    def generic_accept_alert_if_present(self, timeout=None):
+        """Accepts a browser alert when one appears, otherwise returns False.
+
+        Arguments:
+        - ``timeout`` (default ``None``): Optional maximum wait for an alert; defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when an alert was accepted, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Accept Alert If Present | 2s |
+        """
+        try:
+            self.web.wait_for_alert("accept", timeout=timeout)
+            return True
+        except Exception:
+            return False
+
+    @keyword("Generic Dismiss Alert If Present")
+    def generic_dismiss_alert_if_present(self, timeout=None):
+        """Dismisses a browser alert when one appears, otherwise returns False.
+
+        Arguments:
+        - ``timeout`` (default ``None``): Optional maximum wait for an alert; defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when an alert was dismissed, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Dismiss Alert If Present | 2s |
+        """
+        try:
+            self.web.wait_for_alert("dismiss", timeout=timeout)
+            return True
+        except Exception:
+            return False
+
+    @keyword("Generic Accept Alert And Capture Text")
+    def generic_accept_alert_and_capture_text(self, timeout=None):
+        """Accepts a browser alert and returns its message text.
+
+        Arguments:
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        String text shown in the accepted alert.
+
+        Example:
+        | ${result}= | Generic Accept Alert And Capture Text |
+        """
+        return self.web.wait_for_alert("accept", timeout=timeout)
+
+    @keyword("Generic Dismiss Alert And Capture Text")
+    def generic_dismiss_alert_and_capture_text(self, timeout=None):
+        """Dismisses a browser alert and returns its message text.
+
+        Arguments:
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        String text shown in the dismissed alert.
+
+        Example:
+        | ${result}= | Generic Dismiss Alert And Capture Text |
+        """
+        return self.web.wait_for_alert("dismiss", timeout=timeout)

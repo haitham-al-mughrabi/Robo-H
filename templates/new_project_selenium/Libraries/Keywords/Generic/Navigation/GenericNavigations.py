@@ -1028,3 +1028,1342 @@ class GenericNavigations(GenericSupport):
         if not ok and self._bool(fail_on_error):
             self._fail(f"URL port was '{actual}', expected a port other than '{unexpected_port}'")
         return ok
+
+    @keyword("Generic Capture URL Fragment")
+    def generic_capture_url_fragment(self):
+        """Returns the current URL fragment without the leading hash.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String URL fragment (for example ``section``), or an empty string when absent.
+
+        Example:
+        | ${result}= | Generic Capture URL Fragment |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return String(window.location.hash || '').replace(/^#/, ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Assert URL Fragment Equals")
+    def generic_assert_url_fragment_equals(self, expected_fragment, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL fragment equals the expected fragment.
+
+        Arguments:
+        - ``expected_fragment`` (required): Expected URL fragment (with or without a leading hash).
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL fragment matches.
+
+        Example:
+        | ${result}= | Generic Assert URL Fragment Equals | section |
+        """
+        actual = self.generic_capture_url_fragment()
+        expected = str(expected_fragment).lstrip("#")
+        ok = actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL fragment was '{actual}', expected '{expected}'")
+        return ok
+
+    @keyword("Generic Assert URL Fragment Contains")
+    def generic_assert_url_fragment_contains(self, fragment_contains, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL fragment contains the expected text.
+
+        Arguments:
+        - ``fragment_contains`` (required): Substring expected inside the URL fragment.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL fragment contains the text.
+
+        Example:
+        | ${result}= | Generic Assert URL Fragment Contains | section |
+        """
+        actual = self.generic_capture_url_fragment()
+        needle = str(fragment_contains).lstrip("#")
+        ok = needle.lower() in actual.lower() if self._bool(ignore_case) else needle in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL fragment was '{actual}', expected to contain '{needle}'")
+        return ok
+
+    @keyword("Generic Assert URL Host Contains")
+    def generic_assert_url_host_contains(self, host_contains, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL host (hostname:port) contains the expected text.
+
+        Arguments:
+        - ``host_contains`` (required): Substring expected inside the current URL host.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL host contains the text.
+
+        Example:
+        | ${result}= | Generic Assert URL Host Contains | example |
+        """
+        actual = str(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return String(window.location.host || ''); }",
+            all_elements=False,
+        ) or "")
+        needle = str(host_contains)
+        ok = needle.lower() in actual.lower() if self._bool(ignore_case) else needle in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL host was '{actual}', expected to contain '{needle}'")
+        return ok
+
+    @keyword("Generic Assert URL Host Ends With")
+    def generic_assert_url_host_ends_with(self, host_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL host (hostname:port) ends with the expected suffix.
+
+        Arguments:
+        - ``host_suffix`` (required): Suffix expected at the end of the current URL host.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL host ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert URL Host Ends With | example.com |
+        """
+        actual = str(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return String(window.location.host || ''); }",
+            all_elements=False,
+        ) or "")
+        suffix = str(host_suffix)
+        ok = actual.lower().endswith(suffix.lower()) if self._bool(ignore_case) else actual.endswith(suffix)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL host was '{actual}', expected to end with '{suffix}'")
+        return ok
+
+    @keyword("Generic Assert URL Fragment Not Contains")
+    def generic_assert_url_fragment_not_contains(self, unexpected_fragment, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL fragment does not contain the unexpected text.
+
+        Arguments:
+        - ``unexpected_fragment`` (required): Substring that must not appear in the URL fragment.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL fragment does not contain the text.
+
+        Example:
+        | ${result}= | Generic Assert URL Fragment Not Contains | error |
+        """
+        actual = self.generic_capture_url_fragment()
+        needle = str(unexpected_fragment).lstrip("#")
+        ok = needle.lower() not in actual.lower() if self._bool(ignore_case) else needle not in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL fragment was '{actual}', expected not to contain '{needle}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Names Contains")
+    def generic_assert_url_query_parameter_names_contains(self, parameter_name, fail_on_error=True):
+        """Asserts the current URL query parameter names include the given name.
+
+        Arguments:
+        - ``parameter_name`` (required): Query parameter name expected to be present.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a query parameter with that name exists.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Names Contains | page |
+        """
+        names = self.generic_capture_url_query_parameter_names()
+        ok = str(parameter_name) in names
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter names {names} do not include '{parameter_name}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Count At Least")
+    def generic_assert_url_query_parameter_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts the current URL has at least the minimum number of query parameters.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of query parameters required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the query parameter count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Count At Least | 1 |
+        """
+        actual = int(self.generic_capture_url_query_parameter_count())
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL had {actual} query parameter(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Contains")
+    def generic_assert_url_query_parameter_contains(self, parameter_name, expected_substring, ignore_case=False, fail_on_error=True):
+        """Asserts a URL query parameter exists and its value contains the expected substring.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``expected_substring`` (required): Substring expected inside the parameter value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter value contains the substring.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Contains | q | shoe |
+        """
+        params = self.generic_capture_url_query_parameters()
+        actual = params.get(str(parameter_name))
+        if isinstance(actual, list):
+            actual = actual[0] if actual else None
+        needle = str(expected_substring)
+        ok = actual is not None and (needle.lower() in str(actual).lower() if self._bool(ignore_case) else needle in str(actual))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter '{parameter_name}' was '{actual}', expected to contain '{expected_substring}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Matches Regex")
+    def generic_assert_url_query_parameter_matches_regex(self, parameter_name, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts a URL query parameter exists and its value matches a regular expression.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``pattern`` (required): Regular expression pattern expected to match the parameter value.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter value matches the regular expression.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Matches Regex | page | ^[0-9]+$ |
+        """
+        params = self.generic_capture_url_query_parameters()
+        actual = params.get(str(parameter_name))
+        if isinstance(actual, list):
+            actual = actual[0] if actual else None
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = actual is not None and re.search(str(pattern), str(actual), flags) is not None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter '{parameter_name}' was '{actual}', expected to match '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert URL Origin Not Equals")
+    def generic_assert_url_origin_not_equals(self, unexpected_origin, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL origin differs from the unexpected origin.
+
+        Arguments:
+        - ``unexpected_origin`` (required): Origin value that must not match the current URL origin.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL origin differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert URL Origin Not Equals | https://staging.example.com |
+        """
+        actual = self.generic_capture_url_origin()
+        unexpected = str(unexpected_origin)
+        ok = actual.lower() != unexpected.lower() if self._bool(ignore_case) else actual != unexpected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL origin was '{actual}', expected something other than '{unexpected}'")
+        return ok
+
+    @keyword("Generic Assert URL Scheme Not Equals")
+    def generic_assert_url_scheme_not_equals(self, unexpected_scheme, ignore_case=True, fail_on_error=True):
+        """Asserts the current URL scheme differs from the unexpected scheme.
+
+        Arguments:
+        - ``unexpected_scheme`` (required): Scheme value (for example ``http``) that must not match.
+        - ``ignore_case`` (default ``True``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL scheme differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert URL Scheme Not Equals | http |
+        """
+        actual = self.generic_capture_url_scheme()
+        unexpected = str(unexpected_scheme)
+        ok = actual.lower() != unexpected.lower() if self._bool(ignore_case) else actual != unexpected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL scheme was '{actual}', expected something other than '{unexpected}'")
+        return ok
+
+    @keyword("Generic Capture URL Query Parameter Value Length")
+    def generic_capture_url_query_parameter_value_length(self, parameter_name):
+        """Returns the character length of a URL query parameter value, or -1 when absent.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+
+        Returns:
+        Integer character length of the parameter value, or ``-1`` when absent.
+
+        Example:
+        | ${result}= | Generic Capture URL Query Parameter Value Length | q |
+        """
+        params = self.generic_capture_url_query_parameters()
+        actual = params.get(str(parameter_name))
+        if isinstance(actual, list):
+            actual = actual[0] if actual else None
+        return -1 if actual is None else len(str(actual))
+
+    @keyword("Generic Assert URL Query Parameter Value Length At Least")
+    def generic_assert_url_query_parameter_value_length_at_least(self, parameter_name, minimum_length, fail_on_error=True):
+        """Asserts a URL query parameter exists and its value length is at least the minimum.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``minimum_length`` (required): Minimum required value length.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter value length is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Value Length At Least | q | 3 |
+        """
+        actual = self.generic_capture_url_query_parameter_value_length(parameter_name)
+        ok = actual >= 0 and int(actual) >= int(minimum_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter '{parameter_name}' value length was {actual}, expected at least {minimum_length}")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Value Length At Most")
+    def generic_assert_url_query_parameter_value_length_at_most(self, parameter_name, maximum_length, fail_on_error=True):
+        """Asserts a URL query parameter exists and its value length is at most the maximum.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``maximum_length`` (required): Maximum allowed value length.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter value length is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Value Length At Most | q | 20 |
+        """
+        actual = self.generic_capture_url_query_parameter_value_length(parameter_name)
+        ok = actual >= 0 and int(actual) <= int(maximum_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter '{parameter_name}' value length was {actual}, expected at most {maximum_length}")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Value Not Contains")
+    def generic_assert_url_query_parameter_value_not_contains(self, parameter_name, unexpected_substring, ignore_case=False, fail_on_error=True):
+        """Asserts a URL query parameter does not contain the unexpected substring.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``unexpected_substring`` (required): Substring that must not appear in the parameter value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter is absent or its value does not contain the substring.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Value Not Contains | q | error |
+        """
+        params = self.generic_capture_url_query_parameters()
+        actual = params.get(str(parameter_name))
+        if isinstance(actual, list):
+            actual = actual[0] if actual else None
+        needle = str(unexpected_substring)
+        if actual is None:
+            ok = True
+        else:
+            ok = needle.lower() not in str(actual).lower() if self._bool(ignore_case) else needle not in str(actual)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter '{parameter_name}' was '{actual}', expected not to contain '{unexpected_substring}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Value Length Equals")
+    def generic_assert_url_query_parameter_value_length_equals(self, parameter_name, expected_length, fail_on_error=True):
+        """Asserts a URL query parameter exists and its value length equals the expected value.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``expected_length`` (required): Exact expected value length.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter value length matches the expected length.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Value Length Equals | q | 5 |
+        """
+        actual = self.generic_capture_url_query_parameter_value_length(parameter_name)
+        ok = actual >= 0 and int(actual) == int(expected_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter '{parameter_name}' value length was {actual}, expected {expected_length}")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Value Not Matches Regex")
+    def generic_assert_url_query_parameter_value_not_matches_regex(self, parameter_name, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts a URL query parameter is absent or its value does not match a regular expression.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``pattern`` (required): Regular expression that must not match the parameter value.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter is absent or its value does not match the regex.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Value Not Matches Regex | q | ^error |
+        """
+        params = self.generic_capture_url_query_parameters()
+        actual = params.get(str(parameter_name))
+        if isinstance(actual, list):
+            actual = actual[0] if actual else None
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = actual is None or re.search(str(pattern), str(actual), flags) is None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter '{parameter_name}' was '{actual}', expected not to match '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Value Length Not Equals")
+    def generic_assert_url_query_parameter_value_length_not_equals(self, parameter_name, unexpected_length, fail_on_error=True):
+        """Asserts a URL query parameter exists and its value length differs from the unexpected length.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``unexpected_length`` (required): Value length that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter value length differs from the unexpected length.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Value Length Not Equals | q | 10 |
+        """
+        actual = self.generic_capture_url_query_parameter_value_length(parameter_name)
+        ok = actual >= 0 and int(actual) != int(unexpected_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter '{parameter_name}' value length was {actual}, expected something other than {unexpected_length}")
+        return ok
+
+    @keyword("Generic Assert URL Filename Ends With")
+    def generic_assert_url_filename_ends_with(self, suffix, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL path filename ends with the given suffix.
+
+        Arguments:
+        - ``suffix`` (required): Suffix expected at the end of the URL filename.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL filename ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert URL Filename Ends With | .html |
+        """
+        actual = str(self.generic_capture_url_filename() or "")
+        expected = str(suffix)
+        ok = actual.lower().endswith(expected.lower()) if self._bool(ignore_case) else actual.endswith(expected)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL filename was '{actual}', expected to end with '{suffix}'")
+        return ok
+
+    @keyword("Generic Assert URL Filename Matches Regex")
+    def generic_assert_url_filename_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL path filename matches a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression expected to match the URL filename.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL filename matches the regex.
+
+        Example:
+        | ${result}= | Generic Assert URL Filename Matches Regex | .*[.]html$ |
+        """
+        actual = str(self.generic_capture_url_filename() or "")
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), actual, flags) is not None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL filename was '{actual}', expected to match '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert URL Path Depth At Most")
+    def generic_assert_url_path_depth_at_most(self, maximum_depth, fail_on_error=True):
+        """Asserts the current URL path has at most the maximum number of non-empty segments.
+
+        Arguments:
+        - ``maximum_depth`` (required): Maximum allowed path depth.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL path depth is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert URL Path Depth At Most | 3 |
+        """
+        actual = int(self.generic_capture_url_path_depth() or 0)
+        ok = actual <= int(maximum_depth)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL path depth was {actual}, expected at most {maximum_depth}")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Names Not Contains")
+    def generic_assert_url_query_parameter_names_not_contains(self, parameter_name, fail_on_error=True):
+        """Asserts the query string does not contain a parameter with the given name.
+
+        Arguments:
+        - ``parameter_name`` (required): Query parameter name that must be absent.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the parameter name is not present in the query string.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Names Not Contains | debug |
+        """
+        names = [str(name) for name in (self.generic_capture_url_query_parameter_names() or [])]
+        ok = str(parameter_name) not in names
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL query parameter name '{parameter_name}' was unexpectedly present: {names}")
+        return ok
+
+    @keyword("Generic Assert URL Scheme Starts With")
+    def generic_assert_url_scheme_starts_with(self, prefix, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL scheme starts with the expected prefix.
+
+        Arguments:
+        - ``prefix`` (required): Prefix expected at the start of the URL scheme.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL scheme starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Assert URL Scheme Starts With | http |
+        """
+        actual = str(self.generic_capture_url_scheme() or "")
+        expected = str(prefix)
+        ok = actual.lower().startswith(expected.lower()) if self._bool(ignore_case) else actual.startswith(expected)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL scheme was '{actual}', expected to start with '{prefix}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Names Count At Least")
+    def generic_assert_url_query_parameter_names_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts the current URL query string has at least the minimum number of parameters.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of query parameters required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the query parameter count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Names Count At Least | 1 |
+        """
+        names = list(self.generic_capture_url_query_parameter_names() or [])
+        ok = len(names) >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL had {len(names)} query parameter name(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert URL Path Depth Not Equals")
+    def generic_assert_url_path_depth_not_equals(self, unexpected_depth, fail_on_error=True):
+        """Asserts the current URL path depth differs from the unexpected depth.
+
+        Arguments:
+        - ``unexpected_depth`` (required): Path depth that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL path depth differs from the unexpected depth.
+
+        Example:
+        | ${result}= | Generic Assert URL Path Depth Not Equals | 0 |
+        """
+        actual = int(self.generic_capture_url_path_depth() or 0)
+        ok = actual != int(unexpected_depth)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL path depth was {actual}, expected something other than {unexpected_depth}")
+        return ok
+
+    @keyword("Generic Assert URL Scheme Ends With")
+    def generic_assert_url_scheme_ends_with(self, suffix, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL scheme ends with the expected suffix.
+
+        Arguments:
+        - ``suffix`` (required): Suffix expected at the end of the URL scheme.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL scheme ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert URL Scheme Ends With | s |
+        """
+        actual = str(self.generic_capture_url_scheme() or "")
+        expected = str(suffix)
+        ok = actual.lower().endswith(expected.lower()) if self._bool(ignore_case) else actual.endswith(expected)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL scheme was '{actual}', expected to end with '{suffix}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Names Count At Most")
+    def generic_assert_url_query_parameter_names_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts the current URL query string has at most the maximum number of parameters.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of query parameters.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the query parameter count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Names Count At Most | 5 |
+        """
+        names = list(self.generic_capture_url_query_parameter_names() or [])
+        ok = len(names) <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL had {len(names)} query parameter name(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert URL Path First Segment Not Equals")
+    def generic_assert_url_path_first_segment_not_equals(self, segment, ignore_case=False, fail_on_error=True):
+        """Asserts the first URL path segment differs from the unexpected segment.
+
+        Arguments:
+        - ``segment`` (required): Path segment that must not match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first path segment differs from the unexpected segment.
+
+        Example:
+        | ${result}= | Generic Assert URL Path First Segment Not Equals | admin |
+        """
+        actual = str(self.generic_capture_url_path_first_segment() or "")
+        expected = str(segment)
+        ok = actual.lower() != expected.lower() if self._bool(ignore_case) else actual != expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL first path segment was unexpectedly '{actual}'")
+        return ok
+
+    @keyword("Generic Assert URL Path Last Segment Not Equals")
+    def generic_assert_url_path_last_segment_not_equals(self, segment, ignore_case=False, fail_on_error=True):
+        """Asserts the last URL path segment differs from the unexpected segment.
+
+        Arguments:
+        - ``segment`` (required): Last path segment that must not match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last path segment differs from the unexpected segment.
+
+        Example:
+        | ${result}= | Generic Assert URL Path Last Segment Not Equals | login |
+        """
+        actual = str(self.generic_capture_url_path_last_segment() or "")
+        expected = str(segment)
+        ok = actual.lower() != expected.lower() if self._bool(ignore_case) else actual != expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL last path segment was unexpectedly '{actual}'")
+        return ok
+
+    @keyword("Generic Assert URL Path Depth At Least")
+    def generic_assert_url_path_depth_at_least(self, minimum_depth, fail_on_error=True):
+        """Asserts the current URL path has at least the minimum number of non-empty segments.
+
+        Arguments:
+        - ``minimum_depth`` (required): Minimum required URL path depth.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL path depth is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert URL Path Depth At Least | 1 |
+        """
+        actual = int(self.generic_capture_url_path_depth() or 0)
+        ok = actual >= int(minimum_depth)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL path depth was {actual}, expected at least {minimum_depth}")
+        return ok
+
+    @keyword("Generic Assert URL Host Starts With")
+    def generic_assert_url_host_starts_with(self, prefix, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL hostname starts with the expected prefix.
+
+        Arguments:
+        - ``prefix`` (required): Prefix expected at the start of the URL hostname.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL hostname starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Assert URL Host Starts With | app |
+        """
+        actual = str(self.generic_capture_url_hostname() or "")
+        expected = str(prefix)
+        ok = actual.lower().startswith(expected.lower()) if self._bool(ignore_case) else actual.startswith(expected)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL hostname was '{actual}', expected to start with '{prefix}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Count At Most")
+    def generic_assert_url_query_parameter_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts the current URL has at most the maximum number of query parameters.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of query parameters.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the query parameter count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Count At Most | 3 |
+        """
+        actual = int(self.generic_capture_url_query_parameter_count() or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL has {actual} query parameter(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert URL Filename Not Ends With")
+    def generic_assert_url_filename_not_ends_with(self, unexpected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL filename does not end with the unexpected suffix.
+
+        Arguments:
+        - ``unexpected_suffix`` (required): Suffix that must not end the URL filename.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL filename does not end with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert URL Filename Not Ends With | .php |
+        """
+        actual = str(self.generic_capture_url_filename() or "")
+        suffix = str(unexpected_suffix)
+        ok = not (actual.lower().endswith(suffix.lower()) if self._bool(ignore_case) else actual.endswith(suffix))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL filename was '{actual}', expected not to end with '{unexpected_suffix}'")
+        return ok
+
+    @keyword("Generic Assert URL Filename Contains")
+    def generic_assert_url_filename_contains(self, expected_substring, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL filename contains the expected substring.
+
+        Arguments:
+        - ``expected_substring`` (required): Substring expected inside the URL filename.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL filename contains the substring.
+
+        Example:
+        | ${result}= | Generic Assert URL Filename Contains | report |
+        """
+        actual = str(self.generic_capture_url_filename() or "")
+        needle = str(expected_substring)
+        ok = needle.lower() in actual.lower() if self._bool(ignore_case) else needle in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL filename was '{actual}', expected to contain '{expected_substring}'")
+        return ok
+
+    @keyword("Generic Assert URL Filename Not Contains")
+    def generic_assert_url_filename_not_contains(self, unexpected_substring, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL filename does not contain the unexpected substring.
+
+        Arguments:
+        - ``unexpected_substring`` (required): Substring that must not appear in the URL filename.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL filename does not contain the substring.
+
+        Example:
+        | ${result}= | Generic Assert URL Filename Not Contains | login |
+        """
+        actual = str(self.generic_capture_url_filename() or "")
+        needle = str(unexpected_substring)
+        ok = not (needle.lower() in actual.lower() if self._bool(ignore_case) else needle in actual)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL filename '{actual}' unexpectedly contained '{unexpected_substring}'")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Count Equals")
+    def generic_assert_url_query_parameter_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts the current URL query parameter count equals the expected count.
+
+        Arguments:
+        - ``expected_count`` (required): Expected number of query parameters.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the query parameter count matches.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Count Equals | 2 |
+        """
+        actual = int(self.generic_capture_url_query_parameter_count() or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL has {actual} query parameter(s), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Names Count Equals")
+    def generic_assert_url_query_parameter_names_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts the number of query parameter names in the current URL equals the expected count.
+
+        Arguments:
+        - ``expected_count`` (required): Expected number of query parameter names.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the query parameter name count matches.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Names Count Equals | 2 |
+        """
+        actual = len(self.generic_capture_url_query_parameter_names() or [])
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL has {actual} query parameter name(s), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Names Count Not Equals")
+    def generic_assert_url_query_parameter_names_count_not_equals(self, unexpected_count, fail_on_error=True):
+        """Asserts the number of query parameter names differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Query parameter name count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the query parameter name count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Names Count Not Equals | 0 |
+        """
+        actual = len(self.generic_capture_url_query_parameter_names() or [])
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL has {actual} query parameter name(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert URL Port At Least")
+    def generic_assert_url_port_at_least(self, minimum_port, fail_on_error=True):
+        """Asserts the current URL port is at least the minimum port number.
+
+        Arguments:
+        - ``minimum_port`` (required): Minimum allowed port number.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the current URL port is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert URL Port At Least | 80 |
+        """
+        raw = str(self.generic_capture_url_port() or "").strip()
+        actual = int(raw) if raw.isdigit() else 0
+        ok = actual >= int(minimum_port)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL port was '{raw}', expected at least {minimum_port}")
+        return ok
+
+    @keyword("Generic Assert URL Port At Most")
+    def generic_assert_url_port_at_most(self, maximum_port, fail_on_error=True):
+        """Asserts the current URL port is at most the maximum port number.
+
+        Arguments:
+        - ``maximum_port`` (required): Maximum allowed port number.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the current URL port is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert URL Port At Most | 443 |
+        """
+        raw = str(self.generic_capture_url_port() or "").strip()
+        actual = int(raw) if raw.isdigit() else 0
+        ok = actual <= int(maximum_port)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL port was '{raw}', expected at most {maximum_port}")
+        return ok
+
+    @keyword("Generic Assert URL Query Parameter Count Not Equals")
+    def generic_assert_url_query_parameter_count_not_equals(self, unexpected_count, fail_on_error=True):
+        """Asserts the current URL query parameter count differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Query parameter count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the query parameter count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert URL Query Parameter Count Not Equals | 0 |
+        """
+        actual = int(self.generic_capture_url_query_parameter_count() or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL has {actual} query parameter(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert URL Path Depth Equals")
+    def generic_assert_url_path_depth_equals(self, expected_depth, fail_on_error=True):
+        """Asserts the current URL path has exactly the expected number of segments.
+
+        Arguments:
+        - ``expected_depth`` (required): Expected number of non-empty URL path segments.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL path depth equals the expected depth.
+
+        Example:
+        | ${result}= | Generic Assert URL Path Depth Equals | 2 |
+        """
+        actual = int(self.generic_capture_url_path_depth() or 0)
+        ok = actual == int(expected_depth)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL path depth was {actual}, expected {expected_depth}")
+        return ok
+
+    @keyword("Generic Assert URL Filename Not Matches Regex")
+    def generic_assert_url_filename_not_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL filename does not match a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern that must not match the URL filename.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL filename does not match the pattern.
+
+        Example:
+        | ${result}= | Generic Assert URL Filename Not Matches Regex | .*[.]php$ |
+        """
+        filename = str(self.generic_capture_url_filename() or "")
+        flags = 0
+        for attr in ("IGNORECASE",):
+            if self._bool(ignore_case):
+                import re
+                flags = re.IGNORECASE
+        try:
+            matched = __import__("re").search(str(pattern), filename, flags) is not None
+        except Exception as error:
+            self._fail(f"Invalid regex pattern '{pattern}': {error}")
+        ok = not matched
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL filename '{filename}' unexpectedly matched '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert URL Path First Segment Not Empty")
+    def generic_assert_url_path_first_segment_not_empty(self, fail_on_error=True):
+        """Asserts the first non-empty segment of the current URL path is present.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first URL path segment is non-empty.
+
+        Example:
+        | ${result}= | Generic Assert URL Path First Segment Not Empty |
+        """
+        actual = str(self.generic_capture_url_path_first_segment() or "").strip()
+        ok = actual != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail("URL path first segment was empty")
+        return ok
+
+    @keyword("Generic Assert URL Path Last Segment Not Empty")
+    def generic_assert_url_path_last_segment_not_empty(self, fail_on_error=True):
+        """Asserts the last non-empty segment of the current URL path is present.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last URL path segment is non-empty.
+
+        Example:
+        | ${result}= | Generic Assert URL Path Last Segment Not Empty |
+        """
+        actual = str(self.generic_capture_url_path_last_segment() or "").strip()
+        ok = actual != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail("URL path last segment was empty")
+        return ok
+
+    @keyword("Generic Assert URL Path First Segment Equals")
+    def generic_assert_url_path_first_segment_equals(self, expected_segment, ignore_case=False, fail_on_error=True):
+        """Asserts the first segment of the current URL path equals the expected segment.
+
+        Arguments:
+        - ``expected_segment`` (required): Expected first URL path segment (without leading slash).
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first path segment matches.
+
+        Example:
+        | ${result}= | Generic Assert URL Path First Segment Equals | home |
+        """
+        actual = str(self.generic_capture_url_path_first_segment() or "")
+        expected = str(expected_segment).lstrip("/")
+        ok = actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL path first segment was '{actual}', expected '{expected_segment}'")
+        return ok
+
+    @keyword("Generic Assert URL Path Last Segment Equals")
+    def generic_assert_url_path_last_segment_equals(self, expected_segment, ignore_case=False, fail_on_error=True):
+        """Asserts the last segment of the current URL path equals the expected segment.
+
+        Arguments:
+        - ``expected_segment`` (required): Expected last URL path segment (without leading slash).
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last path segment matches.
+
+        Example:
+        | ${result}= | Generic Assert URL Path Last Segment Equals | report |
+        """
+        actual = str(self.generic_capture_url_path_last_segment() or "")
+        expected = str(expected_segment).lstrip("/")
+        ok = actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL path last segment was '{actual}', expected '{expected_segment}'")
+        return ok
+
+    @keyword("Generic Wait For URL Path Equals")
+    def generic_wait_for_url_path_equals(self, expected_path, ignore_case=False, timeout=None):
+        """Waits until the current URL pathname equals the expected path.
+
+        Arguments:
+        - ``expected_path`` (required): Expected URL path value (with or without a leading slash).
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the URL pathname equals the expected path.
+
+        Example:
+        | ${result}= | Generic Wait For URL Path Equals | /dashboard |
+        """
+        expected = str(expected_path)
+        if not expected.startswith("/"):
+            expected = "/" + expected
+
+        def predicate():
+            actual = str(self.web.evaluate_javascript(
+                "html",
+                "(elements,arg)=>{ return String(window.location.pathname || ''); }",
+                all_elements=False,
+            ) or "")
+            return actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+
+        self._wait_until(predicate, timeout, f"URL path did not become '{expected}'")
+        return True
+
+    @keyword("Generic Wait For URL Fragment Equals")
+    def generic_wait_for_url_fragment_equals(self, expected_fragment, ignore_case=False, timeout=None):
+        """Waits until the current URL fragment equals the expected fragment.
+
+        Arguments:
+        - ``expected_fragment`` (required): Expected URL fragment (with or without a leading hash).
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the URL fragment equals the expected fragment.
+
+        Example:
+        | ${result}= | Generic Wait For URL Fragment Equals | section |
+        """
+        expected = str(expected_fragment).lstrip("#")
+
+        def predicate():
+            actual = str(self.generic_capture_url_fragment() or "")
+            return actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+
+        self._wait_until(predicate, timeout, f"URL fragment did not become '{expected}'")
+        return True
+
+    @keyword("Generic Wait For URL Query Parameter Equals")
+    def generic_wait_for_url_query_parameter_equals(self, parameter_name, expected_value, ignore_case=False, timeout=None):
+        """Waits until a URL query parameter equals the expected value.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``expected_value`` (required): Expected query parameter value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the query parameter equals the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For URL Query Parameter Equals | page | 2 |
+        """
+        expected = str(expected_value)
+
+        def predicate():
+            params = self.generic_capture_url_query_parameters() or {}
+            actual = params.get(str(parameter_name))
+            if isinstance(actual, list):
+                actual = actual[0] if actual else None
+            if actual is None:
+                return False
+            return str(actual).lower() == expected.lower() if self._bool(ignore_case) else str(actual) == expected
+
+        self._wait_until(predicate, timeout, f"URL query parameter '{parameter_name}' did not become '{expected}'")
+        return True
+
+    @keyword("Generic Wait For URL Query Parameter Not Equals")
+    def generic_wait_for_url_query_parameter_not_equals(self, parameter_name, unexpected_value, ignore_case=False, timeout=None):
+        """Waits until a URL query parameter is absent or differs from the unexpected value.
+
+        Arguments:
+        - ``parameter_name`` (required): Name of the query parameter to inspect.
+        - ``unexpected_value`` (required): Value that must not match the parameter value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the query parameter is absent or differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Wait For URL Query Parameter Not Equals | loading | true |
+        """
+        unexpected = str(unexpected_value)
+
+        def predicate():
+            params = self.generic_capture_url_query_parameters() or {}
+            actual = params.get(str(parameter_name))
+            if isinstance(actual, list):
+                actual = actual[0] if actual else None
+            if actual is None:
+                return True
+            return str(actual).lower() != unexpected.lower() if self._bool(ignore_case) else str(actual) != unexpected
+
+        self._wait_until(predicate, timeout, f"URL query parameter '{parameter_name}' still equaled '{unexpected}'")
+        return True
+
+    @keyword("Generic Wait For URL Filename Equals")
+    def generic_wait_for_url_filename_equals(self, expected_filename, ignore_case=False, timeout=None):
+        """Waits until the current URL filename equals the expected filename.
+
+        Arguments:
+        - ``expected_filename`` (required): Expected URL filename (for example ``report.pdf``).
+        - ``ignore_case`` (default ``False``): When ``True``, compare filenames case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the URL filename equals the expected filename.
+
+        Example:
+        | ${result}= | Generic Wait For URL Filename Equals | report.pdf |
+        """
+        expected = str(expected_filename)
+
+        def predicate():
+            actual = str(self.generic_capture_url_filename() or "")
+            return actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+
+        self._wait_until(predicate, timeout, f"URL filename did not become '{expected}'")
+        return True
+
+    @keyword("Generic Wait For URL Hostname Equals")
+    def generic_wait_for_url_hostname_equals(self, expected_hostname, ignore_case=False, timeout=None):
+        """Waits until the current URL hostname equals the expected hostname.
+
+        Arguments:
+        - ``expected_hostname`` (required): Expected URL hostname (for example ``app.example.com``).
+        - ``ignore_case`` (default ``False``): When ``True``, compare hostnames case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the URL hostname equals the expected hostname.
+
+        Example:
+        | ${result}= | Generic Wait For URL Hostname Equals | app.example.com |
+        """
+        expected = str(expected_hostname)
+
+        def predicate():
+            actual = str(self.generic_capture_url_hostname() or "")
+            return actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+
+        self._wait_until(predicate, timeout, f"URL hostname did not become '{expected}'")
+        return True
+
+    @keyword("Generic Assert URL Path Not Empty")
+    def generic_assert_url_path_not_empty(self, fail_on_error=True):
+        """Asserts the current URL pathname contains at least one non-slash segment.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL pathname is not empty and not just ``/``.
+
+        Example:
+        | ${result}= | Generic Assert URL Path Not Empty |
+        """
+        actual = str(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return String(window.location.pathname || ''); }",
+            all_elements=False,
+        ) or "")
+        ok = actual.strip().strip("/") != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL path was '{actual}', expected a non-empty path")
+        return ok
+
+    @keyword("Generic Wait For URL Port Equals")
+    def generic_wait_for_url_port_equals(self, expected_port, timeout=None):
+        """Waits until the current URL port equals the expected port.
+
+        Arguments:
+        - ``expected_port`` (required): Expected URL port number as text or integer.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the URL port equals the expected port.
+
+        Example:
+        | ${result}= | Generic Wait For URL Port Equals | 443 |
+        """
+        expected = str(expected_port)
+
+        def predicate():
+            actual = str(self.generic_capture_url_port() or "")
+            return actual == expected
+
+        self._wait_until(predicate, timeout, f"URL port did not become '{expected}'")
+        return True
+
+    @keyword("Generic Assert URL Hostname Equals")
+    def generic_assert_url_hostname_equals(self, expected_hostname, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL hostname equals the expected hostname.
+
+        Arguments:
+        - ``expected_hostname`` (required): Expected URL hostname (for example ``app.example.com``).
+        - ``ignore_case`` (default ``False``): When ``True``, compare hostnames case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL hostname matches.
+
+        Example:
+        | ${result}= | Generic Assert URL Hostname Equals | app.example.com |
+        """
+        actual = str(self.generic_capture_url_hostname() or "")
+        expected = str(expected_hostname)
+        ok = actual.lower() == expected.lower() if self._bool(ignore_case) else actual == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL hostname was '{actual}', expected '{expected_hostname}'")
+        return ok
+
+    @keyword("Generic Assert URL Hostname Not Equals")
+    def generic_assert_url_hostname_not_equals(self, unexpected_hostname, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL hostname differs from the unexpected hostname.
+
+        Arguments:
+        - ``unexpected_hostname`` (required): URL hostname that must not match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare hostnames case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL hostname differs.
+
+        Example:
+        | ${result}= | Generic Assert URL Hostname Not Equals | staging.example.com |
+        """
+        actual = str(self.generic_capture_url_hostname() or "")
+        unexpected = str(unexpected_hostname)
+        ok = actual.lower() != unexpected.lower() if self._bool(ignore_case) else actual != unexpected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL hostname was '{actual}', expected something other than '{unexpected_hostname}'")
+        return ok
+
+    @keyword("Generic Assert URL Filename Not Equals")
+    def generic_assert_url_filename_not_equals(self, unexpected_filename, ignore_case=False, fail_on_error=True):
+        """Asserts the current URL filename differs from the unexpected filename.
+
+        Arguments:
+        - ``unexpected_filename`` (required): URL filename that must not match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare filenames case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL filename differs.
+
+        Example:
+        | ${result}= | Generic Assert URL Filename Not Equals | login.html |
+        """
+        actual = str(self.generic_capture_url_filename() or "")
+        unexpected = str(unexpected_filename)
+        ok = actual.lower() != unexpected.lower() if self._bool(ignore_case) else actual != unexpected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"URL filename was '{actual}', expected something other than '{unexpected_filename}'")
+        return ok
+
+    @keyword("Generic Assert URL Hostname Not Empty")
+    def generic_assert_url_hostname_not_empty(self, fail_on_error=True):
+        """Asserts the current URL hostname is not empty.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the URL hostname is non-empty.
+
+        Example:
+        | ${result}= | Generic Assert URL Hostname Not Empty |
+        """
+        actual = str(self.generic_capture_url_hostname() or "").strip()
+        ok = actual != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail("URL hostname was empty")
+        return ok

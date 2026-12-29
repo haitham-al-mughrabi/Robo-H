@@ -3179,3 +3179,1615 @@ class GenericAssertors(GenericSupport):
         expected = str(expected_value).strip().lower()
         ok = actual == expected
         return self._finish_assert(ok, f"Element '{locator}' margin-top was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Margin Bottom")
+    def generic_assert_element_has_margin_bottom(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS margin-bottom equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS margin-bottom value (for example ``8px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed margin-bottom matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Margin Bottom | //div | 8px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).marginBottom || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' margin-bottom was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Margin Right")
+    def generic_assert_element_has_margin_right(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS margin-right equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS margin-right value (for example ``8px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed margin-right matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Margin Right | //div | 8px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).marginRight || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' margin-right was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Min Height")
+    def generic_assert_element_has_min_height(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS min-height equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS min-height value (for example ``120px`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed min-height matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Min Height | //div | 120px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).minHeight || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' min-height was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Max Width")
+    def generic_assert_element_has_max_width(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS max-width equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS max-width value (for example ``600px`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed max-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Max Width | //div | 600px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).maxWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' max-width was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Padding Inline Start")
+    def generic_assert_element_has_padding_inline_start(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS padding-inline-start equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS padding-inline-start value (for example ``16px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed padding-inline-start matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Padding Inline Start | //div | 16px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.paddingInlineStart || style.paddingLeft || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' padding-inline-start was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Margin Inline End")
+    def generic_assert_element_has_margin_inline_end(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS margin-inline-end equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS margin-inline-end value (for example ``8px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed margin-inline-end matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Margin Inline End | //div | 8px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.marginInlineEnd || style.marginRight || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' margin-inline-end was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Padding Inline End")
+    def generic_assert_element_has_padding_inline_end(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS padding-inline-end equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS padding-inline-end value (for example ``16px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed padding-inline-end matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Padding Inline End | //div | 16px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.paddingInlineEnd || style.paddingRight || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' padding-inline-end was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Margin Inline Start")
+    def generic_assert_element_has_margin_inline_start(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS margin-inline-start equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS margin-inline-start value (for example ``8px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed margin-inline-start matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Margin Inline Start | //div | 8px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.marginInlineStart || style.marginLeft || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' margin-inline-start was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Top Width")
+    def generic_assert_element_has_border_top_width(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS border-top-width equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS border-top-width value (for example ``1px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-top-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Top Width | //div | 1px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderTopWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-top-width was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Left Width")
+    def generic_assert_element_has_border_left_width(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS border-left-width equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS border-left-width value (for example ``2px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-left-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Left Width | //div | 2px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderLeftWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-left-width was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Bottom Width")
+    def generic_assert_element_has_border_bottom_width(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS border-bottom-width equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS border-bottom-width value (for example ``1px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-bottom-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Bottom Width | //div | 1px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBottomWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-bottom-width was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Right Width")
+    def generic_assert_element_has_border_right_width(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS border-right-width equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS border-right-width value (for example ``2px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-right-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Right Width | //div | 2px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderRightWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-right-width was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Top Color")
+    def generic_assert_element_has_border_top_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS border-top-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected CSS color value (for example ``rgb(0, 0, 0)``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-top-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Top Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderTopColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-top-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Background Color")
+    def generic_assert_element_has_background_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS background-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected CSS color value (for example ``rgb(255, 255, 255)``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed background-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Background Color | //div | rgb(255, 255, 255) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.backgroundColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' background-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Bottom Color")
+    def generic_assert_element_has_border_bottom_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS border-bottom-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected CSS color value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-bottom-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Bottom Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBottomColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-bottom-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Left Color")
+    def generic_assert_element_has_border_left_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS border-left-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected CSS color value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-left-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Left Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderLeftColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-left-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Right Color")
+    def generic_assert_element_has_border_right_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS border-right-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected CSS color value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-right-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Right Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderRightColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-right-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Outline Color")
+    def generic_assert_element_has_outline_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS outline-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected CSS color value.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed outline-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Outline Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.outlineColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' outline-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Outline Style")
+    def generic_assert_element_has_outline_style(self, element_locator, expected_style, fail_on_error=True):
+        """Asserts an element's computed CSS outline-style equals the expected style.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_style`` (required): Expected outline-style value (for example ``solid`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed outline-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Outline Style | //div | solid |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.outlineStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_style).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' outline-style was '{actual}', expected '{expected_style}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Outline Width")
+    def generic_assert_element_has_outline_width(self, element_locator, expected_width, fail_on_error=True):
+        """Asserts an element's computed CSS outline-width equals the expected width.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_width`` (required): Expected outline-width value (for example ``2px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed outline-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Outline Width | //div | 2px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.outlineWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_width).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' outline-width was '{actual}', expected '{expected_width}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Outline Offset")
+    def generic_assert_element_has_outline_offset(self, element_locator, expected_offset, fail_on_error=True):
+        """Asserts an element's computed CSS outline-offset equals the expected offset.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_offset`` (required): Expected outline-offset value (for example ``2px`` or ``0px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed outline-offset matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Outline Offset | //div | 2px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.outlineOffset || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_offset).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' outline-offset was '{actual}', expected '{expected_offset}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Bottom Style")
+    def generic_assert_element_has_border_bottom_style(self, element_locator, expected_style, fail_on_error=True):
+        """Asserts an element's computed CSS border-bottom-style equals the expected style.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_style`` (required): Expected border-bottom-style value (for example ``solid`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-bottom-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Bottom Style | //div | solid |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBottomStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_style).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-bottom-style was '{actual}', expected '{expected_style}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Top Style")
+    def generic_assert_element_has_border_top_style(self, element_locator, expected_style, fail_on_error=True):
+        """Asserts an element's computed CSS border-top-style equals the expected style.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_style`` (required): Expected border-top-style value (for example ``solid`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-top-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Top Style | //div | solid |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderTopStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_style).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-top-style was '{actual}', expected '{expected_style}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Left Style")
+    def generic_assert_element_has_border_left_style(self, element_locator, expected_style, fail_on_error=True):
+        """Asserts an element's computed CSS border-left-style equals the expected style.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_style`` (required): Expected border-left-style value (for example ``solid`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-left-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Left Style | //div | solid |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderLeftStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_style).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-left-style was '{actual}', expected '{expected_style}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Right Style")
+    def generic_assert_element_has_border_right_style(self, element_locator, expected_style, fail_on_error=True):
+        """Asserts an element's computed CSS border-right-style equals the expected style.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_style`` (required): Expected border-right-style value (for example ``solid`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-right-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Right Style | //div | solid |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderRightStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_style).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-right-style was '{actual}', expected '{expected_style}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Box Sizing")
+    def generic_assert_element_has_box_sizing(self, element_locator, expected_sizing, fail_on_error=True):
+        """Asserts an element's computed CSS box-sizing equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_sizing`` (required): Expected box-sizing value (for example ``border-box`` or ``content-box``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed box-sizing matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Box Sizing | //div | border-box |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.boxSizing || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_sizing).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' box-sizing was '{actual}', expected '{expected_sizing}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Padding Block Start")
+    def generic_assert_element_has_padding_block_start(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS padding-block-start equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected padding-block-start value (for example ``8px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed padding-block-start matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Padding Block Start | //div | 8px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.paddingBlockStart || style.paddingTop || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' padding-block-start was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Padding Block End")
+    def generic_assert_element_has_padding_block_end(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS padding-block-end equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected padding-block-end value (for example ``8px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed padding-block-end matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Padding Block End | //div | 8px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.paddingBlockEnd || style.paddingBottom || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' padding-block-end was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Margin Block Start")
+    def generic_assert_element_has_margin_block_start(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS margin-block-start equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected margin-block-start value (for example ``16px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed margin-block-start matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Margin Block Start | //div | 16px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.marginBlockStart || style.marginTop || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' margin-block-start was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Margin Block End")
+    def generic_assert_element_has_margin_block_end(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS margin-block-end equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected margin-block-end value (for example ``16px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed margin-block-end matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Margin Block End | //div | 16px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.marginBlockEnd || style.marginBottom || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' margin-block-end was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Inline Start Style")
+    def generic_assert_element_has_border_inline_start_style(self, element_locator, expected_style, fail_on_error=True):
+        """Asserts an element's computed CSS border-inline-start-style equals the expected style.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_style`` (required): Expected border-inline-start-style value (for example ``solid`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-inline-start-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Inline Start Style | //div | solid |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineStartStyle || style.borderLeftStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_style).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-inline-start-style was '{actual}', expected '{expected_style}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Inline End Style")
+    def generic_assert_element_has_border_inline_end_style(self, element_locator, expected_style, fail_on_error=True):
+        """Asserts an element's computed CSS border-inline-end-style equals the expected style.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_style`` (required): Expected border-inline-end-style value (for example ``solid`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-inline-end-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Inline End Style | //div | solid |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineEndStyle || style.borderRightStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_style).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-inline-end-style was '{actual}', expected '{expected_style}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Inline Start Width")
+    def generic_assert_element_has_border_inline_start_width(self, element_locator, expected_width, fail_on_error=True):
+        """Asserts an element's computed CSS border-inline-start-width equals the expected width.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_width`` (required): Expected border-inline-start-width value (for example ``1px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-inline-start-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Inline Start Width | //div | 1px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineStartWidth || style.borderLeftWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_width).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-inline-start-width was '{actual}', expected '{expected_width}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Inline End Width")
+    def generic_assert_element_has_border_inline_end_width(self, element_locator, expected_width, fail_on_error=True):
+        """Asserts an element's computed CSS border-inline-end-width equals the expected width.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_width`` (required): Expected border-inline-end-width value (for example ``1px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-inline-end-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Inline End Width | //div | 1px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineEndWidth || style.borderRightWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_width).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-inline-end-width was '{actual}', expected '{expected_width}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Inline Start Color")
+    def generic_assert_element_has_border_inline_start_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS border-inline-start-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected border-inline-start-color value (for example ``rgb(0, 0, 0)``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-inline-start-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Inline Start Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineStartColor || style.borderLeftColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-inline-start-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Inline End Color")
+    def generic_assert_element_has_border_inline_end_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS border-inline-end-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected border-inline-end-color value (for example ``rgb(0, 0, 0)``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-inline-end-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Inline End Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineEndColor || style.borderRightColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-inline-end-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Block Start Width")
+    def generic_assert_element_has_border_block_start_width(self, element_locator, expected_width, fail_on_error=True):
+        """Asserts an element's computed CSS border-block-start-width equals the expected width.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_width`` (required): Expected border-block-start-width value (for example ``1px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-block-start-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Block Start Width | //div | 1px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBlockStartWidth || style.borderTopWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_width).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-block-start-width was '{actual}', expected '{expected_width}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Block End Width")
+    def generic_assert_element_has_border_block_end_width(self, element_locator, expected_width, fail_on_error=True):
+        """Asserts an element's computed CSS border-block-end-width equals the expected width.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_width`` (required): Expected border-block-end-width value (for example ``1px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-block-end-width matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Block End Width | //div | 1px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBlockEndWidth || style.borderBottomWidth || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_width).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-block-end-width was '{actual}', expected '{expected_width}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Block Start Color")
+    def generic_assert_element_has_border_block_start_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS border-block-start-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected border-block-start-color value (for example ``rgb(0, 0, 0)``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-block-start-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Block Start Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBlockStartColor || style.borderTopColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-block-start-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Block End Color")
+    def generic_assert_element_has_border_block_end_color(self, element_locator, expected_color, fail_on_error=True):
+        """Asserts an element's computed CSS border-block-end-color equals the expected color.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_color`` (required): Expected border-block-end-color value (for example ``rgb(0, 0, 0)``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-block-end-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Block End Color | //div | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBlockEndColor || style.borderBottomColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_color).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-block-end-color was '{actual}', expected '{expected_color}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Font Style")
+    def generic_assert_element_has_font_style(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS font-style equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected font-style value (for example ``normal`` or ``italic``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed font-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Font Style | //p | italic |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).fontStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' font-style was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has White Space")
+    def generic_assert_element_has_white_space(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS white-space property equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected white-space value (for example ``normal`` or ``nowrap``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed white-space matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has White Space | //div | nowrap |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).whiteSpace || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' white-space was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Text Indent")
+    def generic_assert_element_has_text_indent(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS text-indent equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected text-indent value (for example ``16px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed text-indent matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Text Indent | //p | 16px |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).textIndent || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' text-indent was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Word Break")
+    def generic_assert_element_has_word_break(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS word-break property equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected word-break value (for example ``break-word``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed word-break matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Word Break | //div | break-word |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).wordBreak || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' word-break was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Overflow X")
+    def generic_assert_element_has_overflow_x(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS overflow-x equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected overflow-x value (for example ``hidden`` or ``auto``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed overflow-x matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Overflow X | //div | hidden |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).overflowX || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' overflow-x was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Overflow Y")
+    def generic_assert_element_has_overflow_y(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS overflow-y equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected overflow-y value (for example ``hidden`` or ``auto``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed overflow-y matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Overflow Y | //div | auto |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).overflowY || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' overflow-y was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Float")
+    def generic_assert_element_has_float(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS float property equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected float value (for example ``none`` or ``left``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed float matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Float | //div | left |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.float || style.cssFloat || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' float was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Clear")
+    def generic_assert_element_has_clear(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS clear property equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected clear value (for example ``none`` or ``both``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed clear value matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Clear | //div | both |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).clear || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' clear was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Background Image")
+    def generic_assert_element_has_background_image(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS background-image equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected background-image value (for example ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed background-image matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Background Image | //div | none |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).backgroundImage || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' background-image was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Text Decoration")
+    def generic_assert_element_has_text_decoration(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS text-decoration equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected text-decoration value (for example ``none`` or ``underline``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed text-decoration matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Text Decoration | //a | underline |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.textDecorationLine || style.textDecoration || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = str(result or "").strip()
+        expected = str(expected_value).strip().lower()
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' text-decoration was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Style")
+    def generic_assert_element_has_border_style(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS border-style shorthand equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS border-style value (for example ``solid`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-style matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Style | //button | solid |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).borderStyle || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-style was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Border Color")
+    def generic_assert_element_has_border_color(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS border-color shorthand equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS border-color value (for example ``rgb(0, 0, 0)``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed border-color matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Border Color | //button | rgb(0, 0, 0) |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).borderColor || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' border-color was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Background Size")
+    def generic_assert_element_has_background_size(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS background-size equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS background-size value (for example ``cover`` or ``auto``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed background-size matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Background Size | //div | cover |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).backgroundSize || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' background-size was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has User Select")
+    def generic_assert_element_has_user_select(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS user-select value equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected user-select value (for example ``none`` or ``auto``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed user-select matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has User Select | //div | none |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.userSelect || style.webkitUserSelect || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' user-select was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Object Fit")
+    def generic_assert_element_has_object_fit(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS object-fit equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS object-fit value (for example ``cover`` or ``contain``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed object-fit matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Object Fit | //img | cover |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).objectFit || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' object-fit was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Filter")
+    def generic_assert_element_has_filter(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS filter equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS filter value (for example ``none`` or ``blur(2px)``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed filter matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Filter | //div | none |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).filter || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' filter was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Mix Blend Mode")
+    def generic_assert_element_has_mix_blend_mode(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS mix-blend-mode equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS mix-blend-mode value (for example ``normal`` or ``multiply``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed mix-blend-mode matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Mix Blend Mode | //div | normal |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).mixBlendMode || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' mix-blend-mode was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has List Style Type")
+    def generic_assert_element_has_list_style_type(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS list-style-type equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected CSS list-style-type value (for example ``disc`` or ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed list-style-type matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has List Style Type | //ul | disc |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).listStyleType || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' list-style-type was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Background Repeat")
+    def generic_assert_element_has_background_repeat(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS background-repeat equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected ``background-repeat`` value (for example ``no-repeat``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed background-repeat matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Background Repeat | //div | no-repeat |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).backgroundRepeat || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' background-repeat was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Word Spacing")
+    def generic_assert_element_has_word_spacing(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS word-spacing equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected ``word-spacing`` value (for example ``normal`` or ``2px``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed word-spacing matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Word Spacing | //p | normal |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).wordSpacing || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' word-spacing was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Background Position")
+    def generic_assert_element_has_background_position(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS background-position equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected ``background-position`` value (for example ``50% 50%``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed background-position matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Background Position | //div | 50% 50% |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).backgroundPosition || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' background-position was '{actual}', expected '{expected_value}'", fail_on_error)
+
+    @keyword("Generic Assert Element Has Text Shadow")
+    def generic_assert_element_has_text_shadow(self, element_locator, expected_value, fail_on_error=True):
+        """Asserts an element's computed CSS text-shadow equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_value`` (required): Expected ``text-shadow`` value (for example ``none``).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the computed text-shadow matches.
+
+        Example:
+        | ${result}= | Generic Assert Element Has Text Shadow | //h1 | none |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).textShadow || '').toLowerCase(); }",
+            all_elements=False,
+        )
+        actual = " ".join(str(result or "").split())
+        expected = " ".join(str(expected_value).strip().lower().split())
+        ok = actual == expected
+        return self._finish_assert(ok, f"Element '{locator}' text-shadow was '{actual}', expected '{expected_value}'", fail_on_error)

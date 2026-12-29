@@ -1,3 +1,5 @@
+import re
+
 from robot.api.deco import keyword
 
 from Libraries.Utilities.GenericSupport import GenericSupport
@@ -1228,3 +1230,151 @@ class GenericGetters(GenericSupport):
         """
         tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
         return f"//{tag}[not(contains(@name,{self._xpath_literal(name_fragment)}))]"
+
+    @keyword("Generic Locator Creator By Data Attribute")
+    def generic_locator_creator_by_data_attribute(self, attribute_name, value, element_type=None, exact=True):
+        """Creates an XPath locator for a data-* attribute value.
+
+        Arguments:
+        - ``attribute_name`` (required): Data attribute name, with or without the ``data-`` prefix (for example ``testid`` or ``user-id``).
+        - ``value`` (required): Expected data attribute value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``exact`` (default ``True``): When ``True``, require an exact value match; ``False`` uses substring matching.
+
+        Returns:
+        XPath locator string using the normalized ``data-*`` attribute.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Data Attribute | testid | submit |
+        """
+        name = str(attribute_name).strip()
+        if not name.lower().startswith("data-"):
+            name = "data-" + re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", name).replace("_", "-").lower()
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(value)
+        if self._bool(exact):
+            return f"//{tag}[@{name}={literal}]"
+        return f"//{tag}[contains(@{name},{literal})]"
+
+    @keyword("Generic Locator Creator By Id Not Contains")
+    def generic_locator_creator_by_id_not_contains(self, id_fragment, element_type=None):
+        """Creates an XPath locator for elements whose id does not contain a fragment.
+
+        Arguments:
+        - ``id_fragment`` (required): Substring that must not appear inside the element ``id`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+
+        Returns:
+        XPath locator string excluding elements whose id contains the fragment.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Id Not Contains | temp- |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[not(contains(@id,{self._xpath_literal(id_fragment)}))]"
+
+    @keyword("Generic Locator Creator By Data Attribute Contains")
+    def generic_locator_creator_by_data_attribute_contains(self, attribute_name, value, element_type=None):
+        """Creates an XPath locator for a data-* attribute containing a value.
+
+        Arguments:
+        - ``attribute_name`` (required): Data attribute name, with or without the ``data-`` prefix.
+        - ``value`` (required): Substring expected inside the data attribute value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+
+        Returns:
+        XPath locator string using a contains() match on the normalized ``data-*`` attribute.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Data Attribute Contains | testid | submit |
+        """
+        return self.generic_locator_creator_by_data_attribute(
+            attribute_name, value, element_type=element_type, exact=False
+        )
+
+    @keyword("Generic Locator Creator By Id Prefix")
+    def generic_locator_creator_by_id_prefix(self, id_prefix, element_type=None):
+        """Creates an XPath locator for elements whose id starts with a prefix.
+
+        Arguments:
+        - ``id_prefix`` (required): Prefix expected at the start of the element ``id`` attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+
+        Returns:
+        XPath locator string using starts-with() on the id attribute.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Id Prefix | login- |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@id,{self._xpath_literal(id_prefix)})]"
+
+    @keyword("Generic Locator Creator By Data Attribute Prefix")
+    def generic_locator_creator_by_data_attribute_prefix(self, attribute_name, prefix, element_type=None):
+        """Creates an XPath locator for a data-* attribute whose value starts with a prefix.
+
+        Arguments:
+        - ``attribute_name`` (required): Data attribute name such as ``data-testid`` or ``data-role``.
+        - ``prefix`` (required): Value prefix to match.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+
+        Returns:
+        XPath locator string matching elements whose data attribute starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Data Attribute Prefix | data-testid | cart_ |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        return f"//{tag}[starts-with(@{attribute_name},{self._xpath_literal(prefix)})]"
+
+    @keyword("Generic Locator Creator For Button")
+    def generic_locator_creator_for_button(self, text, index=0):
+        """Creates an XPath locator for a button whose visible text matches exactly.
+
+        Arguments:
+        - ``text`` (required): Visible button text to locate.
+        - ``index`` (default ``0``): Zero-based index among matching buttons.
+
+        Returns:
+        XPath locator string for the matching button.
+
+        Example:
+        | ${result}= | Generic Locator Creator For Button | Save |
+        """
+        return f"(//button[normalize-space(.)={self._xpath_literal(text)}])[{int(index) + 1}]"
+
+    @keyword("Generic Locator Creator By Test Id Not Contains")
+    def generic_locator_creator_by_test_id_not_contains(self, test_id_fragment, element_type=None):
+        """Creates an XPath locator for elements with data-testid present but not containing a fragment.
+
+        Arguments:
+        - ``test_id_fragment`` (required): Substring that must not appear in the data-testid attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Test Id Not Contains | legacy_ |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(test_id_fragment)
+        return f"//{tag}[@data-testid and not(contains(@data-testid,{literal}))]"
+
+    @keyword("Generic Locator Creator By Aria Label Not Contains")
+    def generic_locator_creator_by_aria_label_not_contains(self, label_fragment, element_type=None):
+        """Creates an XPath locator for elements with aria-label present but not containing a fragment.
+
+        Arguments:
+        - ``label_fragment`` (required): Substring that must not appear in the aria-label attribute.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+
+        Returns:
+        XPath locator string.
+
+        Example:
+        | ${result}= | Generic Locator Creator By Aria Label Not Contains | old |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(label_fragment)
+        return f"//{tag}[@aria-label and not(contains(@aria-label,{literal}))]"

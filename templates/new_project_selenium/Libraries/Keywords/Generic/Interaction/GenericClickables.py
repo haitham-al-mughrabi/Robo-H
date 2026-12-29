@@ -1,3 +1,5 @@
+import re
+
 from robot.api.deco import keyword
 
 from Libraries.Utilities.GenericSupport import GenericSupport
@@ -1780,3 +1782,1985 @@ class GenericClickables(GenericSupport):
             wait_for_element_state=wait_for_element_state,
             take_screen_shot=take_screen_shot,
         )
+
+    @keyword("Generic Click Element By Data Attribute")
+    def generic_click_element_by_data_attribute(
+        self,
+        attribute_name,
+        attribute_value,
+        element_type=None,
+        exact=True,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks an element located by a data-* attribute value.
+
+        Arguments:
+        - ``attribute_name`` (required): Data attribute name, with or without the ``data-`` prefix.
+        - ``attribute_value`` (required): Expected data attribute value.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``exact`` (default ``True``): When ``True``, require an exact value match; ``False`` uses substring matching.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        None. Performs the click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Click Element By Data Attribute | testid | submit |
+        """
+        name = str(attribute_name).strip()
+        if not name.lower().startswith("data-"):
+            name = "data-" + re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", name).replace("_", "-").lower()
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(attribute_value)
+        locator = f"//{tag}[@{name}={literal}]" if self._bool(exact) else f"//{tag}[contains(@{name},{literal})]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Click Element By Value")
+    def generic_click_element_by_value(
+        self,
+        value,
+        element_type=None,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks an element whose value attribute matches the given value.
+
+        Arguments:
+        - ``value`` (required): Exact value attribute to match.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        None. Performs the click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Click Element By Value | Save |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        locator = f"//{tag}[@value={self._xpath_literal(value)}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Click Last Element By Text")
+    def generic_click_last_element_by_text(self, element_text, element_type=None, exact=True, ignore_case=False, scroll_to_element=True):
+        """Clicks the last visible element whose text matches the given text.
+
+        Arguments:
+        - ``element_text`` (required): Visible text used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the search; defaults to any element.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text matching; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before clicking.
+
+        Returns:
+        None. Performs the click and fails if no matching visible element is found.
+
+        Example:
+        | Generic Click Last Element By Text | View |
+        """
+        tag = element_type or "*"
+        script = (
+            "(elements,arg)=>{ const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim(); const tag = String(arg[1] || '*'); "
+            "const exact = Boolean(arg[2]); const ignore = Boolean(arg[3]); const scroll = Boolean(arg[4]); "
+            "const norm = (value) => { let text = String(value || '').replace(/\\s+/g, ' ').trim(); if (ignore) { text = text.toLowerCase(); } return text; }; "
+            "const target = norm(wanted); "
+            "const matches = Array.from(document.querySelectorAll(tag)).filter((el) => { "
+            "const style = window.getComputedStyle(el); const rect = el.getBoundingClientRect(); "
+            "if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) { return false; } "
+            "const text = norm(el.innerText || el.textContent || ''); return text !== '' && (exact ? text === target : text.includes(target)); }); "
+            "if (!matches.length) { return false; } const el = matches[matches.length - 1]; "
+            "if (scroll && el.scrollIntoView) { el.scrollIntoView({block: 'center', inline: 'center'}); } el.click(); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "body", script,
+            arg=[element_text, tag, self._bool(exact), self._bool(ignore_case), self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if not self._bool(ok):
+            self._fail(f"No visible element with text '{element_text}' was found")
+        return True
+
+    @keyword("Generic Click Element By Tag Name")
+    def generic_click_element_by_tag_name(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks the element at a zero-based index among elements with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        None. Performs the click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Click Element By Tag Name | button | 0 |
+        """
+        locator = f"(//{str(tag_name).strip()})[{int(index) + 1}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Click First Element By Text")
+    def generic_click_first_element_by_text(self, element_text, element_type=None, exact=True, ignore_case=False, scroll_to_element=True):
+        """Clicks the first visible element whose text matches the given text.
+
+        Arguments:
+        - ``element_text`` (required): Visible text used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the search; defaults to any element.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized text matching; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before clicking.
+
+        Returns:
+        None. Performs the click and fails if no matching visible element is found.
+
+        Example:
+        | Generic Click First Element By Text | View |
+        """
+        tag = element_type or "*"
+        script = (
+            "(elements,arg)=>{ const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim(); const tag = String(arg[1] || '*'); "
+            "const exact = Boolean(arg[2]); const ignore = Boolean(arg[3]); const scroll = Boolean(arg[4]); "
+            "const norm = (value) => { let text = String(value || '').replace(/\\s+/g, ' ').trim(); if (ignore) { text = text.toLowerCase(); } return text; }; "
+            "const target = norm(wanted); "
+            "const matches = Array.from(document.querySelectorAll(tag)).filter((el) => { "
+            "const style = window.getComputedStyle(el); const rect = el.getBoundingClientRect(); "
+            "if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) { return false; } "
+            "const text = norm(el.innerText || el.textContent || ''); return text !== '' && (exact ? text === target : text.includes(target)); }); "
+            "if (!matches.length) { return false; } const el = matches[0]; "
+            "if (scroll && el.scrollIntoView) { el.scrollIntoView({block: 'center', inline: 'center'}); } el.click(); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "body", script,
+            arg=[element_text, tag, self._bool(exact), self._bool(ignore_case), self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if not self._bool(ok):
+            self._fail(f"No visible element with text '{element_text}' was found")
+        return True
+
+    @keyword("Generic Hover Element By Tag Name")
+    def generic_hover_element_by_tag_name(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        take_screen_shot=False,
+    ):
+        """Hovers the element at a zero-based index among elements with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before hovering when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before hovering when ``True``.
+
+        Returns:
+        None. Performs the hover and fails if the element cannot be hovered.
+
+        Example:
+        | Generic Hover Element By Tag Name | button | 0 |
+        """
+        locator = f"(//{str(tag_name).strip()})[{int(index) + 1}]"
+        self._hover_impl(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Double Click Element By Tag Name")
+    def generic_double_click_element_by_tag_name(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Double-clicks the element at a zero-based index among elements with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before double-clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before double-clicking when ``True``.
+
+        Returns:
+        None. Performs the double-click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Double Click Element By Tag Name | div | 0 |
+        """
+        locator = f"(//{str(tag_name).strip()})[{int(index) + 1}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+            click_count=2,
+        )
+
+    @keyword("Generic Right Click Element By Tag Name")
+    def generic_right_click_element_by_tag_name(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Right-clicks the element at a zero-based index among elements with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before right-clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before right-clicking when ``True``.
+
+        Returns:
+        None. Performs the right-click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Right Click Element By Tag Name | div | 0 |
+        """
+        locator = f"(//{str(tag_name).strip()})[{int(index) + 1}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+            button="right",
+            click_count=1,
+        )
+
+    @keyword("Generic Triple Click Element")
+    def generic_triple_click_element(
+        self,
+        element_locator,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Triple-clicks an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        None. Performs the triple-click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Triple Click Element | //p[@id='text'] |
+        """
+        self._click_with_options(
+            element_locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+            click_count=3,
+        )
+
+    @keyword("Generic Triple Click Element By Tag Name")
+    def generic_triple_click_element_by_tag_name(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Triple-clicks the element at a zero-based index among elements with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``p``, ``div`` or ``span``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before triple-clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before triple-clicking when ``True``.
+
+        Returns:
+        None. Performs the triple-click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Triple Click Element By Tag Name | p | 0 |
+        """
+        locator = f"(//{str(tag_name).strip()})[{int(index) + 1}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+            click_count=3,
+        )
+
+    @keyword("Generic Click Element By Tag Name If Exists")
+    def generic_click_element_by_tag_name_if_exists(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks the matching tag-name element when it exists, otherwise returns False.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        Boolean ``True`` when the element exists and was clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Click Element By Tag Name If Exists | button | 0 |
+        """
+        tag = str(tag_name).strip()
+        exists = bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length > Number(arg[1]); }",
+            arg=[tag, int(index)],
+            all_elements=False,
+        ))
+        if not exists:
+            return False
+        locator = f"(//{tag})[{int(index) + 1}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Hover Element By Tag Name If Exists")
+    def generic_hover_element_by_tag_name_if_exists(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        take_screen_shot=False,
+    ):
+        """Hovers the matching tag-name element when it exists, otherwise returns False.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before hovering when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before hovering when ``True``.
+
+        Returns:
+        Boolean ``True`` when the element exists and was hovered, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Hover Element By Tag Name If Exists | button | 0 |
+        """
+        tag = str(tag_name).strip()
+        exists = bool(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length > Number(arg[1]); }",
+            arg=[tag, int(index)],
+            all_elements=False,
+        ))
+        if not exists:
+            return False
+        locator = f"(//{tag})[{int(index) + 1}]"
+        self._hover_impl(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Click Last Element By Tag Name")
+    def generic_click_last_element_by_tag_name(
+        self,
+        tag_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks the last element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        None. Performs the click and fails if no matching tag element exists.
+
+        Example:
+        | Generic Click Last Element By Tag Name | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            self._fail(f"No element with tag '{tag}' was found")
+        locator = f"(//{tag})[{count}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Hover Last Element By Tag Name")
+    def generic_hover_last_element_by_tag_name(
+        self,
+        tag_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        take_screen_shot=False,
+    ):
+        """Hovers the last element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before hovering when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before hovering when ``True``.
+
+        Returns:
+        None. Performs the hover and fails if no matching tag element exists.
+
+        Example:
+        | Generic Hover Last Element By Tag Name | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            self._fail(f"No element with tag '{tag}' was found")
+        locator = f"(//{tag})[{count}]"
+        self._hover_impl(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Double Click Last Element By Text")
+    def generic_double_click_last_element_by_text(
+        self,
+        element_text,
+        element_type=None,
+        is_sub_string=False,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Double-clicks the last element matching the given text.
+
+        Arguments:
+        - ``element_text`` (required): Text expected in or used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match text containing the given string; otherwise exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before double-clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before double-clicking when ``True``.
+
+        Returns:
+        None. Performs the double-click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Double Click Last Element By Text | Item |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(element_text)
+        predicate = f"contains(text(),{literal})" if self._bool(is_sub_string) else f"text()={literal}"
+        locator = f"(//{tag}[{predicate}])[last()]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+            click_count=2,
+        )
+
+    @keyword("Generic Right Click Last Element By Text")
+    def generic_right_click_last_element_by_text(
+        self,
+        element_text,
+        element_type=None,
+        is_sub_string=False,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Right-clicks the last element matching the given text.
+
+        Arguments:
+        - ``element_text`` (required): Text expected in or used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match text containing the given string; otherwise exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before right-clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before right-clicking when ``True``.
+
+        Returns:
+        None. Performs the right-click and fails if the element cannot be clicked.
+
+        Example:
+        | Generic Right Click Last Element By Text | Item |
+        """
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(element_text)
+        predicate = f"contains(text(),{literal})" if self._bool(is_sub_string) else f"text()={literal}"
+        locator = f"(//{tag}[{predicate}])[last()]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+            button="right",
+        )
+
+    @keyword("Generic Click First Element By Tag Name")
+    def generic_click_first_element_by_tag_name(
+        self,
+        tag_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks the first element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        None. Performs the click and fails if no matching tag element exists.
+
+        Example:
+        | Generic Click First Element By Tag Name | button |
+        """
+        locator = f"(//{str(tag_name).strip()})[1]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Hover First Element By Tag Name")
+    def generic_hover_first_element_by_tag_name(
+        self,
+        tag_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        take_screen_shot=False,
+    ):
+        """Hovers the first element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before hovering when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before hovering when ``True``.
+
+        Returns:
+        None. Performs the hover and fails if no matching tag element exists.
+
+        Example:
+        | Generic Hover First Element By Tag Name | button |
+        """
+        locator = f"(//{str(tag_name).strip()})[1]"
+        self._hover_impl(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Click Nth Element By Tag Name")
+    def generic_click_nth_element_by_tag_name(
+        self,
+        tag_name,
+        position,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks the Nth element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``position`` (required): One-based position among elements matching the tag name.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        None. Performs the click and fails if no matching tag element exists at that position.
+
+        Example:
+        | Generic Click Nth Element By Tag Name | button | 2 |
+        """
+        index = int(position)
+        if index < 1:
+            self._fail("Position must be a one-based integer")
+        locator = f"(//{str(tag_name).strip()})[{index}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Hover Nth Element By Tag Name")
+    def generic_hover_nth_element_by_tag_name(
+        self,
+        tag_name,
+        position,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        take_screen_shot=False,
+    ):
+        """Hovers the Nth element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``position`` (required): One-based position among elements matching the tag name.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before hovering when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before hovering when ``True``.
+
+        Returns:
+        None. Performs the hover and fails if no matching tag element exists at that position.
+
+        Example:
+        | Generic Hover Nth Element By Tag Name | button | 2 |
+        """
+        index = int(position)
+        if index < 1:
+            self._fail("Position must be a one-based integer")
+        locator = f"(//{str(tag_name).strip()})[{index}]"
+        self._hover_impl(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Click Last Element By Tag Name If Exists")
+    def generic_click_last_element_by_tag_name_if_exists(
+        self,
+        tag_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks the last element with the given tag name if any exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        Boolean ``True`` when an element was clicked, or ``False`` when no matching tag element exists.
+
+        Example:
+        | ${result}= | Generic Click Last Element By Tag Name If Exists | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count <= 0:
+            return False
+        locator = f"(//{tag})[{count}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Hover Last Element By Tag Name If Exists")
+    def generic_hover_last_element_by_tag_name_if_exists(
+        self,
+        tag_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        take_screen_shot=False,
+    ):
+        """Hovers the last element with the given tag name if any exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before hovering when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before hovering when ``True``.
+
+        Returns:
+        Boolean ``True`` when an element was hovered, or ``False`` when no matching tag element exists.
+
+        Example:
+        | ${result}= | Generic Hover Last Element By Tag Name If Exists | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count <= 0:
+            return False
+        locator = f"(//{tag})[{count}]"
+        self._hover_impl(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Click First Element By Tag Name If Exists")
+    def generic_click_first_element_by_tag_name_if_exists(
+        self,
+        tag_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks the first element with the given tag name if any exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        Boolean ``True`` when an element was clicked, or ``False`` when no matching tag element exists.
+
+        Example:
+        | ${result}= | Generic Click First Element By Tag Name If Exists | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count <= 0:
+            return False
+        locator = f"(//{tag})[1]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Hover First Element By Tag Name If Exists")
+    def generic_hover_first_element_by_tag_name_if_exists(
+        self,
+        tag_name,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        take_screen_shot=False,
+    ):
+        """Hovers the first element with the given tag name if any exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before hovering when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before hovering when ``True``.
+
+        Returns:
+        Boolean ``True`` when an element was hovered, or ``False`` when no matching tag element exists.
+
+        Example:
+        | ${result}= | Generic Hover First Element By Tag Name If Exists | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count <= 0:
+            return False
+        locator = f"(//{tag})[1]"
+        self._hover_impl(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Click Nth Element By Tag Name If Exists")
+    def generic_click_nth_element_by_tag_name_if_exists(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        timeout=None,
+        take_screen_shot=False,
+    ):
+        """Clicks an element at a zero-based index among elements with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before clicking when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before clicking when ``True``.
+
+        Returns:
+        Boolean ``True`` when the element existed and was clicked, or ``False`` when the index is out of range.
+
+        Example:
+        | ${result}= | Generic Click Nth Element By Tag Name If Exists | button | 1 |
+        """
+        tag = str(tag_name).strip()
+        idx = int(index)
+        if idx < 0:
+            return False
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if idx >= count:
+            return False
+        locator = f"(//{tag})[{idx + 1}]"
+        self._click_with_options(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            timeout=timeout,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Hover Nth Element By Tag Name If Exists")
+    def generic_hover_nth_element_by_tag_name_if_exists(
+        self,
+        tag_name,
+        index=0,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        take_screen_shot=False,
+    ):
+        """Hovers an element at a zero-based index among elements with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before hovering when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before hovering when ``True``.
+
+        Returns:
+        Boolean ``True`` when the element existed and was hovered, or ``False`` when the index is out of range.
+
+        Example:
+        | ${result}= | Generic Hover Nth Element By Tag Name If Exists | button | 1 |
+        """
+        tag = str(tag_name).strip()
+        idx = int(index)
+        if idx < 0:
+            return False
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if idx >= count:
+            return False
+        locator = f"(//{tag})[{idx + 1}]"
+        self._hover_impl(
+            locator,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Double Click Element By Tag Name If Exists")
+    def generic_double_click_element_by_tag_name_if_exists(self, tag_name, index=0, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks an element at a zero-based tag index if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the element existed and was double-clicked, or ``False`` when out of range.
+
+        Example:
+        | ${result}= | Generic Double Click Element By Tag Name If Exists | button | 1 |
+        """
+        tag = str(tag_name).strip()
+        idx = int(index)
+        if idx < 0:
+            return False
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if idx >= count:
+            return False
+        self.generic_double_click_element_by_tag_name(tag_name, index=idx, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Right Click Element By Tag Name If Exists")
+    def generic_right_click_element_by_tag_name_if_exists(self, tag_name, index=0, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks an element at a zero-based tag index if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the element existed and was right-clicked, or ``False`` when out of range.
+
+        Example:
+        | ${result}= | Generic Right Click Element By Tag Name If Exists | button | 1 |
+        """
+        tag = str(tag_name).strip()
+        idx = int(index)
+        if idx < 0:
+            return False
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if idx >= count:
+            return False
+        self.generic_right_click_element_by_tag_name(tag_name, index=idx, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Triple Click Element By Tag Name If Exists")
+    def generic_triple_click_element_by_tag_name_if_exists(self, tag_name, index=0, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks an element at a zero-based tag index if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``p``, ``div`` or ``span``.
+        - ``index`` (default ``0``): Zero-based index among matching tag elements.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the element existed and was triple-clicked, or ``False`` when out of range.
+
+        Example:
+        | ${result}= | Generic Triple Click Element By Tag Name If Exists | p | 1 |
+        """
+        tag = str(tag_name).strip()
+        idx = int(index)
+        if idx < 0:
+            return False
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if idx >= count:
+            return False
+        self.generic_triple_click_element_by_tag_name(tag_name, index=idx, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Double Click Element If Exists")
+    def generic_double_click_element_if_exists(self, element_locator, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the element if it exists.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the element existed and was double-clicked, or ``False`` when missing.
+
+        Example:
+        | ${result}= | Generic Double Click Element If Exists | //button |
+        """
+        locator = self._strip_locator(element_locator)
+        if int(self.web.get_element_count(locator) or 0) <= 0:
+            return False
+        self.generic_double_click_element(element_locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Double Click First Element By Tag Name")
+    def generic_double_click_first_element_by_tag_name(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the first element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the double-click and fails if no matching tag element exists.
+
+        Example:
+        | Generic Double Click First Element By Tag Name | button |
+        """
+        locator = f"(//{str(tag_name).strip()})[1]"
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=2)
+
+    @keyword("Generic Right Click First Element By Tag Name")
+    def generic_right_click_first_element_by_tag_name(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks the first element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the right-click and fails if no matching tag element exists.
+
+        Example:
+        | Generic Right Click First Element By Tag Name | button |
+        """
+        locator = f"(//{str(tag_name).strip()})[1]"
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, button="right", click_count=1)
+
+    @keyword("Generic Double Click Last Element By Tag Name")
+    def generic_double_click_last_element_by_tag_name(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the last element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the double-click and fails if no matching tag element exists.
+
+        Example:
+        | Generic Double Click Last Element By Tag Name | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            self._fail(f"No element with tag '{tag}' was found")
+        locator = f"(//{tag})[{count}]"
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=2)
+
+    @keyword("Generic Right Click Last Element By Tag Name")
+    def generic_right_click_last_element_by_tag_name(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks the last element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the right-click and fails if no matching tag element exists.
+
+        Example:
+        | Generic Right Click Last Element By Tag Name | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            self._fail(f"No element with tag '{tag}' was found")
+        locator = f"(//{tag})[{count}]"
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, button="right", click_count=1)
+
+    @keyword("Generic Double Click Nth Element By Tag Name")
+    def generic_double_click_nth_element_by_tag_name(self, tag_name, position, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the Nth element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``position`` (required): One-based position among elements matching the tag name.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the double-click and fails if the position is invalid.
+
+        Example:
+        | Generic Double Click Nth Element By Tag Name | button | 2 |
+        """
+        index = int(position)
+        if index < 1:
+            self._fail("Position must be a one-based integer")
+        locator = f"(//{str(tag_name).strip()})[{index}]"
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=2)
+
+    @keyword("Generic Right Click Nth Element By Tag Name")
+    def generic_right_click_nth_element_by_tag_name(self, tag_name, position, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks the Nth element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``position`` (required): One-based position among elements matching the tag name.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the right-click and fails if the position is invalid.
+
+        Example:
+        | Generic Right Click Nth Element By Tag Name | button | 2 |
+        """
+        index = int(position)
+        if index < 1:
+            self._fail("Position must be a one-based integer")
+        locator = f"(//{str(tag_name).strip()})[{index}]"
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, button="right", click_count=1)
+
+    @keyword("Generic Triple Click First Element By Tag Name")
+    def generic_triple_click_first_element_by_tag_name(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the first element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the triple-click and fails if no matching tag element exists.
+
+        Example:
+        | Generic Triple Click First Element By Tag Name | p |
+        """
+        locator = f"(//{str(tag_name).strip()})[1]"
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+
+    @keyword("Generic Triple Click Last Element By Tag Name")
+    def generic_triple_click_last_element_by_tag_name(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the last element with the given tag name.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the triple-click and fails if no matching tag element exists.
+
+        Example:
+        | Generic Triple Click Last Element By Tag Name | p |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            self._fail(f"No element with tag '{tag}' was found")
+        locator = f"(//{tag})[{count}]"
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+
+    @keyword("Generic Double Click First Element By Tag Name If Exists")
+    def generic_double_click_first_element_by_tag_name_if_exists(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the first element with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when a matching element existed and was double-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Double Click First Element By Tag Name If Exists | button |
+        """
+        return self.generic_double_click_element_by_tag_name_if_exists(tag_name, index=0, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+
+    @keyword("Generic Right Click First Element By Tag Name If Exists")
+    def generic_right_click_first_element_by_tag_name_if_exists(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks the first element with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when a matching element existed and was right-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Right Click First Element By Tag Name If Exists | button |
+        """
+        return self.generic_right_click_element_by_tag_name_if_exists(tag_name, index=0, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+
+    @keyword("Generic Double Click Last Element By Tag Name If Exists")
+    def generic_double_click_last_element_by_tag_name_if_exists(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the last element with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when a matching element existed and was double-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Double Click Last Element By Tag Name If Exists | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            return False
+        self.generic_double_click_last_element_by_tag_name(tag_name, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Right Click Last Element By Tag Name If Exists")
+    def generic_right_click_last_element_by_tag_name_if_exists(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks the last element with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when a matching element existed and was right-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Right Click Last Element By Tag Name If Exists | button |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            return False
+        self.generic_right_click_last_element_by_tag_name(tag_name, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Triple Click First Element By Tag Name If Exists")
+    def generic_triple_click_first_element_by_tag_name_if_exists(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the first element with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when a matching element existed and was triple-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Triple Click First Element By Tag Name If Exists | p |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            return False
+        self.generic_triple_click_first_element_by_tag_name(tag_name, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Triple Click Last Element By Tag Name If Exists")
+    def generic_triple_click_last_element_by_tag_name_if_exists(self, tag_name, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the last element with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when a matching element existed and was triple-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Triple Click Last Element By Tag Name If Exists | p |
+        """
+        tag = str(tag_name).strip()
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if count < 1:
+            return False
+        self.generic_triple_click_last_element_by_tag_name(tag_name, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Double Click Nth Element By Tag Name If Exists")
+    def generic_double_click_nth_element_by_tag_name_if_exists(self, tag_name, position, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the Nth element with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``position`` (required): One-based position among elements matching the tag name.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when an element existed at that position and was double-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Double Click Nth Element By Tag Name If Exists | button | 2 |
+        """
+        tag = str(tag_name).strip()
+        index = int(position)
+        if index < 1:
+            return False
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if index > count:
+            return False
+        self.generic_double_click_nth_element_by_tag_name(tag_name, position=index, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Right Click Nth Element By Tag Name If Exists")
+    def generic_right_click_nth_element_by_tag_name_if_exists(self, tag_name, position, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks the Nth element with the given tag name if it exists.
+
+        Arguments:
+        - ``tag_name`` (required): HTML tag name such as ``button``, ``a`` or ``div``.
+        - ``position`` (required): One-based position among elements matching the tag name.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when an element existed at that position and was right-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Right Click Nth Element By Tag Name If Exists | button | 2 |
+        """
+        tag = str(tag_name).strip()
+        index = int(position)
+        if index < 1:
+            return False
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll(String(arg[0])).length; }",
+            arg=[tag],
+            all_elements=False,
+        ) or 0)
+        if index > count:
+            return False
+        self.generic_right_click_nth_element_by_tag_name(tag_name, position=index, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot)
+        return True
+
+    @keyword("Generic Triple Click First Element By Text")
+    def generic_triple_click_first_element_by_text(self, element_text, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the first element matching the given text.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the triple-click and fails if no matching element exists.
+
+        Example:
+        | Generic Triple Click First Element By Text | Hello |
+        """
+        tag = element_type or "*"
+        literal = self._xpath_literal(element_text)
+        base = f"//{tag}[contains(text(),{literal})]" if self._bool(is_sub_string) else f"//{tag}[text()={literal}]"
+        self._click_with_options(f"({base})[1]", scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+
+    @keyword("Generic Triple Click Last Element By Text")
+    def generic_triple_click_last_element_by_text(self, element_text, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the last element matching the given text.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the triple-click and fails if no matching element exists.
+
+        Example:
+        | Generic Triple Click Last Element By Text | Hello |
+        """
+        tag = element_type or "*"
+        literal = self._xpath_literal(element_text)
+        base = f"//{tag}[contains(text(),{literal})]" if self._bool(is_sub_string) else f"//{tag}[text()={literal}]"
+        self._click_with_options(f"({base})[last()]", scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+
+    @keyword("Generic Triple Click First Element By Text If Exists")
+    def generic_triple_click_first_element_by_text_if_exists(self, element_text, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the first element matching the given text if it exists.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the first matching element existed and was triple-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Triple Click First Element By Text If Exists | Hello |
+        """
+        tag = element_type or "*"
+        literal = self._xpath_literal(element_text)
+        base = f"//{tag}[contains(text(),{literal})]" if self._bool(is_sub_string) else f"//{tag}[text()={literal}]"
+        locator = f"({base})[1]"
+        try:
+            if int(self.web.get_element_count(locator)) <= 0:
+                return False
+        except Exception:
+            return False
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+        return True
+
+    @keyword("Generic Triple Click Last Element By Text If Exists")
+    def generic_triple_click_last_element_by_text_if_exists(self, element_text, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the last element matching the given text if it exists.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the last matching element existed and was triple-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Triple Click Last Element By Text If Exists | Hello |
+        """
+        tag = element_type or "*"
+        literal = self._xpath_literal(element_text)
+        base = f"//{tag}[contains(text(),{literal})]" if self._bool(is_sub_string) else f"//{tag}[text()={literal}]"
+        locator = f"({base})[last()]"
+        try:
+            if int(self.web.get_element_count(locator)) <= 0:
+                return False
+        except Exception:
+            return False
+        self._click_with_options(locator, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+        return True
+
+    @keyword("Generic Triple Click Nth Element By Text")
+    def generic_triple_click_nth_element_by_text(self, element_text, index=0, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the Nth zero-based element matching the given text.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``index`` (default ``0``): Zero-based index among elements matching the text.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the triple-click and fails when the indexed element does not exist.
+
+        Example:
+        | Generic Triple Click Nth Element By Text | Hello | 1 |
+        """
+        idx = int(index)
+        if idx < 0:
+            self._fail(f"Element text index must be zero or greater, got {idx}")
+        tag = element_type or "*"
+        literal = self._xpath_literal(element_text)
+        base = f"//{tag}[contains(text(),{literal})]" if self._bool(is_sub_string) else f"//{tag}[text()={literal}]"
+        self._click_with_options(f"({base})[{idx + 1}]", scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+
+    @keyword("Generic Triple Click Nth Element By Text If Exists")
+    def generic_triple_click_nth_element_by_text_if_exists(self, element_text, index=0, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the Nth zero-based element matching the given text if it exists.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``index`` (default ``0``): Zero-based index among elements matching the text.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the indexed element existed and was triple-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Triple Click Nth Element By Text If Exists | Hello | 1 |
+        """
+        idx = int(index)
+        if idx < 0:
+            return False
+        tag = element_type or "*"
+        literal = self._xpath_literal(element_text)
+        base = f"//{tag}[contains(text(),{literal})]" if self._bool(is_sub_string) else f"//{tag}[text()={literal}]"
+        try:
+            count = int(self.web.get_element_count(base))
+        except Exception:
+            return False
+        if idx >= count:
+            return False
+        self._click_with_options(f"({base})[{idx + 1}]", scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+        return True
+
+    @keyword("Generic Double Click Nth Element By Text")
+    def generic_double_click_nth_element_by_text(self, element_text, index=0, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the Nth zero-based element matching the given text.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``index`` (default ``0``): Zero-based index among elements matching the text.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the double-click and fails when the indexed element does not exist.
+
+        Example:
+        | Generic Double Click Nth Element By Text | Item | 1 |
+        """
+        idx = int(index)
+        if idx < 0:
+            self._fail(f"Element text index must be zero or greater, got {idx}")
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(element_text)
+        predicate = f"contains(text(),{literal})" if self._bool(is_sub_string) else f"text()={literal}"
+        self._click_with_options(f"(//{tag}[{predicate}])[{idx + 1}]", scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=2)
+
+    @keyword("Generic Right Click Nth Element By Text")
+    def generic_right_click_nth_element_by_text(self, element_text, index=0, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks the Nth zero-based element matching the given text.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``index`` (default ``0``): Zero-based index among elements matching the text.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the right-click and fails when the indexed element does not exist.
+
+        Example:
+        | Generic Right Click Nth Element By Text | Item | 1 |
+        """
+        idx = int(index)
+        if idx < 0:
+            self._fail(f"Element text index must be zero or greater, got {idx}")
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(element_text)
+        predicate = f"contains(text(),{literal})" if self._bool(is_sub_string) else f"text()={literal}"
+        self._click_with_options(f"(//{tag}[{predicate}])[{idx + 1}]", scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, button="right")
+
+    @keyword("Generic Double Click Nth Element By Text If Exists")
+    def generic_double_click_nth_element_by_text_if_exists(self, element_text, index=0, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the Nth zero-based element matching the given text if it exists.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``index`` (default ``0``): Zero-based index among elements matching the text.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the indexed element existed and was double-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Double Click Nth Element By Text If Exists | Item | 1 |
+        """
+        idx = int(index)
+        if idx < 0:
+            return False
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(element_text)
+        predicate = f"contains(text(),{literal})" if self._bool(is_sub_string) else f"text()={literal}"
+        base = f"//{tag}[{predicate}]"
+        try:
+            count = int(self.web.get_element_count(base))
+        except Exception:
+            return False
+        if idx >= count:
+            return False
+        self._click_with_options(f"({base})[{idx + 1}]", scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=2)
+        return True
+
+    @keyword("Generic Right Click Nth Element By Text If Exists")
+    def generic_right_click_nth_element_by_text_if_exists(self, element_text, index=0, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Right-clicks the Nth zero-based element matching the given text if it exists.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``index`` (default ``0``): Zero-based index among elements matching the text.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the indexed element existed and was right-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Right Click Nth Element By Text If Exists | Item | 1 |
+        """
+        idx = int(index)
+        if idx < 0:
+            return False
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(element_text)
+        predicate = f"contains(text(),{literal})" if self._bool(is_sub_string) else f"text()={literal}"
+        base = f"//{tag}[{predicate}]"
+        try:
+            count = int(self.web.get_element_count(base))
+        except Exception:
+            return False
+        if idx >= count:
+            return False
+        self._click_with_options(f"({base})[{idx + 1}]", scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, button="right")
+        return True
+
+    @keyword("Generic Hover Nth Element By Text")
+    def generic_hover_nth_element_by_text(self, element_text, index=0, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, take_screen_shot=False):
+        """Hovers over the Nth zero-based element matching the given text.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``index`` (default ``0``): Zero-based index among elements matching the text.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        None. Performs the hover and fails when the indexed element does not exist.
+
+        Example:
+        | Generic Hover Nth Element By Text | Menu | 1 |
+        """
+        idx = int(index)
+        if idx < 0:
+            self._fail(f"Element text index must be zero or greater, got {idx}")
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(element_text)
+        predicate = f"contains(text(),{literal})" if self._bool(is_sub_string) else f"text()={literal}"
+        self._hover_impl(
+            f"(//{tag}[{predicate}])[{idx + 1}]",
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Hover Nth Element By Text If Exists")
+    def generic_hover_nth_element_by_text_if_exists(self, element_text, index=0, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, take_screen_shot=False):
+        """Hovers over the Nth zero-based element matching the given text if it exists.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``index`` (default ``0``): Zero-based index among elements matching the text.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when the indexed element existed and was hovered, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Hover Nth Element By Text If Exists | Menu | 1 |
+        """
+        idx = int(index)
+        if idx < 0:
+            return False
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        literal = self._xpath_literal(element_text)
+        predicate = f"contains(text(),{literal})" if self._bool(is_sub_string) else f"text()={literal}"
+        base = f"//{tag}[{predicate}]"
+        try:
+            count = int(self.web.get_element_count(base))
+        except Exception:
+            return False
+        if idx >= count:
+            return False
+        self._hover_impl(
+            f"({base})[{idx + 1}]",
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            take_screen_shot=take_screen_shot,
+        )
+        return True
+
+    @keyword("Generic Triple Click Element By Text If Exists")
+    def generic_triple_click_element_by_text_if_exists(self, element_text, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Triple-clicks the first element matching the given text if it exists.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when a matching element existed and was triple-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Triple Click Element By Text If Exists | Hello |
+        """
+        tag = element_type or "*"
+        literal = self._xpath_literal(element_text)
+        base = f"//{tag}[contains(text(),{literal})]" if self._bool(is_sub_string) else f"//{tag}[text()={literal}]"
+        try:
+            if int(self.web.get_element_count(base)) <= 0:
+                return False
+        except Exception:
+            return False
+        self._click_with_options(base, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=3)
+        return True
+
+    @keyword("Generic Double Click Element By Text If Exists")
+    def generic_double_click_element_by_text_if_exists(self, element_text, element_type=None, is_sub_string=False, scroll_to_element=True, wait_for_element_state=True, timeout=None, take_screen_shot=False):
+        """Double-clicks the first element matching the given text if it exists.
+
+        Arguments:
+        - ``element_text`` (required): Text used to locate the element.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to any tag.
+        - ``is_sub_string`` (default ``False``): When ``True``, match containing text; otherwise require exact text.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before acting when ``True``.
+        - ``timeout`` (default ``None``): Optional Robot time string for the element wait.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before acting when ``True``.
+
+        Returns:
+        Boolean ``True`` when a matching element existed and was double-clicked, otherwise ``False``.
+
+        Example:
+        | ${result}= | Generic Double Click Element By Text If Exists | Item |
+        """
+        tag = element_type or "*"
+        literal = self._xpath_literal(element_text)
+        base = f"//{tag}[contains(text(),{literal})]" if self._bool(is_sub_string) else f"//{tag}[text()={literal}]"
+        try:
+            if int(self.web.get_element_count(base)) <= 0:
+                return False
+        except Exception:
+            return False
+        self._click_with_options(base, scroll_to_element=scroll_to_element, wait_for_element_state=wait_for_element_state, timeout=timeout, take_screen_shot=take_screen_shot, click_count=2)
+        return True

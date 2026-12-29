@@ -1047,3 +1047,1000 @@ class GenericReporting(GenericSupport):
         | Generic Log Lowercase Message | CHECKOUT COMPLETE |
         """
         logger.info(str(message).lower())
+
+    @keyword("Generic Log Truncated Message")
+    def generic_log_truncated_message(self, message, max_length=120, suffix="..."):
+        """Logs a message truncated to a maximum number of characters.
+
+        Arguments:
+        - ``message`` (required): Text to log.
+        - ``max_length`` (default ``120``): Maximum number of characters kept before appending the suffix.
+        - ``suffix`` (default ``'...'``): Text appended when the message is truncated.
+
+        Returns:
+        None. The possibly truncated text is written to the log.
+
+        Example:
+        | Generic Log Truncated Message | long message text | 60 |
+        """
+        text = str(message)
+        limit = max(0, int(max_length))
+        if len(text) > limit:
+            text = text[:limit] + str(suffix)
+        logger.info(text)
+
+    @keyword("Generic Log Key Value Pairs")
+    def generic_log_key_value_pairs(self, mapping, separator=": ", item_separator=" | "):
+        """Logs dictionary entries as key/value pairs in a single line.
+
+        Arguments:
+        - ``mapping`` (required): Dictionary or mapping whose entries should be logged.
+        - ``separator`` (default ``': '``): Text placed between each key and value.
+        - ``item_separator`` (default ``' | '``): Text placed between entries.
+
+        Returns:
+        None. The formatted key/value pairs are written to the log.
+
+        Example:
+        | Generic Log Key Value Pairs | ${DATA} |
+        """
+        items = mapping.items() if hasattr(mapping, "items") else []
+        text = str(item_separator).join(f"{key}{separator}{value}" for key, value in items)
+        logger.info(text)
+
+    @keyword("Generic Log Boxed Message")
+    def generic_log_boxed_message(self, message, width=60):
+        """Logs a message inside a simple text box.
+
+        Arguments:
+        - ``message`` (required): Text to display inside the box.
+        - ``width`` (default ``60``): Maximum number of characters shown from the message.
+
+        Returns:
+        None. The boxed text is written to the log.
+
+        Example:
+        | Generic Log Boxed Message | Build started |
+        """
+        text = str(message)[:max(1, int(width))]
+        border = "+" + "-" * (len(text) + 2) + "+"
+        logger.info(border)
+        logger.info(f"| {text} |")
+        logger.info(border)
+
+    @keyword("Generic Log List Length")
+    def generic_log_list_length(self, items):
+        """Logs the number of items in a list or collection.
+
+        Arguments:
+        - ``items`` (required): List, tuple, set or dictionary whose length should be logged.
+
+        Returns:
+        None. The item count is written to the log.
+
+        Example:
+        | Generic Log List Length | ${ITEMS} |
+        """
+        values = items if isinstance(items, (list, tuple, set, dict)) else [items]
+        logger.info(str(len(values)))
+
+    @keyword("Generic Log Indented Message")
+    def generic_log_indented_message(self, message, indent=2):
+        """Logs a message prefixed with spaces for visual indentation.
+
+        Arguments:
+        - ``message`` (required): Text to log.
+        - ``indent`` (default ``2``): Number of leading spaces to add.
+
+        Returns:
+        None. The indented text is written to the log.
+
+        Example:
+        | Generic Log Indented Message | Step detail | 4 |
+        """
+        logger.info(" " * max(0, int(indent)) + str(message))
+
+    @keyword("Generic Log Dictionary Length")
+    def generic_log_dictionary_length(self, mapping):
+        """Logs the number of entries in a dictionary or mapping.
+
+        Arguments:
+        - ``mapping`` (required): Dictionary or mapping whose entry count should be logged.
+
+        Returns:
+        None. The entry count is written to the log.
+
+        Example:
+        | Generic Log Dictionary Length | ${DATA} |
+        """
+        count = len(mapping) if hasattr(mapping, "__len__") else 0
+        logger.info(str(count))
+
+    @keyword("Generic Log Timestamped Message")
+    def generic_log_timestamped_message(self, message):
+        """Logs a message prefixed with the current UTC timestamp.
+
+        Arguments:
+        - ``message`` (required): Text to log.
+
+        Returns:
+        None. The timestamped text is written to the log.
+
+        Example:
+        | Generic Log Timestamped Message | Checkout completed |
+        """
+        from datetime import datetime, timezone
+        stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        logger.info(f"[{stamp}] {message}")
+
+    @keyword("Generic Log Dictionary Sorted Keys")
+    def generic_log_dictionary_sorted_keys(self, mapping):
+        """Logs the keys of a dictionary in sorted order as a comma-separated list.
+
+        Arguments:
+        - ``mapping`` (required): Dictionary whose keys should be sorted and logged.
+
+        Returns:
+        None. The sorted key names are written to the log.
+
+        Example:
+        | Generic Log Dictionary Sorted Keys | ${DATA} |
+        """
+        keys = list(mapping.keys()) if hasattr(mapping, "keys") else []
+        logger.info(", ".join(str(key) for key in sorted(keys, key=lambda item: str(item))))
+
+    @keyword("Generic Log Dictionary Values")
+    def generic_log_dictionary_values(self, mapping):
+        """Logs the values of a dictionary as a comma-separated list.
+
+        Arguments:
+        - ``mapping`` (required): Dictionary whose values should be logged.
+
+        Returns:
+        None. The values are written to the log.
+
+        Example:
+        | Generic Log Dictionary Values | ${DATA} |
+        """
+        values = list(mapping.values()) if hasattr(mapping, "values") else []
+        logger.info(", ".join(str(value) for value in values))
+
+    @keyword("Generic Log Capitalized Message")
+    def generic_log_capitalized_message(self, message):
+        """Logs a message with its first character converted to uppercase.
+
+        Arguments:
+        - ``message`` (required): Text to capitalize and log.
+
+        Returns:
+        None. The capitalized text is written to the log.
+
+        Example:
+        | Generic Log Capitalized Message | starting checkout flow |
+        """
+        logger.info(str(message).capitalize())
+
+    @keyword("Generic Log List As JSON")
+    def generic_log_list_as_json(self, values):
+        """Logs a list serialized as compact JSON.
+
+        Arguments:
+        - ``values`` (required): List or iterable to serialize and log.
+
+        Returns:
+        None. The JSON string is written to the log.
+
+        Example:
+        | Generic Log List As JSON | ${ITEMS} |
+        """
+        import json
+        logger.info(json.dumps(list(values), ensure_ascii=False))
+
+    @keyword("Generic Log Dictionary As JSON")
+    def generic_log_dictionary_as_json(self, mapping):
+        """Logs a dictionary serialized as compact JSON.
+
+        Arguments:
+        - ``mapping`` (required): Dictionary or mapping to serialize and log.
+
+        Returns:
+        None. The JSON string is written to the log.
+
+        Example:
+        | Generic Log Dictionary As JSON | ${DATA} |
+        """
+        import json
+        logger.info(json.dumps(dict(mapping), ensure_ascii=False))
+
+    @keyword("Generic Log Dictionary Entries As Lines")
+    def generic_log_dictionary_entries_as_lines(self, mapping):
+        """Logs dictionary entries as separate ``key: value`` lines.
+
+        Arguments:
+        - ``mapping`` (required): Dictionary or mapping whose entries should be logged.
+
+        Returns:
+        None. Each entry is written on its own line in the log.
+
+        Example:
+        | Generic Log Dictionary Entries As Lines | ${DATA} |
+        """
+        items = mapping.items() if hasattr(mapping, "items") else []
+        logger.info("\n".join(f"{key}: {value}" for key, value in items))
+
+    @keyword("Generic Log Text Length")
+    def generic_log_text_length(self, text):
+        """Logs the character length of the supplied text.
+
+        Arguments:
+        - ``text`` (required): Text whose character length should be logged.
+
+        Returns:
+        None. The integer length is written to the log.
+
+        Example:
+        | Generic Log Text Length | Hello world |
+        """
+        logger.info(str(len(str(text))))
+
+    @keyword("Generic Log List Unique Items")
+    def generic_log_list_unique_items(self, values):
+        """Logs the unique items from a list in first-seen order.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose unique items should be logged.
+
+        Returns:
+        None. Unique items are written to the log as a comma-separated list.
+
+        Example:
+        | Generic Log List Unique Items | ${ITEMS} |
+        """
+        seen = []
+        for item in list(values):
+            if item not in seen:
+                seen.append(item)
+        logger.info(", ".join(str(item) for item in seen))
+
+    @keyword("Generic Log Dictionary Values Sorted")
+    def generic_log_dictionary_values_sorted(self, mapping):
+        """Logs dictionary values sorted ascending as strings.
+
+        Arguments:
+        - ``mapping`` (required): Dictionary whose values should be sorted and logged.
+
+        Returns:
+        None. Sorted values are written to the log as a comma-separated list.
+
+        Example:
+        | Generic Log Dictionary Values Sorted | ${DATA} |
+        """
+        values = list(mapping.values()) if hasattr(mapping, "values") else []
+        logger.info(", ".join(str(value) for value in sorted(values, key=lambda item: str(item))))
+
+    @keyword("Generic Log List Count")
+    def generic_log_list_count(self, values):
+        """Logs the number of items in a list.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose length should be logged.
+
+        Returns:
+        None. The integer length is written to the log.
+
+        Example:
+        | Generic Log List Count | ${ITEMS} |
+        """
+        logger.info(str(len(list(values))))
+
+    @keyword("Generic Log Reversed Message")
+    def generic_log_reversed_message(self, message):
+        """Logs a message with its characters in reverse order.
+
+        Arguments:
+        - ``message`` (required): Text to reverse and log.
+
+        Returns:
+        None. The reversed text is written to the log.
+
+        Example:
+        | Generic Log Reversed Message | Hello |
+        """
+        logger.info(str(message)[::-1])
+
+    @keyword("Generic Log List Items Sorted")
+    def generic_log_list_items_sorted(self, values):
+        """Logs list items sorted ascending as strings.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be sorted and logged.
+
+        Returns:
+        None. Sorted items are written to the log as a comma-separated list.
+
+        Example:
+        | Generic Log List Items Sorted | ${ITEMS} |
+        """
+        logger.info(", ".join(str(item) for item in sorted(list(values), key=lambda item: str(item))))
+
+    @keyword("Generic Log Reversed Words")
+    def generic_log_reversed_words(self, message):
+        """Logs a message with its word order reversed.
+
+        Arguments:
+        - ``message`` (required): Text whose words should be reversed and logged.
+
+        Returns:
+        None. The word-reversed text is written to the log.
+
+        Example:
+        | Generic Log Reversed Words | hello world |
+        """
+        logger.info(" ".join(str(message).split()[::-1]))
+
+    @keyword("Generic Log List Unique Sorted Items")
+    def generic_log_list_unique_sorted_items(self, values):
+        """Logs unique list items sorted ascending as strings.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose unique items should be sorted and logged.
+
+        Returns:
+        None. Unique sorted items are written to the log as a comma-separated list.
+
+        Example:
+        | Generic Log List Unique Sorted Items | ${ITEMS} |
+        """
+        unique = sorted({str(item) for item in list(values)})
+        logger.info(", ".join(unique))
+
+    @keyword("Generic Log Word Count")
+    def generic_log_word_count(self, message):
+        """Logs the number of whitespace-separated words in a message.
+
+        Arguments:
+        - ``message`` (required): Text whose word count should be calculated and logged.
+
+        Returns:
+        None. The integer word count is written to the log.
+
+        Example:
+        | Generic Log Word Count | Hello Robot Framework |
+        """
+        logger.info(str(len(str(message).split())))
+
+    @keyword("Generic Log List Items Reversed")
+    def generic_log_list_items_reversed(self, values):
+        """Logs list items in reverse order as comma-separated strings.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be reversed and logged.
+
+        Returns:
+        None. Reversed items are written to the log as a comma-separated list.
+
+        Example:
+        | Generic Log List Items Reversed | ${ITEMS} |
+        """
+        logger.info(", ".join(str(item) for item in list(values)[::-1]))
+
+    @keyword("Generic Log Character Count")
+    def generic_log_character_count(self, message):
+        """Logs the number of characters in a message.
+
+        Arguments:
+        - ``message`` (required): Text whose character count should be calculated and logged.
+
+        Returns:
+        None. The integer character count is written to the log.
+
+        Example:
+        | Generic Log Character Count | Hello Robot |
+        """
+        logger.info(str(len(str(message))))
+
+    @keyword("Generic Log Unique Word Count")
+    def generic_log_unique_word_count(self, message):
+        """Logs the number of unique words in a message, ignoring case.
+
+        Arguments:
+        - ``message`` (required): Text whose unique word count should be calculated and logged.
+
+        Returns:
+        None. The integer unique word count is written to the log.
+
+        Example:
+        | Generic Log Unique Word Count | Robot Robot Framework |
+        """
+        logger.info(str(len(set(str(message).lower().split()))))
+
+    @keyword("Generic Log Truncated Preview")
+    def generic_log_truncated_preview(self, message, maximum_length=30):
+        """Logs a message truncated to the maximum length with an ellipsis when shortened.
+
+        Arguments:
+        - ``message`` (required): Text to preview and log.
+        - ``maximum_length`` (default ``30``): Maximum characters to keep before appending an ellipsis.
+
+        Returns:
+        None. The truncated preview is written to the log.
+
+        Example:
+        | Generic Log Truncated Preview | This is a long log message | 10 |
+        """
+        text = str(message)
+        limit = max(0, int(maximum_length))
+        logger.info(text if len(text) <= limit else text[:limit] + "...")
+
+    @keyword("Generic Log List Items Uppercased")
+    def generic_log_list_items_uppercased(self, values):
+        """Logs all list items converted to uppercase, separated by commas.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be uppercased and logged.
+
+        Returns:
+        None. The uppercased items are written to the log as a comma-separated list.
+
+        Example:
+        | Generic Log List Items Uppercased | ${ITEMS} |
+        """
+        logger.info(", ".join(str(item).upper() for item in list(values)))
+
+    @keyword("Generic Log Dictionary Values Count")
+    def generic_log_dictionary_values_count(self, values):
+        """Logs the number of values in a dictionary.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose value count should be logged.
+
+        Returns:
+        None. The integer count of dictionary values is written to the log.
+
+        Example:
+        | Generic Log Dictionary Values Count | ${DATA} |
+        """
+        logger.info(str(len(values)))
+
+    @keyword("Generic Log List Items Trimmed")
+    def generic_log_list_items_trimmed(self, values):
+        """Logs list items with surrounding whitespace trimmed and comma-separated.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be trimmed and logged.
+
+        Returns:
+        None. Trimmed items are written to the log as a comma-separated list.
+
+        Example:
+        | Generic Log List Items Trimmed | ${ITEMS} |
+        """
+        logger.info(", ".join(str(item).strip() for item in list(values)))
+
+    @keyword("Generic Log Dictionary Values Uppercased")
+    def generic_log_dictionary_values_uppercased(self, values):
+        """Logs dictionary values converted to uppercase, comma-separated.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose values should be uppercased and logged.
+
+        Returns:
+        None. Uppercased dictionary values are written to the log.
+
+        Example:
+        | Generic Log Dictionary Values Uppercased | ${DATA} |
+        """
+        logger.info(", ".join(str(value).upper() for value in values.values()))
+
+    @keyword("Generic Log List With Separator")
+    def generic_log_list_with_separator(self, values, separator=", "):
+        """Logs list items joined by a custom separator.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be joined and logged.
+        - ``separator`` (default ``', '``): Text inserted between items.
+
+        Returns:
+        None. The joined list is written to the log.
+
+        Example:
+        | Generic Log List With Separator | ${ITEMS} | - |
+        """
+        logger.info(str(separator).join(str(item) for item in list(values)))
+
+    @keyword("Generic Log Dictionary Values Trimmed")
+    def generic_log_dictionary_values_trimmed(self, values):
+        """Logs dictionary values with surrounding whitespace trimmed.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose values should be trimmed and logged.
+
+        Returns:
+        None. Trimmed dictionary values are written to the log as a comma-separated list.
+
+        Example:
+        | Generic Log Dictionary Values Trimmed | ${DATA} |
+        """
+        logger.info(", ".join(str(value).strip() for value in values.values()))
+
+    @keyword("Generic Log List Items With Index")
+    def generic_log_list_items_with_index(self, values):
+        """Logs list items numbered starting at 1, separated by semicolons.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be numbered and logged.
+
+        Returns:
+        None. Numbered items are written to the log.
+
+        Example:
+        | Generic Log List Items With Index | ${ITEMS} |
+        """
+        logger.info("; ".join(f"{index}. {item}" for index, item in enumerate(list(values), start=1)))
+
+    @keyword("Generic Log Dictionary Keys Uppercased")
+    def generic_log_dictionary_keys_uppercased(self, values):
+        """Logs dictionary keys converted to uppercase, comma-separated.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose keys should be uppercased and logged.
+
+        Returns:
+        None. Uppercased dictionary keys are written to the log.
+
+        Example:
+        | Generic Log Dictionary Keys Uppercased | ${DATA} |
+        """
+        logger.info(", ".join(str(key).upper() for key in values.keys()))
+
+    @keyword("Generic Log List Items Lowercased")
+    def generic_log_list_items_lowercased(self, values):
+        """Logs list items converted to lowercase, comma-separated.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be lowercased and logged.
+
+        Returns:
+        None. Lowercased list items are written to the log.
+
+        Example:
+        | Generic Log List Items Lowercased | ${ITEMS} |
+        """
+        logger.info(", ".join(str(item).lower() for item in list(values)))
+
+    @keyword("Generic Log Dictionary Values Sorted Descending")
+    def generic_log_dictionary_values_sorted_descending(self, values):
+        """Logs dictionary values sorted in descending order, comma-separated.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose values should be sorted descending and logged.
+
+        Returns:
+        None. Descending sorted dictionary values are written to the log.
+
+        Example:
+        | Generic Log Dictionary Values Sorted Descending | ${DATA} |
+        """
+        logger.info(", ".join(sorted((str(item) for item in values.values()), reverse=True)))
+
+    @keyword("Generic Log Dictionary Keys Lowercased")
+    def generic_log_dictionary_keys_lowercased(self, values):
+        """Logs dictionary keys converted to lowercase, comma-separated.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose keys should be lowercased and logged.
+
+        Returns:
+        None. Lowercased dictionary keys are written to the log.
+
+        Example:
+        | Generic Log Dictionary Keys Lowercased | ${DATA} |
+        """
+        logger.info(", ".join(str(key).lower() for key in values.keys()))
+
+    @keyword("Generic Log List Items With Prefix")
+    def generic_log_list_items_with_prefix(self, values, prefix):
+        """Logs list items prefixed with the given text, comma-separated.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be prefixed and logged.
+        - ``prefix`` (required): Text prepended to each list item before logging.
+
+        Returns:
+        None. Prefixed list items are written to the log.
+
+        Example:
+        | Generic Log List Items With Prefix | ${ITEMS} | - |
+        """
+        logger.info(", ".join(f"{prefix}{item}" for item in list(values)))
+
+    @keyword("Generic Log List Items Wrapped In Brackets")
+    def generic_log_list_items_wrapped_in_brackets(self, values):
+        """Logs list items comma-separated inside square brackets.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be logged inside brackets.
+
+        Returns:
+        None. Bracketed list items are written to the log.
+
+        Example:
+        | Generic Log List Items Wrapped In Brackets | ${ITEMS} |
+        """
+        logger.info("[" + ", ".join(str(item) for item in list(values)) + "]")
+
+    @keyword("Generic Log Dictionary Keys Sorted Descending")
+    def generic_log_dictionary_keys_sorted_descending(self, values):
+        """Logs dictionary keys sorted in descending order, comma-separated.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose keys should be sorted descending and logged.
+
+        Returns:
+        None. Descending sorted dictionary keys are written to the log.
+
+        Example:
+        | Generic Log Dictionary Keys Sorted Descending | ${DATA} |
+        """
+        logger.info(", ".join(sorted((str(key) for key in values.keys()), reverse=True)))
+
+    @keyword("Generic Log List Items Wrapped In Parentheses")
+    def generic_log_list_items_wrapped_in_parentheses(self, values):
+        """Logs list items comma-separated inside parentheses.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be logged inside parentheses.
+
+        Returns:
+        None. Parenthesized list items are written to the log.
+
+        Example:
+        | Generic Log List Items Wrapped In Parentheses | ${ITEMS} |
+        """
+        logger.info("(" + ", ".join(str(item) for item in list(values)) + ")")
+
+    @keyword("Generic Log Dictionary Values Wrapped In Brackets")
+    def generic_log_dictionary_values_wrapped_in_brackets(self, values):
+        """Logs dictionary values comma-separated inside square brackets.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose values should be logged inside square brackets.
+
+        Returns:
+        None. Bracketed dictionary values are written to the log.
+
+        Example:
+        | Generic Log Dictionary Values Wrapped In Brackets | ${DATA} |
+        """
+        logger.info("[" + ", ".join(str(item) for item in values.values()) + "]")
+
+    @keyword("Generic Log List Items Wrapped In Braces")
+    def generic_log_list_items_wrapped_in_braces(self, values):
+        """Logs list items comma-separated inside curly braces.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be logged inside curly braces.
+
+        Returns:
+        None. Braced list items are written to the log.
+
+        Example:
+        | Generic Log List Items Wrapped In Braces | ${ITEMS} |
+        """
+        logger.info("{" + ", ".join(str(item) for item in list(values)) + "}")
+
+    @keyword("Generic Log Dictionary Entries Wrapped In Parentheses")
+    def generic_log_dictionary_entries_wrapped_in_parentheses(self, values):
+        """Logs dictionary key=value entries comma-separated inside parentheses.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose entries should be logged inside parentheses.
+
+        Returns:
+        None. Parenthesized dictionary entries are written to the log.
+
+        Example:
+        | Generic Log Dictionary Entries Wrapped In Parentheses | ${DATA} |
+        """
+        logger.info("(" + ", ".join(f"{key}={value}" for key, value in values.items()) + ")")
+
+    @keyword("Generic Log Dictionary Values Wrapped In Braces")
+    def generic_log_dictionary_values_wrapped_in_braces(self, values):
+        """Logs dictionary values comma-separated inside curly braces.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose values should be logged inside curly braces.
+
+        Returns:
+        None. Braced dictionary values are written to the log.
+
+        Example:
+        | Generic Log Dictionary Values Wrapped In Braces | ${DATA} |
+        """
+        logger.info("{" + ", ".join(str(item) for item in values.values()) + "}")
+
+    @keyword("Generic Log Dictionary Keys Wrapped In Brackets")
+    def generic_log_dictionary_keys_wrapped_in_brackets(self, values):
+        """Logs dictionary keys comma-separated inside square brackets.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose keys should be logged inside square brackets.
+
+        Returns:
+        None. Bracketed dictionary keys are written to the log.
+
+        Example:
+        | Generic Log Dictionary Keys Wrapped In Brackets | ${DATA} |
+        """
+        logger.info("[" + ", ".join(str(key) for key in values.keys()) + "]")
+
+    @keyword("Generic Log List Items Title Cased")
+    def generic_log_list_items_title_cased(self, values):
+        """Logs list items converted to title case, comma-separated.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be title-cased and logged.
+
+        Returns:
+        None. Title-cased list items are written to the log.
+
+        Example:
+        | Generic Log List Items Title Cased | ${ITEMS} |
+        """
+        logger.info(", ".join(str(item).title() for item in list(values)))
+
+    @keyword("Generic Log Dictionary Keys Title Cased")
+    def generic_log_dictionary_keys_title_cased(self, values):
+        """Logs dictionary keys converted to title case, comma-separated.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose keys should be title-cased and logged.
+
+        Returns:
+        None. Title-cased dictionary keys are written to the log.
+
+        Example:
+        | Generic Log Dictionary Keys Title Cased | ${DATA} |
+        """
+        logger.info(", ".join(str(key).title() for key in values.keys()))
+
+    @keyword("Generic Log List Items With Pipe Separator")
+    def generic_log_list_items_with_pipe_separator(self, values):
+        """Logs list items joined with pipe characters.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be joined with ``|`` and logged.
+
+        Returns:
+        None. Pipe-separated list items are written to the log.
+
+        Example:
+        | Generic Log List Items With Pipe Separator | ${ITEMS} |
+        """
+        logger.info(" | ".join(str(item) for item in list(values)))
+
+    @keyword("Generic Log Dictionary Entries With Pipe Separator")
+    def generic_log_dictionary_entries_with_pipe_separator(self, values):
+        """Logs dictionary key=value entries joined with pipe characters.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose entries should be joined with ``|`` and logged.
+
+        Returns:
+        None. Pipe-separated dictionary entries are written to the log.
+
+        Example:
+        | Generic Log Dictionary Entries With Pipe Separator | ${DATA} |
+        """
+        logger.info(" | ".join(f"{key}={value}" for key, value in values.items()))
+
+    @keyword("Generic Log List Items With Semicolon Separator")
+    def generic_log_list_items_with_semicolon_separator(self, values):
+        """Logs list items joined with semicolon separators.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be joined with ``; `` and logged.
+
+        Returns:
+        None. Semicolon-separated list items are written to the log.
+
+        Example:
+        | Generic Log List Items With Semicolon Separator | ${ITEMS} |
+        """
+        logger.info("; ".join(str(item) for item in list(values)))
+
+    @keyword("Generic Log Dictionary Entries With Semicolon Separator")
+    def generic_log_dictionary_entries_with_semicolon_separator(self, values):
+        """Logs dictionary key=value entries joined with semicolon separators.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose entries should be joined with ``; `` and logged.
+
+        Returns:
+        None. Semicolon-separated dictionary entries are written to the log.
+
+        Example:
+        | Generic Log Dictionary Entries With Semicolon Separator | ${DATA} |
+        """
+        logger.info("; ".join(f"{key}={value}" for key, value in values.items()))
+
+    @keyword("Generic Log List Items With Custom Separator")
+    def generic_log_list_items_with_custom_separator(self, values, separator=", "):
+        """Logs list items joined with a custom separator.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be joined and logged.
+        - ``separator`` (default ``', '``): String inserted between list items.
+
+        Returns:
+        None. Joined list items are written to the log.
+
+        Example:
+        | Generic Log List Items With Custom Separator | ${ITEMS} |  -  |
+        """
+        logger.info(str(separator).join(str(item) for item in list(values)))
+
+    @keyword("Generic Log Dictionary Entries With Custom Separator")
+    def generic_log_dictionary_entries_with_custom_separator(self, values, separator=", ", key_value_separator="="):
+        """Logs dictionary key/value entries joined with custom separators.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose entries should be joined and logged.
+        - ``separator`` (default ``', '``): String inserted between entries.
+        - ``key_value_separator`` (default ``'='``): String inserted between each key and value.
+
+        Returns:
+        None. Joined dictionary entries are written to the log.
+
+        Example:
+        | Generic Log Dictionary Entries With Custom Separator | ${DATA} |  -  | : |
+        """
+        logger.info(str(separator).join(f"{key}{key_value_separator}{value}" for key, value in values.items()))
+
+    @keyword("Generic Log List Items With Newline Separator")
+    def generic_log_list_items_with_newline_separator(self, values):
+        """Logs list items joined with newline separators.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be joined with newlines and logged.
+
+        Returns:
+        None. Newline-separated list items are written to the log.
+
+        Example:
+        | Generic Log List Items With Newline Separator | ${ITEMS} |
+        """
+        logger.info("\n".join(str(item) for item in list(values)))
+
+    @keyword("Generic Log Dictionary Entries With Newline Separator")
+    def generic_log_dictionary_entries_with_newline_separator(self, values):
+        """Logs dictionary key=value entries joined with newline separators.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose entries should be joined with newlines and logged.
+
+        Returns:
+        None. Newline-separated dictionary entries are written to the log.
+
+        Example:
+        | Generic Log Dictionary Entries With Newline Separator | ${DATA} |
+        """
+        logger.info("\n".join(f"{key}={value}" for key, value in values.items()))
+
+    @keyword("Generic Log List Contains Value")
+    def generic_log_list_contains_value(self, values, expected_value, ignore_case=False):
+        """Logs whether a list contains the expected value and returns the result.
+
+        Arguments:
+        - ``values`` (required): List or iterable to inspect.
+        - ``expected_value`` (required): Value to search for.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+
+        Returns:
+        Boolean ``True`` when the list contains the expected value.
+
+        Example:
+        | ${found}= | Generic Log List Contains Value | ${ITEMS} | active |
+        """
+        expected = str(expected_value)
+        items = list(values)
+        if self._bool(ignore_case):
+            ok = any(str(item).lower() == expected.lower() for item in items)
+        else:
+            ok = any(str(item) == expected for item in items)
+        logger.info(f"List contains '{expected}': {ok}")
+        return ok
+
+    @keyword("Generic Log Dictionary Contains Key")
+    def generic_log_dictionary_contains_key(self, values, expected_key):
+        """Logs whether a dictionary contains the expected key and returns the result.
+
+        Arguments:
+        - ``values`` (required): Dictionary to inspect.
+        - ``expected_key`` (required): Key to search for.
+
+        Returns:
+        Boolean ``True`` when the dictionary contains the expected key.
+
+        Example:
+        | ${found}= | Generic Log Dictionary Contains Key | ${DATA} | status |
+        """
+        expected = str(expected_key)
+        ok = any(str(key) == expected for key in values.keys())
+        logger.info(f"Dictionary contains key '{expected}': {ok}")
+        return ok
+
+    @keyword("Generic Log List Does Not Contain Value")
+    def generic_log_list_does_not_contain_value(self, values, unexpected_value, ignore_case=False):
+        """Logs whether a list does not contain the unexpected value and returns the result.
+
+        Arguments:
+        - ``values`` (required): List or iterable to inspect.
+        - ``unexpected_value`` (required): Value that should not be present.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+
+        Returns:
+        Boolean ``True`` when the list does not contain the unexpected value.
+
+        Example:
+        | ${missing}= | Generic Log List Does Not Contain Value | ${ITEMS} | deleted |
+        """
+        unexpected = str(unexpected_value)
+        items = list(values)
+        if self._bool(ignore_case):
+            ok = all(str(item).lower() != unexpected.lower() for item in items)
+        else:
+            ok = all(str(item) != unexpected for item in items)
+        logger.info(f"List does not contain '{unexpected}': {ok}")
+        return ok
+
+    @keyword("Generic Log Dictionary Does Not Contain Key")
+    def generic_log_dictionary_does_not_contain_key(self, values, unexpected_key):
+        """Logs whether a dictionary does not contain the unexpected key and returns the result.
+
+        Arguments:
+        - ``values`` (required): Dictionary to inspect.
+        - ``unexpected_key`` (required): Key that should not be present.
+
+        Returns:
+        Boolean ``True`` when the dictionary does not contain the unexpected key.
+
+        Example:
+        | ${missing}= | Generic Log Dictionary Does Not Contain Key | ${DATA} | error |
+        """
+        unexpected = str(unexpected_key)
+        ok = all(str(key) != unexpected for key in values.keys())
+        logger.info(f"Dictionary does not contain key '{unexpected}': {ok}")
+        return ok
+
+    @keyword("Generic Log List Items With Suffix")
+    def generic_log_list_items_with_suffix(self, values, suffix="!"):
+        """Logs each list item followed by a suffix.
+
+        Arguments:
+        - ``values`` (required): List or iterable whose items should be logged with the suffix.
+        - ``suffix`` (default ``'!'``): String appended to each logged item.
+
+        Returns:
+        None. List items with suffix are written to the log.
+
+        Example:
+        | Generic Log List Items With Suffix | ${ITEMS} |  - done |
+        """
+        logger.info("\n".join(f"{item}{suffix}" for item in list(values)))
+
+    @keyword("Generic Log Dictionary Keys With Suffix")
+    def generic_log_dictionary_keys_with_suffix(self, values, suffix="!"):
+        """Logs each dictionary key followed by a suffix.
+
+        Arguments:
+        - ``values`` (required): Dictionary whose keys should be logged with the suffix.
+        - ``suffix`` (default ``'!'``): String appended to each logged key.
+
+        Returns:
+        None. Dictionary keys with suffix are written to the log.
+
+        Example:
+        | Generic Log Dictionary Keys With Suffix | ${DATA} |  - key |
+        """
+        logger.info("\n".join(f"{key}{suffix}" for key in values.keys()))

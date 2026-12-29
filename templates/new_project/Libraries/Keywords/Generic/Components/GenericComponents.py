@@ -1588,3 +1588,1391 @@ class GenericComponents(GenericSupport):
         """
         messages = self.generic_capture_toast_messages()
         return str(messages[-1]) if messages else ""
+
+    @keyword("Generic Assert Accordion Expanded")
+    def generic_assert_accordion_expanded(self, title_text, container_locator=None, exact=False, fail_on_error=True):
+        """Asserts an accordion item with the given title is expanded.
+
+        Arguments:
+        - ``title_text`` (required): Visible accordion title text to locate.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized title matching; ``False`` allows substring matching.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the matching accordion item is expanded.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Expanded | Shipping details |
+        """
+        needle = " ".join(str(title_text).split()).lower()
+        matched = None
+        for item in self.generic_capture_accordion_items(container_locator):
+            title = " ".join(str(item.get("title", "")).split()).lower()
+            if (title == needle) if self._bool(exact) else (needle in title):
+                matched = item
+                break
+        if matched is None:
+            ok = False
+            message = f"Accordion with title '{title_text}' was not found"
+        else:
+            ok = bool(matched.get("expanded"))
+            message = f"Accordion '{matched.get('title')}' was not expanded"
+        if not ok and self._bool(fail_on_error):
+            self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Accordion Collapsed")
+    def generic_assert_accordion_collapsed(self, title_text, container_locator=None, exact=False, fail_on_error=True):
+        """Asserts an accordion item with the given title is collapsed.
+
+        Arguments:
+        - ``title_text`` (required): Visible accordion title text to locate.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized title matching; ``False`` allows substring matching.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the matching accordion item is collapsed.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Collapsed | Returns policy |
+        """
+        needle = " ".join(str(title_text).split()).lower()
+        matched = None
+        for item in self.generic_capture_accordion_items(container_locator):
+            title = " ".join(str(item.get("title", "")).split()).lower()
+            if (title == needle) if self._bool(exact) else (needle in title):
+                matched = item
+                break
+        if matched is None:
+            ok = False
+            message = f"Accordion with title '{title_text}' was not found"
+        else:
+            ok = not bool(matched.get("expanded"))
+            message = f"Accordion '{matched.get('title')}' was expanded, expected collapsed"
+        if not ok and self._bool(fail_on_error):
+            self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Modal Visible")
+    def generic_assert_modal_visible(self, fail_on_error=True):
+        """Asserts a modal/dialog is currently visible.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a visible modal/dialog is present.
+
+        Example:
+        | ${result}= | Generic Assert Modal Visible |
+        """
+        ok = self._bool(self.web.evaluate_javascript("body", self._modal_visible_js(), all_elements=False))
+        if not ok and self._bool(fail_on_error):
+            self._fail("No visible modal/dialog was found")
+        return ok
+
+    @keyword("Generic Assert Accordion Item Exists")
+    def generic_assert_accordion_item_exists(self, title_text, container_locator=None, exact=False, fail_on_error=True):
+        """Asserts an accordion item with the given title exists.
+
+        Arguments:
+        - ``title_text`` (required): Visible accordion title text to locate.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized title matching; ``False`` allows substring matching.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching accordion item exists.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Item Exists | Shipping details |
+        """
+        needle = " ".join(str(title_text).split()).lower()
+        found = False
+        for item in self.generic_capture_accordion_items(container_locator):
+            title = " ".join(str(item.get("title", "")).split()).lower()
+            if (title == needle) if self._bool(exact) else (needle in title):
+                found = True
+                break
+        if not found and self._bool(fail_on_error):
+            self._fail(f"Accordion with title '{title_text}' was not found")
+        return found
+
+    @keyword("Generic Capture Modal By Title")
+    def generic_capture_modal_by_title(self, title_text, exact=False):
+        """Returns metadata for the first visible modal whose title matches the given text.
+
+        Arguments:
+        - ``title_text`` (required): Visible modal title text to locate.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized title matching; ``False`` allows substring matching.
+
+        Returns:
+        Dictionary with keys ``index``, ``tag``, ``id``, ``role``, ``title``, ``text``, ``buttons_count``, ``open``, or an empty dictionary when no modal matches.
+
+        Example:
+        | ${result}= | Generic Capture Modal By Title | Confirm |
+        """
+        needle = " ".join(str(title_text).split()).lower()
+        for dialog in self.generic_capture_open_dialogs():
+            title = " ".join(str(dialog.get("title", "")).split()).lower()
+            if (title == needle) if self._bool(exact) else (needle in title):
+                return dict(dialog)
+        return {}
+
+    @keyword("Generic Assert Modal Not Visible")
+    def generic_assert_modal_not_visible(self, fail_on_error=True):
+        """Asserts no modal/dialog is currently visible.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible modal/dialog is present.
+
+        Example:
+        | ${result}= | Generic Assert Modal Not Visible |
+        """
+        visible = self._bool(self.web.evaluate_javascript("body", self._modal_visible_js(), all_elements=False))
+        ok = not visible
+        if not ok and self._bool(fail_on_error):
+            self._fail("A modal/dialog is still visible")
+        return ok
+
+    @keyword("Generic Assert Toast Visible")
+    def generic_assert_toast_visible(self, toast_text=None, fail_on_error=True):
+        """Asserts at least one toast/snackbar is visible, optionally containing the given text.
+
+        Arguments:
+        - ``toast_text`` (default ``None``): Optional text that must appear in a visible toast.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching visible toast exists.
+
+        Example:
+        | ${result}= | Generic Assert Toast Visible | Saved |
+        """
+        messages = self.generic_capture_toast_messages()
+        if toast_text is None:
+            ok = len(messages) > 0
+        else:
+            needle = " ".join(str(toast_text).split()).lower()
+            ok = any(needle in " ".join(str(item).split()).lower() for item in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No visible toast matched '{toast_text}' (visible toasts: {messages})")
+        return ok
+
+    @keyword("Generic Assert Toast Not Visible")
+    def generic_assert_toast_not_visible(self, fail_on_error=True):
+        """Asserts no toast/snackbar is currently visible.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible toast is present.
+
+        Example:
+        | ${result}= | Generic Assert Toast Not Visible |
+        """
+        messages = self.generic_capture_toast_messages()
+        ok = len(messages) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Visible toast(s) found: {messages}")
+        return ok
+
+    @keyword("Generic Assert Toast Count At Least")
+    def generic_assert_toast_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts at least the minimum number of toast/snackbar messages are visible.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of visible toasts required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the visible toast count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Toast Count At Least | 1 |
+        """
+        actual = len(self.generic_capture_toast_messages())
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} visible toast(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Toast Count At Most")
+    def generic_assert_toast_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts at most the maximum number of toast/snackbar messages are visible.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum number of visible toasts allowed.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the visible toast count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Toast Count At Most | 1 |
+        """
+        actual = len(self.generic_capture_toast_messages())
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} visible toast(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Visible")
+    def generic_assert_alert_banner_visible(self, alert_text=None, fail_on_error=True):
+        """Asserts at least one alert banner is visible, optionally containing the given text.
+
+        Arguments:
+        - ``alert_text`` (default ``None``): Optional text that must appear in a visible alert banner.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching visible alert banner exists.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Visible | Saved |
+        """
+        banners = self.generic_capture_alert_banner_texts()
+        if alert_text is None:
+            ok = len(banners) > 0
+        else:
+            needle = " ".join(str(alert_text).split()).lower()
+            ok = any(needle in " ".join(str(item).split()).lower() for item in banners)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No visible alert banner matched '{alert_text}' (visible banners: {banners})")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Not Visible")
+    def generic_assert_alert_banner_not_visible(self, fail_on_error=True):
+        """Asserts no alert banner is currently visible.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible alert banner is present.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Not Visible |
+        """
+        banners = self.generic_capture_alert_banner_texts()
+        ok = len(banners) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Visible alert banner(s) found: {banners}")
+        return ok
+
+    @keyword("Generic Capture Alert Banner By Text")
+    def generic_capture_alert_banner_by_text(self, text, exact=False, ignore_case=True):
+        """Returns the first visible alert banner text matching the given text, or an empty string.
+
+        Arguments:
+        - ``text`` (required): Alert banner text or fragment to find.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized matching; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``True``): When ``True``, compare case-insensitively.
+
+        Returns:
+        Matching alert banner text, or an empty string when none matches.
+
+        Example:
+        | ${result}= | Generic Capture Alert Banner By Text | Saved |
+        """
+        needle = " ".join(str(text).split())
+        needle_key = needle.lower() if self._bool(ignore_case) else needle
+        for banner in self.generic_capture_alert_banner_texts():
+            candidate = " ".join(str(banner).split())
+            key = candidate.lower() if self._bool(ignore_case) else candidate
+            if (key == needle_key) if self._bool(exact) else (needle_key in key):
+                return candidate
+        return ""
+
+    @keyword("Generic Assert Modal Title Not Empty")
+    def generic_assert_modal_title_not_empty(self, fail_on_error=True):
+        """Asserts a visible modal is present and has a non-empty title.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a visible modal with non-empty title exists.
+
+        Example:
+        | ${result}= | Generic Assert Modal Title Not Empty |
+        """
+        title = self.generic_capture_modal_title()
+        ok = str(title or "").strip() != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail("Visible modal title was empty or no modal was found")
+        return ok
+
+    @keyword("Generic Capture Toast By Text")
+    def generic_capture_toast_by_text(self, toast_text, exact=False, ignore_case=True):
+        """Returns the first visible toast message matching the given text, or an empty string.
+
+        Arguments:
+        - ``toast_text`` (required): Toast text or fragment to find.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized matching; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``True``): When ``True``, compare case-insensitively.
+
+        Returns:
+        Matching toast message text, or an empty string when none matches.
+
+        Example:
+        | ${result}= | Generic Capture Toast By Text | Saved |
+        """
+        needle = " ".join(str(toast_text).split())
+        needle_key = needle.lower() if self._bool(ignore_case) else needle
+        for message in self.generic_capture_toast_messages():
+            candidate = " ".join(str(message).split())
+            key = candidate.lower() if self._bool(ignore_case) else candidate
+            if (key == needle_key) if self._bool(exact) else (needle_key in key):
+                return candidate
+        return ""
+
+    @keyword("Generic Assert Modal Has Button")
+    def generic_assert_modal_has_button(self, button_text, exact=False, fail_on_error=True):
+        """Asserts a modal/dialog button with the given text exists.
+
+        Arguments:
+        - ``button_text`` (required): Visible button text to locate inside a modal.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized matching; ``False`` allows substring matching.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching modal button exists.
+
+        Example:
+        | ${result}= | Generic Assert Modal Has Button | Confirm |
+        """
+        needle = " ".join(str(button_text).split()).lower()
+        found = False
+        for button in self.generic_capture_modal_buttons():
+            label = " ".join(str(button.get("text", "")).split()).lower()
+            if (label == needle) if self._bool(exact) else (needle in label):
+                found = True
+                break
+        if not found and self._bool(fail_on_error):
+            self._fail(f"No modal button matched '{button_text}'")
+        return found
+
+    @keyword("Generic Assert Modal Button Disabled")
+    def generic_assert_modal_button_disabled(self, button_text, exact=False, fail_on_error=True):
+        """Asserts a modal button matching the given text exists and is disabled.
+
+        Arguments:
+        - ``button_text`` (required): Visible button text to locate inside a modal.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized matching; ``False`` allows substring matching.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching modal button exists and is disabled.
+
+        Example:
+        | ${result}= | Generic Assert Modal Button Disabled | Submit |
+        """
+        needle = " ".join(str(button_text).split()).lower()
+        match = None
+        for button in self.generic_capture_modal_buttons():
+            label = " ".join(str(button.get("text", "")).split()).lower()
+            if (label == needle) if self._bool(exact) else (needle in label):
+                match = button
+                break
+        if match is None:
+            if self._bool(fail_on_error):
+                self._fail(f"No modal button matched '{button_text}'")
+            return False
+        ok = bool(match.get("disabled"))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal button '{button_text}' is enabled, expected disabled")
+        return ok
+
+    @keyword("Generic Assert Modal Button Enabled")
+    def generic_assert_modal_button_enabled(self, button_text, exact=False, fail_on_error=True):
+        """Asserts a modal button matching the given text exists and is enabled.
+
+        Arguments:
+        - ``button_text`` (required): Visible button text to locate inside a modal.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized matching; ``False`` allows substring matching.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a matching modal button exists and is enabled.
+
+        Example:
+        | ${result}= | Generic Assert Modal Button Enabled | Confirm |
+        """
+        needle = " ".join(str(button_text).split()).lower()
+        match = None
+        for button in self.generic_capture_modal_buttons():
+            label = " ".join(str(button.get("text", "")).split()).lower()
+            if (label == needle) if self._bool(exact) else (needle in label):
+                match = button
+                break
+        if match is None:
+            if self._bool(fail_on_error):
+                self._fail(f"No modal button matched '{button_text}'")
+            return False
+        ok = not bool(match.get("disabled"))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal button '{button_text}' is disabled, expected enabled")
+        return ok
+
+    @keyword("Generic Assert Toast Count Equals")
+    def generic_assert_toast_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts the number of visible toast/snackbar messages equals the expected count.
+
+        Arguments:
+        - ``expected_count`` (required): Exact expected number of visible toasts.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the visible toast count matches.
+
+        Example:
+        | ${result}= | Generic Assert Toast Count Equals | 1 |
+        """
+        actual = len(self.generic_capture_toast_messages())
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} visible toast(s), expected exactly {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Count Equals")
+    def generic_assert_alert_banner_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts the number of visible alert banners equals the expected count.
+
+        Arguments:
+        - ``expected_count`` (required): Exact expected number of visible alert banners.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the visible alert banner count matches.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Count Equals | 1 |
+        """
+        actual = len(self.generic_capture_alert_banner_texts())
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} visible alert banner(s), expected exactly {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Contains")
+    def generic_assert_toast_message_contains(self, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts at least one visible toast/snackbar message contains the expected text.
+
+        Arguments:
+        - ``expected_text`` (required): Substring expected in a visible toast message.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a visible toast message contains the text.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Contains | Saved |
+        """
+        messages = self.generic_capture_toast_messages()
+        needle = str(expected_text)
+        if self._bool(ignore_case):
+            ok = any(needle.lower() in str(message).lower() for message in messages)
+        else:
+            ok = any(needle in str(message) for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No visible toast message contained '{expected_text}'. Toast messages: {messages}")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Text Not Contains")
+    def generic_assert_alert_banner_text_not_contains(self, unexpected_text, ignore_case=False, fail_on_error=True):
+        """Asserts no visible alert banner text contains the unexpected text.
+
+        Arguments:
+        - ``unexpected_text`` (required): Substring that must not appear in any visible alert banner.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible alert banner contains the text.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Text Not Contains | Session expired |
+        """
+        texts = self.generic_capture_alert_banner_texts()
+        needle = str(unexpected_text)
+        if self._bool(ignore_case):
+            ok = all(needle.lower() not in str(text).lower() for text in texts)
+        else:
+            ok = all(needle not in str(text) for text in texts)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"A visible alert banner contained '{unexpected_text}'. Alert banners: {texts}")
+        return ok
+
+    @keyword("Generic Assert Modal Title Contains")
+    def generic_assert_modal_title_contains(self, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the visible modal/dialog title contains the expected text.
+
+        Arguments:
+        - ``expected_text`` (required): Substring expected in the modal title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal title contains the expected text.
+
+        Example:
+        | ${result}= | Generic Assert Modal Title Contains | Confirm |
+        """
+        title = str(self.generic_capture_modal_title() or "")
+        needle = str(expected_text)
+        ok = needle.lower() in title.lower() if self._bool(ignore_case) else needle in title
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal title was '{title}', expected to contain '{expected_text}'")
+        return ok
+
+    @keyword("Generic Assert Accordion Count At Least")
+    def generic_assert_accordion_count_at_least(self, minimum_count, container_locator=None, fail_on_error=True):
+        """Asserts the page contains at least the minimum number of accordion items.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of accordion items required.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the accordion item count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Count At Least | 1 |
+        """
+        actual = len(self.generic_capture_accordion_items(container_locator))
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} accordion item(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Modal Title Not Contains")
+    def generic_assert_modal_title_not_contains(self, unexpected_text, ignore_case=False, fail_on_error=True):
+        """Asserts the visible modal/dialog title does not contain the unexpected text.
+
+        Arguments:
+        - ``unexpected_text`` (required): Substring that must not appear in the modal title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal title does not contain the text.
+
+        Example:
+        | ${result}= | Generic Assert Modal Title Not Contains | Error |
+        """
+        title = str(self.generic_capture_modal_title() or "")
+        needle = str(unexpected_text)
+        ok = needle.lower() not in title.lower() if self._bool(ignore_case) else needle not in title
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal title was '{title}', expected not to contain '{unexpected_text}'")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Count At Least")
+    def generic_assert_alert_banner_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts at least the minimum number of visible alert banners are shown.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of visible alert banners required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the visible alert banner count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Count At Least | 1 |
+        """
+        actual = len(self.generic_capture_alert_banner_texts())
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} visible alert banner(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Modal Title Starts With")
+    def generic_assert_modal_title_starts_with(self, title_prefix, ignore_case=False, fail_on_error=True):
+        """Asserts the visible modal/dialog title starts with the expected prefix.
+
+        Arguments:
+        - ``title_prefix`` (required): Prefix expected at the start of the modal title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal title starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Assert Modal Title Starts With | Confirm |
+        """
+        title = str(self.generic_capture_modal_title() or "")
+        prefix = str(title_prefix)
+        ok = title.lower().startswith(prefix.lower()) if self._bool(ignore_case) else title.startswith(prefix)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal title was '{title}', expected to start with '{title_prefix}'")
+        return ok
+
+    @keyword("Generic Assert Toast Count Not Equals")
+    def generic_assert_toast_count_not_equals(self, unexpected_count, fail_on_error=True):
+        """Asserts the number of visible toast/snackbar messages differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Visible toast count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the visible toast count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Toast Count Not Equals | 0 |
+        """
+        actual = len(self.generic_capture_toast_messages())
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} visible toast(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Modal Count At Least")
+    def generic_assert_modal_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts at least the minimum number of modals/dialogs are open.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of open modals required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the open modal count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Modal Count At Least | 1 |
+        """
+        actual = int(self.generic_capture_modal_count())
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} open modal(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Not Contains")
+    def generic_assert_toast_message_not_contains(self, unexpected_text, ignore_case=False, fail_on_error=True):
+        """Asserts no visible toast/snackbar message contains the unexpected text.
+
+        Arguments:
+        - ``unexpected_text`` (required): Substring that must not appear in any visible toast message.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible toast message contains the unexpected text.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Not Contains | Error |
+        """
+        messages = self.generic_capture_toast_messages()
+        needle = str(unexpected_text)
+        if self._bool(ignore_case):
+            ok = all(needle.lower() not in str(message).lower() for message in messages)
+        else:
+            ok = all(needle not in str(message) for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"A visible toast message contained '{unexpected_text}'. Toast messages: {messages}")
+        return ok
+
+    @keyword("Generic Assert Modal Count At Most")
+    def generic_assert_modal_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts at most the maximum number of modals/dialogs are open.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of open modals.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the open modal count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Modal Count At Most | 1 |
+        """
+        actual = int(self.generic_capture_modal_count())
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} open modal(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Accordion Collapsed Count At Least")
+    def generic_assert_accordion_collapsed_count_at_least(self, minimum_count, container_locator=None, fail_on_error=True):
+        """Asserts the container has at least the minimum number of collapsed accordion items.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of collapsed accordion items required.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the collapsed accordion item count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Collapsed Count At Least | 1 |
+        """
+        actual = int(self.generic_capture_accordion_collapsed_count(container_locator))
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} collapsed accordion item(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Modal Button Count At Least")
+    def generic_assert_modal_button_count_at_least(self, minimum_count, modal_locator=None, fail_on_error=True):
+        """Asserts the modal has at least the minimum number of buttons.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of modal buttons required.
+        - ``modal_locator`` (default ``None``): Optional modal locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal button count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Modal Button Count At Least | 1 |
+        """
+        actual = len(self.generic_capture_modal_buttons(modal_locator))
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal has {actual} button(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Modal Button Count At Most")
+    def generic_assert_modal_button_count_at_most(self, maximum_count, modal_locator=None, fail_on_error=True):
+        """Asserts the modal has at most the maximum number of buttons.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of modal buttons.
+        - ``modal_locator`` (default ``None``): Optional modal locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal button count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Modal Button Count At Most | 4 |
+        """
+        actual = len(self.generic_capture_modal_buttons(modal_locator))
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal has {actual} button(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Modal Button Count Not Equals")
+    def generic_assert_modal_button_count_not_equals(self, unexpected_count, modal_locator=None, fail_on_error=True):
+        """Asserts the modal button count differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Button count that must not match.
+        - ``modal_locator`` (default ``None``): Optional modal locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal button count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Modal Button Count Not Equals | 0 |
+        """
+        actual = len(self.generic_capture_modal_buttons(modal_locator))
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal has {actual} button(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Modal Has No Disabled Buttons")
+    def generic_assert_modal_has_no_disabled_buttons(self, modal_locator=None, fail_on_error=True):
+        """Asserts the modal has no disabled buttons.
+
+        Arguments:
+        - ``modal_locator`` (default ``None``): Optional modal locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every modal button is enabled.
+
+        Example:
+        | ${result}= | Generic Assert Modal Has No Disabled Buttons |
+        """
+        buttons = self.generic_capture_modal_buttons(modal_locator)
+        disabled = [button for button in buttons if button.get("disabled")]
+        ok = len(disabled) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal has {len(disabled)} disabled button(s): {disabled}")
+        return ok
+
+    @keyword("Generic Assert Modal Title Ends With")
+    def generic_assert_modal_title_ends_with(self, title_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts the modal title ends with the expected suffix.
+
+        Arguments:
+        - ``title_suffix`` (required): Suffix expected at the end of the modal title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal title ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert Modal Title Ends With | Action |
+        """
+        title = str(self.generic_capture_modal_title() or "")
+        suffix = str(title_suffix)
+        ok = title.lower().endswith(suffix.lower()) if self._bool(ignore_case) else title.endswith(suffix)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal title was '{title}', expected to end with '{title_suffix}'")
+        return ok
+
+    @keyword("Generic Assert Modal Title Not Ends With")
+    def generic_assert_modal_title_not_ends_with(self, unexpected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts the modal title does not end with the unexpected suffix.
+
+        Arguments:
+        - ``unexpected_suffix`` (required): Suffix that must not end the modal title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal title does not end with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert Modal Title Not Ends With | Error |
+        """
+        title = str(self.generic_capture_modal_title() or "")
+        suffix = str(unexpected_suffix)
+        ok = not (title.lower().endswith(suffix.lower()) if self._bool(ignore_case) else title.endswith(suffix))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal title was '{title}', expected not to end with '{unexpected_suffix}'")
+        return ok
+
+    @keyword("Generic Assert Modal Count Not Equals")
+    def generic_assert_modal_count_not_equals(self, unexpected_count, fail_on_error=True):
+        """Asserts the number of open modals/dialogs differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Modal count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the open modal count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Modal Count Not Equals | 0 |
+        """
+        actual = int(self.generic_capture_modal_count())
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} open modal(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Accordion Count At Most")
+    def generic_assert_accordion_count_at_most(self, maximum_count, container_locator=None, fail_on_error=True):
+        """Asserts the page contains at most the maximum number of accordion items.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of accordion items.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the accordion item count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Count At Most | 5 |
+        """
+        actual = len(self.generic_capture_accordion_items(container_locator))
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} accordion item(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Count At Most")
+    def generic_assert_alert_banner_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts the visible alert banner count is at most the maximum.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of visible alert banners.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the alert banner count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Count At Most | 2 |
+        """
+        actual = int(self.generic_capture_alert_banner_count())
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} alert banner(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Accordion Collapsed Count At Most")
+    def generic_assert_accordion_collapsed_count_at_most(self, maximum_count, container_locator=None, fail_on_error=True):
+        """Asserts the collapsed accordion item count is at most the maximum.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of collapsed accordion items.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the collapsed accordion count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Collapsed Count At Most | 2 |
+        """
+        actual = int(self.generic_capture_accordion_collapsed_count(container_locator))
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} collapsed accordion item(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Count Not Equals")
+    def generic_assert_alert_banner_count_not_equals(self, unexpected_count, fail_on_error=True):
+        """Asserts the visible alert banner count differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Alert banner count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the alert banner count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Count Not Equals | 0 |
+        """
+        actual = int(self.generic_capture_alert_banner_count())
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} alert banner(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Accordion Count Not Equals")
+    def generic_assert_accordion_count_not_equals(self, unexpected_count, container_locator=None, fail_on_error=True):
+        """Asserts the accordion item count differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Accordion item count that must not match.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the accordion item count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Count Not Equals | 0 |
+        """
+        actual = len(self.generic_capture_accordion_items(container_locator))
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} accordion item(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Equals")
+    def generic_assert_toast_message_equals(self, expected_text, ignore_case=False, fail_on_error=True):
+        """Asserts a visible toast/snackbar message equals the expected text.
+
+        Arguments:
+        - ``expected_text`` (required): Exact expected toast message text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a visible toast message equals the expected text.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Equals | Saved successfully |
+        """
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        expected = str(expected_text)
+        if self._bool(ignore_case):
+            ok = any(message.lower() == expected.lower() for message in messages)
+        else:
+            ok = any(message == expected for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No toast message equaled '{expected_text}'; found {messages}")
+        return ok
+
+    @keyword("Generic Assert Accordion Expanded Count At Least")
+    def generic_assert_accordion_expanded_count_at_least(self, minimum_count, container_locator=None, fail_on_error=True):
+        """Asserts the expanded accordion item count is at least the minimum.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum required number of expanded accordion items.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the expanded accordion count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Expanded Count At Least | 1 |
+        """
+        actual = int(self.generic_capture_accordion_expanded_count(container_locator))
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} expanded accordion item(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Accordion Expanded Count At Most")
+    def generic_assert_accordion_expanded_count_at_most(self, maximum_count, container_locator=None, fail_on_error=True):
+        """Asserts the expanded accordion item count is at most the maximum.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of expanded accordion items.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the expanded accordion count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Expanded Count At Most | 2 |
+        """
+        actual = int(self.generic_capture_accordion_expanded_count(container_locator))
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} expanded accordion item(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Accordion Expanded Count Not Equals")
+    def generic_assert_accordion_expanded_count_not_equals(self, unexpected_count, container_locator=None, fail_on_error=True):
+        """Asserts the expanded accordion item count differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Expanded accordion item count that must not match.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the accordion items.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the expanded accordion count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Accordion Expanded Count Not Equals | 0 |
+        """
+        actual = int(self.generic_capture_accordion_expanded_count(container_locator))
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} expanded accordion item(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Modal Title Matches Regex")
+    def generic_assert_modal_title_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts the visible modal/dialog title matches a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern expected to match the modal title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal title matches the pattern.
+
+        Example:
+        | ${result}= | Generic Assert Modal Title Matches Regex | Action$ |
+        """
+        import re
+        title = str(self.generic_capture_modal_title() or "")
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), title, flags) is not None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal title '{title}' did not match '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert Toast Message Matches Regex")
+    def generic_assert_toast_message_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts a visible toast/snackbar message matches a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern expected to match a toast message.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a visible toast message matches the pattern.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Matches Regex | ^Saved |
+        """
+        import re
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = any(re.search(str(pattern), message, flags) is not None for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No toast message matched '{pattern}'; found {messages}")
+        return ok
+
+    @keyword("Generic Assert Modal Title Not Matches Regex")
+    def generic_assert_modal_title_not_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts the visible modal/dialog title does not match a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern that must not match the modal title.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the modal title does not match the pattern.
+
+        Example:
+        | ${result}= | Generic Assert Modal Title Not Matches Regex | ^Error |
+        """
+        import re
+        title = str(self.generic_capture_modal_title() or "")
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), title, flags) is None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Modal title '{title}' unexpectedly matched '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert Toast Message Not Matches Regex")
+    def generic_assert_toast_message_not_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts no visible toast/snackbar message matches a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern that must not match any visible toast message.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible toast message matches the pattern.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Not Matches Regex | ^Error |
+        """
+        import re
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = all(re.search(str(pattern), message, flags) is None for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"A toast message matched '{pattern}'; found {messages}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Empty")
+    def generic_assert_toast_message_empty(self, fail_on_error=True):
+        """Asserts no visible toast/snackbar message is currently shown.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible toast message exists.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Empty |
+        """
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        ok = len(messages) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Expected no visible toast messages, found {messages}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Not Empty")
+    def generic_assert_toast_message_not_empty(self, fail_on_error=True):
+        """Asserts at least one visible toast/snackbar message is currently shown.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when at least one visible toast message exists.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Not Empty |
+        """
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        ok = len(messages) > 0
+        if not ok and self._bool(fail_on_error):
+            self._fail("Expected at least one visible toast message, but none were found")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Text Matches Regex")
+    def generic_assert_alert_banner_text_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts at least one visible alert/toast banner text matches a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern expected to match an alert banner text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when any visible alert banner text matches the pattern.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Text Matches Regex | ^Warning |
+        """
+        import re
+        banners = [str(item) for item in (self.generic_capture_alert_banner_texts() or [])]
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = any(re.search(str(pattern), banner, flags) is not None for banner in banners)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No alert banner matched '{pattern}'; found {banners}")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Text Not Matches Regex")
+    def generic_assert_alert_banner_text_not_matches_regex(self, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts no visible alert/toast banner text matches a regular expression.
+
+        Arguments:
+        - ``pattern`` (required): Regular expression pattern that must not match any alert banner text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible alert banner text matches the pattern.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Text Not Matches Regex | ^Critical |
+        """
+        import re
+        banners = [str(item) for item in (self.generic_capture_alert_banner_texts() or [])]
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = all(re.search(str(pattern), banner, flags) is None for banner in banners)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"An alert banner matched '{pattern}'; found {banners}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Starts With")
+    def generic_assert_toast_message_starts_with(self, expected_prefix, ignore_case=False, fail_on_error=True):
+        """Asserts a visible toast/snackbar message starts with the expected text.
+
+        Arguments:
+        - ``expected_prefix`` (required): Prefix expected at the start of a visible toast message.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a visible toast message starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Starts With | Saved |
+        """
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        prefix = str(expected_prefix)
+        if self._bool(ignore_case):
+            ok = any(message.lower().startswith(prefix.lower()) for message in messages)
+        else:
+            ok = any(message.startswith(prefix) for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No toast message started with '{expected_prefix}'. Toast messages: {messages}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Ends With")
+    def generic_assert_toast_message_ends_with(self, expected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts a visible toast/snackbar message ends with the expected text.
+
+        Arguments:
+        - ``expected_suffix`` (required): Suffix expected at the end of a visible toast message.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a visible toast message ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Ends With | successfully |
+        """
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        suffix = str(expected_suffix)
+        if self._bool(ignore_case):
+            ok = any(message.lower().endswith(suffix.lower()) for message in messages)
+        else:
+            ok = any(message.endswith(suffix) for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"No toast message ended with '{expected_suffix}'. Toast messages: {messages}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Not Starts With")
+    def generic_assert_toast_message_not_starts_with(self, unexpected_prefix, ignore_case=False, fail_on_error=True):
+        """Asserts no visible toast/snackbar message starts with the unexpected text.
+
+        Arguments:
+        - ``unexpected_prefix`` (required): Prefix that must not start any visible toast message.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible toast message starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Not Starts With | Error |
+        """
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        prefix = str(unexpected_prefix)
+        if self._bool(ignore_case):
+            ok = all(not message.lower().startswith(prefix.lower()) for message in messages)
+        else:
+            ok = all(not message.startswith(prefix) for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"A toast message started with '{unexpected_prefix}'. Toast messages: {messages}")
+        return ok
+
+    @keyword("Generic Assert Toast Message Not Ends With")
+    def generic_assert_toast_message_not_ends_with(self, unexpected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts no visible toast/snackbar message ends with the unexpected text.
+
+        Arguments:
+        - ``unexpected_suffix`` (required): Suffix that must not end any visible toast message.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible toast message ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert Toast Message Not Ends With | failed |
+        """
+        messages = [str(item) for item in (self.generic_capture_toast_messages() or [])]
+        suffix = str(unexpected_suffix)
+        if self._bool(ignore_case):
+            ok = all(not message.lower().endswith(suffix.lower()) for message in messages)
+        else:
+            ok = all(not message.endswith(suffix) for message in messages)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"A toast message ended with '{unexpected_suffix}'. Toast messages: {messages}")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Text Empty")
+    def generic_assert_alert_banner_text_empty(self, fail_on_error=True):
+        """Asserts no visible alert/toast banner text is currently shown.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no visible alert banner text exists.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Text Empty |
+        """
+        banners = [str(item) for item in (self.generic_capture_alert_banner_texts() or [])]
+        ok = len(banners) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Expected no visible alert banners, found {banners}")
+        return ok
+
+    @keyword("Generic Assert Alert Banner Text Not Empty")
+    def generic_assert_alert_banner_text_not_empty(self, fail_on_error=True):
+        """Asserts at least one visible alert/toast banner text is currently shown.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when at least one visible alert banner text exists.
+
+        Example:
+        | ${result}= | Generic Assert Alert Banner Text Not Empty |
+        """
+        banners = [str(item) for item in (self.generic_capture_alert_banner_texts() or [])]
+        ok = len(banners) > 0
+        if not ok and self._bool(fail_on_error):
+            self._fail("Expected at least one visible alert banner, but none were found")
+        return ok

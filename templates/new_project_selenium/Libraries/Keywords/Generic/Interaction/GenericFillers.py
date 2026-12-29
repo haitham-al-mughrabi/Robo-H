@@ -1,3 +1,5 @@
+import re
+
 from robot.api.deco import keyword
 
 from Libraries.Utilities.GenericSupport import GenericSupport
@@ -916,3 +918,201 @@ class GenericFillers(GenericSupport):
         )
         locator = self._strip_locator(element_locator)
         self.web.press_keys(locator, "Enter")
+
+    @keyword("Generic Fill Input Field By Data Attribute")
+    def generic_fill_input_field_by_data_attribute(
+        self,
+        attribute_name,
+        attribute_value,
+        text_to_fill,
+        element_type=None,
+        scroll_to_element=True,
+        wait_for_element_state=True,
+        secret_txt=False,
+        take_screen_shot=False,
+    ):
+        """Fills an input field located by a data-* attribute value.
+
+        Arguments:
+        - ``attribute_name`` (required): Data attribute name, with or without the ``data-`` prefix.
+        - ``attribute_value`` (required): Expected data attribute value.
+        - ``text_to_fill`` (required): Text to enter into the field.
+        - ``element_type`` (default ``None``): Optional tag name to restrict the XPath; defaults to the configured element tag or any tag.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the element into view before acting.
+        - ``wait_for_element_state`` (default ``True``): Wait for the element before filling when ``True``.
+        - ``secret_txt`` (default ``False``): Mask the entered text in logs when ``True``.
+        - ``take_screen_shot`` (default ``False``): Take a screenshot before filling when ``True``.
+
+        Returns:
+        None. Performs the fill action and fails if the field is not found.
+
+        Example:
+        | Generic Fill Input Field By Data Attribute | testid | email | user@example.com |
+        """
+        name = str(attribute_name).strip()
+        if not name.lower().startswith("data-"):
+            name = "data-" + re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", name).replace("_", "-").lower()
+        tag = element_type or self._var("DEFAULT_GENERIC_ELEMENT_TAG", "*")
+        locator = f"//{tag}[@{name}={self._xpath_literal(attribute_value)}]"
+        self._fill_impl(
+            locator,
+            text_to_fill,
+            scroll_to_element=scroll_to_element,
+            wait_for_element_state=wait_for_element_state,
+            secret_txt=secret_txt,
+            take_screen_shot=take_screen_shot,
+        )
+
+    @keyword("Generic Clear Input Field By Test Id")
+    def generic_clear_input_field_by_test_id(self, test_id, scroll_to_element=True):
+        """Clears an input field located by its data-testid attribute.
+
+        Arguments:
+        - ``test_id`` (required): Value of the ``data-testid`` attribute.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the field into view before clearing.
+
+        Returns:
+        Boolean ``True`` when the field was found and cleared.
+
+        Example:
+        | ${result}= | Generic Clear Input Field By Test Id | email |
+        """
+        script = (
+            "(elements,arg)=>{ const id = String(arg[0]); "
+            "const escaped = (window.CSS && CSS.escape) ? CSS.escape(id) : id; "
+            "const el = document.querySelector('[data-testid=\"' + escaped + '\"]'); "
+            "if (!el) { return false; } if (arg[1] && el.scrollIntoView) { el.scrollIntoView({block: 'center'}); } "
+            "el.focus(); el.value = ''; "
+            "el.dispatchEvent(new Event('input', {bubbles: true})); "
+            "el.dispatchEvent(new Event('change', {bubbles: true})); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "body", script, arg=[test_id, self._bool(scroll_to_element)], all_elements=False
+        )
+        if not self._bool(ok):
+            self._fail(f"Input field with data-testid '{test_id}' was not found")
+        return True
+
+    @keyword("Generic Append Text By Placeholder")
+    def generic_append_text_by_placeholder(self, placeholder, text_to_append, scroll_to_element=True):
+        """Appends text to an input/textarea located by its placeholder attribute.
+
+        Arguments:
+        - ``placeholder`` (required): Placeholder attribute value used to locate the field.
+        - ``text_to_append`` (required): Text to append to the current value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the field into view before appending.
+
+        Returns:
+        Boolean ``True`` when the field was found and text was appended.
+
+        Example:
+        | ${result}= | Generic Append Text By Placeholder | Search |  extra |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const escaped = (window.CSS && CSS.escape) ? CSS.escape(key) : key; "
+            "const el = document.querySelector('[placeholder=\"' + escaped + '\"]'); if (!el) { return false; } "
+            "if (arg[2] && el.scrollIntoView) { el.scrollIntoView({block: 'center'}); } el.focus(); "
+            "el.value = String(el.value || '') + String(arg[1] ?? ''); "
+            "el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "body", script,
+            arg=[placeholder, str(text_to_append), self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if not self._bool(ok):
+            self._fail(f"Input field with placeholder '{placeholder}' was not found")
+        return True
+
+    @keyword("Generic Append Text By Test Id")
+    def generic_append_text_by_test_id(self, test_id, text_to_append, scroll_to_element=True):
+        """Appends text to an input/textarea located by its data-testid attribute.
+
+        Arguments:
+        - ``test_id`` (required): Value of the ``data-testid`` attribute.
+        - ``text_to_append`` (required): Text to append to the current value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the field into view before appending.
+
+        Returns:
+        Boolean ``True`` when the field was found and text was appended.
+
+        Example:
+        | ${result}= | Generic Append Text By Test Id | email |  extra |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const escaped = (window.CSS && CSS.escape) ? CSS.escape(key) : key; "
+            "const el = document.querySelector('[data-testid=\"' + escaped + '\"]'); if (!el) { return false; } "
+            "if (arg[2] && el.scrollIntoView) { el.scrollIntoView({block: 'center'}); } el.focus(); "
+            "el.value = String(el.value || '') + String(arg[1] ?? ''); "
+            "el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "body", script,
+            arg=[test_id, str(text_to_append), self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if not self._bool(ok):
+            self._fail(f"Input field with data-testid '{test_id}' was not found")
+        return True
+
+    @keyword("Generic Append Text By Name")
+    def generic_append_text_by_name(self, field_name, text_to_append, scroll_to_element=True):
+        """Appends text to an input/textarea located by its name attribute.
+
+        Arguments:
+        - ``field_name`` (required): Value of the field ``name`` attribute.
+        - ``text_to_append`` (required): Text to append to the current value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the field into view before appending.
+
+        Returns:
+        Boolean ``True`` when the field was found and text was appended.
+
+        Example:
+        | ${result}= | Generic Append Text By Name | search |  extra |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const escaped = (window.CSS && CSS.escape) ? CSS.escape(key) : key; "
+            "const el = document.querySelector('[name=\\\"' + escaped + '\\\"]'); if (!el) { return false; } "
+            "if (arg[2] && el.scrollIntoView) { el.scrollIntoView({block: 'center'}); } el.focus(); "
+            "el.value = String(el.value || '') + String(arg[1] ?? ''); "
+            "el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "body", script,
+            arg=[field_name, str(text_to_append), self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if not self._bool(ok):
+            self._fail(f"Input field with name '{field_name}' was not found")
+        return True
+
+    @keyword("Generic Append Text By Id")
+    def generic_append_text_by_id(self, field_id, text_to_append, scroll_to_element=True):
+        """Appends text to an input/textarea located by its id attribute.
+
+        Arguments:
+        - ``field_id`` (required): HTML ``id`` attribute of the field.
+        - ``text_to_append`` (required): Text to append to the current value.
+        - ``scroll_to_element`` (default ``True``): When ``True``, scroll the field into view before appending.
+
+        Returns:
+        Boolean ``True`` when the field was found and text was appended.
+
+        Example:
+        | ${result}= | Generic Append Text By Id | email-input |  extra |
+        """
+        script = (
+            "(elements,arg)=>{ const key = String(arg[0]); const escaped = (window.CSS && CSS.escape) ? CSS.escape(key) : key; "
+            "const el = document.getElementById(key) || document.querySelector('#' + escaped); if (!el) { return false; } "
+            "if (arg[2] && el.scrollIntoView) { el.scrollIntoView({block: 'center'}); } el.focus(); "
+            "el.value = String(el.value || '') + String(arg[1] ?? ''); "
+            "el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return true; }"
+        )
+        ok = self.web.evaluate_javascript(
+            "body", script,
+            arg=[field_id, str(text_to_append), self._bool(scroll_to_element)],
+            all_elements=False,
+        )
+        if not self._bool(ok):
+            self._fail(f"Input field with id '{field_id}' was not found")
+        return True

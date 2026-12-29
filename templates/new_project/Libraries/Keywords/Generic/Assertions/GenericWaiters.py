@@ -2871,3 +2871,1902 @@ class GenericWaiters(GenericSupport):
 
         self._wait_until(predicate, timeout, f"Element '{locator}' text still ended with '{suffix}'")
         return True
+
+    @keyword("Generic Wait For Element Attribute Matches Regex")
+    def generic_wait_for_element_attribute_matches_regex(self, element_locator, attribute_name, pattern, timeout=None):
+        """Waits until an element's attribute value matches a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``pattern`` (required): Regular expression pattern that the attribute value must match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the attribute matches the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Matches Regex | //div | class | ^btn-\\d+$ |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute(String(arg[0])); }",
+                arg=[str(attribute_name)],
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual)) is not None
+
+        self._wait_until(predicate, timeout, f"Attribute '{attribute_name}' on '{locator}' did not match '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Text Matches Regex")
+    def generic_wait_for_element_text_matches_regex(self, element_locator, pattern, ignore_case=False, timeout=None):
+        """Waits until an element's trimmed text matches a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pattern`` (required): Regular expression pattern that the element text must match.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element text matches the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Matches Regex | //div | ^Saved \\d+ items?$ |
+        """
+        locator = self._strip_locator(element_locator)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.innerText || elements.textContent || '').replace(/\\s+/g, ' ').trim(); }",
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual), flags) is not None
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' text did not match '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Value Matches Regex")
+    def generic_wait_for_element_value_matches_regex(self, element_locator, pattern, ignore_case=False, timeout=None):
+        """Waits until an element's value matches a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``pattern`` (required): Regular expression pattern that the value must match.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element value matches the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Matches Regex | //input | ^[0-9]{4}$ |
+        """
+        locator = self._strip_locator(element_locator)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual), flags) is not None
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value did not match '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Value Not Empty")
+    def generic_wait_for_element_value_not_empty(self, element_locator, timeout=None):
+        """Waits until an input/textarea/select element has a non-empty value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the field element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element value is non-empty.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Not Empty | //input |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip() != ""
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value remained empty")
+        return True
+
+    @keyword("Generic Wait For Element Value Not Equals")
+    def generic_wait_for_element_value_not_equals(self, element_locator, unexpected_value, timeout=None):
+        """Waits until an element's value differs from the unexpected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``unexpected_value`` (required): Value that the element must no longer equal.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element value differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Not Equals | //input | Loading |
+        """
+        locator = self._strip_locator(element_locator)
+        unexpected = str(unexpected_value)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual) != unexpected
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value remained '{unexpected}'")
+        return True
+
+    @keyword("Generic Wait For Element Text Not Empty")
+    def generic_wait_for_element_text_not_empty(self, element_locator, timeout=None):
+        """Waits until an element's trimmed visible text is non-empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element text is non-empty.
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Not Empty | //div |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.innerText || elements.textContent || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip() != ""
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' text remained empty")
+        return True
+
+    @keyword("Generic Wait For Element Value Length At Least")
+    def generic_wait_for_element_value_length_at_least(self, element_locator, minimum_length, timeout=None):
+        """Waits until an element's value length is at least the minimum number of characters.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``minimum_length`` (required): Minimum required character length.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element value length reaches the minimum.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Length At Least | //input | 3 |
+        """
+        locator = self._strip_locator(element_locator)
+        wanted = int(minimum_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual)) >= wanted
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value length remained below {wanted}")
+        return True
+
+    @keyword("Generic Wait For Element Value Length At Most")
+    def generic_wait_for_element_value_length_at_most(self, element_locator, maximum_length, timeout=None):
+        """Waits until an element's value length is at most the maximum number of characters.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``maximum_length`` (required): Maximum allowed character length.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element value length is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Length At Most | //input | 10 |
+        """
+        locator = self._strip_locator(element_locator)
+        limit = int(maximum_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual)) <= limit
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value length remained above {limit}")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Length At Least")
+    def generic_wait_for_element_attribute_length_at_least(self, element_locator, attribute_name, minimum_length, timeout=None):
+        """Waits until an element's attribute value length is at least the minimum.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``minimum_length`` (required): Minimum required attribute value length.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the attribute length reaches the minimum.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Length At Least | //input | value | 3 |
+        """
+        locator = self._strip_locator(element_locator)
+        wanted = int(minimum_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } const value = elements.getAttribute(String(arg[0])); return value === null ? null : String(value); }",
+                arg=[attribute_name],
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual)) >= wanted
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' attribute '{attribute_name}' length remained below {wanted}")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Length At Most")
+    def generic_wait_for_element_attribute_length_at_most(self, element_locator, attribute_name, maximum_length, timeout=None):
+        """Waits until an element's attribute value length is at most the maximum.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``maximum_length`` (required): Maximum allowed attribute value length.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the attribute length is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Length At Most | //input | value | 20 |
+        """
+        locator = self._strip_locator(element_locator)
+        limit = int(maximum_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } const value = elements.getAttribute(String(arg[0])); return value === null ? '' : String(value); }",
+                arg=[attribute_name],
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual)) <= limit
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' attribute '{attribute_name}' length remained above {limit}")
+        return True
+
+    @keyword("Generic Wait For Element Value Length Equals")
+    def generic_wait_for_element_value_length_equals(self, element_locator, expected_length, timeout=None):
+        """Waits until an element's value length equals the expected number of characters.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``expected_length`` (required): Exact expected character length.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the value length matches the expected length.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Length Equals | //input | 6 |
+        """
+        locator = self._strip_locator(element_locator)
+        wanted = int(expected_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual)) == wanted
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value length did not equal {wanted}")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Length Equals")
+    def generic_wait_for_element_attribute_length_equals(self, element_locator, attribute_name, expected_length, timeout=None):
+        """Waits until an element's attribute value length equals the expected number of characters.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``expected_length`` (required): Exact expected attribute value length.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the attribute length matches the expected length.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Length Equals | //input | value | 6 |
+        """
+        locator = self._strip_locator(element_locator)
+        wanted = int(expected_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } const value = elements.getAttribute(String(arg[0])); return value === null ? null : String(value); }",
+                arg=[attribute_name],
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual)) == wanted
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' attribute '{attribute_name}' length did not equal {wanted}")
+        return True
+
+    @keyword("Generic Wait For Element Text Length Equals")
+    def generic_wait_for_element_text_length_equals(self, element_locator, expected_length, timeout=None):
+        """Waits until an element's trimmed visible text length equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_length`` (required): Exact expected character length.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element text length matches the expected length.
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Length Equals | //div | 5 |
+        """
+        locator = self._strip_locator(element_locator)
+        wanted = int(expected_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.innerText || elements.textContent || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual).strip()) == wanted
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' text length did not equal {wanted}")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Length Not Equals")
+    def generic_wait_for_element_attribute_length_not_equals(self, element_locator, attribute_name, unexpected_length, timeout=None):
+        """Waits until an element's attribute value length differs from the unexpected length.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``unexpected_length`` (required): Attribute length that must no longer match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the attribute length differs from the unexpected length.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Length Not Equals | //input | value | 0 |
+        """
+        locator = self._strip_locator(element_locator)
+        unexpected = int(unexpected_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } const value = elements.getAttribute(String(arg[0])); return value === null ? '' : String(value); }",
+                arg=[attribute_name],
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual)) != unexpected
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' attribute '{attribute_name}' length remained {unexpected}")
+        return True
+
+    @keyword("Generic Wait For Element Text Length Not Equals")
+    def generic_wait_for_element_text_length_not_equals(self, element_locator, unexpected_length, timeout=None):
+        """Waits until an element's trimmed visible text length differs from the unexpected length.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``unexpected_length`` (required): Text length that must no longer match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element text length differs from the unexpected length.
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Length Not Equals | //div | 0 |
+        """
+        locator = self._strip_locator(element_locator)
+        unexpected = int(unexpected_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.innerText || elements.textContent || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual).strip()) != unexpected
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' text length remained {unexpected}")
+        return True
+
+    @keyword("Generic Wait For Element Value Length Not Equals")
+    def generic_wait_for_element_value_length_not_equals(self, element_locator, unexpected_length, timeout=None):
+        """Waits until an element's value length differs from the unexpected length.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``unexpected_length`` (required): Value length that must no longer match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element value length differs from the unexpected length.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Length Not Equals | //input | 0 |
+        """
+        locator = self._strip_locator(element_locator)
+        unexpected = int(unexpected_length)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual)) != unexpected
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value length remained {unexpected}")
+        return True
+
+    @keyword("Generic Wait For Element Class Count At Least")
+    def generic_wait_for_element_class_count_at_least(self, element_locator, minimum_count, timeout=None):
+        """Waits until an element has at least the minimum number of CSS classes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``minimum_count`` (required): Minimum required number of classes.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element class count reaches the minimum.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Count At Least | //div | 2 |
+        """
+        locator = self._strip_locator(element_locator)
+        wanted = int(minimum_count)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return Array.from(elements.classList || []).length; }",
+                all_elements=False,
+            )
+            return actual is not None and int(actual) >= wanted
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class count remained below {wanted}")
+        return True
+
+    @keyword("Generic Wait For Element Class Count At Most")
+    def generic_wait_for_element_class_count_at_most(self, element_locator, maximum_count, timeout=None):
+        """Waits until an element has at most the maximum number of CSS classes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``maximum_count`` (required): Maximum allowed number of classes.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element class count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Count At Most | //div | 3 |
+        """
+        locator = self._strip_locator(element_locator)
+        limit = int(maximum_count)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return Array.from(elements.classList || []).length; }",
+                all_elements=False,
+            )
+            return actual is not None and int(actual) <= limit
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class count remained above {limit}")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Contains")
+    def generic_wait_for_element_class_name_contains(self, element_locator, class_fragment, timeout=None):
+        """Waits until the element's full class name string contains the given fragment.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_fragment`` (required): Substring expected inside the element's class attribute.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the class name contains the fragment.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Contains | //div | btn-primary |
+        """
+        locator = self._strip_locator(element_locator)
+        needle = str(class_fragment)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and needle in str(actual)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name did not contain '{class_fragment}'")
+        return True
+
+    @keyword("Generic Wait For Element Count Not Equals")
+    def generic_wait_for_element_count_not_equals(self, element_locator, unexpected_count, timeout=None):
+        """Waits until the matching element count differs from the unexpected count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target elements.
+        - ``unexpected_count`` (required): Count that must no longer match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Wait For Element Count Not Equals | //div | 0 |
+        """
+        self.generic_wait_for_element_count(element_locator, unexpected_count, operator="!=", timeout=timeout)
+        return True
+
+    @keyword("Generic Wait For Element Value Not Matches Regex")
+    def generic_wait_for_element_value_not_matches_regex(self, element_locator, pattern, ignore_case=False, timeout=None):
+        """Waits until an element's value does not match a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``pattern`` (required): Regular expression pattern that the value must not match.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element value does not match the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Not Matches Regex | //input | ^error |
+        """
+        locator = self._strip_locator(element_locator)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual), flags) is None
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value stayed matching '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Not Contains")
+    def generic_wait_for_element_class_name_not_contains(self, element_locator, class_fragment, timeout=None):
+        """Waits until the element's full class name string does not contain the given fragment.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_fragment`` (required): Substring expected to be absent from the element's class attribute.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the class name no longer contains the fragment.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Not Contains | //div | loading |
+        """
+        locator = self._strip_locator(element_locator)
+        needle = str(class_fragment)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and needle not in str(actual)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name still contained '{class_fragment}'")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Matches Regex")
+    def generic_wait_for_element_class_name_matches_regex(self, element_locator, pattern, ignore_case=False, timeout=None):
+        """Waits until the element's full class name string matches a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pattern`` (required): Regular expression expected to match the element's class name.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the class name matches the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Matches Regex | //div | active$ |
+        """
+        locator = self._strip_locator(element_locator)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual), flags) is not None
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name did not match '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Value Not Contains")
+    def generic_wait_for_element_value_not_contains(self, element_locator, unexpected_substring, ignore_case=False, timeout=None):
+        """Waits until an element's value does not contain the unexpected substring.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``unexpected_substring`` (required): Substring that must not appear in the element value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the element value does not contain the substring.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Not Contains | //input | error |
+        """
+        locator = self._strip_locator(element_locator)
+        needle = str(unexpected_substring)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            if self._bool(ignore_case):
+                return needle.lower() not in str(actual).lower()
+            return needle not in str(actual)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value still contained '{unexpected_substring}'")
+        return True
+
+    @keyword("Generic Wait For Element Class Count Equals")
+    def generic_wait_for_element_class_count_equals(self, element_locator, expected_count, timeout=None):
+        """Waits until an element has exactly the expected number of CSS classes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_count`` (required): Exact expected number of CSS classes.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element class count equals the expected count.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Count Equals | //div | 3 |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || '').trim().split(/\\s+/).filter(Boolean).length; }",
+                all_elements=False,
+            )
+            return actual is not None and int(actual) == int(expected_count)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class count did not equal {expected_count}")
+        return True
+
+    @keyword("Generic Wait For Element Text Length Not Empty")
+    def generic_wait_for_element_text_length_not_empty(self, element_locator, timeout=None):
+        """Waits until an element's stripped visible text is non-empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element text length is greater than zero.
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Length Not Empty | //h1 |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.innerText || elements.textContent || '').trim().length; }",
+                all_elements=False,
+            )
+            return actual is not None and int(actual) > 0
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' text stayed empty")
+        return True
+
+    @keyword("Generic Wait For Element Text Equals")
+    def generic_wait_for_element_text_equals(self, element_locator, expected_text, ignore_case=False, timeout=None):
+        """Waits until an element's normalized visible text equals the expected text.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_text`` (required): Exact expected normalized text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element text equals the expected text.
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Equals | //h1 | Welcome |
+        """
+        locator = self._strip_locator(element_locator)
+        expected = " ".join(str(expected_text).split())
+        if self._bool(ignore_case):
+            expected = expected.lower()
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.innerText || elements.textContent || '').replace(/\\s+/g, ' ').trim(); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            value = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return value == expected
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' text did not equal '{expected_text}'")
+        return True
+
+    @keyword("Generic Wait For Element Class Count Not Equals")
+    def generic_wait_for_element_class_count_not_equals(self, element_locator, unexpected_count, timeout=None):
+        """Waits until an element's CSS class count differs from the unexpected count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``unexpected_count`` (required): Class count that must no longer match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element class count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Count Not Equals | //div | 1 |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || '').trim().split(/\\s+/).filter(Boolean).length; }",
+                all_elements=False,
+            )
+            return actual is not None and int(actual) != int(unexpected_count)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class count stayed {unexpected_count}")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Not Matches Regex")
+    def generic_wait_for_element_class_name_not_matches_regex(self, element_locator, pattern, ignore_case=False, timeout=None):
+        """Waits until the element's full class name string does not match a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pattern`` (required): Regular expression that must not match the class name.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the class name does not match the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Not Matches Regex | //div | loading |
+        """
+        locator = self._strip_locator(element_locator)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual), flags) is None
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name stayed matching '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Value Contains Ignore Case")
+    def generic_wait_for_element_value_contains_ignore_case(self, element_locator, expected_substring, timeout=None):
+        """Waits until an element's value contains the expected substring ignoring case.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``expected_substring`` (required): Substring expected in the element value, case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element value contains the substring ignoring case.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Contains Ignore Case | //input | ready |
+        """
+        locator = self._strip_locator(element_locator)
+        needle = str(expected_substring).lower()
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            return actual is not None and needle in str(actual).lower()
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value did not contain '{expected_substring}' ignoring case")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Starts With")
+    def generic_wait_for_element_class_name_starts_with(self, element_locator, class_prefix, timeout=None):
+        """Waits until the element's full class name string starts with the expected prefix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_prefix`` (required): Prefix expected at the start of the element class attribute.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the class name starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Starts With | //div | state- |
+        """
+        locator = self._strip_locator(element_locator)
+        prefix = str(class_prefix)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).startswith(prefix)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name did not start with '{class_prefix}'")
+        return True
+
+    @keyword("Generic Wait For Element Text Not Equals")
+    def generic_wait_for_element_text_not_equals(self, element_locator, unexpected_text, ignore_case=False, timeout=None):
+        """Waits until an element's normalized visible text differs from the unexpected text.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``unexpected_text`` (required): Text that must no longer equal the element text.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element text differs from the unexpected text.
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Not Equals | //h1 | Loading... |
+        """
+        locator = self._strip_locator(element_locator)
+        unexpected = " ".join(str(unexpected_text).split())
+        if self._bool(ignore_case):
+            unexpected = unexpected.lower()
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.innerText || elements.textContent || '').replace(/\\s+/g, ' ').trim(); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            value = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return value != unexpected
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' text stayed equal to '{unexpected_text}'")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Ends With")
+    def generic_wait_for_element_class_name_ends_with(self, element_locator, class_suffix, timeout=None):
+        """Waits until the element's full class name string ends with the expected suffix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_suffix`` (required): Suffix expected at the end of the element class attribute.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the class name ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Ends With | //div | -active |
+        """
+        locator = self._strip_locator(element_locator)
+        suffix = str(class_suffix)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).endswith(suffix)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name did not end with '{class_suffix}'")
+        return True
+
+    @keyword("Generic Wait For Element Value Starts With")
+    def generic_wait_for_element_value_starts_with(self, element_locator, expected_prefix, ignore_case=False, timeout=None):
+        """Waits until an element's value starts with the expected prefix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``expected_prefix`` (required): Prefix expected at the start of the element value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element value starts with the prefix.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Starts With | //input | +966 |
+        """
+        locator = self._strip_locator(element_locator)
+        prefix = str(expected_prefix)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            value = str(actual)
+            return value.lower().startswith(prefix.lower()) if self._bool(ignore_case) else value.startswith(prefix)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value did not start with '{expected_prefix}'")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Not Ends With")
+    def generic_wait_for_element_class_name_not_ends_with(self, element_locator, class_suffix, timeout=None):
+        """Waits until the element's full class name string does not end with the suffix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_suffix`` (required): Suffix that must not end the element class attribute.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the class name does not end with the suffix.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Not Ends With | //div | -disabled |
+        """
+        locator = self._strip_locator(element_locator)
+        suffix = str(class_suffix)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and not str(actual).endswith(suffix)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name did not stop ending with '{class_suffix}'")
+        return True
+
+    @keyword("Generic Wait For Element Value Ends With")
+    def generic_wait_for_element_value_ends_with(self, element_locator, expected_suffix, ignore_case=False, timeout=None):
+        """Waits until an element's value ends with the expected suffix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``expected_suffix`` (required): Suffix expected at the end of the element value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element value ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Ends With | //input | @example.com |
+        """
+        locator = self._strip_locator(element_locator)
+        suffix = str(expected_suffix)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            value = str(actual)
+            return value.lower().endswith(suffix.lower()) if self._bool(ignore_case) else value.endswith(suffix)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value did not end with '{expected_suffix}'")
+        return True
+
+    @keyword("Generic Wait For Element Value Not Starts With")
+    def generic_wait_for_element_value_not_starts_with(self, element_locator, unexpected_prefix, ignore_case=False, timeout=None):
+        """Waits until an element's value does not start with the unexpected prefix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``unexpected_prefix`` (required): Prefix that must not start the element value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element value does not start with the prefix.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Not Starts With | //input | Error: |
+        """
+        locator = self._strip_locator(element_locator)
+        prefix = str(unexpected_prefix)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            value = str(actual)
+            return not (value.lower().startswith(prefix.lower()) if self._bool(ignore_case) else value.startswith(prefix))
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value did not stop starting with '{unexpected_prefix}'")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Not Starts With")
+    def generic_wait_for_element_class_name_not_starts_with(self, element_locator, class_prefix, timeout=None):
+        """Waits until the element's full class name string does not start with the prefix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``class_prefix`` (required): Prefix that must not start the element class attribute.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the class name does not start with the prefix.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Not Starts With | //div | disabled- |
+        """
+        locator = self._strip_locator(element_locator)
+        prefix = str(class_prefix)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            return actual is not None and not str(actual).startswith(prefix)
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name did not stop starting with '{class_prefix}'")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Exists")
+    def generic_wait_for_element_attribute_exists(self, element_locator, attribute_name, timeout=None):
+        """Waits until an element exists and has the specified HTML attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name that must exist.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the attribute exists on the element.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Exists | //div | data-state |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute(String(arg[0])); }",
+                arg=[str(attribute_name)],
+                all_elements=False,
+            )
+            return actual is not None
+
+        self._wait_until(predicate, timeout, f"Attribute '{attribute_name}' did not appear on '{locator}'")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Empty")
+    def generic_wait_for_element_attribute_empty(self, element_locator, attribute_name, timeout=None):
+        """Waits until an element's HTML attribute exists and is empty or whitespace-only.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name that must become empty.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the attribute exists and is empty.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Empty | //input | value |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute(String(arg[0])); }",
+                arg=[str(attribute_name)],
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip() == ""
+
+        self._wait_until(predicate, timeout, f"Attribute '{attribute_name}' on '{locator}' did not become empty")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Not Empty")
+    def generic_wait_for_element_attribute_not_empty(self, element_locator, attribute_name, timeout=None):
+        """Waits until an element's HTML attribute exists and is non-empty.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name that must become non-empty.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the attribute exists and is non-empty.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Not Empty | //input | value |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute(String(arg[0])); }",
+                arg=[str(attribute_name)],
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip() != ""
+
+        self._wait_until(predicate, timeout, f"Attribute '{attribute_name}' on '{locator}' did not become non-empty")
+        return True
+
+    @keyword("Generic Wait For Element Style Not Contains")
+    def generic_wait_for_element_style_not_contains(self, element_locator, property_name, unexpected_value, ignore_case=False, timeout=None):
+        """Waits until a computed CSS property no longer contains the unexpected substring.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``property_name`` (required): Computed CSS property name, for example ``display`` or ``color``.
+        - ``unexpected_value`` (required): Substring that must no longer appear in the property value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the computed CSS property no longer contains the substring.
+
+        Example:
+        | ${result}= | Generic Wait For Element Style Not Contains | //div | display | none |
+        """
+        locator = self._strip_locator(element_locator)
+        needle = str(unexpected_value)
+        ignore = self._bool(ignore_case)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).getPropertyValue(String(arg[0])) || ''); }",
+                arg=[str(property_name)],
+                all_elements=False,
+            )
+            left = str(actual or "")
+            present = needle.lower() in left.lower() if ignore else needle in left
+            return not present
+
+        self._wait_until(predicate, timeout, f"Style '{property_name}' on '{locator}' still contained '{needle}'")
+        return True
+
+    @keyword("Generic Wait For Element Value Not Ends With")
+    def generic_wait_for_element_value_not_ends_with(self, element_locator, unexpected_suffix, ignore_case=False, timeout=None):
+        """Waits until an element's value does not end with the unexpected suffix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``unexpected_suffix`` (required): Suffix that must not end the element value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element value does not end with the suffix.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Not Ends With | //input | Error |
+        """
+        locator = self._strip_locator(element_locator)
+        suffix = str(unexpected_suffix)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            value = str(actual)
+            return not (value.lower().endswith(suffix.lower()) if self._bool(ignore_case) else value.endswith(suffix))
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value did not stop ending with '{unexpected_suffix}'")
+        return True
+
+    @keyword("Generic Wait For Element Style Equals")
+    def generic_wait_for_element_style_equals(self, element_locator, property_name, expected_value, ignore_case=False, timeout=None):
+        """Waits until a computed CSS property equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``property_name`` (required): Computed CSS property name, for example ``display`` or ``color``.
+        - ``expected_value`` (required): Expected computed property value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare text or style values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` when the computed CSS property equals the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Style Equals | //div | display | block |
+        """
+        locator = self._strip_locator(element_locator)
+        expected = str(expected_value)
+        ignore = self._bool(ignore_case)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).getPropertyValue(String(arg[0])) || ''); }",
+                arg=[str(property_name)],
+                all_elements=False,
+            )
+            left = str(actual or "")
+            return left.lower() == expected.lower() if ignore else left == expected
+
+        self._wait_until(predicate, timeout, f"Style '{property_name}' on '{locator}' did not equal '{expected}'")
+        return True
+
+    @keyword("Generic Wait For Element Attribute One Of")
+    def generic_wait_for_element_attribute_one_of(self, element_locator, attribute_name, expected_values, ignore_case=False, timeout=None):
+        """Waits until an element's HTML attribute equals one of the expected values.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``expected_values`` (required): List or iterable of acceptable attribute values.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the attribute matches one of the expected values.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute One Of | //div | data-state | ${{ ['ready', 'done'] }} |
+        """
+        locator = self._strip_locator(element_locator)
+        values = list(expected_values) if isinstance(expected_values, (list, tuple, set)) else [expected_values]
+        expected_set = {str(value).lower() for value in values} if self._bool(ignore_case) else {str(value) for value in values}
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute(String(arg[0])); }",
+                arg=[str(attribute_name)],
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            candidate = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return candidate in expected_set
+
+        self._wait_until(predicate, timeout, f"Attribute '{attribute_name}' on '{locator}' did not match one of {values}")
+        return True
+
+    @keyword("Generic Wait For Element Class Name One Of")
+    def generic_wait_for_element_class_name_one_of(self, element_locator, expected_classes, ignore_case=False, timeout=None):
+        """Waits until an element's full class name string equals one of the expected values.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_classes`` (required): List or iterable of acceptable class name strings.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element class name matches one of the expected values.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name One Of | //div | ${{ ['active', 'btn active'] }} |
+        """
+        locator = self._strip_locator(element_locator)
+        values = list(expected_classes) if isinstance(expected_classes, (list, tuple, set)) else [expected_classes]
+        expected_set = {str(value).lower() for value in values} if self._bool(ignore_case) else {str(value) for value in values}
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            candidate = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return candidate in expected_set
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name did not match one of {values}")
+        return True
+
+    @keyword("Generic Wait For Element Value One Of")
+    def generic_wait_for_element_value_one_of(self, element_locator, expected_values, ignore_case=False, timeout=None):
+        """Waits until an element's value equals one of the expected values.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``expected_values`` (required): List or iterable of acceptable element values.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element value matches one of the expected values.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value One Of | //input | ${{ ['active', 'ready'] }} |
+        """
+        locator = self._strip_locator(element_locator)
+        values = list(expected_values) if isinstance(expected_values, (list, tuple, set)) else [expected_values]
+        expected_set = {str(value).lower() for value in values} if self._bool(ignore_case) else {str(value) for value in values}
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            candidate = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return candidate in expected_set
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value did not match one of {values}")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Not One Of")
+    def generic_wait_for_element_attribute_not_one_of(self, element_locator, attribute_name, unexpected_values, ignore_case=False, timeout=None):
+        """Waits until an element's HTML attribute exists and is not one of the unexpected values.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``unexpected_values`` (required): List or iterable of attribute values that must no longer match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the attribute exists and is not one of the unexpected values.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Not One Of | //div | data-state | ${{ ['loading', 'pending'] }} |
+        """
+        locator = self._strip_locator(element_locator)
+        values = list(unexpected_values) if isinstance(unexpected_values, (list, tuple, set)) else [unexpected_values]
+        blocked = {str(value).lower() for value in values} if self._bool(ignore_case) else {str(value) for value in values}
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute(String(arg[0])); }",
+                arg=[str(attribute_name)],
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            candidate = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return candidate not in blocked
+
+        self._wait_until(predicate, timeout, f"Attribute '{attribute_name}' on '{locator}' is still one of {values}")
+        return True
+
+    @keyword("Generic Wait For Element Value Not One Of")
+    def generic_wait_for_element_value_not_one_of(self, element_locator, unexpected_values, ignore_case=False, timeout=None):
+        """Waits until an element's value is not one of the unexpected values.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the input/textarea/select element.
+        - ``unexpected_values`` (required): List or iterable of element values that must no longer match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element value is not one of the unexpected values.
+
+        Example:
+        | ${result}= | Generic Wait For Element Value Not One Of | //input | ${{ ['loading', 'pending'] }} |
+        """
+        locator = self._strip_locator(element_locator)
+        values = list(unexpected_values) if isinstance(unexpected_values, (list, tuple, set)) else [unexpected_values]
+        blocked = {str(value).lower() for value in values} if self._bool(ignore_case) else {str(value) for value in values}
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.value !== undefined ? elements.value : ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            candidate = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return candidate not in blocked
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' value is still one of {values}")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Not One Of")
+    def generic_wait_for_element_class_name_not_one_of(self, element_locator, unexpected_classes, ignore_case=False, timeout=None):
+        """Waits until an element's full class name string is not one of the unexpected values.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``unexpected_classes`` (required): List or iterable of class name strings that must no longer match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element class name is not one of the unexpected values.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Not One Of | //div | ${{ ['loading', 'disabled'] }} |
+        """
+        locator = self._strip_locator(element_locator)
+        values = list(unexpected_classes) if isinstance(unexpected_classes, (list, tuple, set)) else [unexpected_classes]
+        blocked = {str(value).lower() for value in values} if self._bool(ignore_case) else {str(value) for value in values}
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.className || ''); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            candidate = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return candidate not in blocked
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' class name is still one of {values}")
+        return True
+
+    @keyword("Generic Wait For Element Text Not One Of")
+    def generic_wait_for_element_text_not_one_of(self, element_locator, unexpected_values, ignore_case=False, timeout=None):
+        """Waits until an element's trimmed text is not one of the unexpected values.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``unexpected_values`` (required): List or iterable of text values that must no longer match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element text is not one of the unexpected values.
+
+        Example:
+        | ${result}= | Generic Wait For Element Text Not One Of | //div | ${{ ['Loading', 'Saving'] }} |
+        """
+        locator = self._strip_locator(element_locator)
+        values = list(unexpected_values) if isinstance(unexpected_values, (list, tuple, set)) else [unexpected_values]
+        blocked = {str(value).lower() for value in values} if self._bool(ignore_case) else {str(value) for value in values}
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return String(elements.innerText || elements.textContent || '').replace(/\\s+/g, ' ').trim(); }",
+                all_elements=False,
+            )
+            if actual is None:
+                return False
+            candidate = str(actual).lower() if self._bool(ignore_case) else str(actual)
+            return candidate not in blocked
+
+        self._wait_until(predicate, timeout, f"Element '{locator}' text is still one of {values}")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Not Matches Regex")
+    def generic_wait_for_element_attribute_not_matches_regex(self, element_locator, attribute_name, pattern, timeout=None):
+        """Waits until an element's attribute value does not match a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``pattern`` (required): Regular expression pattern that the attribute value must not match.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the attribute exists and does not match the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Not Matches Regex | //div | class | ^loading- |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute(String(arg[0])); }",
+                arg=[str(attribute_name)],
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual)) is None
+
+        self._wait_until(predicate, timeout, f"Attribute '{attribute_name}' on '{locator}' still matched '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Aria Label Matches Regex")
+    def generic_wait_for_element_aria_label_matches_regex(self, element_locator, pattern, ignore_case=False, timeout=None):
+        """Waits until an element's aria-label attribute matches a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pattern`` (required): Regular expression pattern expected to match the aria-label value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the aria-label exists and matches the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Label Matches Regex | //button | ^Save |
+        """
+        locator = self._strip_locator(element_locator)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute('aria-label'); }",
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual), flags) is not None
+
+        self._wait_until(predicate, timeout, f"aria-label on '{locator}' did not match '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Aria Label Not Matches Regex")
+    def generic_wait_for_element_aria_label_not_matches_regex(self, element_locator, pattern, ignore_case=False, timeout=None):
+        """Waits until an element's aria-label exists and does not match a regular expression.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``pattern`` (required): Regular expression pattern that must not match the aria-label value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the aria-label exists and no longer matches the pattern.
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Label Not Matches Regex | //button | ^Loading |
+        """
+        locator = self._strip_locator(element_locator)
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute('aria-label'); }",
+                all_elements=False,
+            )
+            return actual is not None and re.search(str(pattern), str(actual), flags) is None
+
+        self._wait_until(predicate, timeout, f"aria-label on '{locator}' still matched '{pattern}'")
+        return True
+
+    @keyword("Generic Wait For Element Class Name Count Equals")
+    def generic_wait_for_element_class_name_count_equals(self, element_locator, expected_count, timeout=None):
+        """Waits until the number of CSS class tokens on an element equals the expected count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected_count`` (required): Expected number of class name tokens.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the element class name token count equals the expected count.
+
+        Example:
+        | ${result}= | Generic Wait For Element Class Name Count Equals | //div | 3 |
+        """
+        locator = self._strip_locator(element_locator)
+        expected = int(expected_count)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return -1; } const value = String(elements.className || ''); return value.split(/\\s+/).filter(Boolean).length; }",
+                all_elements=False,
+            )
+            return int(actual) == expected
+
+        self._wait_until(predicate, timeout, f"Class name token count on '{locator}' did not become {expected}")
+        return True
+
+    @keyword("Generic Wait For Element Attribute Length Not Empty")
+    def generic_wait_for_element_attribute_length_not_empty(self, element_locator, attribute_name, timeout=None):
+        """Waits until an element's attribute exists and has a non-empty trimmed value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``attribute_name`` (required): HTML attribute name to inspect.
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once the attribute exists with a non-empty value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Attribute Length Not Empty | //img | alt |
+        """
+        locator = self._strip_locator(element_locator)
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute(String(arg[0])); }",
+                arg=[str(attribute_name)],
+                all_elements=False,
+            )
+            return actual is not None and len(str(actual).strip()) > 0
+
+        self._wait_until(predicate, timeout, f"Attribute '{attribute_name}' on '{locator}' did not become non-empty")
+        return True
+
+    @keyword("Generic Wait For Element Aria Selected Equals")
+    def generic_wait_for_element_aria_selected_equals(self, element_locator, expected="true", timeout=None):
+        """Waits until an element's aria-selected attribute equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``'true'``): Expected aria-selected value (for example ``true`` or ``false``).
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once aria-selected equals the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Selected Equals | //li | true |
+        """
+        locator = self._strip_locator(element_locator)
+        expected_text = str(expected).strip().lower()
+        if expected_text in ("yes", "1"):
+            expected_text = "true"
+        elif expected_text in ("no", "0"):
+            expected_text = "false"
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute('aria-selected'); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip().lower() == expected_text
+
+        self._wait_until(predicate, timeout, f"aria-selected on '{locator}' did not become '{expected_text}'")
+        return True
+
+    @keyword("Generic Wait For Element Aria Checked Equals")
+    def generic_wait_for_element_aria_checked_equals(self, element_locator, expected="true", timeout=None):
+        """Waits until an element's aria-checked attribute equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``'true'``): Expected aria-checked value (for example ``true``, ``false`` or ``mixed``).
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once aria-checked equals the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Checked Equals | //div[@role='checkbox'] | true |
+        """
+        locator = self._strip_locator(element_locator)
+        expected_text = str(expected).strip().lower()
+        if expected_text in ("yes", "1"):
+            expected_text = "true"
+        elif expected_text in ("no", "0"):
+            expected_text = "false"
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute('aria-checked'); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip().lower() == expected_text
+
+        self._wait_until(predicate, timeout, f"aria-checked on '{locator}' did not become '{expected_text}'")
+        return True
+
+    @keyword("Generic Wait For Element Aria Hidden Equals")
+    def generic_wait_for_element_aria_hidden_equals(self, element_locator, expected="true", timeout=None):
+        """Waits until an element's aria-hidden attribute equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``'true'``): Expected aria-hidden value (for example ``true`` or ``false``).
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once aria-hidden equals the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Hidden Equals | //div | true |
+        """
+        locator = self._strip_locator(element_locator)
+        expected_text = str(expected).strip().lower()
+        if expected_text in ("yes", "1"):
+            expected_text = "true"
+        elif expected_text in ("no", "0"):
+            expected_text = "false"
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute('aria-hidden'); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip().lower() == expected_text
+
+        self._wait_until(predicate, timeout, f"aria-hidden on '{locator}' did not become '{expected_text}'")
+        return True
+
+    @keyword("Generic Wait For Element Aria Disabled Equals")
+    def generic_wait_for_element_aria_disabled_equals(self, element_locator, expected="true", timeout=None):
+        """Waits until an element's aria-disabled attribute equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``'true'``): Expected aria-disabled value (for example ``true`` or ``false``).
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once aria-disabled equals the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Disabled Equals | //button | true |
+        """
+        locator = self._strip_locator(element_locator)
+        expected_text = str(expected).strip().lower()
+        if expected_text in ("yes", "1"):
+            expected_text = "true"
+        elif expected_text in ("no", "0"):
+            expected_text = "false"
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute('aria-disabled'); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip().lower() == expected_text
+
+        self._wait_until(predicate, timeout, f"aria-disabled on '{locator}' did not become '{expected_text}'")
+        return True
+
+    @keyword("Generic Wait For Element Aria Pressed Equals")
+    def generic_wait_for_element_aria_pressed_equals(self, element_locator, expected="true", timeout=None):
+        """Waits until an element's aria-pressed attribute equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``'true'``): Expected aria-pressed value (``true``, ``false`` or ``mixed``).
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once aria-pressed equals the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Pressed Equals | //button | true |
+        """
+        locator = self._strip_locator(element_locator)
+        expected_text = str(expected).strip().lower()
+        if expected_text in ("yes", "1"):
+            expected_text = "true"
+        elif expected_text in ("no", "0"):
+            expected_text = "false"
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute('aria-pressed'); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip().lower() == expected_text
+
+        self._wait_until(predicate, timeout, f"aria-pressed on '{locator}' did not become '{expected_text}'")
+        return True
+
+    @keyword("Generic Wait For Element Aria Current Equals")
+    def generic_wait_for_element_aria_current_equals(self, element_locator, expected="page", timeout=None):
+        """Waits until an element's aria-current attribute equals the expected value.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+        - ``expected`` (default ``'page'``): Expected aria-current value (for example ``page``, ``step`` or ``true``).
+        - ``timeout`` (default ``None``): Optional Robot time string (for example ``5s``); defaults to the project wait timeout.
+
+        Returns:
+        Boolean ``True`` once aria-current equals the expected value.
+
+        Example:
+        | ${result}= | Generic Wait For Element Aria Current Equals | //nav/a | page |
+        """
+        locator = self._strip_locator(element_locator)
+        expected_text = str(expected).strip().lower()
+
+        def predicate():
+            actual = self.web.evaluate_javascript(
+                locator,
+                "(elements,arg)=>{ if (!elements) { return null; } return elements.getAttribute('aria-current'); }",
+                all_elements=False,
+            )
+            return actual is not None and str(actual).strip().lower() == expected_text
+
+        self._wait_until(predicate, timeout, f"aria-current on '{locator}' did not become '{expected_text}'")
+        return True

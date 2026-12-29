@@ -52,26 +52,26 @@ Chain Generated Records
 
 | Category | Folder | Libraries |
 | --- | --- | --- |
-| Agriculture & Fisheries | `Libraries/Utilities/DataGenerators/Agriculture/` | 7 |
-| Animals | `Libraries/Utilities/DataGenerators/Animals/` | 5 |
-| Arts & Media | `Libraries/Utilities/DataGenerators/ArtsAndMedia/` | 16 |
-| Business | `Libraries/Utilities/DataGenerators/Business/` | 23 |
-| Commerce | `Libraries/Utilities/DataGenerators/Commerce/` | 18 |
+| Agriculture & Fisheries | `Libraries/Utilities/DataGenerators/Agriculture/` | 8 |
+| Animals | `Libraries/Utilities/DataGenerators/Animals/` | 6 |
+| Arts & Media | `Libraries/Utilities/DataGenerators/ArtsAndMedia/` | 19 |
+| Business | `Libraries/Utilities/DataGenerators/Business/` | 24 |
+| Commerce | `Libraries/Utilities/DataGenerators/Commerce/` | 19 |
 | Core & Shared | `Libraries/Utilities/DataGenerators/Core/` | 26 |
-| Education | `Libraries/Utilities/DataGenerators/Education/` | 7 |
-| Environment | `Libraries/Utilities/DataGenerators/Environment/` | 6 |
-| Finance | `Libraries/Utilities/DataGenerators/Finance/` | 15 |
-| Food & Beverage | `Libraries/Utilities/DataGenerators/FoodAndBeverage/` | 12 |
-| Health & Beauty | `Libraries/Utilities/DataGenerators/HealthAndBeauty/` | 16 |
-| Home Services | `Libraries/Utilities/DataGenerators/HomeServices/` | 18 |
-| Industrial | `Libraries/Utilities/DataGenerators/Industrial/` | 7 |
-| Leisure | `Libraries/Utilities/DataGenerators/Leisure/` | 20 |
-| Public Services | `Libraries/Utilities/DataGenerators/PublicServices/` | 8 |
-| Science | `Libraries/Utilities/DataGenerators/Science/` | 10 |
-| Sports | `Libraries/Utilities/DataGenerators/Sports/` | 18 |
-| Technology | `Libraries/Utilities/DataGenerators/Technology/` | 14 |
-| Transport | `Libraries/Utilities/DataGenerators/Transport/` | 22 |
-| Travel | `Libraries/Utilities/DataGenerators/Travel/` | 8 |
+| Education | `Libraries/Utilities/DataGenerators/Education/` | 9 |
+| Environment | `Libraries/Utilities/DataGenerators/Environment/` | 8 |
+| Finance | `Libraries/Utilities/DataGenerators/Finance/` | 16 |
+| Food & Beverage | `Libraries/Utilities/DataGenerators/FoodAndBeverage/` | 39 |
+| Health & Beauty | `Libraries/Utilities/DataGenerators/HealthAndBeauty/` | 42 |
+| Home Services | `Libraries/Utilities/DataGenerators/HomeServices/` | 45 |
+| Industrial | `Libraries/Utilities/DataGenerators/Industrial/` | 8 |
+| Leisure | `Libraries/Utilities/DataGenerators/Leisure/` | 49 |
+| Public Services | `Libraries/Utilities/DataGenerators/PublicServices/` | 11 |
+| Science | `Libraries/Utilities/DataGenerators/Science/` | 11 |
+| Sports | `Libraries/Utilities/DataGenerators/Sports/` | 47 |
+| Technology | `Libraries/Utilities/DataGenerators/Technology/` | 41 |
+| Transport | `Libraries/Utilities/DataGenerators/Transport/` | 25 |
+| Travel | `Libraries/Utilities/DataGenerators/Travel/` | 9 |
 
 ## Libraries
 
@@ -2338,6 +2338,5420 @@ Hot air balloon operators, balloons, pilots, passengers, flight bookings, flight
 | **Generate Balloon Flight Log** | `booking=None, balloon=None, pilot=None, status=None` | Generates a balloon flight log with launch/landing, altitude, duration, passengers and status. |
 | **Generate Balloon Maintenance Record** | `balloon=None, maintenance_type=None, status=None` | Generates a balloon maintenance record with envelope, burner, basket tasks, parts, cost and status. |
 | **Generate Balloon Membership** | `operator=None, passenger=None, tier=None, status=None` | Generates a balloon flight membership with tier, price, flight credits, benefits, dates and status. |
+
+### 85. Board Game Cafes — `BoardGameCafeDataGenerator`
+
+Board-game cafes, game libraries, tables, players, table bookings, game rentals, events, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/BoardGameCafeDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${cafe}=    Generate Board Game Cafe    city=Riyadh
+    ${game}=    Generate Board Game    cafe=${cafe}    category=Strategy
+    ${booking}=    Generate Board Game Table Booking    cafe=${cafe}    hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Board Game Categories** | — | Returns supported board-game categories. |
+| **Get Board Game Titles** | — | Returns supported board-game titles for the demo library. |
+| **Generate Board Game Cafe** | `name=None, city=None, status=None, overrides=None` | Generates a board-game cafe with tables, library size, pricing and services. |
+| **Generate Board Game** | `cafe=None, title=None, category=None, players_min=None, players_max=None, status=None, overrides=None` | Generates a board game copy with players, play time, condition and shelf details. |
+| **Generate Board Game Table** | `cafe=None, table_type=None, seats=None, status=None, overrides=None` | Generates a table inside a board-game cafe with seats and hourly rate. |
+| **Generate Board Game Player** | `name=None, city=None, tier=None, status=None, overrides=None` | Generates a board-game cafe player profile with membership and preferences. |
+| **Generate Board Game Table Booking** | `cafe=None, player=None, table=None, game=None, party_size=None, hours=None, days_from_now=None, status=None, overrides=None` | Generates a table booking with dynamic time slot, party size and reconciled total. |
+| **Generate Board Game Rental** | `cafe=None, player=None, game=None, hours=None, status=None, overrides=None` | Generates a game rental with fee, deposit, due time and late fee. |
+| **Generate Board Game Event** | `cafe=None, event_type=None, capacity=None, days_from_now=None, status=None, overrides=None` | Generates a board-game event with schedule, capacity and entry fee. |
+| **Generate Board Game Membership** | `cafe=None, player=None, tier=None, months=None, status=None, overrides=None` | Generates a membership record with tier fee, discount and validity dates. |
+| **Generate Board Game Cafe Invoice** | `cafe=None, booking=None, rental=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled invoice from a booking, rental and/or membership. |
+
+### 86. Planetariums — `PlanetariumDataGenerator`
+
+Planetariums, shows, dome sessions, presenters, tickets, school bookings, telescope viewing events, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Science/PlanetariumDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${planetarium}=    Generate Planetarium    city=Riyadh
+    ${show}=    Generate Planetarium Show    planetarium=${planetarium}
+    ${session}=    Generate Planetarium Dome Session    show=${show}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Planetarium Show Types** | — | Returns supported planetarium show types. |
+| **Get Planetarium Show Titles** | — | Returns supported planetarium show titles. |
+| **Get Telescope Targets** | — | Returns supported telescope viewing targets. |
+| **Generate Planetarium** | `name=None, city=None, status=None, overrides=None` | Generates a planetarium venue with dome, seating, equipment and prices. |
+| **Generate Planetarium Show** | `planetarium=None, title=None, show_type=None, duration_minutes=None, status=None, overrides=None` | Generates a planetarium show with type, duration, language and pricing. |
+| **Generate Planetarium Presenter** | `planetarium=None, name=None, specialization=None, status=None, overrides=None` | Generates a planetarium presenter with languages and certifications. |
+| **Generate Planetarium Dome Session** | `planetarium=None, show=None, presenter=None, start_date=None, show_time=None, capacity=None, status=None, overrides=None` | Generates a scheduled dome session with seats, language and dynamic price. |
+| **Generate Planetarium Visitor** | `name=None, city=None, visitor_type=None, status=None, overrides=None` | Generates a planetarium visitor profile with interests and membership. |
+| **Generate Planetarium Ticket** | `session=None, show=None, visitor=None, ticket_type=None, quantity=None, status=None, overrides=None` | Generates a planetarium ticket order with quantity, fees, VAT and total. |
+| **Generate Planetarium School Booking** | `planetarium=None, show=None, school_name=None, students=None, teachers=None, start_date=None, status=None, overrides=None` | Generates a school group booking with students, teachers, price and schedule. |
+| **Generate Telescope Viewing Event** | `planetarium=None, target=None, start_date=None, weather=None, status=None, overrides=None` | Generates an outdoor telescope viewing event with target, weather and capacity. |
+| **Generate Planetarium Membership** | `planetarium=None, visitor=None, tier=None, months=None, status=None, overrides=None` | Generates a planetarium membership with tier benefits and validity dates. |
+| **Generate Planetarium Invoice** | `planetarium=None, ticket=None, school_booking=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled planetarium invoice from tickets, bookings and memberships. |
+
+### 87. Glassblowing Studios — `GlassblowingStudioDataGenerator`
+
+Glassblowing studios, artists, glass pieces, classes, kiln firings, studio rentals, commissions and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/ArtsAndMedia/GlassblowingStudioDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${studio}=    Generate Glassblowing Studio    city=Riyadh
+    ${piece}=    Generate Glass Piece    product_type=Vase
+    ${class}=    Generate Glassblowing Class    class_type=Beginner
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Glass Product Types** | — | Returns supported glass product types. |
+| **Get Glass Techniques** | — | Returns supported glassblowing and kiln-forming techniques. |
+| **Get Glass Class Types** | — | Returns supported glassblowing class types. |
+| **Generate Glassblowing Studio** | `name=None, city=None, status=None, overrides=None` | Generates a glassblowing studio with equipment, capacity, classes and pricing. |
+| **Generate Glass Artist** | `studio=None, name=None, specialty=None, status=None, overrides=None` | Generates a glass artist or instructor profile with specialty and experience. |
+| **Generate Glass Piece** | `studio=None, artist=None, product_type=None, technique=None, color=None, status=None, overrides=None` | Generates a glass piece with dimensions, weight, technique and dynamic price. |
+| **Generate Glassblowing Class** | `studio=None, instructor=None, class_type=None, capacity=None, start_date=None, hours=None, status=None, overrides=None` | Generates a glassblowing class with schedule, capacity, fees and availability. |
+| **Generate Studio Kiln Firing** | `studio=None, load_type=None, duration_hours=None, temperature_c=None, status=None, overrides=None` | Generates a kiln firing record with temperature, energy, cost and cycle details. |
+| **Generate Studio Equipment Maintenance** | `studio=None, equipment_type=None, technician=None, start_date=None, status=None, overrides=None` | Generates an equipment maintenance record with cost, parts and next service. |
+| **Generate Glass Studio Rental** | `studio=None, artist=None, start_date=None, hours=None, status=None, overrides=None` | Generates a studio rental session with bench, equipment and reconciled total. |
+| **Generate Glass Commission** | `studio=None, artist=None, customer_name=None, product_type=None, budget=None, status=None, overrides=None` | Generates a custom glass commission with budget, deposit, milestones and due date. |
+| **Generate Glass Studio Invoice** | `studio=None, class_booking=None, rental=None, commission=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled studio invoice from a class, rental or commission. |
+
+### 88. Makerspaces — `MakerspaceDataGenerator`
+
+Makerspaces, members, machines, machine bookings, projects, workshops, maintenance records, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/MakerspaceDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${space}=    Generate Makerspace    city=Riyadh
+    ${machine}=    Generate Makerspace Machine    machine_type="Laser Cutter"
+    ${booking}=    Generate Makerspace Machine Booking    hours=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Makerspace Machine Types** | — | Returns supported makerspace machine types. |
+| **Get Makerspace Membership Plans** | — | Returns supported makerspace membership plan names. |
+| **Get Makerspace Workshop Categories** | — | Returns supported makerspace workshop categories. |
+| **Generate Makerspace** | `name=None, city=None, status=None, overrides=None` | Generates a makerspace with machine inventory, plans, hours and capacity. |
+| **Generate Makerspace Member** | `makerspace=None, name=None, plan=None, status=None, overrides=None` | Generates a maker member profile with plan, skills and certifications. |
+| **Generate Makerspace Machine** | `makerspace=None, machine_type=None, status=None, overrides=None` | Generates a makerspace machine with specs, hourly rate, certification and availability. |
+| **Generate Makerspace Machine Booking** | `makerspace=None, member=None, machine=None, hours=None, days_from_now=None, status=None, overrides=None` | Generates a machine booking with time slot, rate, materials and reconciled total. |
+| **Generate Makerspace Project** | `makerspace=None, member=None, project_type=None, budget=None, status=None, overrides=None` | Generates a maker project with stage, budget, materials and target deadline. |
+| **Generate Makerspace Workshop** | `makerspace=None, title=None, category=None, instructor=None, seats=None, start_date=None, status=None, overrides=None` | Generates a makerspace workshop with schedule, seats, fees and materials. |
+| **Generate Makerspace Equipment Maintenance** | `makerspace=None, machine=None, technician=None, start_date=None, status=None, overrides=None` | Generates a maintenance ticket for makerspace equipment with cost and downtime. |
+| **Generate Makerspace Membership** | `makerspace=None, member=None, plan=None, months=None, status=None, overrides=None` | Generates a makerspace membership with plan, fees and validity dates. |
+| **Generate Makerspace Invoice** | `makerspace=None, booking=None, workshop=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled makerspace invoice from bookings, workshops or memberships. |
+
+### 89. Community Centers — `CommunityCenterDataGenerator`
+
+Community centers, members, programs, rooms, room bookings, program registrations, volunteers, events, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/PublicServices/CommunityCenterDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${center}=    Generate Community Center    city=Riyadh
+    ${program}=    Generate Community Center Program    category=Education
+    ${booking}=    Generate Community Center Room Booking    hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Community Center Program Categories** | — | Returns supported community-center program categories. |
+| **Get Community Center Room Types** | — | Returns supported community-center room types. |
+| **Get Community Center Membership Types** | — | Returns supported community-center membership types. |
+| **Generate Community Center** | `name=None, city=None, status=None, overrides=None` | Generates a community center with rooms, programs, amenities and operating hours. |
+| **Generate Community Center Member** | `center=None, name=None, membership_type=None, status=None, overrides=None` | Generates a community-center member profile with membership and interests. |
+| **Generate Community Center Program** | `center=None, title=None, category=None, sessions=None, capacity=None, fee=None, status=None, overrides=None` | Generates a community-center program with schedule, capacity, instructor and fees. |
+| **Generate Community Center Room** | `center=None, room_type=None, capacity=None, status=None, overrides=None` | Generates a bookable community-center room with capacity, rate and equipment. |
+| **Generate Community Center Room Booking** | `center=None, room=None, member=None, hours=None, days_from_now=None, status=None, overrides=None` | Generates a room booking with time slot, rate, discount and reconciled total. |
+| **Generate Community Center Program Registration** | `center=None, program=None, member=None, status=None, overrides=None` | Generates a program registration with fees, discount, payment and confirmation. |
+| **Generate Community Center Volunteer** | `center=None, name=None, skill=None, status=None, overrides=None` | Generates a community-center volunteer profile with skills and availability. |
+| **Generate Community Center Event** | `center=None, event_type=None, start_date=None, capacity=None, status=None, overrides=None` | Generates a community-center event with schedule, capacity and fee. |
+| **Generate Community Center Membership** | `center=None, member=None, membership_type=None, months=None, status=None, overrides=None` | Generates a community-center membership with type, fee and validity dates. |
+| **Generate Community Center Invoice** | `center=None, room_booking=None, registration=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled community-center invoice from bookings, registrations or memberships. |
+
+### 90. Warehouses — `WarehouseDataGenerator`
+
+Warehouses, zones, products, inventory records, inbound shipments, outbound orders, equipment, inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/WarehouseDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${warehouse}=    Generate Warehouse    city=Riyadh
+    ${zone}=    Generate Warehouse Zone    zone_type="Cold Storage"
+    ${order}=    Generate Outbound Order    lines=4    priority=High
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Warehouse Zone Types** | — | Returns supported warehouse zone types. |
+| **Get Warehouse Equipment Types** | — | Returns supported warehouse equipment types. |
+| **Get Warehouse Product Categories** | — | Returns supported warehouse product categories. |
+| **Generate Warehouse** | `name=None, city=None, status=None, overrides=None` | Generates a warehouse facility with zones, docks, capacity and staffing. |
+| **Generate Warehouse Zone** | `warehouse=None, zone_type=None, capacity=None, status=None, overrides=None` | Generates a warehouse zone with capacity, occupancy, temperature and equipment. |
+| **Generate Warehouse Product** | `warehouse=None, sku=None, category=None, status=None, overrides=None` | Generates a warehouse product with SKU, dimensions, weights, stock and costs. |
+| **Generate Warehouse Inventory Record** | `warehouse=None, product=None, zone=None, quantity=None, status=None, overrides=None` | Generates an inventory record with batch, bin location, quantities and value. |
+| **Generate Inbound Shipment** | `warehouse=None, supplier_name=None, pallets=None, days_from_now=None, status=None, overrides=None` | Generates an inbound shipment with supplier, pallets, dock, dates and inspection. |
+| **Generate Outbound Order** | `warehouse=None, customer_name=None, lines=None, priority=None, status=None, overrides=None` | Generates an outbound order with customer, lines, pick status, shipping and total. |
+| **Generate Warehouse Equipment** | `warehouse=None, equipment_type=None, status=None, overrides=None` | Generates warehouse equipment with capacity, battery/usage, service and status. |
+| **Generate Warehouse Inspection** | `warehouse=None, zone=None, inspector=None, start_date=None, status=None, overrides=None` | Generates a warehouse inspection with score, findings and corrective actions. |
+| **Generate Warehouse Shipment Invoice** | `warehouse=None, order=None, inbound=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled invoice for outbound orders and/or inbound handling. |
+
+### 91. Scuba Diving Centers — `ScubaDivingCenterDataGenerator`
+
+Scuba diving centers, instructors, divers, dive sites, trips, equipment, courses, bookings, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/ScubaDivingCenterDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${center}=    Generate Scuba Diving Center    city=Jeddah
+    ${site}=    Generate Scuba Dive Site    max_depth_m=18
+    ${trip}=    Generate Scuba Dive Trip    capacity=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Scuba Diving Sites** | — | Returns supported scuba dive site names. |
+| **Get Scuba Diving Equipment Types** | — | Returns supported scuba equipment types. |
+| **Get Scuba Diving Course Types** | — | Returns supported scuba diving course types. |
+| **Generate Scuba Diving Center** | `name=None, city=None, status=None, overrides=None` | Generates a scuba diving center with boats, tanks, instructors, prices and services. |
+| **Generate Scuba Diving Instructor** | `center=None, name=None, certification_agency=None, status=None, overrides=None` | Generates a scuba instructor profile with certifications, languages and experience. |
+| **Generate Scuba Diver** | `center=None, name=None, certification_level=None, status=None, overrides=None` | Generates a diver profile with certification, logged dives and preferences. |
+| **Generate Scuba Dive Site** | `center=None, site_name=None, difficulty=None, max_depth_m=None, status=None, overrides=None` | Generates a dive site with depth, difficulty, marine life and conditions. |
+| **Generate Scuba Dive Trip** | `center=None, site=None, instructor=None, start_date=None, capacity=None, trip_type=None, status=None, overrides=None` | Generates a dive trip with boat, schedule, capacity, booked seats and price. |
+| **Generate Scuba Dive Equipment** | `center=None, equipment_type=None, size=None, status=None, overrides=None` | Generates a rental scuba equipment item with size, condition, rate and deposit. |
+| **Generate Scuba Diving Course** | `center=None, instructor=None, course_type=None, capacity=None, start_date=None, status=None, overrides=None` | Generates a diving course with level, dives required, schedule, capacity and fees. |
+| **Generate Scuba Diving Booking** | `center=None, trip=None, diver=None, equipment=None, participants=None, status=None, overrides=None` | Generates a dive trip booking with participants, gear rental, fees, VAT and total. |
+| **Generate Scuba Diving Membership** | `center=None, diver=None, tier=None, months=None, status=None, overrides=None` | Generates a diving club membership with tier, benefits, fees and validity dates. |
+| **Generate Scuba Center Invoice** | `center=None, booking=None, course=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled scuba center invoice from a booking, course and/or membership. |
+
+### 92. Indoor Playgrounds — `IndoorPlaygroundDataGenerator`
+
+Indoor playgrounds, play zones, visitors, passes, birthday party bookings, events, staff, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/IndoorPlaygroundDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${playground}=    Generate Indoor Playground    city=Riyadh
+    ${zone}=    Generate Play Zone    zone_type="Soft Play"
+    ${party}=    Generate Birthday Party Booking    guests=12    hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Indoor Playground Zone Types** | — | Returns supported indoor playground zone types. |
+| **Get Indoor Playground Party Packages** | — | Returns supported birthday party package names. |
+| **Generate Indoor Playground** | `name=None, city=None, status=None, overrides=None` | Generates an indoor playground with zones, capacity, pass prices and amenities. |
+| **Generate Play Zone** | `playground=None, zone_type=None, capacity=None, status=None, overrides=None` | Generates a playground zone with capacity, age range, safety rules and rate. |
+| **Generate Playground Visitor** | `playground=None, name=None, age=None, guardian_name=None, status=None, overrides=None` | Generates a child visitor profile with guardian contact, age group and visits. |
+| **Generate Play Pass** | `playground=None, visitor=None, pass_type=None, duration_hours=None, status=None, overrides=None` | Generates an admission pass with duration, entry/exit times, add-ons and total. |
+| **Generate Birthday Party Booking** | `playground=None, visitor=None, package=None, guests=None, hours=None, days_from_now=None, status=None, overrides=None` | Generates a birthday party booking with package, guests, extras, deposit and total. |
+| **Generate Playground Event** | `playground=None, event_type=None, start_date=None, capacity=None, status=None, overrides=None` | Generates a playground event with schedule, capacity, fee and staffing. |
+| **Generate Playground Membership** | `playground=None, visitor=None, tier=None, months=None, status=None, overrides=None` | Generates a playground membership with tier, fees, discounts and validity. |
+| **Generate Playground Staff** | `playground=None, name=None, role=None, status=None, overrides=None` | Generates a playground staff member with role, certifications and shift info. |
+| **Generate Indoor Playground Invoice** | `playground=None, pass_record=None, party_booking=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled invoice from passes, party bookings and/or memberships. |
+
+### 93. Leathercraft Studios — `LeathercraftStudioDataGenerator`
+
+Leathercraft studios, artisans, leather hides, finished pieces, classes, tool rentals, commissions, material orders, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/ArtsAndMedia/LeathercraftStudioDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${studio}=    Generate Leathercraft Studio    city=Riyadh
+    ${hide}=    Generate Leather Hide    leather_type="Full-grain"
+    ${piece}=    Generate Leathercraft Piece    product_type=Wallet
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Leather Product Types** | — | Returns supported leather product types. |
+| **Get Leather Techniques** | — | Returns supported leathercraft techniques. |
+| **Generate Leathercraft Studio** | `name=None, city=None, status=None, overrides=None` | Generates a leathercraft studio with workbenches, tools, classes and services. |
+| **Generate Leathercraft Artisan** | `studio=None, name=None, specialty=None, status=None, overrides=None` | Generates a leathercraft artisan/instructor profile with specialty and experience. |
+| **Generate Leather Hide** | `studio=None, leather_type=None, animal=None, area_sqft=None, status=None, overrides=None` | Generates a leather hide record with type, animal, size, color and cost. |
+| **Generate Leathercraft Piece** | `studio=None, artisan=None, product_type=None, technique=None, leather=None, status=None, overrides=None` | Generates a finished leather piece with dimensions, labor, price and stock. |
+| **Generate Leathercraft Class** | `studio=None, instructor=None, class_type=None, capacity=None, start_date=None, hours=None, status=None, overrides=None` | Generates a leathercraft class with schedule, seats, materials and fee totals. |
+| **Generate Leather Tool Rental** | `studio=None, artisan=None, tool_set=None, days=None, start_date=None, status=None, overrides=None` | Generates a tool rental with daily rate, deposit, duration and reconciled total. |
+| **Generate Leathercraft Commission** | `studio=None, artisan=None, customer_name=None, product_type=None, budget=None, status=None, overrides=None` | Generates a custom leather commission with budget, deposit, progress and due date. |
+| **Generate Leather Material Order** | `studio=None, supplier_name=None, hides=None, days_from_now=None, status=None, overrides=None` | Generates a leather material order with hides, area, cost and delivery dates. |
+| **Generate Leather Studio Membership** | `studio=None, artisan=None, tier=None, months=None, status=None, overrides=None` | Generates a studio membership with tier, fees, benefits and validity dates. |
+| **Generate Leather Studio Invoice** | `studio=None, class_booking=None, commission=None, material_order=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled invoice from classes, commissions, material orders and memberships. |
+
+### 94. Payment Gateways — `PaymentGatewayDataGenerator`
+
+Payment gateways, merchants, payment intents, refunds, settlements, webhooks, disputes, payouts and gateway invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Finance/PaymentGatewayDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${gateway}=    Generate Payment Gateway    gateway_name=HyperPay
+    ${merchant}=    Generate Merchant    gateway=${gateway}
+    ${intent}=    Generate Gateway Payment Intent    amount=250    currency=SAR
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Payment Gateway Names** | — | Returns supported payment gateway names. |
+| **Get Gateway Payment Methods** | — | Returns supported payment methods. |
+| **Generate Payment Gateway** | `gateway_name=None, environment=None, status=None, overrides=None` | Generates a payment gateway configuration with methods, fees, limits and features. |
+| **Generate Merchant** | `gateway=None, merchant_name=None, category=None, status=None, overrides=None` | Generates a merchant account with fees, limits, settlement cycle and API keys. |
+| **Generate Gateway Payment Intent** | `gateway=None, merchant=None, amount=None, currency=None, payment_method=None, status=None, overrides=None` | Generates a payment intent with amount, fee, net amount, auth details and status. |
+| **Generate Payment Refund** | `intent=None, amount=None, reason=None, status=None, overrides=None` | Generates a full or partial refund linked to a payment intent. |
+| **Generate Payment Settlement** | `gateway=None, merchant=None, days_from_now=None, transaction_count=None, status=None, overrides=None` | Generates a settlement batch with transactions, fees, refunds and net payout. |
+| **Generate Payment Webhook** | `gateway=None, intent=None, event_type=None, status=None, overrides=None` | Generates a payment webhook delivery with payload metadata and retries. |
+| **Generate Payment Dispute** | `intent=None, reason=None, amount=None, status=None, overrides=None` | Generates a payment dispute/chargeback with reason, evidence deadline and stage. |
+| **Generate Payment Payout** | `merchant=None, settlement=None, amount=None, status=None, overrides=None` | Generates a payout to a merchant bank account with fee and net amount. |
+| **Generate Payment Gateway Invoice** | `merchant=None, settlement=None, gateway=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled gateway fee invoice from settlement records. |
+
+### 95. Security Services — `SecurityServicesDataGenerator`
+
+Security firms, clients, guards, sites, shifts, patrols, incidents, alarm events, contracts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Business/SecurityServicesDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${firm}=    Generate Security Firm    city=Riyadh
+    ${site}=    Generate Security Site    site_name="Head Office"
+    ${incident}=    Generate Security Guard Incident    incident_type=Theft
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Security Service Types** | — | Returns supported security service types. |
+| **Get Security Incident Types** | — | Returns supported security incident types. |
+| **Generate Security Firm** | `name=None, city=None, status=None, overrides=None` | Generates a security services firm with licenses, staff, vehicles and coverage. |
+| **Generate Security Client** | `firm=None, company_name=None, industry=None, status=None, overrides=None` | Generates a security client company with industry, contact and billing details. |
+| **Generate Security Guard** | `firm=None, name=None, license_type=None, status=None, overrides=None` | Generates a security guard profile with license, training, shift and site assignment. |
+| **Generate Security Site** | `firm=None, client=None, site_name=None, site_type=None, status=None, overrides=None` | Generates a guarded security site with access points, risk level and staffing requirements. |
+| **Generate Security Shift** | `firm=None, guard=None, site=None, shift_type=None, start_date=None, status=None, overrides=None` | Generates a guard shift with schedule, hours, patrols, overtime and total pay. |
+| **Generate Security Patrol** | `firm=None, guard=None, site=None, shift=None, start_time=None, route=None, status=None, overrides=None` | Generates a patrol record with route, checkpoints, duration and incidents. |
+| **Generate Security Guard Incident** | `firm=None, site=None, guard=None, incident_type=None, days_from_now=None, status=None, overrides=None` | Generates a security incident report with severity, timeline, report and follow-up. |
+| **Generate Alarm Event** | `firm=None, site=None, alarm_type=None, response_minutes=None, status=None, overrides=None` | Generates an alarm event with trigger, response timing, guard dispatch and resolution. |
+| **Generate Security Contract** | `firm=None, client=None, service_type=None, guards=None, months=None, status=None, overrides=None` | Generates a security services contract with staffing, rates, SLA and total value. |
+| **Generate Security Services Invoice** | `firm=None, contract=None, incident=None, extra_hours=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled security services invoice for a contract and extra hours. |
+
+### 96. Language Schools — `LanguageSchoolDataGenerator`
+
+Language schools, teachers, students, courses, class sessions, enrollments, placement tests, certificates and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Education/LanguageSchoolDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${school}=    Generate Language School    city=Riyadh
+    ${course}=    Generate Language Course    language=English    level=B1
+    ${enrollment}=    Generate Language Student Enrollment    course=${course}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Language School Languages** | — | Returns supported languages offered by the school. |
+| **Get Language School Course Types** | — | Returns supported language course types. |
+| **Get Language School Levels** | — | Returns supported language proficiency levels. |
+| **Generate Language School** | `name=None, city=None, status=None, overrides=None` | Generates a language school with languages, courses, teachers, classrooms and pricing. |
+| **Generate Language Teacher** | `school=None, name=None, language=None, status=None, overrides=None` | Generates a language teacher profile with languages, certifications and schedule. |
+| **Generate Language Student** | `school=None, name=None, language=None, level=None, status=None, overrides=None` | Generates a language student profile with language, level, goal and enrollment history. |
+| **Generate Language Course** | `school=None, language=None, course_type=None, level=None, sessions=None, capacity=None, fee=None, status=None, overrides=None` | Generates a language course with schedule, sessions, capacity and pricing. |
+| **Generate Language Class Session** | `school=None, course=None, teacher=None, start_date=None, start_time=None, duration_minutes=None, status=None, overrides=None` | Generates a class session with schedule, teacher, room, capacity and attendance. |
+| **Generate Language Student Enrollment** | `school=None, course=None, student=None, status=None, overrides=None` | Generates a course enrollment with discount, materials, VAT, total and payment status. |
+| **Generate Language Placement Test** | `school=None, student=None, language=None, score=None, status=None, overrides=None` | Generates a placement test result with score, assigned level, duration and recommendations. |
+| **Generate Language Certificate** | `school=None, student=None, course=None, status=None, overrides=None` | Generates a course completion certificate with grade, issue date and verification. |
+| **Generate Language School Invoice** | `school=None, enrollment=None, placement_test=None, certificate_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled language-school invoice from enrollments and optional fees. |
+
+### 97. Surf Schools — `SurfSchoolDataGenerator`
+
+Surf schools, instructors, students, surfboards, lessons, camps, surf condition reports, bookings, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/SurfSchoolDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${school}=    Generate Surf School    city=Jeddah
+    ${board}=    Generate Surf Board    board_type=Longboard
+    ${lesson}=    Generate Surf Lesson    capacity=6
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Surf School Levels** | — | Returns supported surf skill levels. |
+| **Get Surf School Board Types** | — | Returns supported surfboard types. |
+| **Get Surf School Class Types** | — | Returns supported surf class types. |
+| **Generate Surf School** | `name=None, city=None, status=None, overrides=None` | Generates a surf school with beaches, boards, instructors, classes and prices. |
+| **Generate Surf Instructor** | `school=None, name=None, level=None, status=None, overrides=None` | Generates a surf instructor profile with certification, levels taught and experience. |
+| **Generate Surf Student** | `school=None, name=None, level=None, status=None, overrides=None` | Generates a surf student profile with level, goals, visits and skills. |
+| **Generate Surf Board** | `school=None, board_type=None, length_ft=None, status=None, overrides=None` | Generates a surfboard inventory item with dimensions, volume, rental rate and condition. |
+| **Generate Surf Lesson** | `school=None, instructor=None, class_type=None, start_date=None, start_time=None, duration_minutes=None, capacity=None, status=None, overrides=None` | Generates a surf lesson with schedule, instructor, capacity, equipment and price. |
+| **Generate Surf Camp** | `school=None, instructor=None, start_date=None, days=None, capacity=None, status=None, overrides=None` | Generates a surf camp with duration, schedule, accommodation, meals and pricing. |
+| **Generate Surf Condition Report** | `school=None, beach=None, report_date=None, wave_height_m=None, wind=None, status=None, overrides=None` | Generates a surf condition report with waves, wind, tide, temperature and rating. |
+| **Generate Surf Lesson Booking** | `school=None, lesson=None, student=None, board=None, participants=None, status=None, overrides=None` | Generates a surf lesson booking with participants, board rental, fees, VAT and total. |
+| **Generate Surf School Membership** | `school=None, student=None, tier=None, months=None, status=None, overrides=None` | Generates a surf school membership with tier, fees, benefits and validity dates. |
+| **Generate Surf School Invoice** | `school=None, booking=None, camp=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled surf-school invoice from bookings, camps and memberships. |
+
+### 98. Butterfly Gardens — `ButterflyGardenDataGenerator`
+
+Butterfly gardens, species population records, zones, visitors, tickets, guided tours, release events, school programs, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/ButterflyGardenDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${garden}=    Generate Butterfly Garden    city=Riyadh
+    ${species}=    Generate Butterfly Species Record    count=120
+    ${ticket}=    Generate Butterfly Garden Ticket    quantity=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Butterfly Species** | — | Returns supported butterfly species names. |
+| **Get Butterfly Garden Zones** | — | Returns supported butterfly garden zone types. |
+| **Get Butterfly Garden Tour Types** | — | Returns supported guided tour types. |
+| **Generate Butterfly Garden** | `name=None, city=None, status=None, overrides=None` | Generates a butterfly garden with zones, species, capacity, prices and amenities. |
+| **Generate Butterfly Species Record** | `garden=None, species=None, count=None, status=None, overrides=None` | Generates a species population record with wingspan, lifespan, host plants and status. |
+| **Generate Butterfly Garden Zone** | `garden=None, zone_type=None, capacity=None, status=None, overrides=None` | Generates a garden zone with area, climate settings, plant and species counts. |
+| **Generate Butterfly Garden Visitor** | `garden=None, name=None, visitor_type=None, status=None, overrides=None` | Generates a visitor profile with type, interests, visits and contact details. |
+| **Generate Butterfly Garden Ticket** | `garden=None, visitor=None, ticket_type=None, quantity=None, date=None, status=None, overrides=None` | Generates a ticket order with quantity, pricing, booking fee, VAT and total. |
+| **Generate Butterfly Guided Tour** | `garden=None, guide=None, tour_type=None, start_date=None, start_time=None, capacity=None, status=None, overrides=None` | Generates a guided tour with guide, schedule, capacity, price and availability. |
+| **Generate Butterfly Release Event** | `garden=None, species=None, butterflies_count=None, date=None, status=None, overrides=None` | Generates a butterfly release event with species, quantity, schedule and price. |
+| **Generate Butterfly Garden School Program** | `garden=None, school_name=None, students=None, date=None, status=None, overrides=None` | Generates a school program booking with students, schedule, fee and education extras. |
+| **Generate Butterfly Garden Membership** | `garden=None, visitor=None, tier=None, months=None, status=None, overrides=None` | Generates a garden membership with tier, benefits, fees and validity dates. |
+| **Generate Butterfly Garden Invoice** | `garden=None, ticket=None, tour_booking=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled garden invoice from tickets, tours and/or memberships. |
+
+### 99. Blacksmith Forges — `BlacksmithForgeDataGenerator`
+
+Blacksmith forges, blacksmiths, metal stock, forged pieces, classes, tool rentals, commissions, material orders, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/ArtsAndMedia/BlacksmithForgeDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${forge}=    Generate Blacksmith Forge    city=Riyadh
+    ${metal}=    Generate Forge Metal Stock    metal_type="Damascus Steel"
+    ${piece}=    Generate Forged Piece    product_type=Knife
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Forge Product Types** | — | Returns supported forged product types. |
+| **Get Forge Techniques** | — | Returns supported blacksmithing techniques. |
+| **Generate Blacksmith Forge** | `name=None, city=None, status=None, overrides=None` | Generates a blacksmith forge with stations, hammers, fuel, classes and services. |
+| **Generate Blacksmith** | `forge=None, name=None, specialty=None, status=None, overrides=None` | Generates a blacksmith/artisan profile with specialty, certifications and experience. |
+| **Generate Forge Metal Stock** | `forge=None, metal_type=None, weight_kg=None, status=None, overrides=None` | Generates a metal stock record with form, grade, dimensions, weight and cost. |
+| **Generate Forged Piece** | `forge=None, blacksmith=None, product_type=None, technique=None, metal=None, status=None, overrides=None` | Generates a forged piece with dimensions, weight, labor, price and inventory. |
+| **Generate Forge Class** | `forge=None, instructor=None, class_type=None, capacity=None, start_date=None, hours=None, status=None, overrides=None` | Generates a forge class with schedule, capacity, fees, materials and safety rules. |
+| **Generate Forge Tool Rental** | `forge=None, blacksmith=None, tool_set=None, days=None, start_date=None, status=None, overrides=None` | Generates a tool rental with daily rate, deposit, duration, discount and total. |
+| **Generate Forge Commission** | `forge=None, blacksmith=None, customer_name=None, product_type=None, budget=None, status=None, overrides=None` | Generates a custom forge commission with budget, deposit, progress and due date. |
+| **Generate Forge Material Order** | `forge=None, supplier_name=None, metal_type=None, weight_kg=None, days_from_now=None, status=None, overrides=None` | Generates a metal material order with weight, cost, shipping, VAT and delivery. |
+| **Generate Forge Membership** | `forge=None, blacksmith=None, tier=None, months=None, status=None, overrides=None` | Generates a forge membership with tier, fees, benefits and validity dates. |
+| **Generate Forge Invoice** | `forge=None, class_booking=None, commission=None, material_order=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled forge invoice from classes, commissions, orders and memberships. |
+
+### 100. Cable Cars — `CableCarDataGenerator`
+
+Cable car systems, stations, cabins, rides, tickets, operators, maintenance records, safety inspections, passes and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/CableCarDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${system}=    Generate Cable Car System    city=AlUla
+    ${station}=    Generate Cable Car Station    elevation_m=1200
+    ${ride}=    Generate Cable Car Ride    passengers=6
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Cable Car Routes** | — | Returns supported cable car route types. |
+| **Get Cable Car Cabin Types** | — | Returns supported cable car cabin types. |
+| **Get Cable Car Pass Types** | — | Returns supported passenger pass types. |
+| **Generate Cable Car System** | `name=None, city=None, route=None, status=None, overrides=None` | Generates a cable car system with route, stations, cabins, capacity and ticket prices. |
+| **Generate Cable Car Station** | `system=None, station_name=None, elevation_m=None, status=None, overrides=None` | Generates a cable car station with elevation, platforms, amenities and operating status. |
+| **Generate Cable Car Cabin** | `system=None, cabin_code=None, cabin_type=None, capacity=None, status=None, overrides=None` | Generates a cable car cabin with type, capacity, specs, condition and inspection dates. |
+| **Generate Cable Car Ride** | `system=None, cabin=None, operator=None, start_station=None, end_station=None, trip_date=None, departure_time=None, passengers=None, status=None, overrides=None` | Generates a cable car ride with stations, departure/arrival, duration, passengers and operator. |
+| **Generate Cable Car Ticket** | `system=None, ticket_type=None, quantity=None, trip_date=None, start_station=None, end_station=None, status=None, overrides=None` | Generates a cable car ticket order with ticket type, quantity, fees, VAT and total. |
+| **Generate Cable Car Operator** | `system=None, name=None, shift=None, license_type=None, status=None, overrides=None` | Generates a cable car operator/staff profile with license, shift and experience. |
+| **Generate Cable Car Maintenance** | `system=None, cabin=None, maintenance_type=None, technician=None, start_date=None, status=None, overrides=None` | Generates a maintenance record with type, technician, cost, downtime and next due date. |
+| **Generate Cable Car Safety Inspection** | `system=None, cabin=None, inspector=None, start_date=None, status=None, overrides=None` | Generates a safety inspection with score, findings, certificate and next due date. |
+| **Generate Cable Car Pass** | `system=None, pass_holder=None, pass_type=None, days=None, start_date=None, status=None, overrides=None` | Generates a reusable cable car pass with validity, holder, price and QR code. |
+| **Generate Cable Car Invoice** | `system=None, ticket=None, pass_record=None, group_booking=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled cable car invoice from tickets, passes and group bookings. |
+
+### 101. Coding Bootcamps — `CodingBootcampDataGenerator`
+
+Coding bootcamps, instructors, students, cohorts, course modules, projects, enrollments, certificates, demo days and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Education/CodingBootcampDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${bootcamp}=    Generate Coding Bootcamp    city=Riyadh
+    ${cohort}=    Generate Bootcamp Cohort    track="Web Development"
+    ${enrollment}=    Generate Bootcamp Enrollment    cohort=${cohort}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Coding Bootcamp Tracks** | — | Returns supported coding bootcamp tracks. |
+| **Get Coding Bootcamp Formats** | — | Returns supported bootcamp delivery formats. |
+| **Generate Coding Bootcamp** | `name=None, city=None, status=None, overrides=None` | Generates a coding bootcamp with tracks, cohorts, instructors, career services and pricing. |
+| **Generate Bootcamp Instructor** | `bootcamp=None, name=None, track=None, status=None, overrides=None` | Generates a bootcamp instructor profile with track, skills, experience and rating. |
+| **Generate Bootcamp Student** | `bootcamp=None, name=None, track=None, status=None, overrides=None` | Generates a bootcamp student profile with track, background, goals and progress. |
+| **Generate Bootcamp Cohort** | `bootcamp=None, track=None, format=None, instructor=None, start_date=None, capacity=None, status=None, overrides=None` | Generates a cohort with track, format, schedule, instructor, capacity, dates and price. |
+| **Generate Bootcamp Course Module** | `bootcamp=None, cohort=None, title=None, week=None, hours=None, status=None, overrides=None` | Generates a course module with week number, topics, hours and delivery mode. |
+| **Generate Bootcamp Project** | `bootcamp=None, student=None, cohort=None, title=None, stack=None, status=None, overrides=None` | Generates a capstone/student project with stack, sprint, grade and repository metadata. |
+| **Generate Bootcamp Enrollment** | `bootcamp=None, cohort=None, student=None, status=None, overrides=None` | Generates an enrollment with tuition, discount, deposit, VAT, paid amount and balance. |
+| **Generate Bootcamp Certificate** | `bootcamp=None, student=None, cohort=None, status=None, overrides=None` | Generates a graduation certificate with track, grade, credential URL and verification. |
+| **Generate Bootcamp Demo Day** | `bootcamp=None, cohort=None, start_date=None, capacity=None, status=None, overrides=None` | Generates a demo day event with schedule, venue, presenters, partners and capacity. |
+| **Generate Coding Bootcamp Invoice** | `bootcamp=None, enrollment=None, certificate_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled bootcamp invoice from enrollments and optional fees. |
+
+### 102. Farmers Markets — `FarmersMarketDataGenerator`
+
+Farmers markets, vendors, stalls, products, stall bookings, visitors, events, vendor permits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Commerce/FarmersMarketDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${market}=    Generate Farmers Market    city=Riyadh    day_of_week=Friday
+    ${vendor}=    Generate Market Vendor    stall_type=Honey
+    ${booking}=    Generate Stall Booking    weeks=4
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Farmers Market Stall Types** | — | Returns supported market stall types. |
+| **Get Farmers Market Product Categories** | — | Returns supported market product categories. |
+| **Get Farmers Market Event Types** | — | Returns supported market event types. |
+| **Generate Farmers Market** | `name=None, city=None, day_of_week=None, status=None, overrides=None` | Generates a farmers market with location, days, stalls, vendors, services and fees. |
+| **Generate Market Vendor** | `market=None, vendor_name=None, stall_type=None, status=None, overrides=None` | Generates a market vendor profile with stall type, products, certifications and rating. |
+| **Generate Market Stall** | `market=None, vendor=None, stall_type=None, size_m=None, status=None, overrides=None` | Generates a market stall with size, location, amenities, weekly fee and status. |
+| **Generate Market Product** | `market=None, vendor=None, category=None, price_per_kg=None, unit=None, status=None, overrides=None` | Generates a market product with category, unit, price, origin, stock and organic flag. |
+| **Generate Stall Booking** | `market=None, stall=None, vendor=None, weeks=None, start_date=None, status=None, overrides=None` | Generates a stall booking with duration, fee, discount, VAT, total and deposit. |
+| **Generate Market Visitor** | `market=None, name=None, status=None, overrides=None` | Generates a market visitor profile with preferences, visits and loyalty points. |
+| **Generate Market Event** | `market=None, event_type=None, start_date=None, capacity=None, status=None, overrides=None` | Generates a market event with schedule, capacity, activities, entry fee and vendors. |
+| **Generate Market Vendor Permit** | `market=None, vendor=None, permit_type=None, start_date=None, status=None, overrides=None` | Generates a market vendor permit with type, number, fees, expiry and requirements. |
+| **Generate Farmers Market Invoice** | `market=None, booking=None, permit=None, penalty=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled farmers-market invoice from stall bookings, permits and penalties. |
+
+### 103. Olive Oil Mills — `OliveOilMillDataGenerator`
+
+Olive-oil mills, farmers, groves, olive batches, pressing runs, oil lots, tastings, certifications, orders and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/OliveOilMillDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${mill}=    Generate Olive Oil Mill    city=AlUla
+    ${batch}=    Generate Olive Batch    variety=Nabali
+    ${lot}=    Generate Olive Oil Lot    grade="Extra Virgin"
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Olive Oil Mill Grades** | — | Returns supported olive oil grades. |
+| **Get Olive Oil Mill Press Methods** | — | Returns supported olive pressing methods. |
+| **Generate Olive Oil Mill** | `name=None, city=None, status=None, overrides=None` | Generates an olive-oil mill with capacity, press lines, storage, services and prices. |
+| **Generate Olive Farmer** | `mill=None, name=None, variety=None, status=None, overrides=None` | Generates an olive farmer/grower profile linked to a mill. |
+| **Generate Olive Grove** | `mill=None, farmer=None, variety=None, status=None, overrides=None` | Generates an olive grove with area, trees, planting year, irrigation and yield. |
+| **Generate Olive Batch** | `mill=None, farmer=None, grove=None, variety=None, weight_kg=None, oil_yield_percent=None, status=None, overrides=None` | Generates an olive batch with weight, variety, yield and estimated oil volume. |
+| **Generate Olive Pressing Run** | `mill=None, batch=None, press_method=None, start_date=None, hours=None, status=None, overrides=None` | Generates a pressing run with input weight, output oil liters, yield and temperature. |
+| **Generate Olive Oil Lot** | `mill=None, pressing=None, grade=None, bottle_size_liters=None, status=None, overrides=None` | Generates an oil lot with grade, acidity, volume, bottles, price and inventory status. |
+| **Generate Olive Oil Tasting** | `mill=None, lot=None, guests=None, date=None, status=None, overrides=None` | Generates an olive-oil tasting session with guests, fee, flavors and rating. |
+| **Generate Olive Oil Certification** | `mill=None, lot=None, certification_type=None, issue_date=None, status=None, overrides=None` | Generates a certification record with lab results, validity and fee. |
+| **Generate Olive Oil Order** | `mill=None, lot=None, quantity_liters=None, status=None, overrides=None` | Generates an olive-oil order with quantity, unit price, shipping, VAT and total. |
+| **Generate Olive Oil Mill Invoice** | `mill=None, order=None, tasting=None, certification=None, pressing_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled olive-mill invoice from orders, tastings, certifications and pressing fees. |
+
+### 104. Sleep Clinics — `SleepClinicDataGenerator`
+
+Sleep clinics, physicians, patients, sleep studies, CPAP devices, treatment plans, appointments, rentals, follow-ups and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/SleepClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Sleep Clinic    city=Riyadh
+    ${study}=    Generate Sleep Study    duration_hours=7
+    ${device}=    Generate CPAP Device    pressure_cmh2o=10
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Sleep Clinic Study Types** | — | Returns supported sleep-study types. |
+| **Get Sleep Clinic Device Types** | — | Returns supported sleep-therapy device types. |
+| **Generate Sleep Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a sleep clinic with rooms, beds, physicians, study types, equipment and prices. |
+| **Generate Sleep Physician** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a sleep physician profile with specialty, certifications, languages and rating. |
+| **Generate Sleep Patient** | `clinic=None, name=None, age_group=None, status=None, overrides=None` | Generates a sleep patient profile with symptoms, risk factors, BMI and referral. |
+| **Generate Sleep Study** | `clinic=None, patient=None, physician=None, study_type=None, start_date=None, duration_hours=None, apnea_hypopnea_index=None, status=None, overrides=None` | Generates a sleep study with schedule, sleep metrics, diagnosis and cost. |
+| **Generate CPAP Device** | `clinic=None, device_type=None, pressure_cmh2o=None, status=None, overrides=None` | Generates a CPAP/therapy device with serial, pressure, mask, rental rate and maintenance. |
+| **Generate Sleep Treatment Plan** | `clinic=None, patient=None, physician=None, study=None, plan_type=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with type, duration, visits, monthly cost and total cost. |
+| **Generate Sleep Clinic Appointment** | `clinic=None, patient=None, physician=None, appointment_type=None, start_date=None, start_time=None, status=None, overrides=None` | Generates a clinic appointment with schedule, duration, copay and status. |
+| **Generate CPAP Rental** | `clinic=None, device=None, patient=None, months=None, start_date=None, status=None, overrides=None` | Generates a CPAP rental with duration, monthly rate, deposit, VAT and total. |
+| **Generate Sleep Clinic Follow Up** | `clinic=None, patient=None, physician=None, plan=None, date=None, status=None, overrides=None` | Generates a follow-up visit with adherence, symptom score and next visit date. |
+| **Generate Sleep Clinic Invoice** | `clinic=None, study=None, appointment=None, cpap_rental=None, plan=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled sleep-clinic invoice from studies, appointments, rentals and plans. |
+
+### 105. Septic Tank Services — `SepticTankDataGenerator`
+
+Septic service companies, technicians, customers, tanks, drain fields, service calls, inspections, pump-outs, permits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/SepticTankDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Septic Service Company    city=Riyadh
+    ${tank}=    Generate Septic Tank    capacity_gallons=1500
+    ${pump}=    Generate Septic Pump Out    tank=${tank}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Septic Tank Types** | — | Returns supported septic tank types. |
+| **Get Septic Service Types** | — | Returns supported septic service call types. |
+| **Generate Septic Service Company** | `name=None, city=None, status=None, overrides=None` | Generates a septic service company with trucks, crews, services, licenses and pricing. |
+| **Generate Septic Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a septic technician profile with certifications, truck assignment and experience. |
+| **Generate Septic Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a septic customer profile with property type, address, contact and service plan. |
+| **Generate Septic Tank** | `company=None, customer=None, tank_type=None, capacity_gallons=None, status=None, overrides=None` | Generates a septic tank with type, capacity, install date, last pump-out and next due date. |
+| **Generate Septic Drain Field** | `company=None, tank=None, field_type=None, status=None, overrides=None` | Generates a drain field with type, area, lines, age, condition and last inspection. |
+| **Generate Septic Service Call** | `company=None, technician=None, tank=None, service_type=None, start_date=None, hours=None, status=None, overrides=None` | Generates a service call with schedule, duration, labor, materials, VAT and total. |
+| **Generate Septic Inspection** | `company=None, tank=None, drain_field=None, inspector=None, start_date=None, status=None, overrides=None` | Generates a septic inspection with score, findings, pass/fail result and next due date. |
+| **Generate Septic Pump Out** | `company=None, tank=None, technician=None, gallons=None, start_date=None, status=None, overrides=None` | Generates a pump-out with gallons pumped, disposal fee, labor, VAT and total. |
+| **Generate Septic Permit** | `company=None, tank=None, permit_type=None, issue_date=None, status=None, overrides=None` | Generates a septic permit with type, authority, fees, VAT, issue and expiry dates. |
+| **Generate Septic Invoice** | `company=None, service_call=None, pump_out=None, inspection=None, permit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled septic invoice from service calls, pump-outs, inspections and permits. |
+
+### 106. Foundries — `FoundryDataGenerator`
+
+Metal foundries, furnaces, alloy batches, patterns, castings, orders, quality inspections, maintenance, certifications and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Industrial/FoundryDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${foundry}=    Generate Foundry    city=Riyadh
+    ${casting}=    Generate Foundry Casting    quantity=100
+    ${inspection}=    Generate Foundry Inspection    casting=${casting}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Foundry Alloys** | — | Returns supported foundry alloys. |
+| **Get Foundry Casting Processes** | — | Returns supported metal casting processes. |
+| **Generate Foundry** | `name=None, city=None, status=None, overrides=None` | Generates a metal foundry with furnaces, capacity, processes, alloys, certifications and services. |
+| **Generate Foundry Furnace** | `foundry=None, furnace_type=None, capacity_kg=None, status=None, overrides=None` | Generates a foundry furnace with type, capacity, temperature, fuel, lining and service dates. |
+| **Generate Foundry Alloy Batch** | `foundry=None, furnace=None, alloy=None, weight_kg=None, status=None, overrides=None` | Generates a melt/alloy batch with heat number, charge weight, temperature, cost and chemistry. |
+| **Generate Foundry Pattern** | `foundry=None, part_type=None, pattern_material=None, status=None, overrides=None` | Generates a pattern/tooling record with material, cavities, dimensions, life cycles and cost. |
+| **Generate Foundry Casting** | `foundry=None, batch=None, pattern=None, process=None, quantity=None, status=None, overrides=None` | Generates a casting production record with quantity, weights, yield, defects, scrap and price. |
+| **Generate Foundry Order** | `foundry=None, casting=None, quantity=None, status=None, overrides=None` | Generates a customer order with quantity, unit price, shipping, VAT and total. |
+| **Generate Foundry Inspection** | `foundry=None, casting=None, inspection_method=None, checked_units=None, status=None, overrides=None` | Generates a quality inspection with checked/passed/failed units, findings and result. |
+| **Generate Foundry Maintenance** | `foundry=None, furnace=None, maintenance_type=None, start_date=None, status=None, overrides=None` | Generates furnace maintenance with downtime, labor, parts, total cost and next service date. |
+| **Generate Foundry Certification** | `foundry=None, certification_type=None, issue_date=None, status=None, overrides=None` | Generates a foundry certification/audit record with scope, score, dates and fee. |
+| **Generate Foundry Invoice** | `foundry=None, order=None, maintenance=None, certification=None, machining_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled foundry invoice from orders, maintenance, certifications and machining fees. |
+
+### 107. Fire Departments — `FireDepartmentDataGenerator`
+
+Fire departments, stations, firefighters, trucks, incidents, inspections, training, permits, hydrants and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/PublicServices/FireDepartmentDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${department}=    Generate Fire Department    city=Riyadh
+    ${incident}=    Generate Fire Incident    incident_type=Fire
+    ${truck}=    Generate Fire Truck    truck_type=Engine
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Fire Department Incident Types** | — | Returns supported fire incident types. |
+| **Get Fire Department Truck Types** | — | Returns supported fire truck types. |
+| **Generate Fire Department** | `name=None, city=None, status=None, overrides=None` | Generates a fire department with stations, crews, fleet, coverage, services and ratings. |
+| **Generate Fire Station** | `department=None, station_name=None, district=None, status=None, overrides=None` | Generates a fire station with district, bays, crew, equipment, coverage and response time. |
+| **Generate Firefighter** | `department=None, station=None, name=None, rank=None, status=None, overrides=None` | Generates a firefighter profile with rank, certifications, shift, experience and contact. |
+| **Generate Fire Truck** | `department=None, station=None, truck_type=None, year=None, status=None, overrides=None` | Generates a fire truck with type, capacity, mileage, maintenance dates and status. |
+| **Generate Fire Incident** | `department=None, station=None, truck=None, incident_type=None, severity=None, incident_date=None, status=None, overrides=None` | Generates a fire incident with severity, response times, dispatched units, damage and status. |
+| **Generate Fire Inspection** | `department=None, station=None, inspector=None, building_type=None, inspection_date=None, status=None, overrides=None` | Generates a fire-safety inspection with violations, score, result and re-inspection date. |
+| **Generate Fire Training** | `department=None, station=None, instructor=None, topic=None, start_date=None, hours=None, attendees=None, status=None, overrides=None` | Generates a training session with topic, hours, attendees, pass rate and costs. |
+| **Generate Fire Permit** | `department=None, permit_type=None, issue_date=None, status=None, overrides=None` | Generates a fire-safety permit with type, authority, fees, VAT and validity dates. |
+| **Generate Fire Hydrant** | `department=None, station=None, flow_rate_gpm=None, status=None, overrides=None` | Generates a fire hydrant with location, type, flow, pressure, inspection and status. |
+| **Generate Fire Department Invoice** | `department=None, permit=None, inspection=None, training=None, event_standby_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled fire-department invoice from permits, inspections, training and standby fees. |
+
+### 108. Wind Farms — `WindFarmDataGenerator`
+
+Wind farms, turbines, technicians, production reports, maintenance, inspections, power agreements, incidents, curtailment events and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Environment/WindFarmDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${farm}=    Generate Wind Farm    city=Tabuk
+    ${turbine}=    Generate Wind Turbine    rated_mw=3.6
+    ${report}=    Generate Wind Production Report    turbine=${turbine}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Wind Farm Turbine Models** | — | Returns supported wind turbine models. |
+| **Get Wind Farm Maintenance Types** | — | Returns supported wind-turbine maintenance types. |
+| **Generate Wind Farm** | `name=None, city=None, turbine_count=None, status=None, overrides=None` | Generates a wind farm with turbines, capacity, grid connection, PPA and revenue. |
+| **Generate Wind Turbine** | `farm=None, model=None, rated_mw=None, status=None, overrides=None` | Generates a wind turbine with model, rating, location, hours, condition and service dates. |
+| **Generate Wind Technician** | `farm=None, name=None, specialty=None, status=None, overrides=None` | Generates a wind technician profile with certifications, specialty, shift, experience and rating. |
+| **Generate Wind Production Report** | `farm=None, turbine=None, report_date=None, wind_speed_ms=None, capacity_factor_percent=None, status=None, overrides=None` | Generates a daily production report with wind speed, capacity factor, output, availability and revenue. |
+| **Generate Wind Maintenance** | `farm=None, turbine=None, technician=None, maintenance_type=None, start_date=None, duration_hours=None, status=None, overrides=None` | Generates a maintenance work order with downtime, cost, parts, lost generation and next due date. |
+| **Generate Wind Inspection** | `farm=None, turbine=None, inspection_date=None, status=None, overrides=None` | Generates a turbine inspection with blade/gearbox scores, findings, result and next due date. |
+| **Generate Wind Power Agreement** | `farm=None, buyer=None, tariff_sar_per_mwh=None, start_date=None, term_years=None, status=None, overrides=None` | Generates a wind power purchase agreement with tariff, term, guaranteed volume and annual value. |
+| **Generate Wind Incident** | `farm=None, turbine=None, incident_type=None, occurred_date=None, severity=None, status=None, overrides=None` | Generates a wind-farm incident with severity, downtime, lost generation and repair estimate. |
+| **Generate Wind Curtailment Event** | `farm=None, turbine=None, event_date=None, hours=None, reason=None, status=None, overrides=None` | Generates a curtailment event with hours, lost generation, compensation and grid status. |
+| **Generate Wind Farm Invoice** | `farm=None, agreement=None, production_report=None, maintenance=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled wind-farm invoice from power agreements, production, maintenance and fees. |
+
+### 109. Monorail Systems — `MonorailDataGenerator`
+
+Monorail systems, lines, stations, trains, drivers, trips, tickets, maintenance, safety inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/MonorailDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${system}=    Generate Monorail System    city=Riyadh
+    ${line}=    Generate Monorail Line    stations=8
+    ${ticket}=    Generate Monorail Ticket    quantity=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Monorail Line Types** | — | Returns supported monorail line types. |
+| **Get Monorail Train Types** | — | Returns supported monorail train types. |
+| **Generate Monorail System** | `name=None, city=None, status=None, overrides=None` | Generates a monorail system with lines, stations, trains, capacity and ticket pricing. |
+| **Generate Monorail Line** | `system=None, line_type=None, stations=None, length_km=None, status=None, overrides=None` | Generates a monorail line with stations, length, travel time and headway. |
+| **Generate Monorail Station** | `system=None, station_name=None, platforms=None, status=None, overrides=None` | Generates a monorail station with platforms, amenities, passenger flow and status. |
+| **Generate Monorail Train** | `system=None, line=None, train_type=None, cars=None, year=None, status=None, overrides=None` | Generates a monorail train with cars, capacity, mileage, maintenance and status. |
+| **Generate Monorail Driver** | `system=None, name=None, license_class=None, shift=None, status=None, overrides=None` | Generates a monorail driver/operator with license, certifications, shift and experience. |
+| **Generate Monorail Trip** | `system=None, line=None, train=None, driver=None, trip_date=None, departure_time=None, passengers=None, status=None, overrides=None` | Generates a monorail trip with schedule, arrival time, passenger load and occupancy. |
+| **Generate Monorail Ticket** | `system=None, ticket_type=None, quantity=None, travel_date=None, status=None, overrides=None` | Generates a monorail ticket order with type, quantity, fees, VAT and total. |
+| **Generate Monorail Maintenance** | `system=None, train=None, maintenance_type=None, start_date=None, hours=None, status=None, overrides=None` | Generates train maintenance with type, downtime, labor, parts, cost and next due date. |
+| **Generate Monorail Safety Inspection** | `system=None, train=None, inspection_date=None, status=None, overrides=None` | Generates a safety inspection with score, findings, result and next inspection date. |
+| **Generate Monorail Invoice** | `system=None, ticket=None, maintenance=None, group_booking_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled monorail invoice from tickets, maintenance and group fees. |
+
+### 110. Circuses — `CircusDataGenerator`
+
+Circuses, performers, shows, seat sections, tickets, tours, training sessions, equipment, sponsorships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/CircusDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${circus}=    Generate Circus    city=Riyadh
+    ${show}=    Generate Circus Show    duration_minutes=120
+    ${ticket}=    Generate Circus Ticket    quantity=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Circus Show Types** | — | Returns supported circus show types. |
+| **Get Circus Acts** | — | Returns supported circus acts. |
+| **Generate Circus** | `name=None, city=None, status=None, overrides=None` | Generates a circus with tent capacity, performers, shows, acts and ticket pricing. |
+| **Generate Circus Performer** | `circus=None, name=None, act=None, status=None, overrides=None` | Generates a circus performer profile with act, skills, experience, salary and rating. |
+| **Generate Circus Show** | `circus=None, title=None, show_type=None, start_date=None, start_time=None, duration_minutes=None, capacity=None, status=None, overrides=None` | Generates a circus show with schedule, duration, capacity, seat prices and status. |
+| **Generate Circus Seat Section** | `circus=None, section_name=None, rows=None, seats_per_row=None, status=None, overrides=None` | Generates a seating section with rows, seats, price multiplier and accessibility. |
+| **Generate Circus Ticket** | `circus=None, show=None, section=None, quantity=None, status=None, overrides=None` | Generates a circus ticket order with quantity, fees, VAT and total. |
+| **Generate Circus Tour** | `circus=None, city=None, venue=None, start_date=None, days=None, status=None, overrides=None` | Generates a circus tour stop with venue, dates, shows, tickets sold and revenue. |
+| **Generate Circus Training Session** | `circus=None, performer=None, coach=None, discipline=None, start_date=None, hours=None, attendees=None, status=None, overrides=None` | Generates a training session with discipline, hours, attendees, cost and status. |
+| **Generate Circus Equipment** | `circus=None, name=None, category=None, quantity=None, status=None, overrides=None` | Generates circus equipment with category, quantity, condition, inspection dates and replacement cost. |
+| **Generate Circus Sponsorship** | `circus=None, sponsor_name=None, tier=None, amount=None, start_date=None, months=None, status=None, overrides=None` | Generates a sponsorship agreement with tier, amount, term, benefits and status. |
+| **Generate Circus Invoice** | `circus=None, ticket=None, sponsorship=None, training=None, equipment_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled circus invoice from tickets, sponsorships, training and equipment fees. |
+
+### 111. Polo Clubs — `PoloClubDataGenerator`
+
+Polo clubs, players, ponies, fields, matches, tournaments, lessons, memberships, stable bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/PoloClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Polo Club    city=Riyadh
+    ${match}=    Generate Polo Match    goals_home=8    goals_away=6
+    ${membership}=    Generate Polo Membership    tier=Gold
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Polo Club Levels** | — | Returns supported polo playing levels. |
+| **Get Polo Match Formats** | — | Returns supported polo match formats. |
+| **Generate Polo Club** | `name=None, city=None, status=None, overrides=None` | Generates a polo club with fields, stables, ponies, members, facilities and fees. |
+| **Generate Polo Player** | `club=None, name=None, handicap=None, position=None, status=None, overrides=None` | Generates a polo player profile with handicap, position, membership, experience and contact. |
+| **Generate Polo Pony** | `club=None, name=None, breed=None, status=None, overrides=None` | Generates a polo pony with breed, age, handicap, value, health and stabling details. |
+| **Generate Polo Field** | `club=None, field_name=None, surface=None, status=None, overrides=None` | Generates a polo field with dimensions, area, lighting, irrigation and condition. |
+| **Generate Polo Match** | `club=None, field=None, home_team=None, away_team=None, match_format=None, match_date=None, start_time=None, goals_home=None, goals_away=None, status=None, overrides=None` | Generates a polo match with teams, schedule, field, score, result and attendance. |
+| **Generate Polo Tournament** | `club=None, name=None, tournament_format=None, start_date=None, teams=None, status=None, overrides=None` | Generates a polo tournament with format, teams, dates, prizes, entry fees and status. |
+| **Generate Polo Lesson** | `club=None, coach=None, lesson_date=None, duration_hours=None, participants=None, status=None, overrides=None` | Generates a polo lesson with coach, date, duration, participants, price and total. |
+| **Generate Polo Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a polo club membership with tier, fees, benefits, validity dates and status. |
+| **Generate Polo Stable Booking** | `club=None, pony=None, days=None, start_date=None, status=None, overrides=None` | Generates a stable booking with stall, duration, daily rate, VAT and total. |
+| **Generate Polo Club Invoice** | `club=None, membership=None, lesson=None, stable_booking=None, field_booking_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled polo-club invoice from memberships, lessons, stable bookings and field fees. |
+
+### 112. Hydroponic Farms — `HydroponicFarmDataGenerator`
+
+Hydroponic farms, growers, greenhouses, nutrient batches, crop cycles, harvests, orders, water tests, certifications and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Agriculture/HydroponicFarmDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${farm}=    Generate Hydroponic Farm    city=Riyadh
+    ${cycle}=    Generate Hydroponic Crop Cycle    crop=Lettuce
+    ${harvest}=    Generate Hydroponic Harvest    cycle=${cycle}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Hydroponic System Types** | — | Returns supported hydroponic growing system types. |
+| **Get Hydroponic Crop Types** | — | Returns supported hydroponic crop types. |
+| **Generate Hydroponic Farm** | `name=None, city=None, status=None, overrides=None` | Generates a hydroponic farm with greenhouses, systems, crops, water use, certifications and pricing. |
+| **Generate Hydroponic Grower** | `farm=None, name=None, specialty=None, status=None, overrides=None` | Generates a hydroponic grower profile with specialty, certifications, shift and experience. |
+| **Generate Hydroponic Greenhouse** | `farm=None, greenhouse_name=None, system_type=None, area_sqm=None, status=None, overrides=None` | Generates a greenhouse with area, system, plant capacity, climate controls and status. |
+| **Generate Hydroponic Nutrient Batch** | `farm=None, greenhouse=None, recipe_name=None, volume_liters=None, status=None, overrides=None` | Generates a nutrient solution batch with recipe, volume, pH, EC, nutrients and cost. |
+| **Generate Hydroponic Crop Cycle** | `farm=None, greenhouse=None, crop=None, planted_date=None, harvest_days=None, plants_count=None, status=None, overrides=None` | Generates a crop cycle with planting date, harvest schedule, plant count and expected yield. |
+| **Generate Hydroponic Harvest** | `farm=None, cycle=None, harvest_date=None, quantity_kg=None, status=None, overrides=None` | Generates a harvest record with quantity, grade, price, revenue and waste. |
+| **Generate Hydroponic Order** | `farm=None, harvest=None, quantity_kg=None, status=None, overrides=None` | Generates a customer order with quantity, unit price, shipping, VAT and total. |
+| **Generate Hydroponic Water Test** | `farm=None, greenhouse=None, test_date=None, ph=None, ec=None, status=None, overrides=None` | Generates a water quality test with pH, EC, temperature, dissolved oxygen and result. |
+| **Generate Hydroponic Certification** | `farm=None, standard=None, issue_date=None, status=None, overrides=None` | Generates a farm certification with standard, audit score, validity dates and fee. |
+| **Generate Hydroponic Farm Invoice** | `farm=None, order=None, certification=None, water_test_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled hydroponic-farm invoice from orders, certifications and lab fees. |
+
+### 113. Chimney Sweep Services — `ChimneySweepDataGenerator`
+
+Chimney sweep companies, technicians, properties, inspections, sweep services, repairs, liner installations, subscriptions, safety certificates and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/ChimneySweepDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Chimney Sweep Company    city=Riyadh
+    ${property}=    Generate Chimney Property    chimney_type=Brick
+    ${service}=    Generate Chimney Sweep Service    hours=1.5
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Chimney Types** | — | Returns supported chimney construction types. |
+| **Get Chimney Sweep Service Types** | — | Returns supported chimney sweep service types. |
+| **Generate Chimney Sweep Company** | `name=None, city=None, status=None, overrides=None` | Generates a chimney sweep company with crews, vans, services, certifications and pricing. |
+| **Generate Chimney Sweep Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a chimney sweep technician with certifications, specialty, shift and experience. |
+| **Generate Chimney Property** | `company=None, owner_name=None, chimney_type=None, status=None, overrides=None` | Generates a property with chimney details, flue info, age, last sweep and next due date. |
+| **Generate Chimney Inspection** | `company=None, property=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a chimney inspection with score, findings, camera result, pass/fail and next due date. |
+| **Generate Chimney Sweep Service** | `company=None, property=None, technician=None, service_type=None, service_date=None, hours=None, status=None, overrides=None` | Generates a sweep service visit with duration, labor, materials, VAT and total. |
+| **Generate Chimney Repair** | `company=None, property=None, technician=None, repair_type=None, start_date=None, status=None, overrides=None` | Generates a chimney repair job with materials, labor, cost, warranty and status. |
+| **Generate Chimney Liner Installation** | `company=None, property=None, technician=None, liner_type=None, length_m=None, start_date=None, status=None, overrides=None` | Generates a chimney liner installation with type, length, materials, cost and warranty. |
+| **Generate Chimney Sweep Subscription** | `company=None, property=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a chimney maintenance subscription with plan, visits, fees, VAT and total. |
+| **Generate Chimney Safety Certificate** | `company=None, property=None, inspection=None, issue_date=None, status=None, overrides=None` | Generates a chimney safety certificate with result, validity dates and certificate number. |
+| **Generate Chimney Sweep Invoice** | `company=None, service=None, repair=None, liner=None, subscription=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled chimney-sweep invoice from services, repairs, liners and subscriptions. |
+
+### 114. Smart Homes — `SmartHomeDataGenerator`
+
+Smart homes, rooms, devices, installers, installation jobs, automations, scenes, energy reports, service plans and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/SmartHomeDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${home}=    Generate Smart Home    city=Riyadh
+    ${device}=    Generate Smart Home Device    device_type=Smart Lock
+    ${job}=    Generate Smart Home Installation Job    duration_hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Smart Home Device Types** | — | Returns supported smart-home device types. |
+| **Get Smart Home Protocols** | — | Returns supported smart-home connectivity protocols. |
+| **Generate Smart Home** | `name=None, city=None, property_type=None, status=None, overrides=None` | Generates a smart home with rooms, devices, hub, network, automations and subscription. |
+| **Generate Smart Home Room** | `home=None, room_name=None, floor=None, status=None, overrides=None` | Generates a room with floor, area, devices count, climate and occupancy. |
+| **Generate Smart Home Device** | `home=None, room=None, device_type=None, protocol=None, status=None, overrides=None` | Generates a smart-home device with type, brand, protocol, firmware, power and status. |
+| **Generate Smart Home Installer** | `name=None, specialty=None, status=None, overrides=None` | Generates a smart-home installer with specialty, certifications, experience and rating. |
+| **Generate Smart Home Installation Job** | `home=None, device=None, installer=None, job_type=None, start_date=None, duration_hours=None, status=None, overrides=None` | Generates an installation job with schedule, duration, labor, materials, VAT and total. |
+| **Generate Smart Home Automation** | `home=None, room=None, name=None, trigger_type=None, schedule=None, status=None, overrides=None` | Generates a home automation rule with trigger, conditions, actions, schedule and state. |
+| **Generate Smart Home Scene** | `home=None, scene_name=None, status=None, overrides=None` | Generates a smart-home scene with trigger, actions, devices and activation count. |
+| **Generate Smart Home Energy Report** | `home=None, report_date=None, total_kwh=None, tariff=None, status=None, overrides=None` | Generates a home energy report with consumption, cost, savings and device breakdown. |
+| **Generate Smart Home Service Plan** | `home=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a smart-home service plan with tier, visits, fees, VAT and validity dates. |
+| **Generate Smart Home Invoice** | `home=None, installation_job=None, service_plan=None, device=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled smart-home invoice from installation jobs, service plans and devices. |
+
+### 115. Rowing Clubs — `RowingClubDataGenerator`
+
+Rowing clubs, rowers, coaches, boats, training sessions, regattas, race entries, boat rentals, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/RowingClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Rowing Club    city=Riyadh
+    ${boat}=    Generate Rowing Boat    boat_type=Eight
+    ${rental}=    Generate Rowing Boat Rental    hours=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Rowing Club Boat Types** | — | Returns supported rowing boat types. |
+| **Get Rowing Club Levels** | — | Returns supported rower skill levels. |
+| **Generate Rowing Club** | `name=None, city=None, status=None, overrides=None` | Generates a rowing club with boats, coaches, members, facilities and pricing. |
+| **Generate Rower** | `club=None, name=None, level=None, status=None, overrides=None` | Generates a rower profile with level, side preference, events, membership and contact. |
+| **Generate Rowing Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a rowing coach profile with specialty, certifications, experience and rating. |
+| **Generate Rowing Boat** | `club=None, boat_type=None, name=None, year=None, status=None, overrides=None` | Generates a rowing boat with type, seats, weight, maker, condition, rental rate and service dates. |
+| **Generate Rowing Training Session** | `club=None, coach=None, boat=None, session_date=None, start_time=None, duration_minutes=None, status=None, overrides=None` | Generates a training session with coach, boat, schedule, distance, load and status. |
+| **Generate Rowing Regatta** | `club=None, name=None, start_date=None, days=None, status=None, overrides=None` | Generates a regatta with schedule, events, entries, fees, prizes and status. |
+| **Generate Rowing Race Entry** | `club=None, regatta=None, rower=None, boat=None, category=None, status=None, overrides=None` | Generates a race entry with crew, boat class, category, seed, fee and status. |
+| **Generate Rowing Boat Rental** | `club=None, boat=None, renter_name=None, start_date=None, hours=None, status=None, overrides=None` | Generates a boat rental with duration, hourly rate, deposit, discount, VAT and total. |
+| **Generate Rowing Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a rowing club membership with tier, fees, benefits, validity dates and status. |
+| **Generate Rowing Club Invoice** | `club=None, rental=None, membership=None, race_entry=None, coaching_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled rowing-club invoice from rentals, memberships, race entries and coaching fees. |
+
+### 116. Guide Dog Organizations — `GuideDogDataGenerator`
+
+Guide-dog organizations, trainers, puppies, puppy raisers, handlers, training sessions, assessments, matches, placements and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Animals/GuideDogDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${org}=    Generate Guide Dog Organization    city=Riyadh
+    ${puppy}=    Generate Guide Dog Puppy    breed=Labrador Retriever
+    ${assessment}=    Generate Guide Dog Assessment    dog=${puppy}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Guide Dog Breeds** | — | Returns supported guide dog breeds. |
+| **Get Guide Dog Training Stages** | — | Returns supported guide dog training stages. |
+| **Generate Guide Dog Organization** | `name=None, city=None, status=None, overrides=None` | Generates a guide-dog organization with trainers, kennels, programs, partners and funding. |
+| **Generate Guide Dog Trainer** | `organization=None, name=None, specialty=None, status=None, overrides=None` | Generates a guide-dog trainer with specialty, certifications, experience and caseload. |
+| **Generate Guide Dog Puppy** | `organization=None, name=None, breed=None, birth_date=None, status=None, overrides=None` | Generates a guide-dog puppy with breed, age, litter, health, stage and current raiser. |
+| **Generate Guide Dog Puppy Raiser** | `organization=None, name=None, city=None, status=None, overrides=None` | Generates a volunteer puppy raiser with home details, experience, training and contact. |
+| **Generate Guide Dog Training Session** | `organization=None, dog=None, trainer=None, session_date=None, duration_minutes=None, status=None, overrides=None` | Generates a training session with dog, trainer, skills, duration, score and notes. |
+| **Generate Guide Dog Assessment** | `organization=None, dog=None, trainer=None, assessment_date=None, status=None, overrides=None` | Generates a dog assessment with obedience, temperament, health and work scores and result. |
+| **Generate Guide Dog Handler** | `organization=None, name=None, city=None, status=None, overrides=None` | Generates a guide-dog handler/client profile with vision needs, mobility goals and training status. |
+| **Generate Guide Dog Matching** | `organization=None, dog=None, handler=None, matching_date=None, status=None, overrides=None` | Generates a dog-handler matching with compatibility score, trial dates and status. |
+| **Generate Guide Dog Placement** | `organization=None, dog=None, handler=None, matching=None, placement_date=None, status=None, overrides=None` | Generates a guide-dog placement with graduation, follow-up dates, equipment and status. |
+| **Generate Guide Dog Organization Invoice** | `organization=None, training=None, assessment=None, placement=None, sponsorship_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled organization invoice for training, assessment, placement and sponsorship services. |
+
+### 117. Street Food Vendors — `StreetFoodDataGenerator`
+
+Street-food vendors, carts, menu items, pitches, permits, inspections, orders, event bookings, reviews and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/StreetFoodDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${vendor}=    Generate Street Food Vendor    city=Riyadh
+    ${item}=    Generate Street Food Menu Item    price=18
+    ${order}=    Generate Street Food Order    quantity=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Street Food Stall Types** | — | Returns supported street-food stall types. |
+| **Get Street Food Cuisine Types** | — | Returns supported street-food cuisine types. |
+| **Generate Street Food Vendor** | `name=None, city=None, stall_type=None, cuisine=None, status=None, overrides=None` | Generates a street-food vendor with stall type, cuisine, permit, hygiene rating and prices. |
+| **Generate Street Food Cart** | `vendor=None, cart_type=None, status=None, overrides=None` | Generates a food cart with equipment, dimensions, power, water, value and inspection dates. |
+| **Generate Street Food Menu Item** | `vendor=None, name=None, cuisine=None, price=None, status=None, overrides=None` | Generates a menu item with category, cost, margin, prep time and popularity. |
+| **Generate Street Food Pitch** | `city=None, area=None, pitch_type=None, status=None, overrides=None` | Generates a street-food pitch/location with size, fee, utilities, slots and status. |
+| **Generate Street Food Permit** | `vendor=None, permit_type=None, issue_date=None, status=None, overrides=None` | Generates a street-food permit with type, authority, validity, fees, VAT and total. |
+| **Generate Street Food Inspection** | `vendor=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a hygiene inspection with score, violations, result and next inspection date. |
+| **Generate Street Food Order** | `vendor=None, item=None, quantity=None, order_date=None, status=None, overrides=None` | Generates a customer order with quantity, subtotal, discount, VAT and total. |
+| **Generate Street Food Event Booking** | `vendor=None, event_name=None, event_date=None, hours=None, status=None, overrides=None` | Generates an event booking with hours, expected customers, fee, deposit, VAT and total. |
+| **Generate Street Food Review** | `vendor=None, customer_name=None, rating=None, review_date=None, status=None, overrides=None` | Generates a customer review with rating, comment, order amount and date. |
+| **Generate Street Food Vendor Invoice** | `vendor=None, booking=None, permit=None, pitch_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled street-food invoice from event bookings, permits and pitch fees. |
+
+### 118. Adventure Tours — `AdventureTourDataGenerator`
+
+Adventure-tour operators, guides, tours, departures, participants, bookings, equipment, safety briefings, incidents and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Travel/AdventureTourDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${operator}=    Generate Adventure Tour Operator    city=AlUla
+    ${tour}=    Generate Adventure Tour    tour_type=Desert Trek
+    ${booking}=    Generate Adventure Tour Booking    participants=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Adventure Tour Types** | — | Returns supported adventure tour types. |
+| **Get Adventure Tour Difficulty Levels** | — | Returns supported adventure tour difficulty levels. |
+| **Generate Adventure Tour Operator** | `name=None, city=None, status=None, overrides=None` | Generates an adventure-tour operator with activities, guides, fleet, insurance and ratings. |
+| **Generate Adventure Tour Guide** | `operator=None, name=None, specialty=None, status=None, overrides=None` | Generates an adventure guide with specialties, certifications, experience and languages. |
+| **Generate Adventure Tour** | `operator=None, title=None, tour_type=None, difficulty=None, duration_days=None, max_group_size=None, price_per_person=None, start_date=None, status=None, overrides=None` | Generates an adventure tour with type, difficulty, duration, group size, inclusions and price. |
+| **Generate Adventure Tour Departure** | `tour=None, guide=None, start_date=None, start_time=None, capacity=None, booked_count=None, status=None, overrides=None` | Generates a tour departure with guide, schedule, capacity, booked seats and status. |
+| **Generate Adventure Tour Participant** | `tour=None, departure=None, name=None, age=None, status=None, overrides=None` | Generates a tour participant with experience, fitness, waiver and emergency contact details. |
+| **Generate Adventure Tour Booking** | `tour=None, departure=None, customer_name=None, participants=None, status=None, overrides=None` | Generates a tour booking with participants, pricing, discount, VAT and total. |
+| **Generate Adventure Tour Equipment** | `operator=None, name=None, category=None, quantity=None, status=None, overrides=None` | Generates tour equipment with category, quantity, condition, inspections and replacement cost. |
+| **Generate Adventure Tour Safety Briefing** | `tour=None, departure=None, guide=None, briefing_date=None, attendees=None, status=None, overrides=None` | Generates a safety briefing with topics, attendees, risks, completion and status. |
+| **Generate Adventure Tour Incident** | `tour=None, departure=None, incident_type=None, severity=None, incident_date=None, status=None, overrides=None` | Generates an incident report with type, severity, injuries, response and status. |
+| **Generate Adventure Tour Operator Invoice** | `operator=None, booking=None, equipment_fee=None, safety_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled operator invoice from bookings, equipment rental and safety fees. |
+
+### 119. Coast Guard Units — `CoastGuardDataGenerator`
+
+Coast-guard units, officers, vessels, missions, rescues, inspections, training, equipment, permits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/PublicServices/CoastGuardDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${unit}=    Generate Coast Guard Unit    city=Jeddah
+    ${vessel}=    Generate Coast Guard Vessel    vessel_type=Patrol Boat
+    ${mission}=    Generate Coast Guard Mission    hours=6
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Coast Guard Unit Types** | — | Returns supported coast-guard unit types. |
+| **Get Coast Guard Vessel Types** | — | Returns supported coast-guard vessel and aircraft types. |
+| **Generate Coast Guard Unit** | `name=None, city=None, unit_type=None, status=None, overrides=None` | Generates a coast-guard unit with personnel, vessels, coverage, readiness and contact details. |
+| **Generate Coast Guard Officer** | `unit=None, name=None, rank=None, status=None, overrides=None` | Generates a coast-guard officer with rank, specialty, certifications, sea time and contact details. |
+| **Generate Coast Guard Vessel** | `unit=None, vessel_type=None, name=None, year=None, status=None, overrides=None` | Generates a vessel/aircraft with type, crew, speed, fuel, maintenance and readiness. |
+| **Generate Coast Guard Mission** | `unit=None, vessel=None, mission_type=None, mission_date=None, hours=None, status=None, overrides=None` | Generates a mission with schedule, hours, distance, people rescued, outcome and risk. |
+| **Generate Coast Guard Rescue** | `unit=None, vessel=None, rescue_date=None, status=None, overrides=None` | Generates a rescue operation with persons rescued, vessels assisted, duration and outcome. |
+| **Generate Coast Guard Inspection** | `unit=None, vessel=None, inspection_date=None, status=None, overrides=None` | Generates a vessel inspection with score, findings, result and next inspection date. |
+| **Generate Coast Guard Training** | `unit=None, instructor=None, topic=None, start_date=None, hours=None, attendees=None, status=None, overrides=None` | Generates a training session with topic, instructor, hours, attendees, pass rate and status. |
+| **Generate Coast Guard Equipment** | `unit=None, category=None, name=None, quantity=None, status=None, overrides=None` | Generates coast-guard equipment with category, quantity, condition, checks and replacement cost. |
+| **Generate Coast Guard Permit** | `unit=None, permit_type=None, holder_name=None, issue_date=None, status=None, overrides=None` | Generates a maritime permit with type, holder, authority, validity, fees, VAT and total. |
+| **Generate Coast Guard Invoice** | `unit=None, permit=None, training=None, inspection_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled coast-guard invoice from permits, training and inspection fees. |
+
+### 120. Wastewater Treatment Plants — `WastewaterPlantDataGenerator`
+
+Wastewater plants, treatment lines, pump stations, influent samples, effluent tests, sludge batches, operators, maintenance, compliance reports and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Environment/WastewaterPlantDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${plant}=    Generate Wastewater Plant    city=Riyadh
+    ${sample}=    Generate Wastewater Influent Sample    flow_m3_day=5000
+    ${effluent}=    Generate Wastewater Effluent Test    sample=${sample}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Wastewater Treatment Processes** | — | Returns supported wastewater treatment processes. |
+| **Get Wastewater Water Quality Tests** | — | Returns supported wastewater quality test parameters. |
+| **Generate Wastewater Plant** | `name=None, city=None, process=None, status=None, overrides=None` | Generates a wastewater treatment plant with capacity, process, service area, staff and compliance. |
+| **Generate Wastewater Treatment Line** | `plant=None, name=None, process=None, capacity_m3_day=None, status=None, overrides=None` | Generates a treatment line with process, capacity, tanks, pumps and current load. |
+| **Generate Wastewater Pump Station** | `plant=None, name=None, pumps_count=None, status=None, overrides=None` | Generates a pump station with pumps, capacity, head, wells, alarms and service dates. |
+| **Generate Wastewater Influent Sample** | `plant=None, line=None, sample_date=None, flow_m3_day=None, bod_mg_l=None, cod_mg_l=None, tss_mg_l=None, status=None, overrides=None` | Generates an influent sample with flow, BOD, COD, TSS, pH, temperature and load. |
+| **Generate Wastewater Effluent Test** | `plant=None, sample=None, test_date=None, bod_mg_l=None, cod_mg_l=None, tss_mg_l=None, status=None, overrides=None` | Generates an effluent quality test with removal efficiencies, limits, pass/fail and result. |
+| **Generate Wastewater Sludge Batch** | `plant=None, line=None, batch_date=None, volume_m3=None, status=None, overrides=None` | Generates a sludge batch with volume, dry solids, disposal method, transport and cost. |
+| **Generate Wastewater Operator** | `plant=None, name=None, license_class=None, status=None, overrides=None` | Generates a wastewater operator with license, certifications, shift, experience and contact. |
+| **Generate Wastewater Maintenance** | `plant=None, pump_station=None, maintenance_type=None, start_date=None, hours=None, status=None, overrides=None` | Generates maintenance with equipment, downtime, labor, parts, cost and next service date. |
+| **Generate Wastewater Compliance Report** | `plant=None, report_date=None, samples_count=None, exceedances=None, status=None, overrides=None` | Generates a compliance report with sample counts, exceedances, compliance percent and status. |
+| **Generate Wastewater Plant Invoice** | `plant=None, sludge_batch=None, maintenance=None, lab_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled plant invoice from sludge disposal, maintenance and lab fees. |
+
+### 121. Volleyball Clubs — `VolleyballClubDataGenerator`
+
+Volleyball clubs, teams, players, coaches, courts, matches, tournaments, training sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/VolleyballClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Volleyball Club    city=Riyadh
+    ${player}=    Generate Volleyball Player    position=Setter
+    ${match}=    Generate Volleyball Match    sets_home=3    sets_away=1
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Volleyball Club Positions** | — | Returns supported volleyball player positions. |
+| **Get Volleyball Club Levels** | — | Returns supported volleyball skill levels. |
+| **Generate Volleyball Club** | `name=None, city=None, status=None, overrides=None` | Generates a volleyball club with teams, courts, coaches, players, tiers and pricing. |
+| **Generate Volleyball Team** | `club=None, name=None, category=None, level=None, status=None, overrides=None` | Generates a volleyball team with category, level, roster size, captain and home court. |
+| **Generate Volleyball Player** | `club=None, team=None, name=None, position=None, level=None, jersey_number=None, status=None, overrides=None` | Generates a volleyball player with position, jersey, physical metrics, experience and contact. |
+| **Generate Volleyball Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a volleyball coach with specialty, certifications, experience and rating. |
+| **Generate Volleyball Court** | `club=None, name=None, surface=None, status=None, overrides=None` | Generates a volleyball court with surface, dimensions, net height, capacity and hourly rate. |
+| **Generate Volleyball Match** | `club=None, court=None, home_team=None, away_team=None, match_date=None, match_format=None, sets_home=None, sets_away=None, status=None, overrides=None` | Generates a volleyball match with teams, court, schedule, sets, winner and status. |
+| **Generate Volleyball Tournament** | `club=None, name=None, tournament_format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a volleyball tournament with format, dates, teams, entry fees, prizes and status. |
+| **Generate Volleyball Training Session** | `club=None, team=None, coach=None, court=None, session_date=None, duration_minutes=None, status=None, overrides=None` | Generates a training session with team, coach, court, schedule, focus and attendance. |
+| **Generate Volleyball Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a volleyball club membership with tier, fee, benefits, validity and status. |
+| **Generate Volleyball Club Invoice** | `club=None, membership=None, tournament_entry=None, coaching_fee=None, court_booking_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled volleyball-club invoice from memberships, tournaments, coaching and court fees. |
+
+### 122. Audiology Clinics — `AudiologyClinicDataGenerator`
+
+Audiology clinics, audiologists, patients, hearing tests, hearing aids, fittings, appointments, follow-ups, repairs and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/AudiologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Audiology Clinic    city=Riyadh
+    ${test}=    Generate Hearing Test    test_type=Pure Tone Audiometry
+    ${aid}=    Generate Hearing Aid    hearing_aid_type=Receiver-in-Canal
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Audiology Test Types** | — | Returns supported audiology hearing test types. |
+| **Get Audiology Hearing Aid Types** | — | Returns supported hearing aid styles. |
+| **Generate Audiology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates an audiology clinic with rooms, booths, equipment, audiologists, services and prices. |
+| **Generate Audiologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates an audiologist profile with specialty, certifications, languages and rating. |
+| **Generate Audiology Patient** | `clinic=None, name=None, age_group=None, status=None, overrides=None` | Generates an audiology patient profile with symptoms, history, referral and contact details. |
+| **Generate Hearing Test** | `clinic=None, patient=None, audiologist=None, test_type=None, test_date=None, left_threshold_db=None, right_threshold_db=None, status=None, overrides=None` | Generates a hearing test with thresholds, hearing-loss grade, cost and status. |
+| **Generate Hearing Aid** | `clinic=None, hearing_aid_type=None, brand=None, price=None, status=None, overrides=None` | Generates a hearing aid with style, brand, features, price, warranty and stock status. |
+| **Generate Hearing Aid Fitting** | `clinic=None, patient=None, audiologist=None, hearing_aid=None, fitting_date=None, ear=None, status=None, overrides=None` | Generates a hearing aid fitting with ear selection, pricing, trial dates and status. |
+| **Generate Audiology Appointment** | `clinic=None, patient=None, audiologist=None, appointment_type=None, start_date=None, start_time=None, status=None, overrides=None` | Generates an audiology appointment with schedule, duration, fee, VAT and status. |
+| **Generate Audiology Follow Up** | `clinic=None, patient=None, audiologist=None, fitting=None, follow_up_date=None, status=None, overrides=None` | Generates a follow-up visit with satisfaction, adjustments, recommendations and next visit. |
+| **Generate Hearing Aid Repair** | `clinic=None, hearing_aid=None, patient=None, repair_date=None, status=None, overrides=None` | Generates a hearing aid repair with issue, labor, parts, VAT, total and warranty. |
+| **Generate Audiology Clinic Invoice** | `clinic=None, hearing_test=None, fitting=None, appointment=None, repair=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled audiology invoice from hearing tests, fittings, appointments and repairs. |
+
+### 123. Appliance Repair Services — `ApplianceRepairDataGenerator`
+
+Appliance-repair companies, technicians, customers, appliances, service calls, repair jobs, maintenance plans, part orders, warranty claims and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/ApplianceRepairDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Appliance Repair Company    city=Riyadh
+    ${appliance}=    Generate Appliance    appliance_type=Refrigerator
+    ${service}=    Generate Appliance Service Call    hours=1.5
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Appliance Repair Types** | — | Returns supported household appliance types. |
+| **Get Appliance Service Types** | — | Returns supported appliance service call types. |
+| **Generate Appliance Repair Company** | `name=None, city=None, status=None, overrides=None` | Generates an appliance-repair company with technicians, vans, brands, coverage and prices. |
+| **Generate Appliance Repair Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates an appliance repair technician with certifications, specialty, shift and experience. |
+| **Generate Appliance Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates an appliance-service customer with property type, address, contact and service plan. |
+| **Generate Appliance** | `company=None, customer=None, appliance_type=None, brand=None, purchase_date=None, status=None, overrides=None` | Generates an appliance record with brand, model, purchase age, warranty status and condition. |
+| **Generate Appliance Service Call** | `company=None, customer=None, appliance=None, technician=None, service_type=None, service_date=None, hours=None, status=None, overrides=None` | Generates a service call with schedule, hours, callout fee, labor, parts, VAT and total. |
+| **Generate Appliance Repair Job** | `company=None, service_call=None, technician=None, repair_type=None, start_date=None, status=None, overrides=None` | Generates a repair job with parts, labor, cost, VAT, total and warranty period. |
+| **Generate Appliance Maintenance Plan** | `company=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates an appliance maintenance plan with visits, fee, VAT, total and validity. |
+| **Generate Appliance Part Order** | `company=None, supplier_name=None, part_name=None, quantity=None, order_date=None, status=None, overrides=None` | Generates a spare-part order with supplier, quantity, unit cost, shipping, VAT and total. |
+| **Generate Appliance Warranty Claim** | `company=None, customer=None, appliance=None, service_call=None, claim_date=None, status=None, overrides=None` | Generates a warranty claim with issue, approval status, amount and resolution. |
+| **Generate Appliance Repair Invoice** | `company=None, service_call=None, repair_job=None, maintenance_plan=None, part_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled appliance-repair invoice from service calls, repairs, plans and parts. |
+
+### 124. Chess Clubs — `ChessClubDataGenerator`
+
+Chess clubs, players, coaches, tournaments, participants, games, training sessions, memberships, board bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/ChessClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Chess Club    city=Riyadh
+    ${player}=    Generate Chess Player    title=Master
+    ${game}=    Generate Chess Game    result=1-0
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Chess Club Formats** | — | Returns supported chess game formats. |
+| **Get Chess Club Titles** | — | Returns supported chess player titles. |
+| **Generate Chess Club** | `name=None, city=None, status=None, overrides=None` | Generates a chess club with boards, members, coaches, tournaments, facilities and fees. |
+| **Generate Chess Player** | `club=None, name=None, title=None, rating=None, status=None, overrides=None` | Generates a chess player with FIDE ID, title, ratings, age, membership and contact details. |
+| **Generate Chess Coach** | `club=None, name=None, title=None, specialty=None, status=None, overrides=None` | Generates a chess coach with title, rating, specialty, certifications and hourly rate. |
+| **Generate Chess Tournament** | `club=None, name=None, tournament_format=None, start_date=None, rounds=None, max_players=None, status=None, overrides=None` | Generates a chess tournament with format, dates, rounds, time control, fees, prizes and status. |
+| **Generate Chess Tournament Participant** | `club=None, tournament=None, player=None, tournament_date=None, status=None, overrides=None` | Generates a tournament participant/registration with seed, rating, entry fee and payment state. |
+| **Generate Chess Game** | `club=None, tournament=None, white_player=None, black_player=None, game_format=None, game_date=None, result=None, status=None, overrides=None` | Generates a chess game with players, format, result, opening, moves and duration. |
+| **Generate Chess Training Session** | `club=None, coach=None, player=None, topic=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a chess training session with coach, topic, schedule, attendees, fee and status. |
+| **Generate Chess Club Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a chess club membership with tier, fees, benefits, validity and status. |
+| **Generate Chess Board Booking** | `club=None, player_name=None, booking_date=None, hours=None, table_number=None, status=None, overrides=None` | Generates a board/table booking with duration, hourly rate, VAT, total and status. |
+| **Generate Chess Club Invoice** | `club=None, membership=None, training=None, board_booking=None, tournament_registration=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled chess-club invoice from memberships, training, bookings and tournament entries. |
+
+### 125. Bubble Tea Shops — `BobaTeaShopDataGenerator`
+
+Bubble-tea shops, branches, menu items, toppings, recipes, customers, orders, memberships, catering orders and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/BobaTeaShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Bubble Tea Shop    city=Riyadh
+    ${item}=    Generate Bubble Tea Menu Item    size=Large
+    ${order}=    Generate Bubble Tea Order    quantity=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Bubble Tea Base Flavors** | — | Returns supported bubble-tea base flavors. |
+| **Get Bubble Tea Toppings** | — | Returns supported bubble-tea toppings. |
+| **Generate Bubble Tea Shop** | `name=None, city=None, status=None, overrides=None` | Generates a bubble-tea shop with menu, seating, staff, branches, equipment and pricing. |
+| **Generate Bubble Tea Branch** | `shop=None, name=None, city=None, status=None, overrides=None` | Generates a shop branch with address, seating, staff, daily cups and opening hours. |
+| **Generate Bubble Tea Topping** | `shop=None, name=None, category=None, status=None, overrides=None` | Generates a topping with category, portion size, cost, price, calories and stock. |
+| **Generate Bubble Tea Menu Item** | `shop=None, name=None, base_flavor=None, size=None, price=None, status=None, overrides=None` | Generates a menu item with base flavor, size, pricing, cost, margin, sugar and topping options. |
+| **Generate Bubble Tea Recipe** | `shop=None, menu_item=None, status=None, overrides=None` | Generates a drink recipe with tea, water, milk, syrup, ice, toppings, steps and batch cost. |
+| **Generate Bubble Tea Customer** | `shop=None, name=None, status=None, overrides=None` | Generates a customer profile with favorite flavor, preferences, visits and loyalty points. |
+| **Generate Bubble Tea Order** | `shop=None, item=None, quantity=None, order_date=None, status=None, overrides=None` | Generates a drink order with size, sugar, ice, toppings, pricing, discount, VAT and total. |
+| **Generate Bubble Tea Membership** | `shop=None, customer=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a loyalty membership with tier, fee, points, benefits, validity and status. |
+| **Generate Bubble Tea Catering Order** | `shop=None, item=None, cups=None, event_date=None, status=None, overrides=None` | Generates a catering order with cups, delivery fee, discount, VAT, total and deposit. |
+| **Generate Bubble Tea Shop Invoice** | `shop=None, order=None, catering=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled bubble-tea invoice from orders, catering and memberships. |
+
+### 126. Data Recovery Services — `DataRecoveryDataGenerator`
+
+Data-recovery companies, engineers, devices, recovery cases, imaging jobs, quotes, verification reports, deliveries, lab equipment and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/DataRecoveryDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Data Recovery Company    city=Riyadh
+    ${case}=    Generate Data Recovery Case    media_type=Hard Drive
+    ${quote}=    Generate Data Recovery Quote    case=${case}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Data Recovery Media Types** | — | Returns supported storage media types. |
+| **Get Data Recovery Case Types** | — | Returns supported data-loss case types. |
+| **Generate Data Recovery Company** | `name=None, city=None, status=None, overrides=None` | Generates a data-recovery company with lab capabilities, engineers, certifications and pricing. |
+| **Generate Data Recovery Engineer** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a data-recovery engineer with specialty, certifications, experience and contact. |
+| **Generate Data Recovery Device** | `case=None, media_type=None, brand=None, capacity_gb=None, status=None, overrides=None` | Generates a storage device record with brand, model, serial, capacity, encryption and damage. |
+| **Generate Data Recovery Case** | `company=None, customer_name=None, media_type=None, case_type=None, received_date=None, capacity_gb=None, priority=None, status=None, overrides=None` | Generates a recovery case with media, cause, priority, quoted estimate, dates and status. |
+| **Generate Data Recovery Imaging Job** | `company=None, case=None, engineer=None, start_date=None, method=None, status=None, overrides=None` | Generates an imaging job with engineer, method, duration, image size, verification and status. |
+| **Generate Data Recovery Quote** | `company=None, case=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a recovery quote with labor, parts, urgency fee, discount, VAT and total. |
+| **Generate Data Recovery Verification Report** | `case=None, engineer=None, report_date=None, status=None, overrides=None` | Generates a verification report with files found/recovered, recoverable percent and integrity result. |
+| **Generate Data Recovery Delivery** | `case=None, customer_name=None, delivery_date=None, status=None, overrides=None` | Generates a recovered-data delivery with method, media, encryption, chain of custody and status. |
+| **Generate Data Recovery Lab Equipment** | `company=None, name=None, category=None, status=None, overrides=None` | Generates lab equipment with category, serial, calibration dates, condition and cost. |
+| **Generate Data Recovery Invoice** | `company=None, recovery_case=None, quote=None, delivery=None, lab_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled data-recovery invoice from cases, quotes, deliveries and lab fees. |
+
+### 127. Triathlon Clubs — `TriathlonClubDataGenerator`
+
+Triathlon clubs, triathletes, coaches, training sessions, race events, entries, results, bikes, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/TriathlonClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Triathlon Club    city=Riyadh
+    ${event}=    Generate Triathlon Race Event    discipline=Olympic
+    ${result}=    Generate Triathlon Race Result    entry=${entry}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Triathlon Club Disciplines** | — | Returns supported triathlon disciplines and race distances. |
+| **Get Triathlon Club Levels** | — | Returns supported triathlete skill levels. |
+| **Generate Triathlon Club** | `name=None, city=None, status=None, overrides=None` | Generates a triathlon club with members, coaches, venues, facilities, tiers and fees. |
+| **Generate Triathlete** | `club=None, name=None, level=None, status=None, overrides=None` | Generates a triathlete profile with distance preference, disciplines, gear and membership. |
+| **Generate Triathlon Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a triathlon coach with specialty, certifications, experience and hourly rate. |
+| **Generate Triathlon Training Session** | `club=None, coach=None, discipline=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with discipline, schedule, location, distance, intensity and status. |
+| **Generate Triathlon Race Event** | `club=None, name=None, discipline=None, event_date=None, city=None, registration_limit=None, status=None, overrides=None` | Generates a race event with discipline distances, date, venue, capacity, fees and status. |
+| **Generate Triathlon Race Entry** | `club=None, event=None, triathlete=None, category=None, entry_date=None, status=None, overrides=None` | Generates a race entry with bib number, category, entry fee, payment state and status. |
+| **Generate Triathlon Race Result** | `club=None, event=None, entry=None, triathlete=None, swim_minutes=None, bike_minutes=None, run_minutes=None, status=None, overrides=None` | Generates a race result with discipline splits, transitions, total time, pace and status. |
+| **Generate Triathlon Bike** | `club=None, triathlete=None, bike_type=None, status=None, overrides=None` | Generates a triathlon bike with brand, type, frame size, groupset, price, service dates and status. |
+| **Generate Triathlon Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a triathlon club membership with tier, fees, benefits, validity and status. |
+| **Generate Triathlon Club Invoice** | `club=None, membership=None, race_entry=None, coaching_fee=None, equipment_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled triathlon-club invoice from memberships, race entries, coaching and equipment fees. |
+
+### 128. Podiatry Clinics — `PodiatryClinicDataGenerator`
+
+Podiatry clinics, podiatrists, patients, foot assessments, treatments, orthotic insoles, appointments, care plans, referrals and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/PodiatryClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Podiatry Clinic    city=Riyadh
+    ${assessment}=    Generate Foot Assessment    pain_score=7
+    ${treatment}=    Generate Podiatry Treatment    treatment_type=Nail Surgery
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Podiatry Conditions** | — | Returns supported podiatry conditions. |
+| **Get Podiatry Treatment Types** | — | Returns supported podiatry treatment types. |
+| **Generate Podiatry Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a podiatry clinic with rooms, equipment, podiatrists, services, insurers and prices. |
+| **Generate Podiatrist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a podiatrist profile with specialty, certifications, languages, fee and rating. |
+| **Generate Podiatry Patient** | `clinic=None, name=None, age_group=None, status=None, overrides=None` | Generates a podiatry patient profile with conditions, medical history, referral and contact details. |
+| **Generate Foot Assessment** | `clinic=None, patient=None, podiatrist=None, condition=None, assessment_date=None, pain_score=None, status=None, overrides=None` | Generates a foot assessment with diagnosis, pain score, vascular/neuro status, fee and status. |
+| **Generate Podiatry Treatment** | `clinic=None, patient=None, podiatrist=None, treatment_type=None, treatment_date=None, duration_minutes=None, status=None, overrides=None` | Generates a podiatry treatment with schedule, duration, anesthesia, cost, VAT and total. |
+| **Generate Orthotic Insole** | `clinic=None, patient=None, orthotic_type=None, price=None, status=None, overrides=None` | Generates a custom/orthotic insole with type, material, size, features, price and production time. |
+| **Generate Podiatry Appointment** | `clinic=None, patient=None, podiatrist=None, appointment_type=None, start_date=None, start_time=None, status=None, overrides=None` | Generates a podiatry appointment with schedule, duration, fee, VAT and status. |
+| **Generate Podiatry Care Plan** | `clinic=None, patient=None, podiatrist=None, assessment=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a podiatry care plan with goals, visits, review date, fees and status. |
+| **Generate Podiatry Referral** | `clinic=None, patient=None, podiatrist=None, referred_to=None, referral_date=None, status=None, overrides=None` | Generates a podiatry referral with destination, reason, urgency, date and status. |
+| **Generate Podiatry Clinic Invoice** | `clinic=None, assessment=None, treatment=None, orthotic=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled podiatry invoice from assessments, treatments, orthotics and appointments. |
+
+### 129. Water Tank Cleaning Services — `WaterTankCleaningDataGenerator`
+
+Water-tank cleaning companies, technicians, customers, tanks, inspections, cleaning services, disinfections, test reports, maintenance plans and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/WaterTankCleaningDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Water Tank Cleaning Company    city=Riyadh
+    ${tank}=    Generate Water Tank    capacity_liters=5000
+    ${service}=    Generate Water Tank Cleaning Service    hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Water Tank Types** | — | Returns supported water tank types. |
+| **Get Water Tank Service Types** | — | Returns supported water tank service types. |
+| **Generate Water Tank Cleaning Company** | `name=None, city=None, status=None, overrides=None` | Generates a water-tank cleaning company with crews, vans, services, licenses and pricing. |
+| **Generate Water Tank Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a water-tank technician with certifications, specialty, shift and experience. |
+| **Generate Water Tank Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a water-tank customer with property type, address, contact and service plan. |
+| **Generate Water Tank** | `company=None, customer=None, tank_type=None, capacity_liters=None, status=None, overrides=None` | Generates a water tank with type, capacity, install age, cleaning dates, condition and status. |
+| **Generate Water Tank Inspection** | `company=None, tank=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a tank inspection with score, findings, contamination level, result and next due date. |
+| **Generate Water Tank Cleaning Service** | `company=None, tank=None, technician=None, service_type=None, service_date=None, hours=None, status=None, overrides=None` | Generates a cleaning service with duration, water use, labor, disinfectant, VAT and total. |
+| **Generate Water Tank Disinfection** | `company=None, tank=None, technician=None, disinfection_date=None, status=None, overrides=None` | Generates a tank disinfection with chlorine dose, contact time, flush volume, VAT and total. |
+| **Generate Water Tank Test Report** | `company=None, tank=None, sample_date=None, test_type=None, status=None, overrides=None` | Generates a water test report with chemical, physical and bacteriological results and pass/fail. |
+| **Generate Water Tank Maintenance Plan** | `company=None, customer=None, tank=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a tank maintenance plan with visits, fee, VAT, total, validity and status. |
+| **Generate Water Tank Cleaning Invoice** | `company=None, service=None, disinfection=None, maintenance_plan=None, test_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled water-tank invoice from cleaning, disinfection, plans and testing fees. |
+
+### 130. Book Clubs — `BookClubDataGenerator`
+
+Book clubs, members, books, reading plans, meetings, discussions, loans, author events, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/BookClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Book Club    city=Riyadh
+    ${book}=    Generate Book Club Book    genre=Mystery
+    ${meeting}=    Generate Book Club Meeting    book=${book}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Book Club Genres** | — | Returns supported book club genres. |
+| **Get Book Club Meeting Modes** | — | Returns supported book club meeting modes. |
+| **Generate Book Club** | `name=None, city=None, genre=None, status=None, overrides=None` | Generates a book club with genre focus, members, meeting schedule, venue and fees. |
+| **Generate Book Club Member** | `club=None, name=None, status=None, overrides=None` | Generates a book club member with favorite genres, reading pace, membership and contact details. |
+| **Generate Book Club Book** | `title=None, author=None, genre=None, pages=None, status=None, overrides=None` | Generates a book record with author, genre, pages, ISBN, publisher and rating. |
+| **Generate Reading Plan** | `club=None, book=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a reading plan with duration, weekly page targets, milestones and status. |
+| **Generate Book Club Meeting** | `club=None, book=None, meeting_date=None, start_time=None, mode=None, status=None, overrides=None` | Generates a book club meeting with schedule, venue, mode, attendance, topics and costs. |
+| **Generate Book Discussion** | `club=None, meeting=None, member=None, rating=None, discussion_date=None, status=None, overrides=None` | Generates a member's book discussion/feedback with rating, favorite quote, comments and status. |
+| **Generate Book Loan** | `club=None, book=None, member=None, loan_date=None, status=None, overrides=None` | Generates a book loan with loan/due dates, condition, renewal and return status. |
+| **Generate Author Event** | `club=None, book=None, author=None, event_date=None, capacity=None, status=None, overrides=None` | Generates an author event with author, book, schedule, capacity, ticket price, registration and status. |
+| **Generate Book Club Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a book club membership with tier, fee, benefits, validity and status. |
+| **Generate Book Club Invoice** | `club=None, membership=None, author_event=None, book_sale_fee=None, workshop_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled book-club invoice from memberships, author events and fees. |
+
+### 131. Ice Cream Shops — `IceCreamShopDataGenerator`
+
+Ice-cream shops, branches, flavors, menu items, customers, orders, catering orders, suppliers, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/IceCreamShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Ice Cream Shop    city=Riyadh
+    ${menu_item}=    Generate Ice Cream Menu Item    size=Large
+    ${order}=    Generate Ice Cream Order    quantity=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Ice Cream Flavors** | — | Returns supported ice cream flavors. |
+| **Get Ice Cream Container Types** | — | Returns supported serving containers. |
+| **Generate Ice Cream Shop** | `name=None, city=None, status=None, overrides=None` | Generates an ice-cream shop with flavors, containers, seating, branches, equipment and pricing. |
+| **Generate Ice Cream Branch** | `shop=None, name=None, city=None, status=None, overrides=None` | Generates an ice-cream shop branch with location, seating, staff, sales and opening hours. |
+| **Generate Ice Cream Flavor** | `shop=None, name=None, category=None, price_per_scoop=None, status=None, overrides=None` | Generates a flavor batch with category, ingredients, dietary flags, cost, price and stock. |
+| **Generate Ice Cream Menu Item** | `shop=None, flavor=None, container=None, size=None, price=None, status=None, overrides=None` | Generates a menu item with flavor, container, size, scoops, price, cost, margin and calories. |
+| **Generate Ice Cream Customer** | `shop=None, name=None, status=None, overrides=None` | Generates a customer profile with favorite flavor, container, toppings, visits and loyalty points. |
+| **Generate Ice Cream Order** | `shop=None, item=None, quantity=None, order_date=None, status=None, overrides=None` | Generates an ice-cream order with quantity, toppings, discount, VAT and total. |
+| **Generate Ice Cream Catering Order** | `shop=None, flavor=None, tubs=None, event_date=None, status=None, overrides=None` | Generates a catering order with tubs, event, delivery, discount, VAT, total and deposit. |
+| **Generate Ice Cream Supplier** | `shop=None, name=None, category=None, status=None, overrides=None` | Generates a supplier with category, lead time, minimum order, rating and status. |
+| **Generate Ice Cream Membership** | `shop=None, customer=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a loyalty membership with tier, fee, points, benefits, validity and status. |
+| **Generate Ice Cream Shop Invoice** | `shop=None, order=None, catering=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled ice-cream invoice from orders, catering and memberships. |
+
+### 132. Drone Services — `DroneServicesDataGenerator`
+
+Drone service companies, pilots, drones, missions, flight logs, aerial deliverables, permits, maintenance, pilot training and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/DroneServicesDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Drone Service Company    city=Riyadh
+    ${drone}=    Generate Drone Service Drone    model="DJI Matrice 350 RTK"
+    ${mission}=    Generate Drone Mission    mission_type=Surveying
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Drone Service Mission Types** | — | Returns supported drone mission types. |
+| **Get Drone Service Models** | — | Returns supported drone models. |
+| **Generate Drone Service Company** | `name=None, city=None, status=None, overrides=None` | Generates a drone service company with pilots, fleet, services, certifications and pricing. |
+| **Generate Drone Service Pilot** | `company=None, name=None, license_class=None, status=None, overrides=None` | Generates a drone pilot with license, ratings, flight hours, specialties and contact details. |
+| **Generate Drone Service Drone** | `company=None, model=None, category=None, status=None, overrides=None` | Generates a drone with model, category, serial, payload, flight time, firmware and maintenance dates. |
+| **Generate Drone Mission** | `company=None, drone=None, pilot=None, mission_type=None, mission_date=None, location=None, area_hectares=None, status=None, overrides=None` | Generates a drone mission with client, location, area, flight duration, altitude, cost and status. |
+| **Generate Drone Flight Log** | `mission=None, drone=None, pilot=None, log_date=None, status=None, overrides=None` | Generates a flight log with takeoff, duration, distance, altitude, battery, incidents and status. |
+| **Generate Aerial Deliverable** | `mission=None, deliverable_type=None, delivery_date=None, status=None, overrides=None` | Generates a deliverable with type, resolution, file count, size, delivery date and status. |
+| **Generate Drone Permit** | `company=None, permit_type=None, issue_date=None, status=None, overrides=None` | Generates a drone flight permit with type, authority, validity, fees, VAT and total. |
+| **Generate Drone Maintenance** | `company=None, drone=None, maintenance_type=None, start_date=None, hours=None, status=None, overrides=None` | Generates drone maintenance with duration, labor, parts, total cost, firmware check and next date. |
+| **Generate Drone Pilot Training** | `company=None, pilot=None, course_name=None, training_date=None, hours=None, status=None, overrides=None` | Generates pilot training with course, instructor, hours, score, pass/fail and certificate data. |
+| **Generate Drone Services Invoice** | `company=None, mission=None, deliverable=None, permit=None, maintenance=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled drone-services invoice from missions, deliverables, permits and maintenance. |
+
+### 133. Squash Clubs — `SquashClubDataGenerator`
+
+Squash clubs, players, coaches, courts, matches, tournaments, entries, training sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/SquashClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Squash Club    city=Riyadh
+    ${player}=    Generate Squash Player    level=Advanced
+    ${match}=    Generate Squash Match    games_home=3    games_away=1
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Squash Club Levels** | — | Returns supported squash skill levels. |
+| **Get Squash Club Court Types** | — | Returns supported squash court types. |
+| **Generate Squash Club** | `name=None, city=None, status=None, overrides=None` | Generates a squash club with courts, players, coaches, facilities, tiers and pricing. |
+| **Generate Squash Player** | `club=None, name=None, level=None, status=None, overrides=None` | Generates a squash player with level, ranking, handedness, membership and contact details. |
+| **Generate Squash Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a squash coach with specialty, certifications, experience and hourly rate. |
+| **Generate Squash Court** | `club=None, name=None, court_type=None, status=None, overrides=None` | Generates a squash court with type, glass wall, dimensions, seating, condition and hourly rate. |
+| **Generate Squash Match** | `club=None, court=None, home_player=None, away_player=None, match_date=None, match_format=None, games_home=None, games_away=None, status=None, overrides=None` | Generates a squash match with players, court, format, games, winner, duration and status. |
+| **Generate Squash Tournament** | `club=None, name=None, category=None, start_date=None, days=None, players=None, status=None, overrides=None` | Generates a squash tournament with category, dates, player count, entry fee, prize pool and status. |
+| **Generate Squash Tournament Entry** | `club=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, entry fee, payment state and status. |
+| **Generate Squash Training Session** | `club=None, coach=None, court=None, session_date=None, duration_minutes=None, focus=None, attendees=None, status=None, overrides=None` | Generates a squash training session with coach, court, schedule, focus, attendees and fee. |
+| **Generate Squash Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a squash club membership with tier, fees, benefits, validity and status. |
+| **Generate Squash Club Invoice** | `club=None, membership=None, tournament_entry=None, coaching_fee=None, court_booking_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled squash-club invoice from memberships, tournament entries, coaching and court fees. |
+
+### 134. Chiropractic Clinics — `ChiropracticClinicDataGenerator`
+
+Chiropractic clinics, chiropractors, patients, assessments, adjustments, treatment plans, appointments, imaging reports, exercise programs and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/ChiropracticClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Chiropractic Clinic    city=Riyadh
+    ${assessment}=    Generate Chiropractic Assessment    pain_score=8
+    ${adjustment}=    Generate Chiropractic Adjustment    technique=Spinal Adjustment
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Chiropractic Conditions** | — | Returns supported chiropractic conditions. |
+| **Get Chiropractic Techniques** | — | Returns supported chiropractic techniques. |
+| **Generate Chiropractic Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a chiropractic clinic with rooms, chiropractors, services, equipment, insurers and fees. |
+| **Generate Chiropractor** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a chiropractor profile with specialty, techniques, certifications, experience and rating. |
+| **Generate Chiropractic Patient** | `clinic=None, name=None, age_group=None, status=None, overrides=None` | Generates a chiropractic patient profile with condition, medical history, activity and contact details. |
+| **Generate Chiropractic Assessment** | `clinic=None, patient=None, chiropractor=None, condition=None, assessment_date=None, pain_score=None, status=None, overrides=None` | Generates a chiropractic assessment with diagnosis, pain score, posture, range of motion and fee. |
+| **Generate Chiropractic Adjustment** | `clinic=None, patient=None, chiropractor=None, technique=None, treatment_date=None, duration_minutes=None, status=None, overrides=None` | Generates a chiropractic adjustment with technique, areas treated, duration, cost, VAT and total. |
+| **Generate Chiropractic Treatment Plan** | `clinic=None, patient=None, chiropractor=None, assessment=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, techniques, review date, fees, VAT and total. |
+| **Generate Chiropractic Appointment** | `clinic=None, patient=None, chiropractor=None, appointment_type=None, start_date=None, start_time=None, status=None, overrides=None` | Generates a chiropractic appointment with schedule, duration, fee, VAT and status. |
+| **Generate Chiropractic Imaging Report** | `clinic=None, patient=None, chiropractor=None, imaging_type=None, imaging_date=None, status=None, overrides=None` | Generates an imaging report with modality, findings, alignment, impression and status. |
+| **Generate Chiropractic Exercise Program** | `clinic=None, patient=None, chiropractor=None, program_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a rehab exercise program with exercises, frequency, duration, review date and status. |
+| **Generate Chiropractic Clinic Invoice** | `clinic=None, assessment=None, adjustment=None, treatment_plan=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled chiropractic invoice from assessments, adjustments, treatment plans and appointments. |
+
+### 135. Window Cleaning Services — `WindowCleaningDataGenerator`
+
+Window-cleaning companies, technicians, customers, properties, quotes, jobs, inspections, solar panel cleaning, maintenance plans and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/WindowCleaningDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Window Cleaning Company    city=Riyadh
+    ${property}=    Generate Window Cleaning Property    window_count=40
+    ${quote}=    Generate Window Cleaning Quote    property=${property}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Window Cleaning Service Types** | — | Returns supported window cleaning service types. |
+| **Get Window Cleaning Property Types** | — | Returns supported property types for window cleaning. |
+| **Generate Window Cleaning Company** | `name=None, city=None, status=None, overrides=None` | Generates a window-cleaning company with crews, vans, equipment, services, safety and pricing. |
+| **Generate Window Cleaning Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a window-cleaning technician with certifications, specialty, equipment and experience. |
+| **Generate Window Cleaning Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a window-cleaning customer with property type, address, contact and service frequency. |
+| **Generate Window Cleaning Property** | `company=None, customer=None, property_type=None, floors=None, window_count=None, status=None, overrides=None` | Generates a property with floors, windows, glass area, last cleaning, frequency and next due date. |
+| **Generate Window Cleaning Quote** | `company=None, customer=None, property=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a window-cleaning quote with window pricing, fees, discount, VAT and total. |
+| **Generate Window Cleaning Job** | `company=None, property=None, technician=None, service_date=None, hours=None, status=None, overrides=None` | Generates a cleaning job with crew, hours, windows cleaned, labor, supplies, VAT and total. |
+| **Generate Window Cleaning Inspection** | `company=None, property=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a quality inspection with windows checked, streak count, score, pass/fail and status. |
+| **Generate Solar Panel Cleaning** | `company=None, customer=None, property=None, service_date=None, panel_count=None, status=None, overrides=None` | Generates a solar panel cleaning with panel count, hours, water use, cost, VAT and total. |
+| **Generate Window Cleaning Plan** | `company=None, customer=None, property=None, frequency=None, months=None, start_date=None, status=None, overrides=None` | Generates a recurring cleaning plan with visits, per-visit price, discount, VAT and total. |
+| **Generate Window Cleaning Invoice** | `company=None, job=None, solar_cleaning=None, maintenance_plan=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled window-cleaning invoice from jobs, solar cleaning and plans. |
+
+### 136. Skate Parks — `SkateParkDataGenerator`
+
+Skate parks, skaters, coaches, features, sessions, competitions, entries, equipment rentals, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/SkateParkDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${park}=    Generate Skate Park    city=Riyadh
+    ${skater}=    Generate Skater    discipline=Skateboarding
+    ${session}=    Generate Skate Session    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Skate Park Disciplines** | — | Returns supported skate park disciplines. |
+| **Get Skate Park Features** | — | Returns supported skate park features. |
+| **Generate Skate Park** | `name=None, city=None, status=None, overrides=None` | Generates a skate park with features, size, lighting, safety, disciplines and fees. |
+| **Generate Skater** | `park=None, name=None, discipline=None, skill_level=None, status=None, overrides=None` | Generates a skater profile with discipline, skill level, stance, age, gear and contact details. |
+| **Generate Skate Coach** | `park=None, name=None, discipline=None, status=None, overrides=None` | Generates a skate coach with discipline, certifications, experience, rate and rating. |
+| **Generate Skate Feature** | `park=None, name=None, feature_type=None, status=None, overrides=None` | Generates a skate feature with type, dimensions, material, difficulty, condition and inspections. |
+| **Generate Skate Session** | `park=None, coach=None, skater_name=None, discipline=None, session_date=None, start_time=None, duration_minutes=None, status=None, overrides=None` | Generates a skate session with discipline, coach, schedule, duration, fee, VAT and total. |
+| **Generate Skate Competition** | `park=None, name=None, discipline=None, start_date=None, registered_count=None, status=None, overrides=None` | Generates a skate competition with discipline, categories, schedule, fees, prizes and status. |
+| **Generate Skate Competition Entry** | `park=None, competition=None, skater=None, category=None, entry_date=None, status=None, overrides=None` | Generates a competition entry with category, heat, entry fee, paid state, score and rank. |
+| **Generate Skate Equipment Rental** | `park=None, skater_name=None, equipment=None, rental_date=None, hours=None, status=None, overrides=None` | Generates an equipment rental with gear, hours, rate, deposit, VAT and total. |
+| **Generate Skate Park Membership** | `park=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a skate park membership with tier, fees, benefits, validity and status. |
+| **Generate Skate Park Invoice** | `park=None, membership=None, session=None, equipment_rental=None, competition_entry=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled skate-park invoice from memberships, sessions, rentals and entries. |
+
+### 137. Juice Bars — `JuiceBarDataGenerator`
+
+Juice bars, recipes, menu items, suppliers, customers, orders, cleanse packs, subscriptions, catering orders and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/JuiceBarDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${bar}=    Generate Juice Bar    city=Riyadh
+    ${recipe}=    Generate Juice Recipe    size=Large
+    ${order}=    Generate Juice Bar Order    quantity=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Juice Bar Base Ingredients** | — | Returns supported juice base ingredients. |
+| **Get Juice Bar Boosters** | — | Returns supported juice boosters. |
+| **Generate Juice Bar** | `name=None, city=None, status=None, overrides=None` | Generates a juice bar with bases, boosters, equipment, branches, services and pricing. |
+| **Generate Juice Recipe** | `bar=None, name=None, size=None, price=None, status=None, overrides=None` | Generates a juice recipe with ingredients, boosters, size, cost, price, margin, calories and diet flags. |
+| **Generate Juice Menu Item** | `bar=None, recipe=None, size=None, price=None, status=None, overrides=None` | Generates a printed menu item with linked recipe, category, size, price, cost, margin and stock. |
+| **Generate Juice Bar Supplier** | `bar=None, name=None, category=None, status=None, overrides=None` | Generates a supplier with category, products, lead days, minimum order, cold chain and rating. |
+| **Generate Juice Bar Customer** | `bar=None, name=None, status=None, overrides=None` | Generates a customer with favorite juice, health goal, preferences, visits and loyalty points. |
+| **Generate Juice Bar Order** | `bar=None, item=None, quantity=None, order_date=None, status=None, overrides=None` | Generates a juice order with size, boosters, pricing, discount, VAT and total. |
+| **Generate Juice Cleanse Pack** | `bar=None, recipe=None, name=None, days=None, juices_per_day=None, status=None, overrides=None` | Generates a cleanse pack with days, juices per day, total bottles, size, price, VAT and total. |
+| **Generate Juice Bar Subscription** | `bar=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a subscription with plan, juices per week, fee, fallback discount, VAT and total. |
+| **Generate Juice Bar Catering Order** | `bar=None, item=None, cups=None, event_date=None, status=None, overrides=None` | Generates a catering order with cups, event, delivery fee, discount, VAT, total and deposit. |
+| **Generate Juice Bar Invoice** | `bar=None, order=None, cleanse_pack=None, subscription=None, catering=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled juice-bar invoice from orders, cleanse packs, subscriptions and catering. |
+
+### 138. Cloud Migration Projects — `CloudMigrationDataGenerator`
+
+Cloud-migration companies, architects, projects, workloads, migration waves, cutovers, validation reports, cost estimates, risks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/CloudMigrationDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Cloud Migration Company    city=Riyadh
+    ${project}=    Generate Cloud Migration Project    target_provider=AWS
+    ${workload}=    Generate Cloud Workload    workload_type=Databases
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Cloud Migration Providers** | — | Returns supported cloud providers. |
+| **Get Cloud Migration Strategies** | — | Returns supported migration strategies. |
+| **Generate Cloud Migration Company** | `name=None, city=None, status=None, overrides=None` | Generates a cloud-migration consulting company with providers, architects, services and rates. |
+| **Generate Cloud Architect** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a cloud architect profile with specialty, certifications, experience and hourly rate. |
+| **Generate Cloud Migration Project** | `company=None, architect=None, client_name=None, project_name=None, target_provider=None, workload_type=None, strategy=None, start_date=None, weeks=None, budget=None, status=None, overrides=None` | Generates a cloud migration project with provider, strategy, timeline, budget, savings and status. |
+| **Generate Cloud Workload** | `project=None, name=None, workload_type=None, cpu_cores=None, ram_gb=None, storage_gb=None, instances=None, status=None, overrides=None` | Generates a workload with resources, current cost, estimated target cost, savings and status. |
+| **Generate Migration Wave** | `project=None, name=None, start_date=None, workloads_count=None, status=None, overrides=None` | Generates a migration wave with schedule, workload count, cutover date, risk and status. |
+| **Generate Migration Cutover** | `project=None, wave=None, cutover_date=None, scheduled_start_time=None, window_minutes=None, status=None, overrides=None` | Generates a cutover plan with schedule, downtime, rollback readiness, tasks and status. |
+| **Generate Cloud Migration Validation** | `project=None, wave=None, validation_date=None, tests_count=None, status=None, overrides=None` | Generates a validation report with tests, pass/fail counts, pass percentage, issues and status. |
+| **Generate Cloud Cost Estimate** | `project=None, compute_cost=None, storage_cost=None, network_cost=None, support_cost=None, migration_tool_cost=None, discount_percent=None, status=None, overrides=None` | Generates a monthly cloud cost estimate with components, discount, VAT, total and savings. |
+| **Generate Cloud Migration Risk** | `project=None, title=None, category=None, probability=None, impact=None, status=None, overrides=None` | Generates a migration risk with category, probability, impact, score, mitigation and status. |
+| **Generate Cloud Migration Invoice** | `company=None, project=None, cost_estimate=None, consulting_fee=None, training_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled cloud-migration invoice from projects, cost estimates, consulting and training fees. |
+
+### 139. Table Tennis Clubs — `TableTennisClubDataGenerator`
+
+Table-tennis clubs, players, coaches, tables, matches, tournaments, entries, training sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/TableTennisClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Table Tennis Club    city=Riyadh
+    ${player}=    Generate Table Tennis Player    level=Advanced
+    ${match}=    Generate Table Tennis Match    games_home=3    games_away=1
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Table Tennis Club Levels** | — | Returns supported table tennis skill levels. |
+| **Get Table Tennis Club Rubber Types** | — | Returns supported table tennis rubber types. |
+| **Generate Table Tennis Club** | `name=None, city=None, status=None, overrides=None` | Generates a table-tennis club with tables, players, coaches, facilities, tiers and pricing. |
+| **Generate Table Tennis Player** | `club=None, name=None, level=None, rating=None, status=None, overrides=None` | Generates a table tennis player with grip, handedness, equipment, rating, wins and contact details. |
+| **Generate Table Tennis Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a table tennis coach with specialty, certifications, experience and hourly rate. |
+| **Generate Table Tennis Table** | `club=None, name=None, table_type=None, status=None, overrides=None` | Generates a table-tennis table with type, brand, dimensions, surface, condition and hourly rate. |
+| **Generate Table Tennis Match** | `club=None, table=None, home_player=None, away_player=None, match_date=None, match_format=None, games_home=None, games_away=None, status=None, overrides=None` | Generates a match with players, table, format, games, winner, duration and status. |
+| **Generate Table Tennis Tournament** | `club=None, name=None, category=None, start_date=None, days=None, players=None, status=None, overrides=None` | Generates a tournament with category, dates, player count, entry fee, prize pool and status. |
+| **Generate Table Tennis Tournament Entry** | `club=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, entry fee, payment state and status. |
+| **Generate Table Tennis Training Session** | `club=None, coach=None, table=None, session_date=None, duration_minutes=None, focus=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, table, schedule, focus, attendees and total fee. |
+| **Generate Table Tennis Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a table tennis club membership with tier, fees, benefits, validity and status. |
+| **Generate Table Tennis Club Invoice** | `club=None, membership=None, tournament_entry=None, coaching_fee=None, table_booking_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled table-tennis invoice from memberships, entries, coaching and table fees. |
+
+### 140. Speech Therapy Clinics — `SpeechTherapyClinicDataGenerator`
+
+Speech-therapy clinics, therapists, patients, assessments, sessions, treatment plans, appointments, progress reports, exercise programs and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/SpeechTherapyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Speech Therapy Clinic    city=Riyadh
+    ${assessment}=    Generate Speech Assessment    condition="Speech Delay"
+    ${session}=    Generate Speech Therapy Session    duration_minutes=45
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Speech Therapy Conditions** | — | Returns supported speech and language conditions. |
+| **Get Speech Therapy Methods** | — | Returns supported speech therapy methods. |
+| **Generate Speech Therapy Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a speech-therapy clinic with rooms, therapists, services, equipment, insurers and fees. |
+| **Generate Speech Therapist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a speech therapist with specialty, certifications, languages, experience and rating. |
+| **Generate Speech Therapy Patient** | `clinic=None, name=None, age_group=None, status=None, overrides=None` | Generates a patient profile with conditions, age, communication level, referral and contact details. |
+| **Generate Speech Assessment** | `clinic=None, patient=None, therapist=None, condition=None, assessment_date=None, status=None, overrides=None` | Generates a speech assessment with domain scores, overall score, severity, diagnosis and fee. |
+| **Generate Speech Therapy Session** | `clinic=None, patient=None, therapist=None, method=None, session_date=None, duration_minutes=None, status=None, overrides=None` | Generates a therapy session with method, schedule, goals, progress rating, cost, VAT and total. |
+| **Generate Speech Therapy Plan** | `clinic=None, patient=None, therapist=None, assessment=None, start_date=None, weeks=None, sessions_per_week=None, status=None, overrides=None` | Generates a therapy plan with duration, sessions included, goals, fees, VAT and total. |
+| **Generate Speech Therapy Appointment** | `clinic=None, patient=None, therapist=None, appointment_type=None, start_date=None, start_time=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Speech Therapy Progress Report** | `clinic=None, patient=None, therapist=None, plan=None, report_date=None, status=None, overrides=None` | Generates a progress report with sessions attended, goal progress, recommendation and review date. |
+| **Generate Speech Therapy Exercise Program** | `clinic=None, patient=None, therapist=None, program_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a home practice program with exercises, daily minutes, duration, review date and status. |
+| **Generate Speech Therapy Clinic Invoice** | `clinic=None, assessment=None, session=None, treatment_plan=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled speech-therapy invoice from assessments, sessions, plans and appointments. |
+
+### 141. Roofing Contractors — `RoofingContractorDataGenerator`
+
+Roofing companies, crews, customers, roofs, inspections, quotes, jobs, material orders, warranties and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/RoofingContractorDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Roofing Company    city=Riyadh
+    ${roof}=    Generate Roof    roof_type=Tiled
+    ${quote}=    Generate Roofing Quote    roof=${roof}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Roofing Types** | — | Returns supported roof types. |
+| **Get Roofing Materials** | — | Returns supported roofing materials. |
+| **Generate Roofing Company** | `name=None, city=None, status=None, overrides=None` | Generates a roofing company with crews, licenses, services, warranties, insurance and pricing. |
+| **Generate Roofing Crew** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a roofing crew with foreman, workers, certifications, equipment and experience. |
+| **Generate Roofing Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a roofing customer with property type, address, contact and preferred service times. |
+| **Generate Roof** | `company=None, customer=None, roof_type=None, material=None, area_sqm=None, status=None, overrides=None` | Generates a roof with type, material, area, slope, age, condition and last inspection. |
+| **Generate Roof Inspection** | `company=None, roof=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a roof inspection with score, findings, result, repair estimate and next inspection. |
+| **Generate Roofing Quote** | `company=None, customer=None, roof=None, service_type=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a roofing quote with material, labor, removal costs, discount, VAT and total. |
+| **Generate Roofing Job** | `company=None, roof=None, crew=None, service_type=None, service_date=None, days=None, status=None, overrides=None` | Generates a roofing job with crew, schedule, duration, material, labor, VAT and total. |
+| **Generate Roofing Materials Order** | `company=None, supplier_name=None, material=None, quantity_sqm=None, order_date=None, status=None, overrides=None` | Generates a materials order with quantity, unit cost, delivery, VAT and total. |
+| **Generate Roofing Warranty** | `company=None, roof=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a roofing warranty with coverage, exclusions, dates, claim status and status. |
+| **Generate Roofing Invoice** | `company=None, job=None, materials_order=None, inspection_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled roofing invoice from jobs, material orders and inspection fees. |
+
+### 142. Archery Tag Arenas — `ArcheryTagDataGenerator`
+
+Archery tag arenas, players, coaches, zones, sessions, tournaments, entries, equipment rentals, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/ArcheryTagDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${range}=    Generate Archery Tag Arena    city=Riyadh
+    ${member}=    Generate Archery Tag Player    bow_type=Recurve
+    ${session}=    Generate Archery Tag Session    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Archery Tag Bow Types** | — | Returns supported archery bow types. |
+| **Get Archery Tag Game Modes** | — | Returns supported archery disciplines. |
+| **Generate Archery Tag Arena** | `name=None, city=None, status=None, overrides=None` | Generates an archery range with facilities, lanes, members, coaches, disciplines and pricing. |
+| **Generate Archery Tag Player** | `archery_range=None, name=None, bow_type=None, skill_level=None, status=None, overrides=None` | Generates an archery member with bow type, skill level, membership tier, scores and contact details. |
+| **Generate Archery Tag Coach** | `archery_range=None, name=None, specialty=None, status=None, overrides=None` | Generates an archery coach with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Archery Tag Zone** | `archery_range=None, lane_number=None, distance_m=None, indoor=None, status=None, overrides=None` | Generates an archery lane with distance, indoor flag, target type, lighting, condition and hourly rate. |
+| **Generate Archery Tag Session** | `archery_range=None, member=None, coach=None, lane=None, session_date=None, duration_minutes=None, arrows=None, status=None, overrides=None` | Generates an archery session with coach, lane, schedule, arrows, fee, VAT and total. |
+| **Generate Archery Tag Tournament** | `archery_range=None, name=None, discipline=None, start_date=None, days=None, registered_count=None, status=None, overrides=None` | Generates an archery competition with discipline, dates, entries, fees, prize pool and status. |
+| **Generate Archery Tag Tournament Entry** | `archery_range=None, competition=None, member=None, entry_date=None, status=None, overrides=None` | Generates a competition entry with seed, bow class, fee, payment state and status. |
+| **Generate Archery Tag Equipment Rental** | `archery_range=None, member=None, equipment=None, rental_date=None, hours=None, status=None, overrides=None` | Generates an equipment rental with gear package, hours, deposit, fee, VAT and total. |
+| **Generate Archery Tag Membership** | `archery_range=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates an archery membership with tier, fees, benefits, discount, VAT, total and validity. |
+| **Generate Archery Tag Invoice** | `archery_range=None, membership=None, session=None, equipment_rental=None, competition_entry=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled archery invoice from memberships, sessions, rentals and entries. |
+
+### 143. Pizzerias — `PizzeriaDataGenerator`
+
+Pizzerias, chefs, menu items, customers, orders, catering orders, subscriptions, suppliers, deliveries and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/PizzeriaDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${pizzeria}=    Generate Pizzeria    city=Riyadh
+    ${pizza}=    Generate Pizza Menu Item    size=Large
+    ${order}=    Generate Pizza Order    quantity=2    toppings=Olives
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Pizzeria Crust Types** | — | Returns supported pizza crust types. |
+| **Get Pizzeria Toppings** | — | Returns supported pizza toppings. |
+| **Generate Pizzeria** | `name=None, city=None, status=None, overrides=None` | Generates a pizzeria with ovens, staff, sizes, crusts, toppings, services, pricing and status. |
+| **Generate Pizza Chef** | `pizzeria=None, name=None, specialty=None, status=None, overrides=None` | Generates a pizza chef with specialty, certifications, shift, experience, hourly rate and status. |
+| **Generate Pizza Menu Item** | `pizzeria=None, name=None, size=None, crust=None, price=None, overrides=None` | Generates a pizza menu item with size, crust, toppings, allergens, cost, margin and price. |
+| **Generate Pizzeria Customer** | `pizzeria=None, name=None, customer_type=None, status=None, overrides=None` | Generates a pizzeria customer with contact, preferences, address, loyalty and status. |
+| **Generate Pizza Order** | `pizzeria=None, menu_item=None, customer=None, quantity=None, size=None, toppings=None, order_date=None, status=None, overrides=None` | Generates a pizza order with size, toppings, unit price, subtotal, discount, delivery, VAT and total. |
+| **Generate Pizza Catering Order** | `pizzeria=None, customer=None, menu_item=None, guests=None, event_date=None, status=None, overrides=None` | Generates a catering order with guest count, pizzas required, subtotal, delivery, service, VAT and total. |
+| **Generate Pizzeria Subscription** | `pizzeria=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a pizza subscription with plan, weekly pizzas, discount, VAT, total and remaining deliveries. |
+| **Generate Pizzeria Supplier** | `pizzeria=None, name=None, category=None, status=None, overrides=None` | Generates a pizzeria supplier with category, products, lead time, payment terms and rating. |
+| **Generate Pizza Delivery** | `pizzeria=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a delivery record with driver, distance, fee, timings, tip and status. |
+| **Generate Pizzeria Invoice** | `pizzeria=None, order=None, catering_order=None, subscription=None, delivery=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled pizzeria invoice from orders, catering, subscriptions and deliveries. |
+
+### 144. Managed IT Services — `ManagedITServicesDataGenerator`
+
+Managed IT providers, technicians, clients, devices, contracts, support tickets, backup jobs, security audits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/ManagedITServicesDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Managed IT Company    city=Riyadh
+    ${contract}=    Generate Managed IT Contract    months=12
+    ${ticket}=    Generate IT Support Ticket    priority=High
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Managed IT Service Plans** | — | Returns supported managed IT service plan names. |
+| **Get Managed IT Device Types** | — | Returns supported managed IT device types. |
+| **Generate Managed IT Company** | `name=None, city=None, status=None, overrides=None` | Generates a managed IT services company with team, clients, plans, certifications, coverage and status. |
+| **Generate IT Support Technician** | `company=None, name=None, tier=None, specialty=None, status=None, overrides=None` | Generates an IT support technician with tier, specialty, certifications, shift and hourly rate. |
+| **Generate Managed IT Client** | `company=None, name=None, industry=None, employees=None, status=None, overrides=None` | Generates a managed IT client with industry, size, sites, contacts, devices and status. |
+| **Generate Client Device** | `company=None, client=None, device_type=None, hostname=None, operating_system=None, status=None, overrides=None` | Generates a managed client device with type, OS, specs, license, antivirus, last seen and status. |
+| **Generate Managed IT Contract** | `company=None, client=None, plan=None, devices_count=None, months=None, start_date=None, status=None, overrides=None` | Generates a managed IT contract with plan, devices, monthly per-device fee, discount, VAT and total. |
+| **Generate IT Support Ticket** | `company=None, client=None, device=None, technician=None, issue_type=None, priority=None, opened_date=None, status=None, overrides=None` | Generates a support ticket with priority, SLA targets, resolution time, billable cost, VAT and total. |
+| **Generate Backup Job** | `company=None, client=None, device=None, backup_date=None, size_gb=None, transfer_speed_mbps=None, status=None, overrides=None` | Generates a backup job with size, duration, transfer speed, storage cost, integrity and status. |
+| **Generate Security Audit** | `company=None, client=None, audit_date=None, findings=None, status=None, overrides=None` | Generates a security audit with findings, score, risk level, remediation cost, VAT and total. |
+| **Generate Managed IT Invoice** | `company=None, contract=None, ticket=None, backup_job=None, security_audit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled managed IT invoice from contracts, tickets, backups and audits. |
+
+### 145. Padel Clubs — `PadelCourtDataGenerator`
+
+Padel clubs, players, coaches, courts, bookings, matches, tournaments, entries, training sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/PadelCourtDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Padel Club    city=Riyadh
+    ${player}=    Generate Padel Player    level=Intermediate
+    ${booking}=    Generate Padel Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Padel Court Levels** | — | Returns supported padel skill levels. |
+| **Get Padel Court Types** | — | Returns supported padel court types. |
+| **Generate Padel Club** | `name=None, city=None, status=None, overrides=None` | Generates a padel club with courts, players, coaches, surfaces, facilities, tiers and pricing. |
+| **Generate Padel Player** | `club=None, name=None, level=None, position=None, status=None, overrides=None` | Generates a padel player with level, preferred side, rating, statistics and contact details. |
+| **Generate Padel Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a padel coach with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Padel Court** | `club=None, name=None, court_type=None, surface=None, status=None, overrides=None` | Generates a padel court with type, surface, dimensions, glass walls, lighting, rate and condition. |
+| **Generate Padel Booking** | `club=None, court=None, player=None, booking_date=None, start_time=None, duration_minutes=None, status=None, overrides=None` | Generates a court booking with date, duration, hourly rate, subtotal, discount, VAT and total. |
+| **Generate Padel Match** | `club=None, court=None, home_player=None, away_player=None, match_date=None, sets_home=None, sets_away=None, status=None, overrides=None` | Generates a padel match with players, court, sets, winner, duration and status. |
+| **Generate Padel Tournament** | `club=None, name=None, category=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a tournament with category, dates, teams, entry fee, total fees, prize pool and status. |
+| **Generate Padel Tournament Entry** | `club=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, team name, fee, payment state and status. |
+| **Generate Padel Training Session** | `club=None, coach=None, court=None, player=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, court, schedule, attendees, costs, VAT and total. |
+| **Generate Padel Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a padel membership with tier, fees, benefits, discount, VAT, total and validity. |
+| **Generate Padel Club Invoice** | `club=None, booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled padel invoice from bookings, entries, training and memberships. |
+
+### 146. Dermatology Clinics — `DermatologyClinicDataGenerator`
+
+Dermatology clinics, dermatologists, patients, consultations, procedures, treatment plans, appointments, prescriptions, skin analyses and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/DermatologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Dermatology Clinic    city=Riyadh
+    ${patient}=    Generate Dermatology Patient    condition=Acne
+    ${consult}=    Generate Dermatology Consultation    duration_minutes=30
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Dermatology Conditions** | — | Returns supported dermatology conditions. |
+| **Get Dermatology Treatments** | — | Returns supported dermatology treatments. |
+| **Generate Dermatology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a dermatology clinic with rooms, dermatologists, services, equipment, insurers and fees. |
+| **Generate Dermatologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a dermatologist with specialty, certifications, languages, experience and consultation fee. |
+| **Generate Dermatology Patient** | `clinic=None, name=None, condition=None, skin_type=None, status=None, overrides=None` | Generates a patient profile with condition, skin type, allergies, history and contact details. |
+| **Generate Dermatology Consultation** | `clinic=None, patient=None, dermatologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, duration, fee, VAT, total and follow-up date. |
+| **Generate Dermatology Procedure** | `clinic=None, patient=None, dermatologist=None, procedure_name=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a dermatology procedure with type, area, duration, cost, discount, VAT and total. |
+| **Generate Dermatology Treatment Plan** | `clinic=None, patient=None, dermatologist=None, consultation=None, treatment_name=None, start_date=None, sessions=None, status=None, overrides=None` | Generates a treatment plan with sessions, fees, discount, VAT, total and remaining sessions. |
+| **Generate Dermatology Appointment** | `clinic=None, patient=None, dermatologist=None, appointment_type=None, start_date=None, start_time=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Dermatology Prescription** | `clinic=None, patient=None, dermatologist=None, medication_name=None, prescription_date=None, duration_days=None, status=None, overrides=None` | Generates a prescription with medication, dosage, frequency, duration, refill count and status. |
+| **Generate Dermatology Skin Analysis** | `clinic=None, patient=None, dermatologist=None, analysis_date=None, oiliness=None, hydration=None, sensitivity=None, status=None, overrides=None` | Generates a skin analysis with scores, skin type, concerns, overall score and recommendations. |
+| **Generate Dermatology Clinic Invoice** | `clinic=None, consultation=None, procedure=None, treatment_plan=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled dermatology invoice from consultations, procedures, plans and appointments. |
+
+### 147. Garage Door Services — `GarageDoorDataGenerator`
+
+Garage-door companies, technicians, customers, door units, inspections, quotes, installation jobs, repair orders, warranties and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/GarageDoorDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Garage Door Company    city=Riyadh
+    ${door}=    Generate Garage Door Unit    door_type=Sectional
+    ${quote}=    Generate Garage Door Quote    door=${door}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Garage Door Types** | — | Returns supported garage door types. |
+| **Get Garage Door Materials** | — | Returns supported garage door materials. |
+| **Generate Garage Door Company** | `name=None, city=None, status=None, overrides=None` | Generates a garage-door company with technicians, services, door types, warranties and pricing. |
+| **Generate Garage Door Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a garage-door technician with specialty, certifications, experience, vehicle and rating. |
+| **Generate Garage Door Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a garage-door customer with property type, address, contact and preferred service times. |
+| **Generate Garage Door Unit** | `company=None, customer=None, door_type=None, material=None, width_m=None, height_m=None, status=None, overrides=None` | Generates a garage door unit with type, material, dimensions, opener, age and condition. |
+| **Generate Garage Door Inspection** | `company=None, door=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates an inspection with safety checks, score, findings, result, repair estimate and next date. |
+| **Generate Garage Door Quote** | `company=None, customer=None, door=None, service_type=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a quote with door area, material, labor, removal, discount, VAT and total. |
+| **Generate Garage Door Installation Job** | `company=None, door=None, technician=None, service_date=None, days=None, status=None, overrides=None` | Generates an installation job with technician, schedule, duration, costs, VAT and total. |
+| **Generate Garage Door Repair Order** | `company=None, door=None, technician=None, repair_date=None, issue=None, hours=None, status=None, overrides=None` | Generates a repair order with issue, parts, labor, callout, VAT and total. |
+| **Generate Garage Door Warranty** | `company=None, door=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a warranty with coverage, exclusions, dates, claim state and status. |
+| **Generate Garage Door Invoice** | `company=None, quote=None, job=None, repair_order=None, inspection_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled garage-door invoice from quotes, jobs, repairs and inspection fees. |
+
+### 148. Botanical Gardens — `BotanicalGardenDataGenerator`
+
+Botanical gardens, guides, visitors, plants, tours, workshops, plant sale orders, annual passes, seed batches and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/BotanicalGardenDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${garden}=    Generate Botanical Garden Park    city=Riyadh
+    ${plant}=    Generate Botanical Garden Plant    plant_type=Succulent
+    ${tour}=    Generate Botanical Garden Tour    group_size=20
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Botanical Garden Zones** | — | Returns supported botanical garden zones. |
+| **Get Botanical Garden Plant Types** | — | Returns supported botanical garden plant types. |
+| **Generate Botanical Garden Park** | `name=None, city=None, status=None, overrides=None` | Generates a botanical garden with zones, plant collections, facilities, pricing and status. |
+| **Generate Botanical Garden Guide** | `garden=None, name=None, specialty=None, status=None, overrides=None` | Generates a garden guide with specialty, languages, certifications, experience and rating. |
+| **Generate Botanical Garden Visitor** | `garden=None, name=None, visitor_type=None, status=None, overrides=None` | Generates a visitor with type, group size, preferred zone, visit history and membership state. |
+| **Generate Botanical Garden Plant** | `garden=None, common_name=None, plant_type=None, zone=None, planted_date=None, status=None, overrides=None` | Generates a plant with botanical identity, zone, care needs, age, health and conservation status. |
+| **Generate Botanical Garden Tour** | `garden=None, guide=None, tour_date=None, start_time=None, duration_minutes=None, group_size=None, theme=None, status=None, overrides=None` | Generates a guided tour with schedule, group size, theme, price, discount, VAT and total. |
+| **Generate Botanical Garden Workshop** | `garden=None, guide=None, title=None, workshop_date=None, duration_minutes=None, capacity=None, attendees=None, status=None, overrides=None` | Generates a workshop with topic, schedule, capacity, attendees, price, discount, VAT and total. |
+| **Generate Botanical Garden Plant Sale Order** | `garden=None, plant=None, visitor=None, quantity=None, order_date=None, status=None, overrides=None` | Generates a plant sale order with plant, quantity, subtotal, discount, VAT and total. |
+| **Generate Botanical Garden Annual Pass** | `garden=None, holder_name=None, pass_type=None, months=None, start_date=None, status=None, overrides=None` | Generates an annual pass with type, holders, validity, benefits, discount, VAT and total. |
+| **Generate Botanical Garden Seed Batch** | `garden=None, plant=None, collection_date=None, quantity=None, germination_rate=None, status=None, overrides=None` | Generates a seed batch with quantity, germination rate, expected germinants, viability and status. |
+| **Generate Botanical Garden Invoice** | `garden=None, tour=None, workshop=None, plant_sale_order=None, annual_pass=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled botanical garden invoice from tours, workshops, sales and passes. |
+
+### 149. Meal Prep Kitchens — `MealPrepDataGenerator`
+
+Meal-prep kitchens, chefs, menu items, customers, orders, weekly subscriptions, deliveries, suppliers, production batches and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/MealPrepDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${kitchen}=    Generate Meal Prep Kitchen    city=Riyadh
+    ${item}=    Generate Meal Prep Menu Item    meal_type=Lunch
+    ${order}=    Generate Meal Prep Order    quantity=5
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Meal Prep Plan Types** | — | Returns supported meal-prep plan types. |
+| **Get Meal Prep Dietary Preferences** | — | Returns supported meal-prep dietary preferences. |
+| **Generate Meal Prep Kitchen** | `name=None, city=None, status=None, overrides=None` | Generates a meal-prep kitchen with capacity, plans, equipment, certifications, fleet and status. |
+| **Generate Meal Prep Chef** | `kitchen=None, name=None, specialty=None, status=None, overrides=None` | Generates a meal-prep chef with specialty, certifications, shift, capacity, hourly rate and status. |
+| **Generate Meal Prep Menu Item** | `kitchen=None, name=None, meal_type=None, size=None, price=None, calories=None, protein_g=None, overrides=None` | Generates a menu item with macros, ingredients, allergens, dietary tags, cost, margin and price. |
+| **Generate Meal Prep Customer** | `kitchen=None, name=None, customer_type=None, plan_type=None, status=None, overrides=None` | Generates a customer with type, plan, dietary preferences, allergies, delivery preferences and spend. |
+| **Generate Meal Prep Order** | `kitchen=None, menu_item=None, customer=None, quantity=None, size=None, order_date=None, status=None, overrides=None` | Generates a meal order with size, quantity, unit price, subtotal, discount, delivery, VAT and total. |
+| **Generate Meal Prep Weekly Subscription** | `kitchen=None, customer=None, plan_type=None, weeks=None, start_date=None, status=None, overrides=None` | Generates a weekly subscription with meals included, delivered/remaining counts, discount, VAT and total. |
+| **Generate Meal Prep Delivery** | `kitchen=None, order=None, subscription=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a delivery with driver, distance, stops, fee, tip, timing and status. |
+| **Generate Meal Prep Supplier** | `kitchen=None, name=None, category=None, status=None, overrides=None` | Generates a supplier with category, products, lead time, payment terms, quality and status. |
+| **Generate Meal Prep Batch** | `kitchen=None, menu_item=None, chef=None, batch_date=None, quantity=None, rejected=None, status=None, overrides=None` | Generates a production batch with produced/rejected/available portions, costs, expiry and status. |
+| **Generate Meal Prep Invoice** | `kitchen=None, order=None, subscription=None, delivery=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled meal-prep invoice from orders, subscriptions and deliveries. |
+
+### 150. Data Analytics Consultancies — `DataAnalyticsDataGenerator`
+
+Data analytics companies, engineers, clients, datasets, projects, dashboards, reports, pipeline runs, subscription contracts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/DataAnalyticsDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Data Analytics Company    city=Riyadh
+    ${project}=    Generate Data Analytics Project    weeks=8
+    ${run}=    Generate Data Analytics Pipeline Run    rows_processed=100000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Data Analytics Tools** | — | Returns supported data analytics tools. |
+| **Get Data Analytics Project Types** | — | Returns supported data analytics project types. |
+| **Generate Data Analytics Company** | `name=None, city=None, status=None, overrides=None` | Generates an analytics consultancy with team, clients, tools, services, certifications and pricing. |
+| **Generate Data Analytics Engineer** | `company=None, name=None, role=None, seniority=None, status=None, overrides=None` | Generates a data engineer with role, seniority, skills, certifications, rate and status. |
+| **Generate Data Analytics Client** | `company=None, name=None, industry=None, employees=None, status=None, overrides=None` | Generates a client with industry, size, data maturity, tools, plan and contact details. |
+| **Generate Data Analytics Dataset** | `company=None, client=None, name=None, domain=None, rows_count=None, columns_count=None, size_gb=None, status=None, overrides=None` | Generates a dataset with source, schema, rows, columns, size, quality, PII, refresh and status. |
+| **Generate Data Analytics Project** | `company=None, client=None, engineer=None, name=None, project_type=None, start_date=None, weeks=None, budget=None, status=None, overrides=None` | Generates an analytics project with schedule, budget, estimated/actual hours, cost and status. |
+| **Generate Data Analytics Dashboard** | `project=None, client=None, name=None, tool=None, pages_count=None, charts_count=None, status=None, overrides=None` | Generates a dashboard with tool, pages, charts, data sources, users, load time, security and status. |
+| **Generate Data Analytics Report** | `project=None, client=None, name=None, report_type=None, report_date=None, period_days=None, status=None, overrides=None` | Generates an analytics report with period, metrics, pages, insights, action items and status. |
+| **Generate Data Analytics Pipeline Run** | `project=None, dataset=None, pipeline_name=None, run_date=None, rows_processed=None, rows_failed=None, duration_minutes=None, sla_minutes=None, status=None, overrides=None` | Generates a pipeline run with rows succeeded/failed, success rate, duration, SLA and compute cost. |
+| **Generate Data Analytics Subscription Contract** | `company=None, client=None, plan=None, months=None, start_date=None, monthly_fee=None, status=None, overrides=None` | Generates a subscription contract with plan, term, fees, discount, VAT, total and status. |
+| **Generate Data Analytics Invoice** | `company=None, contract=None, project=None, pipeline_run=None, report=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled analytics invoice from contracts, projects, pipeline runs and reports. |
+
+### 151. Darts Clubs — `DartsClubDataGenerator`
+
+Darts clubs, players, coaches, boards, board bookings, matches, tournaments, entries, practice sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/DartsClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Darts Club    city=Riyadh
+    ${player}=    Generate Darts Player    level=Intermediate
+    ${match}=    Generate Darts Match    legs_home=4    legs_away=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Darts Club Game Types** | — | Returns supported darts game types. |
+| **Get Darts Club Membership Tiers** | — | Returns supported darts club membership tiers. |
+| **Generate Darts Club** | `name=None, city=None, status=None, overrides=None` | Generates a darts club with boards, members, coaches, facilities, tiers and pricing. |
+| **Generate Darts Player** | `club=None, name=None, level=None, status=None, overrides=None` | Generates a darts player with level, throw style, averages, match stats and contact details. |
+| **Generate Darts Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a darts coach with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Darts Board** | `club=None, name=None, board_type=None, brand=None, status=None, overrides=None` | Generates a darts board with type, brand, condition, lighting, scoring and hourly rate. |
+| **Generate Darts Board Booking** | `club=None, board=None, player=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a board booking with date, duration, hourly rate, subtotal, discount, VAT and total. |
+| **Generate Darts Match** | `club=None, board=None, home_player=None, away_player=None, game_type=None, match_date=None, legs_home=None, legs_away=None, status=None, overrides=None` | Generates a darts match with players, legs, winner, averages, duration and status. |
+| **Generate Darts Tournament** | `club=None, name=None, game_type=None, start_date=None, days=None, players=None, status=None, overrides=None` | Generates a darts tournament with game type, dates, players, fees, prize pool and status. |
+| **Generate Darts Tournament Entry** | `club=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Darts Practice Session** | `club=None, coach=None, board=None, player=None, session_date=None, duration_minutes=None, darts_thrown=None, status=None, overrides=None` | Generates a practice session with coach, board, duration, darts thrown, costs, VAT and total. |
+| **Generate Darts Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a darts membership with tier, fees, benefits, discount, VAT, total and validity. |
+| **Generate Darts Club Invoice** | `club=None, booking=None, tournament_entry=None, practice_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled darts invoice from bookings, entries, practice sessions and memberships. |
+
+### 152. Cardiology Clinics — `CardiologyClinicDataGenerator`
+
+Cardiology clinics, cardiologists, patients, consultations, diagnostic tests, procedures, treatment plans, appointments, prescriptions and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/CardiologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Cardiology Clinic    city=Riyadh
+    ${patient}=    Generate Cardiology Patient    condition=Hypertension
+    ${test}=    Generate Cardiology Diagnostic Test    test_name=ECG
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Cardiology Conditions** | — | Returns supported cardiology conditions. |
+| **Get Cardiology Procedures** | — | Returns supported cardiology diagnostic procedures and tests. |
+| **Generate Cardiology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a cardiology clinic with cardiologists, labs, equipment, services, insurers and fees. |
+| **Generate Cardiologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a cardiologist with specialty, certifications, languages, experience and consultation fee. |
+| **Generate Cardiology Patient** | `clinic=None, name=None, condition=None, status=None, overrides=None` | Generates a patient profile with condition, risk factors, vitals, history and contact details. |
+| **Generate Cardiology Consultation** | `clinic=None, patient=None, cardiologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, vitals, risk assessment, fee, VAT, total and follow-up. |
+| **Generate Cardiology Diagnostic Test** | `clinic=None, patient=None, cardiologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a diagnostic test with results, findings, cost, VAT and total. |
+| **Generate Cardiology Procedure** | `clinic=None, patient=None, cardiologist=None, procedure_name=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a cardiac procedure with type, duration, room, cost, discount, VAT and total. |
+| **Generate Cardiology Treatment Plan** | `clinic=None, patient=None, cardiologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with medications, monitoring, duration, discount, VAT and total. |
+| **Generate Cardiology Appointment** | `clinic=None, patient=None, cardiologist=None, appointment_type=None, start_date=None, start_time=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Cardiology Prescription** | `clinic=None, patient=None, cardiologist=None, medication_name=None, prescription_date=None, duration_days=None, status=None, overrides=None` | Generates a prescription with medication, dosage, frequency, duration, refills and status. |
+| **Generate Cardiology Clinic Invoice** | `clinic=None, consultation=None, diagnostic_test=None, procedure=None, treatment_plan=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled cardiology invoice from consultations, tests, procedures, plans and appointments. |
+
+### 153. Solar Panel Installations — `SolarPanelInstallationDataGenerator`
+
+Solar-installation companies, technicians, customers, site assessments, panels, quotes, projects, maintenance visits, warranties and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/SolarPanelInstallationDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Solar Installation Company    city=Riyadh
+    ${assessment}=    Generate Solar Site Assessment    monthly_bill=1500
+    ${quote}=    Generate Solar Installation Quote    battery_count=1
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Solar Installation System Types** | — | Returns supported solar-installation system types. |
+| **Get Solar Installation Panel Types** | — | Returns supported solar-panel types. |
+| **Generate Solar Installation Company** | `name=None, city=None, status=None, overrides=None` | Generates a solar installation company with crews, certifications, services, pricing and status. |
+| **Generate Solar Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a solar technician with specialty, certifications, experience, vehicle and rating. |
+| **Generate Solar Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a solar customer with property type, address, monthly bill and preferred service times. |
+| **Generate Solar Site Assessment** | `company=None, customer=None, roof_type=None, monthly_bill=None, roof_area_sqm=None, assessment_date=None, status=None, overrides=None` | Generates a site assessment that derives system size, annual production, savings and payback. |
+| **Generate Solar Panel Product** | `company=None, brand=None, wattage=None, panel_type=None, price=None, status=None, overrides=None` | Generates a solar panel with type, wattage, efficiency, dimensions, warranty, price and status. |
+| **Generate Solar Installation Quote** | `company=None, customer=None, assessment=None, panel=None, battery_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a quote with derived panel count, equipment, labor, battery, discount, VAT and total. |
+| **Generate Solar Installation Project** | `company=None, customer=None, quote=None, technician=None, start_date=None, days=None, status=None, overrides=None` | Generates an installation project with schedule, crew, materials, costs, VAT and total. |
+| **Generate Solar Maintenance Visit** | `company=None, project=None, technician=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a maintenance visit with tasks, hours, labor, parts, VAT and total. |
+| **Generate Solar Warranty** | `company=None, project=None, warranty_type=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a warranty with coverage, exclusions, dates, claim state and status. |
+| **Generate Solar Installation Invoice** | `company=None, quote=None, project=None, maintenance_visit=None, warranty=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled solar invoice from quotes, projects, maintenance visits and warranties. |
+
+### 154. Pottery Studios — `PotteryStudioDataGenerator`
+
+Pottery studios, instructors, members, workshop classes, enrollments, pieces, kiln firings, glazes, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/PotteryStudioDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${studio}=    Generate Pottery Studio    city=Riyadh
+    ${studio_class}=    Generate Pottery Workshop Class    capacity=12
+    ${firing}=    Generate Pottery Kiln Firing    pieces_count=20
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Pottery Studio Clay Types** | — | Returns supported pottery clay types. |
+| **Get Pottery Studio Techniques** | — | Returns supported pottery studio techniques. |
+| **Generate Pottery Studio** | `name=None, city=None, status=None, overrides=None` | Generates a pottery studio with wheels, kilns, instructors, members, classes and pricing. |
+| **Generate Pottery Instructor** | `studio=None, name=None, specialty=None, status=None, overrides=None` | Generates a pottery instructor with specialty, certifications, languages, rate and status. |
+| **Generate Pottery Member** | `studio=None, name=None, skill_level=None, status=None, overrides=None` | Generates a pottery member with skill level, preferences, membership tier and contact details. |
+| **Generate Pottery Workshop Class** | `studio=None, instructor=None, title=None, start_date=None, duration_hours=None, capacity=None, enrolled=None, status=None, overrides=None` | Generates a workshop class with schedule, capacity, enrolled count, fees, VAT and total. |
+| **Generate Pottery Class Enrollment** | `studio=None, studio_class=None, member=None, enrollment_date=None, status=None, overrides=None` | Generates a class enrollment with fee, payment state, attendance and status. |
+| **Generate Pottery Clay Piece** | `studio=None, member=None, studio_class=None, name=None, clay_type=None, technique=None, created_date=None, weight_kg=None, status=None, overrides=None` | Generates a pottery piece with clay, technique, weight, status and estimated value. |
+| **Generate Pottery Kiln Firing** | `studio=None, instructor=None, firing_date=None, kiln_name=None, pieces_count=None, temperature_c=None, status=None, overrides=None` | Generates a kiln firing with temperature, duration, energy cost, pieces, VAT and total. |
+| **Generate Pottery Glaze** | `studio=None, name=None, glaze_type=None, color=None, firing_temp_c=None, quantity_liters=None, status=None, overrides=None` | Generates a glaze with type, color, firing temperature, quantity, cost, VAT and total. |
+| **Generate Pottery Studio Membership** | `studio=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a pottery membership with tier, fees, benefits, discount, VAT, total and validity. |
+| **Generate Pottery Studio Invoice** | `studio=None, enrollment=None, kiln_firing=None, glaze=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled pottery invoice from enrollments, kiln firings, glazes and memberships. |
+
+### 155. Butcher Shops — `ButcherShopDataGenerator`
+
+Butcher shops, butchers, customers, meat products, orders, deliveries, suppliers, meat box subscriptions, quality inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/ButcherShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Butcher Shop    city=Riyadh
+    ${product}=    Generate Meat Product    weight_kg=2    price_per_kg=55
+    ${order}=    Generate Meat Order    quantity_kg=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Butcher Shop Meat Types** | — | Returns supported butcher shop meat types. |
+| **Get Butcher Shop Cut Types** | — | Returns supported butcher shop cut types. |
+| **Generate Butcher Shop** | `name=None, city=None, status=None, overrides=None` | Generates a butcher shop with counters, cold rooms, butchers, services, prices and status. |
+| **Generate Butcher** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a butcher with specialty, certifications, experience, languages and status. |
+| **Generate Butcher Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a customer with type, contact, address, preferences and order history. |
+| **Generate Meat Product** | `shop=None, name=None, meat_type=None, cut_type=None, weight_kg=None, price_per_kg=None, overrides=None` | Generates a meat product with type, cut, weight, price per kg, total price, cost, margin and shelf life. |
+| **Generate Meat Order** | `shop=None, product=None, customer=None, quantity_kg=None, order_date=None, status=None, overrides=None` | Generates a meat order with weight, subtotal, discount, delivery, VAT and total. |
+| **Generate Meat Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a meat delivery with driver, distance, cold-chain check, fee, tip and status. |
+| **Generate Butcher Shop Supplier** | `shop=None, name=None, category=None, status=None, overrides=None` | Generates a supplier with category, products, lead time, cold chain, terms and status. |
+| **Generate Meat Box Subscription** | `shop=None, customer=None, plan=None, weeks=None, start_date=None, status=None, overrides=None` | Generates a meat box subscription with plan, weekly boxes, discount, VAT, total and remaining boxes. |
+| **Generate Meat Quality Inspection** | `shop=None, product=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a quality inspection with temperature, score, grade, findings and status. |
+| **Generate Butcher Shop Invoice** | `shop=None, order=None, subscription=None, delivery=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled butcher invoice from orders, subscriptions and deliveries. |
+
+### 156. Software Companies — `SoftwareCompanyDataGenerator`
+
+Software companies, developers, clients, projects, sprints, tickets, releases, licenses, maintenance contracts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/SoftwareCompanyDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Software Company    city=Riyadh
+    ${project}=    Generate Software Development Project    weeks=8    budget=150000
+    ${sprint}=    Generate Software Sprint    story_points_planned=40
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Software Company Roles** | — | Returns supported software company roles. |
+| **Get Software Company Project Types** | — | Returns supported software project types. |
+| **Generate Software Company** | `name=None, city=None, status=None, overrides=None` | Generates a software company with team, clients, services, stack, offices, pricing and status. |
+| **Generate Software Developer** | `company=None, name=None, role=None, seniority=None, status=None, overrides=None` | Generates a software developer with role, seniority, skills, certifications, rate and status. |
+| **Generate Software Client** | `company=None, name=None, industry=None, employees=None, status=None, overrides=None` | Generates a client with industry, size, contact, current systems, compliance and status. |
+| **Generate Software Development Project** | `company=None, client=None, developer=None, name=None, project_type=None, start_date=None, weeks=None, budget=None, status=None, overrides=None` | Generates a software project with schedule, budget, hours, costs, progress and status. |
+| **Generate Software Sprint** | `project=None, name=None, start_date=None, days=None, story_points_planned=None, status=None, overrides=None` | Generates a sprint with dates, planned/completed points, velocity, completion and status. |
+| **Generate Software Ticket** | `project=None, sprint=None, developer=None, title=None, ticket_type=None, priority=None, estimated_hours=None, spent_hours=None, status=None, overrides=None` | Generates a software ticket with type, priority, assignee, estimates, spent hours, cost and status. |
+| **Generate Software Release** | `project=None, version=None, release_date=None, environment=None, tickets_count=None, status=None, overrides=None` | Generates a release with version, environment, tickets, change summary, downtime and status. |
+| **Generate Software Product License** | `company=None, client=None, product_name=None, seats=None, months=None, unit_price=None, start_date=None, status=None, overrides=None` | Generates a software license with seats, term, monthly fee, discount, VAT and total. |
+| **Generate Software Maintenance Contract** | `company=None, client=None, plan=None, months=None, start_date=None, monthly_fee=None, status=None, overrides=None` | Generates a maintenance contract with plan, SLA, support hours, fees, discount, VAT and total. |
+| **Generate Software Invoice** | `company=None, project=None, license=None, maintenance_contract=None, ticket=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled software invoice from projects, licenses, maintenance contracts and tickets. |
+
+### 157. Snooker Clubs — `SnookerClubDataGenerator`
+
+Snooker and pool clubs, players, coaches, tables, bookings, matches, tournaments, entries, practice sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/SnookerClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Snooker Club    city=Riyadh
+    ${player}=    Generate Snooker Player    level=Intermediate
+    ${match}=    Generate Snooker Match    frames_home=4    frames_away=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Snooker Club Game Types** | — | Returns supported snooker and pool game types. |
+| **Get Snooker Club Table Types** | — | Returns supported snooker and pool table types. |
+| **Generate Snooker Club** | `name=None, city=None, status=None, overrides=None` | Generates a snooker club with tables, players, coaches, facilities, tiers and pricing. |
+| **Generate Snooker Player** | `club=None, name=None, level=None, status=None, overrides=None` | Generates a snooker player with level, cue details, breaks, match stats and contact details. |
+| **Generate Snooker Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a snooker coach with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Snooker Table** | `club=None, name=None, table_type=None, cloth_color=None, size_ft=None, status=None, overrides=None` | Generates a snooker or pool table with type, size, cloth, brand, condition and hourly rate. |
+| **Generate Snooker Table Booking** | `club=None, table=None, player=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a table booking with duration, hourly rate, subtotal, discount, VAT and total. |
+| **Generate Snooker Match** | `club=None, table=None, home_player=None, away_player=None, game_type=None, match_date=None, frames_home=None, frames_away=None, status=None, overrides=None` | Generates a snooker match with players, frames, winner, breaks, duration and status. |
+| **Generate Snooker Tournament** | `club=None, name=None, game_type=None, start_date=None, days=None, players=None, status=None, overrides=None` | Generates a snooker tournament with game type, dates, players, fees, prize pool and status. |
+| **Generate Snooker Tournament Entry** | `club=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Snooker Practice Session** | `club=None, coach=None, table=None, player=None, session_date=None, duration_minutes=None, balls_potted=None, status=None, overrides=None` | Generates a practice session with coach, table, duration, balls potted, costs, VAT and total. |
+| **Generate Snooker Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a snooker membership with tier, fees, benefits, discount, VAT, total and validity. |
+| **Generate Snooker Club Invoice** | `club=None, booking=None, tournament_entry=None, practice_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled snooker invoice from bookings, entries, practice sessions and memberships. |
+
+### 158. Orthopedic Clinics — `OrthopedicClinicDataGenerator`
+
+Orthopedic clinics, surgeons, patients, consultations, imaging studies, procedures, treatment plans, appointments, prescriptions and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/OrthopedicClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Orthopedic Clinic    city=Riyadh
+    ${patient}=    Generate Orthopedic Patient    condition=Knee Pain
+    ${procedure}=    Generate Orthopedic Procedure    procedure_name=Arthroscopy
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Orthopedic Conditions** | — | Returns supported orthopedic conditions. |
+| **Get Orthopedic Procedures** | — | Returns supported orthopedic diagnostic procedures and treatments. |
+| **Generate Orthopedic Clinic** | `name=None, city=None, status=None, overrides=None` | Generates an orthopedic clinic with surgeons, rooms, imaging, services, insurers and fees. |
+| **Generate Orthopedic Surgeon** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates an orthopedic surgeon with specialty, certifications, languages, experience and fee. |
+| **Generate Orthopedic Patient** | `clinic=None, name=None, condition=None, pain_score=None, status=None, overrides=None` | Generates a patient profile with condition, injury details, pain score, severity and history. |
+| **Generate Orthopedic Consultation** | `clinic=None, patient=None, surgeon=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, mobility, recommendations, fee, VAT and total. |
+| **Generate Orthopedic Imaging Study** | `clinic=None, patient=None, surgeon=None, scan_type=None, scan_date=None, status=None, overrides=None` | Generates an imaging study with findings, score, cost, VAT and total. |
+| **Generate Orthopedic Procedure** | `clinic=None, patient=None, surgeon=None, procedure_name=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates an orthopedic procedure with type, room, anesthesia, cost, discount, VAT and total. |
+| **Generate Orthopedic Treatment Plan** | `clinic=None, patient=None, surgeon=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with physiotherapy sessions, duration, fees, discount, VAT and total. |
+| **Generate Orthopedic Appointment** | `clinic=None, patient=None, surgeon=None, appointment_type=None, start_date=None, start_time=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Orthopedic Prescription** | `clinic=None, patient=None, surgeon=None, medication_name=None, prescription_date=None, duration_days=None, status=None, overrides=None` | Generates a prescription with medication, dosage, frequency, duration, refills and status. |
+| **Generate Orthopedic Clinic Invoice** | `clinic=None, consultation=None, imaging_study=None, procedure=None, treatment_plan=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled orthopedic invoice from consultations, imaging, procedures, plans and appointments. |
+
+### 159. Plumbing Services — `PlumberDataGenerator`
+
+Plumbing companies, plumbers, customers, job requests, quotes, jobs, inspections, maintenance plans, parts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/PlumberDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Plumbing Company    city=Riyadh
+    ${job}=    Generate Plumbing Job    hours=3
+    ${plan}=    Generate Plumbing Maintenance Plan    months=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Plumber Service Types** | — | Returns supported plumbing service types. |
+| **Get Plumber Pipe Materials** | — | Returns supported plumbing pipe materials. |
+| **Generate Plumbing Company** | `name=None, city=None, status=None, overrides=None` | Generates a plumbing company with technicians, services, licenses, emergency cover and pricing. |
+| **Generate Plumber** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a plumber with specialty, licenses, certifications, experience and hourly rate. |
+| **Generate Plumbing Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a plumbing customer with property type, address, contact and service preferences. |
+| **Generate Plumbing Job Request** | `company=None, customer=None, service_type=None, request_date=None, status=None, overrides=None` | Generates a job request with service type, priority, description, estimated hours and status. |
+| **Generate Plumbing Quote** | `company=None, customer=None, service_type=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a plumbing quote with materials, labor, callout, discount, VAT and total. |
+| **Generate Plumbing Job** | `company=None, quote=None, plumber=None, start_date=None, hours=None, status=None, overrides=None` | Generates a plumbing job with plumber, schedule, material and labor costs, VAT and total. |
+| **Generate Plumbing Inspection** | `company=None, customer=None, plumber=None, inspection_date=None, status=None, overrides=None` | Generates a plumbing inspection with pressure test, findings, score, grade, fee, VAT and total. |
+| **Generate Plumbing Maintenance Plan** | `company=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a maintenance plan with visits, fees, discount, VAT, total and remaining visits. |
+| **Generate Plumbing Part** | `company=None, name=None, material=None, size=None, unit_price=None, stock_count=None, status=None, overrides=None` | Generates a plumbing part with material, size, unit price, stock, stock value and status. |
+| **Generate Plumbing Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_plan=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled plumbing invoice from quotes, jobs, inspections and maintenance plans. |
+
+### 160. Photography Studios — `PhotographyStudioDataGenerator`
+
+Photography studios, photographers, clients, packages, bookings, shoots, print orders, studio rentals, albums, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/PhotographyStudioDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${studio}=    Generate Photography Studio    city=Riyadh
+    ${booking}=    Generate Photography Booking    duration_minutes=120
+    ${shoot}=    Generate Photography Shoot Record    photos_taken=300
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Photography Studio Session Types** | — | Returns supported photography session types. |
+| **Get Photography Studio Packages** | — | Returns supported photography package names. |
+| **Generate Photography Studio** | `name=None, city=None, status=None, overrides=None` | Generates a photography studio with sets, gear, photographers, services, packages and pricing. |
+| **Generate Studio Photographer** | `studio=None, name=None, specialty=None, status=None, overrides=None` | Generates a photographer with specialty, gear, experience, languages and session rate. |
+| **Generate Photography Client** | `studio=None, name=None, client_type=None, status=None, overrides=None` | Generates a photography client with type, contact, preferences, history and status. |
+| **Generate Photography Package** | `studio=None, name=None, session_type=None, duration_minutes=None, edited_photos=None, price=None, overrides=None` | Generates a photography package with session type, duration, photos, price, cost and margin. |
+| **Generate Photography Booking** | `studio=None, package=None, photographer=None, client=None, session_date=None, duration_minutes=None, discount_percent=None, status=None, overrides=None` | Generates a booking with schedule, package price, discount, VAT, total, deposit and balance. |
+| **Generate Photography Shoot Record** | `studio=None, booking=None, photographer=None, shoot_date=None, photos_taken=None, edited_count=None, extra_edited_photos=None, status=None, overrides=None` | Generates a shoot record with photos taken/edited, extra editing cost, VAT and total. |
+| **Generate Photography Print Order** | `studio=None, booking=None, client=None, print_size=None, quantity=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a print order with size, quantity, unit price, subtotal, discount, delivery, VAT and total. |
+| **Generate Photography Studio Rental** | `studio=None, client=None, rental_date=None, duration_hours=None, status=None, overrides=None` | Generates a studio rental with schedule, duration, lighting, hourly rate, VAT and total. |
+| **Generate Photography Album** | `studio=None, booking=None, client=None, pages=None, cover_type=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a photo album with pages, cover, price per page, subtotal, discount, VAT and total. |
+| **Generate Photography Membership** | `studio=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a studio membership with tier, fees, benefits, discount, VAT, total and validity. |
+| **Generate Photography Studio Invoice** | `studio=None, booking=None, shoot=None, print_order=None, studio_rental=None, album=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled photography invoice from bookings, shoots, prints, rentals, albums and memberships. |
+
+### 161. Seafood Markets — `SeafoodMarketDataGenerator`
+
+Seafood markets, fishmongers, customers, products, orders, deliveries, suppliers, freshness inspections, box subscriptions and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/SeafoodMarketDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${market}=    Generate Seafood Market    city=Riyadh
+    ${product}=    Generate Seafood Product    fish_type=Salmon    weight_kg=2
+    ${order}=    Generate Seafood Order    quantity_kg=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Seafood Market Fish Types** | — | Returns supported seafood market fish and shellfish types. |
+| **Get Seafood Market Cut Types** | — | Returns supported seafood market cut and preparation types. |
+| **Generate Seafood Market** | `name=None, city=None, status=None, overrides=None` | Generates a seafood market with counters, cold rooms, fishmongers, services, prices and status. |
+| **Generate Fishmonger** | `market=None, name=None, specialty=None, status=None, overrides=None` | Generates a fishmonger with specialty, certifications, experience, languages and status. |
+| **Generate Seafood Customer** | `market=None, name=None, customer_type=None, status=None, overrides=None` | Generates a customer with type, contact, address, preferences and order history. |
+| **Generate Seafood Product** | `market=None, name=None, fish_type=None, cut_type=None, weight_kg=None, price_per_kg=None, overrides=None` | Generates a seafood product with type, cut, weight, price, total price, cost, margin and storage. |
+| **Generate Seafood Order** | `market=None, product=None, customer=None, quantity_kg=None, order_date=None, status=None, overrides=None` | Generates a seafood order with weight, subtotal, discount, delivery, VAT and total. |
+| **Generate Seafood Delivery** | `market=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a seafood delivery with driver, distance, cold-chain check, fee, tip and status. |
+| **Generate Seafood Supplier** | `market=None, name=None, category=None, status=None, overrides=None` | Generates a supplier with category, products, lead time, cold chain, terms and status. |
+| **Generate Seafood Freshness Inspection** | `market=None, product=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a freshness inspection with temperature, sensory checks, score, grade, passed and action. |
+| **Generate Seafood Box Subscription** | `market=None, customer=None, plan=None, weeks=None, start_date=None, status=None, overrides=None` | Generates a seafood box subscription with plan, weekly boxes, discount, VAT, total and remaining boxes. |
+| **Generate Seafood Market Invoice** | `market=None, order=None, subscription=None, delivery=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled seafood invoice from orders, subscriptions and deliveries. |
+
+### 162. Cloud Cost Management — `CloudCostDataGenerator`
+
+FinOps clients, analysts, cloud accounts, service prices, usage records, anomalies, budgets, optimization recommendations, allocation reports and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/CloudCostDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${client}=    Generate Cloud Cost Client    monthly_spend=50000
+    ${usage}=    Generate Cloud Usage Record    quantity=720
+    ${budget}=    Generate Cloud Budget    amount=10000    spent=9000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Cloud Cost Providers** | — | Returns supported cloud providers. |
+| **Get Cloud Cost Service Categories** | — | Returns supported cloud service categories. |
+| **Generate Cloud Cost Client** | `name=None, industry=None, monthly_spend=None, status=None, overrides=None` | Generates a FinOps client with industry, accounts, spend, providers, budget and status. |
+| **Generate FinOps Analyst** | `name=None, role=None, seniority=None, status=None, overrides=None` | Generates a FinOps analyst with role, seniority, skills, certifications, rate and status. |
+| **Generate Cloud Cost Account** | `client=None, provider=None, account_name=None, environment=None, region=None, monthly_spend=None, status=None, overrides=None` | Generates a cloud billing account with provider, environment, region, spend, budget and status. |
+| **Generate Cloud Cost Service** | `provider=None, category=None, service_name=None, region=None, unit=None, unit_price=None, status=None, overrides=None` | Generates a cloud service price item with provider, category, unit, unit price, free tier and status. |
+| **Generate Cloud Usage Record** | `client=None, account=None, service=None, usage_date=None, quantity=None, discount_percent=None, status=None, overrides=None` | Generates a usage record with quantity, unit price, usage cost, discount, VAT and total. |
+| **Generate Cloud Cost Anomaly** | `client=None, account=None, service_name=None, detected_date=None, expected_cost=None, actual_cost=None, status=None, overrides=None` | Generates a cost anomaly with expected and actual cost, variance, severity, cause and status. |
+| **Generate Cloud Budget** | `client=None, account=None, name=None, period_month=None, amount=None, spent=None, threshold_percent=None, status=None, overrides=None` | Generates a cloud budget with amount, spent, utilization, threshold, status and alert details. |
+| **Generate Cloud Cost Optimization Recommendation** | `client=None, account=None, title=None, optimization_type=None, estimated_monthly_savings=None, effort=None, priority=None, status=None, overrides=None` | Generates an optimization recommendation with type, savings, effort, priority and status. |
+| **Generate Cloud Cost Allocation Report** | `client=None, period_month=None, total_cost=None, status=None, overrides=None` | Generates a cost allocation report with category breakdown, totals, tagging and status. |
+| **Generate Cloud Cost Invoice** | `client=None, usage_record=None, allocation_report=None, support_fee=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled cloud-cost invoice from usage records, allocation reports and support fees. |
+
+### 163. Swimming Clubs — `SwimmingClubDataGenerator`
+
+Swimming clubs, swimmers, coaches, pools, lane bookings, swim meets, entries, training sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/SwimmingClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Swimming Club    city=Riyadh
+    ${swimmer}=    Generate Swimmer    stroke=Freestyle
+    ${booking}=    Generate Lane Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Swimming Club Stroke Types** | — | Returns supported swimming stroke and discipline types. |
+| **Get Swimming Club Pool Types** | — | Returns supported swimming pool types. |
+| **Generate Swimming Club** | `name=None, city=None, status=None, overrides=None` | Generates a swimming club with pools, swimmers, coaches, facilities, tiers and pricing. |
+| **Generate Swimmer** | `club=None, name=None, level=None, stroke=None, status=None, overrides=None` | Generates a swimmer with level, favorite stroke, personal bests, squad and contact details. |
+| **Generate Swimming Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a swimming coach with specialty, certifications, experience, languages and rate. |
+| **Generate Swimming Facility Pool** | `club=None, name=None, pool_type=None, length_m=None, lanes=None, status=None, overrides=None` | Generates a swimming pool with type, dimensions, lanes, temperature, condition and hourly rate. |
+| **Generate Lane Booking** | `club=None, pool=None, swimmer=None, booking_date=None, duration_minutes=None, lanes=None, status=None, overrides=None` | Generates a lane booking with duration, lane count, hourly rate, subtotal, discount, VAT and total. |
+| **Generate Swim Meet** | `club=None, pool=None, name=None, start_date=None, days=None, participants=None, status=None, overrides=None` | Generates a swim meet with dates, events, participants, entry fees, pool fees and status. |
+| **Generate Swim Meet Entry** | `club=None, meet=None, swimmer=None, event_name=None, entry_date=None, status=None, overrides=None` | Generates a meet entry with event, seed time, heat, lane, fee, payment state and status. |
+| **Generate Swimming Training Session** | `club=None, coach=None, pool=None, swimmer=None, session_date=None, duration_minutes=None, distance_m=None, status=None, overrides=None` | Generates a training session with coach, pool, duration, distance, costs, VAT and total. |
+| **Generate Swimming Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a swimming membership with tier, fees, benefits, discount, VAT, total and validity. |
+| **Generate Swimming Club Invoice** | `club=None, booking=None, meet_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled swimming invoice from lane bookings, meet entries, training and memberships. |
+
+### 164. Fertility Clinics — `FertilityClinicDataGenerator`
+
+Fertility clinics, specialists, patients, consultations, diagnostic tests, treatment cycles, medications, ultrasounds, embryo transfers and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/FertilityClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Fertility Clinic    city=Riyadh
+    ${cycle}=    Generate Fertility Treatment Cycle    treatment=IVF
+    ${test}=    Generate Fertility Diagnostic Test    test_name=Semen Analysis
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Fertility Conditions** | — | Returns supported fertility conditions. |
+| **Get Fertility Treatments** | — | Returns supported fertility treatments and services. |
+| **Generate Fertility Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a fertility clinic with labs, specialists, services, certifications, insurers and fees. |
+| **Generate Fertility Specialist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a fertility specialist with specialty, certifications, languages, experience and fee. |
+| **Generate Fertility Patient** | `clinic=None, name=None, condition=None, age=None, status=None, overrides=None` | Generates a patient profile with condition, age, partner, history, risk profile and contact details. |
+| **Generate Fertility Consultation** | `clinic=None, patient=None, specialist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, recommendations, fee, VAT, total and follow-up. |
+| **Generate Fertility Diagnostic Test** | `clinic=None, patient=None, specialist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a fertility diagnostic test with results, result status, cost, VAT and total. |
+| **Generate Fertility Treatment Cycle** | `clinic=None, patient=None, specialist=None, treatment=None, start_date=None, eggs_retrieved=None, embryos_created=None, transfer_date=None, status=None, overrides=None` | Generates a treatment cycle with dates, resolved embryo count, cost, discount, VAT and total. |
+| **Generate Fertility Medication** | `clinic=None, patient=None, specialist=None, medication_name=None, start_date=None, days=None, quantity=None, status=None, overrides=None` | Generates a fertility medication order with dosage, days, quantity, cost, VAT and total. |
+| **Generate Fertility Ultrasound** | `clinic=None, patient=None, specialist=None, scan_date=None, follicles_count=None, lining_mm=None, status=None, overrides=None` | Generates a fertility ultrasound with follicle counts, lining thickness, cost, VAT and total. |
+| **Generate Fertility Embryo Transfer** | `clinic=None, patient=None, specialist=None, transfer_date=None, embryos_transferred=None, grade=None, status=None, overrides=None` | Generates an embryo transfer with embryo count, grade, procedure cost, VAT and total. |
+| **Generate Fertility Clinic Invoice** | `clinic=None, consultation=None, diagnostic_test=None, treatment_cycle=None, medication=None, ultrasound=None, embryo_transfer=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled fertility invoice from consultations, tests, cycles, medications, ultrasounds and transfers. |
+
+### 165. Electrical Services — `ElectricianDataGenerator`
+
+Electrical companies, electricians, customers, job requests, quotes, jobs, safety inspections, maintenance plans, parts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/ElectricianDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Electrical Company    city=Riyadh
+    ${job}=    Generate Electrical Job    hours=3
+    ${inspection}=    Generate Electrical Safety Inspection
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Electrician Service Types** | — | Returns supported electrical service types. |
+| **Get Electrician Materials** | — | Returns supported electrical materials. |
+| **Generate Electrical Company** | `name=None, city=None, status=None, overrides=None` | Generates an electrical company with electricians, licenses, services, emergency cover and pricing. |
+| **Generate Electrician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates an electrician with specialty, license, certifications, experience and hourly rate. |
+| **Generate Electrical Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates an electrical customer with property type, address, supply details and preferences. |
+| **Generate Electrical Job Request** | `company=None, customer=None, service_type=None, request_date=None, status=None, overrides=None` | Generates a job request with service type, priority, location, estimated hours and status. |
+| **Generate Electrical Quote** | `company=None, customer=None, service_type=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates an electrical quote with materials, labor, callout, discount, VAT and total. |
+| **Generate Electrical Job** | `company=None, quote=None, electrician=None, start_date=None, hours=None, status=None, overrides=None` | Generates an electrical job with electrician, schedule, material and labor costs, VAT and total. |
+| **Generate Electrical Safety Inspection** | `company=None, customer=None, electrician=None, inspection_date=None, status=None, overrides=None` | Generates an electrical safety inspection with test readings, score, grade, fee, VAT and total. |
+| **Generate Electrical Maintenance Plan** | `company=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a maintenance plan with visits, fees, discount, VAT, total and remaining visits. |
+| **Generate Electrical Part** | `company=None, name=None, material=None, rating=None, unit_price=None, stock_count=None, status=None, overrides=None` | Generates an electrical part with material, rating, unit price, stock, stock value and status. |
+| **Generate Electrical Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_plan=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled electrical invoice from quotes, jobs, inspections and maintenance plans. |
+
+### 166. Art Galleries — `ArtGalleryDataGenerator`
+
+Art galleries, curators, artists, artworks, exhibitions, artwork sales, valuations, memberships, exhibition ticket orders and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/ArtGalleryDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${gallery}=    Generate Art Gallery    city=Riyadh
+    ${artwork}=    Generate Gallery Artwork    art_style=Abstract
+    ${sale}=    Generate Gallery Artwork Sale    price=12000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Art Gallery Art Styles** | — | Returns supported art styles. |
+| **Get Art Gallery Artwork Types** | — | Returns supported artwork types. |
+| **Generate Art Gallery** | `name=None, city=None, status=None, overrides=None` | Generates an art gallery with rooms, artists, collections, services, tiers and pricing. |
+| **Generate Gallery Curator** | `gallery=None, name=None, specialty=None, status=None, overrides=None` | Generates a gallery curator with specialty, certifications, experience, languages and status. |
+| **Generate Gallery Artist** | `gallery=None, name=None, art_style=None, status=None, overrides=None` | Generates an artist with style, medium, representation, signature works, experience and status. |
+| **Generate Gallery Artwork** | `gallery=None, artist=None, title=None, art_style=None, artwork_type=None, price=None, status=None, overrides=None` | Generates an artwork with style, type, dimensions, edition, price, commission and artist share. |
+| **Generate Gallery Exhibition** | `gallery=None, curator=None, title=None, start_date=None, days=None, artworks_count=None, status=None, overrides=None` | Generates an exhibition with dates, artwork count, ticket price, visitor forecast and expected revenue. |
+| **Generate Gallery Artwork Sale** | `gallery=None, artwork=None, buyer_name=None, sale_date=None, discount_percent=None, status=None, overrides=None` | Generates an artwork sale with discount, VAT, total, gallery revenue and artist share. |
+| **Generate Gallery Artwork Valuation** | `gallery=None, artwork=None, appraiser=None, valuation_date=None, market_value=None, status=None, overrides=None` | Generates an artwork valuation with market value, replacement value, fee, VAT and total. |
+| **Generate Gallery Membership** | `gallery=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a gallery membership with tier, fees, benefits, discount, VAT, total and validity. |
+| **Generate Gallery Exhibition Ticket Order** | `gallery=None, exhibition=None, visitor_name=None, tickets=None, visit_date=None, status=None, overrides=None` | Generates an exhibition ticket order with ticket count, discount, VAT and total. |
+| **Generate Art Gallery Invoice** | `gallery=None, artwork_sale=None, exhibition_ticket_order=None, valuation=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled gallery invoice from artwork sales, ticket orders, valuations and memberships. |
+
+### 167. Spice Markets — `SpiceMarketDataGenerator`
+
+Spice markets, merchants, customers, spice products, orders, deliveries, suppliers, quality tests, gift boxes and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/SpiceMarketDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${market}=    Generate Spice Market    city=Riyadh
+    ${product}=    Generate Spice Product    spice_type=Saffron    weight_grams=50
+    ${order}=    Generate Spice Order    quantity_grams=500
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Spice Market Spice Types** | — | Returns supported spice types. |
+| **Get Spice Market Forms** | — | Returns supported spice product forms. |
+| **Generate Spice Market** | `name=None, city=None, status=None, overrides=None` | Generates a spice market with counters, storage, merchants, services, pricing and status. |
+| **Generate Spice Merchant** | `market=None, name=None, specialty=None, status=None, overrides=None` | Generates a spice merchant with specialty, certifications, experience, languages and status. |
+| **Generate Spice Customer** | `market=None, name=None, customer_type=None, status=None, overrides=None` | Generates a customer with type, contact, preferences, order history and status. |
+| **Generate Spice Product** | `market=None, name=None, spice_type=None, form=None, weight_grams=None, price_per_100g=None, overrides=None` | Generates a spice product with type, form, weight, price, total price, cost, margin and shelf life. |
+| **Generate Spice Order** | `market=None, product=None, customer=None, quantity_grams=None, order_date=None, status=None, overrides=None` | Generates a spice order with quantity, subtotal, discount, delivery, VAT and total. |
+| **Generate Spice Delivery** | `market=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a spice delivery with driver, distance, timing, fee, tip and status. |
+| **Generate Spice Supplier** | `market=None, name=None, category=None, status=None, overrides=None` | Generates a spice supplier with category, products, lead time, quality rating and status. |
+| **Generate Spice Quality Test** | `market=None, product=None, inspector=None, test_date=None, status=None, overrides=None` | Generates a spice quality test with moisture, purity, foreign matter, score, grade, passed and status. |
+| **Generate Spice Gift Box** | `market=None, customer=None, name=None, spices_count=None, price=None, order_date=None, status=None, overrides=None` | Generates a spice gift box with contents, weight, packaging, price, cost, margin, VAT and total. |
+| **Generate Spice Market Invoice** | `market=None, order=None, delivery=None, gift_box=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled spice-market invoice from orders, deliveries and gift boxes. |
+
+### 168. API Platforms — `ApiPlatformDataGenerator`
+
+API platform companies, developers, clients, API products, endpoints, API keys, usage records, incidents, subscription contracts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/ApiPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Api Platform Company    city=Riyadh
+    ${api}=    Generate Api Product    pricing_per_1000_requests=2.5
+    ${usage}=    Generate Api Usage Record    requests=50000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Api Platform Auth Types** | — | Returns supported API authentication types. |
+| **Get Api Platform Plan Types** | — | Returns supported API subscription plan names. |
+| **Generate Api Platform Company** | `name=None, city=None, status=None, overrides=None` | Generates an API platform company with products, developers, clients, regions, pricing and status. |
+| **Generate Api Developer** | `company=None, name=None, role=None, seniority=None, status=None, overrides=None` | Generates an API developer with role, seniority, skills, certifications, rate and status. |
+| **Generate Api Client** | `company=None, name=None, industry=None, employees=None, status=None, overrides=None` | Generates an API client with industry, size, contact, use cases, plan and status. |
+| **Generate Api Product** | `company=None, name=None, category=None, version=None, pricing_per_1000_requests=None, status=None, overrides=None` | Generates an API product with category, version, base URL, auth, rate limit, SLA, pricing and status. |
+| **Generate Api Endpoint** | `api=None, method=None, path=None, auth_type=None, status=None, overrides=None` | Generates an API endpoint with method, path, auth, rate limit, latency, version and status. |
+| **Generate Api Key** | `api=None, client=None, environment=None, scopes=None, expiry_days=None, status=None, overrides=None` | Generates an API key with environment, scopes, rate limit, creation/expiry dates and status. |
+| **Generate Api Usage Record** | `api=None, api_key=None, client=None, usage_date=None, requests=None, failed_requests=None, status=None, overrides=None` | Generates a usage record with successful/failed requests, success rate, cost, VAT and total. |
+| **Generate Api Incident** | `api=None, endpoint=None, client=None, incident_date=None, severity=None, downtime_minutes=None, status=None, overrides=None` | Generates an API incident with severity, downtime, root cause, SLA credit, VAT and total. |
+| **Generate Api Subscription Contract** | `company=None, client=None, plan=None, months=None, start_date=None, monthly_fee=None, status=None, overrides=None` | Generates an API subscription contract with plan, term, quota, overage, discount, VAT and total. |
+| **Generate Api Platform Invoice** | `company=None, subscription=None, usage_record=None, client=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled API platform invoice from subscription contracts and usage records. |
+
+### 169. Billiards Clubs — `BilliardsClubDataGenerator`
+
+Billiards and pool clubs, players, coaches, tables, bookings, matches, tournaments, entries, practice sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/BilliardsClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Billiards Club    city=Riyadh
+    ${match}=    Generate Billiards Match    rack_home=5    rack_away=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Billiards Club Game Types** | — | Returns supported billiards and pool game types. |
+| **Get Billiards Club Table Types** | — | Returns supported billiards and pool table types. |
+| **Generate Billiards Club** | `name=None, city=None, status=None, overrides=None` | Generates a billiards club with tables, players, coaches, facilities, tiers and pricing. |
+| **Generate Billiards Player** | `club=None, name=None, level=None, status=None, overrides=None` | Generates a billiards player with level, cue details, match stats and contact details. |
+| **Generate Billiards Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a billiards coach with specialty, certifications, experience and hourly rate. |
+| **Generate Billiards Table** | `club=None, name=None, table_type=None, cloth_color=None, status=None, overrides=None` | Generates a billiards table with type, cloth, brand, condition and hourly rate. |
+| **Generate Billiards Table Booking** | `club=None, table=None, player=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a table booking with duration, hourly rate, subtotal, discount, VAT and total. |
+| **Generate Billiards Match** | `club=None, table=None, home_player=None, away_player=None, game_type=None, match_date=None, rack_home=None, rack_away=None, status=None, overrides=None` | Generates a billiards match with players, rack score, winner, duration and status. |
+| **Generate Billiards Tournament** | `club=None, name=None, game_type=None, start_date=None, days=None, players=None, status=None, overrides=None` | Generates a billiards tournament with dates, players, fees, prize pool and status. |
+| **Generate Billiards Tournament Entry** | `club=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Billiards Practice Session** | `club=None, coach=None, table=None, player=None, session_date=None, duration_minutes=None, shots_practiced=None, status=None, overrides=None` | Generates a practice session with coach, table, duration, costs, VAT and total. |
+| **Generate Billiards Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a billiards membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Billiards Club Invoice** | `club=None, booking=None, tournament_entry=None, practice_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled billiards invoice from bookings, entries, practice sessions and memberships. |
+
+### 170. Oncology Clinics — `OncologyClinicDataGenerator`
+
+Oncology clinics, oncologists, patients, consultations, diagnostic tests, treatment plans, chemotherapy sessions, laboratory results, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/OncologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Oncology Clinic    city=Riyadh
+    ${patient}=    Generate Oncology Patient    cancer_type=Breast
+    ${session}=    Generate Chemotherapy Session
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Oncology Cancer Types** | — | Returns supported cancer types. |
+| **Get Oncology Treatments** | — | Returns supported oncology treatments. |
+| **Generate Oncology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates an oncology clinic with specialists, infusion chairs, labs, services and fees. |
+| **Generate Oncologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates an oncologist with specialty, certifications, languages, experience and fee. |
+| **Generate Oncology Patient** | `clinic=None, name=None, cancer_type=None, stage=None, status=None, overrides=None` | Generates a patient profile with cancer type, stage, performance status, history and contact details. |
+| **Generate Oncology Consultation** | `clinic=None, patient=None, oncologist=None, cancer_type=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Oncology Diagnostic Test** | `clinic=None, patient=None, oncologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a diagnostic test with result value, flag, cost, VAT and total. |
+| **Generate Oncology Treatment Plan** | `clinic=None, patient=None, oncologist=None, consultation=None, plan_name=None, start_date=None, cycles=None, status=None, overrides=None` | Generates a treatment plan with cycles, goals, cost, discount, VAT, total and remaining cycles. |
+| **Generate Chemotherapy Session** | `clinic=None, patient=None, oncologist=None, plan=None, session_date=None, duration_hours=None, cycle_number=None, status=None, overrides=None` | Generates a chemotherapy session with drugs, cycle, chair, cost, VAT and total. |
+| **Generate Oncology Laboratory Result** | `clinic=None, patient=None, oncologist=None, test_name=None, result_date=None, status=None, overrides=None` | Generates a lab result with value, flag, criticality, cost, VAT and total. |
+| **Generate Oncology Appointment** | `clinic=None, patient=None, oncologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Oncology Clinic Invoice** | `clinic=None, consultation=None, diagnostic_test=None, treatment_plan=None, chemo_session=None, laboratory_result=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled oncology invoice from consultations, tests, plans, sessions, labs and appointments. |
+
+### 171. HVAC Services — `HVACServiceDataGenerator`
+
+HVAC companies, technicians, customers, units, quotes, installation jobs, maintenance visits, repair orders, warranties and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/HVACServiceDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate HVAC Company    city=Riyadh
+    ${unit}=    Generate HVAC Unit    unit_type=Split
+    ${quote}=    Generate HVAC Quote    discount_percent=5
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get HVAC Unit Types** | — | Returns supported HVAC unit types. |
+| **Get HVAC Service Types** | — | Returns supported HVAC service types. |
+| **Generate HVAC Company** | `name=None, city=None, status=None, overrides=None` | Generates an HVAC company with technicians, services, licenses, emergency cover and pricing. |
+| **Generate HVAC Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates an HVAC technician with specialty, certifications, experience and hourly rate. |
+| **Generate HVAC Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates an HVAC customer with property type, address, units count and preferences. |
+| **Generate HVAC Unit** | `company=None, customer=None, unit_type=None, brand=None, capacity_btu=None, status=None, overrides=None` | Generates an HVAC unit with type, brand, capacity, refrigerant, age, condition and warranty. |
+| **Generate HVAC Quote** | `company=None, customer=None, service_type=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates an HVAC quote with equipment, materials, labor, callout, discount, VAT and total. |
+| **Generate HVAC Installation Job** | `company=None, quote=None, technician=None, start_date=None, hours=None, status=None, overrides=None` | Generates an HVAC installation or service job with labor, material, equipment costs, VAT and total. |
+| **Generate HVAC Maintenance Visit** | `company=None, customer=None, technician=None, unit=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a maintenance visit with tasks, labor, parts, VAT and total. |
+| **Generate HVAC Repair Order** | `company=None, customer=None, unit=None, technician=None, repair_date=None, issue=None, hours=None, status=None, overrides=None` | Generates a repair order with issue, parts, labor, VAT and total. |
+| **Generate HVAC Warranty** | `company=None, unit=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a warranty with coverage, exclusions, dates, claim state and status. |
+| **Generate HVAC Invoice** | `company=None, quote=None, job=None, maintenance_visit=None, repair_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled HVAC invoice from quotes, jobs, maintenance visits and repair orders. |
+
+### 172. Dance Studios — `DanceStudioDataGenerator`
+
+Dance studios, instructors, dancers, classes, enrollments, memberships, performances, ticket orders, studio rentals and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/DanceStudioDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${studio}=    Generate Dance Studio    city=Riyadh
+    ${dance_class}=    Generate Dance Studio Class    style=Salsa
+    ${performance}=    Generate Dance Performance
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Dance Studio Dance Styles** | — | Returns supported dance styles. |
+| **Get Dance Studio Class Levels** | — | Returns supported dance class levels. |
+| **Generate Dance Studio** | `name=None, city=None, status=None, overrides=None` | Generates a dance studio with rooms, instructors, dancers, styles, memberships and pricing. |
+| **Generate Studio Dance Instructor** | `studio=None, name=None, specialty=None, status=None, overrides=None` | Generates a dance instructor with specialty, certifications, experience, languages and rate. |
+| **Generate Dancer** | `studio=None, name=None, style=None, level=None, status=None, overrides=None` | Generates a dancer with style, level, membership, experience and contact details. |
+| **Generate Dance Studio Class** | `studio=None, instructor=None, name=None, style=None, level=None, start_date=None, duration_minutes=None, capacity=None, enrolled=None, status=None, overrides=None` | Generates a dance class with schedule, capacity, enrolled count, fees, VAT and total. |
+| **Generate Dance Class Enrollment** | `studio=None, dance_class=None, dancer=None, enrollment_date=None, status=None, overrides=None` | Generates a class enrollment with fee, payment state, attendance and status. |
+| **Generate Dance Membership** | `studio=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a dance membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Dance Performance** | `studio=None, name=None, performance_date=None, venue=None, tickets_sold=None, ticket_price=None, status=None, overrides=None` | Generates a performance with venue, ticket sales, ticket revenue, production cost, profit and status. |
+| **Generate Dance Ticket Order** | `studio=None, performance=None, customer_name=None, tickets=None, visit_date=None, status=None, overrides=None` | Generates a ticket order with ticket count, discount, VAT and total. |
+| **Generate Dance Studio Rental** | `studio=None, customer_name=None, rental_date=None, hours=None, status=None, overrides=None` | Generates a studio rental with schedule, duration, hourly rate, discount, VAT and total. |
+| **Generate Dance Studio Invoice** | `studio=None, enrollment=None, membership=None, ticket_order=None, studio_rental=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled dance studio invoice from enrollments, memberships, tickets and rentals. |
+
+### 173. Dates Shops — `DatesShopDataGenerator`
+
+Date shops, suppliers, customers, date products, orders, deliveries, gift boxes, subscriptions, quality inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/DatesShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Dates Shop    city=Riyadh
+    ${product}=    Generate Date Product    variety=Ajwa    weight_grams=1000
+    ${order}=    Generate Dates Order    quantity_kg=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Dates Shop Date Varieties** | — | Returns supported date varieties. |
+| **Get Dates Shop Pack Types** | — | Returns supported date pack types. |
+| **Generate Dates Shop** | `name=None, city=None, status=None, overrides=None` | Generates a date shop with varieties, packs, cold storage, services and status. |
+| **Generate Dates Supplier** | `shop=None, name=None, category=None, status=None, overrides=None` | Generates a date supplier with category, varieties, lead time, quality rating and status. |
+| **Generate Dates Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a customer with type, contact, preferences, order history and status. |
+| **Generate Date Product** | `shop=None, name=None, variety=None, pack_type=None, weight_grams=None, price_per_kg=None, overrides=None` | Generates a date product with variety, pack, weight, price, total price, cost, margin and shelf life. |
+| **Generate Dates Order** | `shop=None, product=None, customer=None, quantity_kg=None, order_date=None, status=None, overrides=None` | Generates a dates order with weight, subtotal, discount, delivery, VAT and total. |
+| **Generate Dates Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a dates delivery with driver, distance, cold-chain check, fee, tip and status. |
+| **Generate Dates Gift Box** | `shop=None, customer=None, name=None, varieties_count=None, price=None, order_date=None, status=None, overrides=None` | Generates a dates gift box with varieties, weight, price, cost, margin, VAT and total. |
+| **Generate Dates Subscription** | `shop=None, customer=None, plan=None, weeks=None, start_date=None, status=None, overrides=None` | Generates a dates subscription with plan, weekly boxes, discount, VAT, total and remaining boxes. |
+| **Generate Dates Quality Inspection** | `shop=None, product=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a dates quality inspection with moisture, sugar, defects, score, grade, passed and status. |
+| **Generate Dates Shop Invoice** | `shop=None, order=None, delivery=None, gift_box=None, subscription=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled dates shop invoice from orders, deliveries, gift boxes and subscriptions. |
+
+### 174. SaaS Products — `SaaSProductDataGenerator`
+
+SaaS companies, products, customers, subscriptions, usage metrics, payments, invoices, feature requests, churn risks and support tickets.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/SaaSProductDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate SaaS Company    city=Riyadh
+    ${subscription}=    Generate SaaS Subscription    seats=25    months=12
+    ${metric}=    Generate SaaS Usage Metric    active_users=30
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get SaaS Product Categories** | — | Returns supported SaaS product categories. |
+| **Get SaaS Plans** | — | Returns supported SaaS plan names. |
+| **Generate SaaS Company** | `name=None, city=None, status=None, overrides=None` | Generates a SaaS company with products, customers, employees, plans, cloud regions and status. |
+| **Generate SaaS Product** | `company=None, name=None, category=None, pricing_model=None, base_monthly_price=None, status=None, overrides=None` | Generates a SaaS product with category, pricing model, prices, trial, features, integrations and status. |
+| **Generate SaaS Customer** | `company=None, name=None, industry=None, employees=None, status=None, overrides=None` | Generates a SaaS customer with industry, size, contact, plan, seats, spend and status. |
+| **Generate SaaS Subscription** | `company=None, product=None, customer=None, plan=None, seats=None, months=None, start_date=None, monthly_fee=None, status=None, overrides=None` | Generates a subscription with plan, seats, term, derived monthly fee, discount, VAT and total. |
+| **Generate SaaS Usage Metric** | `company=None, product=None, customer=None, subscription=None, metric_date=None, active_users=None, storage_gb=None, api_calls=None, status=None, overrides=None` | Generates a usage metric with active users, seat overage, overage cost, VAT and total. |
+| **Generate SaaS Payment** | `company=None, customer=None, subscription=None, amount=None, payment_date=None, status=None, overrides=None` | Generates a payment with method, processing fee, net amount and status. |
+| **Generate SaaS Invoice** | `company=None, customer=None, subscription=None, usage_metric=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled SaaS invoice from subscriptions and usage metrics. |
+| **Generate SaaS Feature Request** | `company=None, product=None, customer=None, title=None, category=None, votes=None, priority=None, status=None, overrides=None` | Generates a feature request with votes, priority, effort, target quarter and status. |
+| **Generate SaaS Churn Risk** | `company=None, customer=None, subscription=None, usage_metric=None, status=None, overrides=None` | Generates a churn-risk assessment with health score, risk level, factors and recommended action. |
+| **Generate SaaS Support Ticket** | `company=None, product=None, customer=None, ticket_date=None, priority=None, category=None, first_response_minutes=None, resolution_hours=None, status=None, overrides=None` | Generates a support ticket with priority, response/recovery timings, SLA outcome and status. |
+
+### 175. Rugby Clubs — `RugbyClubDataGenerator`
+
+Rugby clubs, players, coaches, teams, matches, tournaments, entries, training sessions, memberships, pitch bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/RugbyClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Rugby Club    city=Riyadh
+    ${match}=    Generate Rugby Match    points_home=24    points_away=17
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Rugby Club Positions** | — | Returns supported rugby positions. |
+| **Get Rugby Club Match Formats** | — | Returns supported rugby match formats. |
+| **Generate Rugby Club** | `name=None, city=None, status=None, overrides=None` | Generates a rugby club with teams, players, coaches, pitches, facilities and pricing. |
+| **Generate Rugby Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a rugby player with position, level, physical stats, matches and contact details. |
+| **Generate Rugby Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a rugby coach with specialty, certifications, experience, languages and rate. |
+| **Generate Rugby Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a rugby team with division, squad size, coach, format, pitch and status. |
+| **Generate Rugby Match** | `club=None, home_team=None, away_team=None, match_date=None, points_home=None, points_away=None, status=None, overrides=None` | Generates a rugby match with teams, points, winner, bonus points, referee and status. |
+| **Generate Rugby Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a rugby tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Rugby Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Rugby Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Rugby Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a rugby membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Rugby Pitch Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a pitch booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Rugby Club Invoice** | `club=None, pitch_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled rugby invoice from pitch bookings, entries, training and memberships. |
+
+### 176. Nephrology Clinics — `NephrologyClinicDataGenerator`
+
+Nephrology clinics, nephrologists, kidney patients, consultations, dialysis sessions, lab results, treatment plans, appointments, diet plans and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/NephrologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Nephrology Clinic    city=Riyadh
+    ${patient}=    Generate Kidney Patient    egfr=35
+    ${dialysis}=    Generate Dialysis Session
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Nephrology Conditions** | — | Returns supported kidney conditions. |
+| **Get Nephrology Dialysis Types** | — | Returns supported dialysis types. |
+| **Generate Nephrology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a nephrology clinic with dialysis chairs, nephrologists, labs, services and fees. |
+| **Generate Nephrologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a nephrologist with specialty, certifications, languages, experience and fee. |
+| **Generate Kidney Patient** | `clinic=None, name=None, condition=None, egfr=None, status=None, overrides=None` | Generates a kidney patient with condition, eGFR-derived CKD stage, creatinine, comorbidities and contacts. |
+| **Generate Nephrology Consultation** | `clinic=None, patient=None, nephrologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Dialysis Session** | `clinic=None, patient=None, nephrologist=None, session_date=None, dialysis_type=None, duration_hours=None, status=None, overrides=None` | Generates a dialysis session with type, chair, duration, ultrafiltration, cost, VAT and total. |
+| **Generate Kidney Lab Result** | `clinic=None, patient=None, nephrologist=None, test_name=None, result_date=None, status=None, overrides=None` | Generates a kidney lab result with value, flag, criticality, cost, VAT and total. |
+| **Generate Nephrology Treatment Plan** | `clinic=None, patient=None, nephrologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a kidney treatment plan with visits, monitoring, cost, discount, VAT and total. |
+| **Generate Nephrology Appointment** | `clinic=None, patient=None, nephrologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Kidney Diet Plan** | `clinic=None, patient=None, dietitian=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a kidney diet plan with nutrient targets, restrictions, cost, VAT and total. |
+| **Generate Nephrology Clinic Invoice** | `clinic=None, consultation=None, dialysis_session=None, lab_result=None, treatment_plan=None, appointment=None, diet_plan=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled nephrology invoice from consultations, dialysis, labs, plans, appointments and diet plans. |
+
+### 177. Security Systems — `SecuritySystemsDataGenerator`
+
+Security companies, technicians, customers, systems, quotes, installation jobs, monitoring plans, alarm events, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/SecuritySystemsDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Security Company    city=Riyadh
+    ${quote}=    Generate Security Quote    discount_percent=5
+    ${alarm}=    Generate Security Alarm Event
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Security System Types** | — | Returns supported security system types. |
+| **Get Security Systems Service Types** | — | Returns supported security service types. |
+| **Generate Security Company** | `name=None, city=None, status=None, overrides=None` | Generates a security company with technicians, services, licenses, monitoring center and pricing. |
+| **Generate Security Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a security technician with specialty, certifications, experience, languages and rate. |
+| **Generate Security Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a security customer with property type, address, current system and preferences. |
+| **Generate Security System** | `company=None, customer=None, system_type=None, name=None, status=None, overrides=None` | Generates a security system with type, cameras, sensors, storage, connectivity and status. |
+| **Generate Security Quote** | `company=None, customer=None, service_type=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a security quote with equipment, installation, materials, discount, VAT and total. |
+| **Generate Security Installation Job** | `company=None, quote=None, technician=None, start_date=None, hours=None, status=None, overrides=None` | Generates a security installation or service job with costs, testing, VAT and total. |
+| **Generate Security Monitoring Plan** | `company=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a monitoring plan with term, monthly fee, discount, VAT, total and status. |
+| **Generate Security Alarm Event** | `company=None, customer=None, system=None, event_date=None, event_type=None, severity=None, response_minutes=None, status=None, overrides=None` | Generates an alarm event with type, severity, response time, actions and status. |
+| **Generate Security Maintenance Visit** | `company=None, customer=None, technician=None, system=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a maintenance visit with tasks, labor, parts, VAT and total. |
+| **Generate Security Invoice** | `company=None, quote=None, job=None, monitoring_plan=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled security invoice from quotes, jobs, monitoring plans and maintenance visits. |
+
+### 178. Scavenger Hunts — `ScavengerHuntDataGenerator`
+
+Scavenger-hunt companies, game masters, venues, packages, customers, bookings, teams, clues, sessions and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/ScavengerHuntDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Hunt Company    city=Riyadh
+    ${booking}=    Generate Hunt Booking    players=10
+    ${clue}=    Generate Hunt Clue    clue_type=Riddle
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Scavenger Hunt Themes** | — | Returns supported scavenger hunt themes. |
+| **Get Scavenger Hunt Clue Types** | — | Returns supported scavenger hunt clue types. |
+| **Generate Hunt Company** | `name=None, city=None, status=None, overrides=None` | Generates a scavenger-hunt company with game masters, venues, themes, packages and pricing. |
+| **Generate Hunt Game Master** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a game master with specialty, certifications, languages, rating and rate. |
+| **Generate Hunt Venue** | `company=None, name=None, venue_type=None, city=None, status=None, overrides=None` | Generates a hunt venue with type, address, capacity, accessibility and status. |
+| **Generate Hunt Package** | `company=None, name=None, theme=None, duration_minutes=None, max_players=None, price_per_player=None, status=None, overrides=None` | Generates a hunt package with theme, duration, player limits, clue count, price and status. |
+| **Generate Hunt Customer** | `company=None, name=None, customer_type=None, status=None, overrides=None` | Generates a hunt customer with type, contact, preferences, history and status. |
+| **Generate Hunt Booking** | `company=None, package=None, venue=None, customer=None, booking_date=None, players=None, extra_clue_packs=None, discount_percent=None, status=None, overrides=None` | Generates a hunt booking with players, extras, discount, VAT, total, deposit and balance. |
+| **Generate Hunt Team** | `company=None, booking=None, customer=None, name=None, captain_name=None, players=None, status=None, overrides=None` | Generates a hunt team with name, captain, players, score and status. |
+| **Generate Hunt Clue** | `company=None, package=None, clue_type=None, clue_text=None, points=None, station_number=None, status=None, overrides=None` | Generates a hunt clue with type, text, points, station, location hint and status. |
+| **Generate Hunt Session** | `company=None, booking=None, game_master=None, venue=None, session_date=None, duration_minutes=None, teams_count=None, status=None, overrides=None` | Generates a hunt session with game master, venue, teams, extra costs, VAT and total. |
+| **Generate Hunt Invoice** | `company=None, booking=None, session=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled hunt invoice from bookings and session extras. |
+
+### 179. Candy Shops — `CandyShopDataGenerator`
+
+Candy shops, candy makers, customers, products, orders, deliveries, gift boxes, subscriptions, quality inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/CandyShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Candy Shop    city=Riyadh
+    ${product}=    Generate Candy Product    candy_type=Gummy    weight_grams=500
+    ${order}=    Generate Candy Order    quantity_grams=1000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Candy Shop Candy Types** | — | Returns supported candy types. |
+| **Get Candy Shop Pack Types** | — | Returns supported candy pack types. |
+| **Generate Candy Shop** | `name=None, city=None, status=None, overrides=None` | Generates a candy shop with counters, candy makers, products, services and pricing. |
+| **Generate Candy Maker** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a candy maker with specialty, certifications, experience, languages and status. |
+| **Generate Candy Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a candy customer with type, contact, preferences, history and status. |
+| **Generate Candy Product** | `shop=None, name=None, candy_type=None, pack_type=None, weight_grams=None, price_per_kg=None, overrides=None` | Generates a candy product with type, pack, weight, price, total price, cost, margin and shelf life. |
+| **Generate Candy Order** | `shop=None, product=None, customer=None, quantity_grams=None, order_date=None, status=None, overrides=None` | Generates a candy order with weight, subtotal, discount, delivery, VAT and total. |
+| **Generate Candy Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a candy delivery with driver, distance, timing, fee, tip and status. |
+| **Generate Candy Gift Box** | `shop=None, customer=None, name=None, candy_count=None, price=None, order_date=None, status=None, overrides=None` | Generates a candy gift box with candy count, packaging, price, cost, margin, VAT and total. |
+| **Generate Candy Subscription** | `shop=None, customer=None, plan=None, weeks=None, start_date=None, status=None, overrides=None` | Generates a candy subscription with plan, weekly boxes, discount, VAT, total and remaining boxes. |
+| **Generate Candy Quality Inspection** | `shop=None, product=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a candy quality inspection with moisture, defects, score, grade, passed and status. |
+| **Generate Candy Shop Invoice** | `shop=None, order=None, delivery=None, gift_box=None, subscription=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled candy shop invoice from orders, deliveries, gift boxes and subscriptions. |
+
+### 180. Game Studios — `GameStudioDataGenerator`
+
+Game studios, developers, titles, assets, milestones, playtest sessions, releases, publisher contracts, support tickets and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/GameStudioDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${studio}=    Generate Game Studio    city=Riyadh
+    ${title}=    Generate Game Title    genre=RPG
+    ${milestone}=    Generate Game Milestone    percentage=25
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Game Studio Genres** | — | Returns supported game genres. |
+| **Get Game Studio Platforms** | — | Returns supported game platforms. |
+| **Generate Game Studio** | `name=None, city=None, status=None, overrides=None` | Generates a game studio with team, projects, genres, platforms, engines, funding and status. |
+| **Generate Game Developer** | `studio=None, name=None, role=None, seniority=None, status=None, overrides=None` | Generates a game developer with role, seniority, skills, tools, experience and salary. |
+| **Generate Game Title** | `studio=None, title=None, genre=None, platforms=None, engine=None, budget=None, status=None, overrides=None` | Generates a game title with genre, platforms, engine, budget, development stage and status. |
+| **Generate Game Asset** | `title=None, studio=None, name=None, asset_type=None, status=None, overrides=None` | Generates a game asset with type, format, size, version, quality and status. |
+| **Generate Game Milestone** | `title=None, studio=None, name=None, percentage=None, due_date=None, status=None, overrides=None` | Generates a project milestone with revenue percentage, payment, deliverables, due date and status. |
+| **Generate Playtest Session** | `title=None, studio=None, session_date=None, testers_count=None, priority=None, status=None, overrides=None` | Generates a playtest session with testers, focus areas, bugs, ratings and readiness. |
+| **Generate Game Release** | `title=None, studio=None, version=None, release_date=None, platform=None, status=None, overrides=None` | Generates a game release with version, platform, launch readiness, revenue and status. |
+| **Generate Publisher Contract** | `studio=None, title=None, publisher_name=None, advance_amount=None, revenue_share_percent=None, start_date=None, status=None, overrides=None` | Generates a publisher contract with advance, revenue share, recoupment, milestones, VAT and total. |
+| **Generate Game Support Ticket** | `title=None, studio=None, ticket_date=None, priority=None, category=None, first_response_minutes=None, resolution_hours=None, status=None, overrides=None` | Generates a game support ticket with priority, timings, SLA outcome and status. |
+| **Generate Game Studio Invoice** | `studio=None, title=None, milestone=None, publisher_contract=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled game studio invoice from milestones and publisher contracts. |
+
+### 181. Handball Clubs — `HandballClubDataGenerator`
+
+Handball clubs, players, coaches, teams, matches, tournaments, entries, training sessions, memberships, court bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/HandballClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Handball Club    city=Riyadh
+    ${match}=    Generate Handball Match    goals_home=28    goals_away=24
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Handball Club Positions** | — | Returns supported handball positions. |
+| **Get Handball Club Match Formats** | — | Returns supported handball match formats. |
+| **Generate Handball Club** | `name=None, city=None, status=None, overrides=None` | Generates a handball club with courts, teams, players, coaches, facilities and pricing. |
+| **Generate Handball Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a handball player with position, level, physical stats, goals and contacts. |
+| **Generate Handball Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a handball coach with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Handball Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a handball team with division, squad size, coach, format and status. |
+| **Generate Handball Match** | `club=None, home_team=None, away_team=None, match_date=None, goals_home=None, goals_away=None, status=None, overrides=None` | Generates a handball match with teams, goals, winner, margin and status. |
+| **Generate Handball Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a handball tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Handball Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Handball Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Handball Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a handball membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Handball Court Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a court booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Handball Club Invoice** | `club=None, court_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled handball invoice from court bookings, entries, training and memberships. |
+
+### 182. Endocrinology Clinics — `EndocrinologyClinicDataGenerator`
+
+Endocrinology clinics, endocrinologists, patients, consultations, lab tests, treatment plans, appointments, insulin prescriptions, diet plans and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/EndocrinologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Endocrinology Clinic    city=Riyadh
+    ${patient}=    Generate Endocrine Patient    condition=Diabetes    hba1c=7.8
+    ${lab}=    Generate Endocrine Lab Test    test_name=HbA1c
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Endocrine Conditions** | — | Returns supported endocrine conditions. |
+| **Get Endocrine Tests** | — | Returns supported endocrine lab tests. |
+| **Generate Endocrinology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates an endocrinology clinic with specialists, labs, services, equipment, insurers and fees. |
+| **Generate Endocrinologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates an endocrinologist with specialty, certifications, languages, experience and fee. |
+| **Generate Endocrine Patient** | `clinic=None, name=None, condition=None, hba1c=None, bmi=None, status=None, overrides=None` | Generates a patient with condition, HbA1c-derived control, BMI category, history and contacts. |
+| **Generate Endocrinology Consultation** | `clinic=None, patient=None, endocrinologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Endocrine Lab Test** | `clinic=None, patient=None, endocrinologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates an endocrine lab test with value, flag, criticality, cost, VAT and total. |
+| **Generate Endocrinology Treatment Plan** | `clinic=None, patient=None, endocrinologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Endocrinology Appointment** | `clinic=None, patient=None, endocrinologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Insulin Prescription** | `clinic=None, patient=None, endocrinologist=None, insulin_type=None, start_date=None, units_per_day=None, quantity_boxes=None, status=None, overrides=None` | Generates an insulin prescription with type, daily units, boxes, cost, VAT and total. |
+| **Generate Endocrine Diet Plan** | `clinic=None, patient=None, dietitian=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a diet plan with calories, macros, restrictions, cost, VAT and total. |
+| **Generate Endocrinology Clinic Invoice** | `clinic=None, consultation=None, lab_test=None, treatment_plan=None, appointment=None, insulin_prescription=None, diet_plan=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled endocrinology invoice from consultations, labs, plans, appointments, prescriptions and diet plans. |
+
+### 183. Painting Services — `PaintingServiceDataGenerator`
+
+Painting companies, painters, customers, color consultations, surface inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/PaintingServiceDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Painting Company    city=Riyadh
+    ${quote}=    Generate Painting Quote    area_sqm=120
+    ${job}=    Generate Painting Job    days=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Painting Service Types** | — | Returns supported painting service types. |
+| **Get Painting Paint Types** | — | Returns supported paint types. |
+| **Generate Painting Company** | `name=None, city=None, status=None, overrides=None` | Generates a painting company with crews, services, paint brands, pricing and status. |
+| **Generate Painter** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a painter with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Painting Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a painting customer with property type, address, area, preferences and status. |
+| **Generate Color Consultation** | `company=None, customer=None, consultant=None, consultation_date=None, duration_minutes=None, rooms_count=None, status=None, overrides=None` | Generates a color consultation with palette, rooms, duration, fee, VAT and total. |
+| **Generate Surface Inspection** | `company=None, customer=None, painter=None, inspection_date=None, status=None, overrides=None` | Generates a surface inspection with condition, moisture, repairs, score, grade, fee, VAT and total. |
+| **Generate Painting Quote** | `company=None, customer=None, service_type=None, area_sqm=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a painting quote with area, paint, labor, preparation, discount, VAT and total. |
+| **Generate Painting Job** | `company=None, quote=None, painter=None, start_date=None, days=None, status=None, overrides=None` | Generates a painting job with schedule, crew, labor, material costs, VAT and total. |
+| **Generate Painting Warranty** | `company=None, quote=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a painting warranty with coverage, exclusions, dates, claim state and status. |
+| **Generate Painting Maintenance Visit** | `company=None, job=None, quote=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a painting maintenance visit with touch-ups, labor, materials, VAT and total. |
+| **Generate Painting Invoice** | `company=None, quote=None, job=None, color_consultation=None, surface_inspection=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled painting invoice from quotes, jobs, consultations, inspections and maintenance visits. |
+
+### 184. Museums — `MuseumDataGenerator`
+
+Museums, curators, visitors, exhibits, guided tours, ticket orders, artifact loans, memberships, education programs and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/MuseumDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${museum}=    Generate Museum    city=Riyadh
+    ${ticket}=    Generate Museum Ticket Order    visitors=4
+    ${invoice}=    Generate Museum Invoice    ticket_order=${ticket}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Museum Types** | — | Returns supported museum types. |
+| **Get Museum Collection Types** | — | Returns supported museum collection types. |
+| **Generate Museum** | `name=None, city=None, status=None, overrides=None` | Generates a museum with galleries, collections, curators, exhibits, facilities, ticket pricing and status. |
+| **Generate Museum Curator** | `museum=None, name=None, specialty=None, status=None, overrides=None` | Generates a museum curator with specialty, certifications, languages, experience and salary. |
+| **Generate Museum Visitor** | `museum=None, name=None, visitor_type=None, status=None, overrides=None` | Generates a museum visitor with type, contact, preferences, visit history and status. |
+| **Generate Museum Exhibit** | `museum=None, curator=None, name=None, collection_type=None, status=None, overrides=None` | Generates a museum exhibit with collection type, period, artifacts, insurance, installation and status. |
+| **Generate Museum Guided Tour** | `museum=None, guide=None, tour_name=None, tour_date=None, duration_minutes=None, visitors=None, status=None, overrides=None` | Generates a guided tour with guide, timing, capacity, fee, VAT and total. |
+| **Generate Museum Ticket Order** | `museum=None, visitor=None, visit_date=None, ticket_type=None, visitors=None, discount_percent=None, status=None, overrides=None` | Generates a museum ticket order with visitor type, ticket prices, discount, VAT and total. |
+| **Generate Museum Artifact Loan** | `museum=None, exhibit=None, lender_name=None, start_date=None, duration_days=None, insurance_value=None, status=None, overrides=None` | Generates an artifact loan with lender, dates, insurance, borrowing fee, VAT and total. |
+| **Generate Museum Membership** | `museum=None, visitor=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a museum membership with tier, benefits, fees, discount, VAT and total. |
+| **Generate Museum Education Program** | `museum=None, curator=None, program_name=None, program_date=None, students=None, duration_minutes=None, status=None, overrides=None` | Generates an education program with audience, students, duration, materials, fee, VAT and total. |
+| **Generate Museum Invoice** | `museum=None, ticket_order=None, guided_tour=None, membership=None, education_program=None, artifact_loan=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled museum invoice from ticket orders, tours, memberships, programs and loans. |
+
+### 185. Honey Shops — `HoneyShopDataGenerator`
+
+Honey shops, beekeepers, customers, products, orders, deliveries, gift boxes, subscriptions, quality tests and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/HoneyShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Honey Shop    city=Riyadh
+    ${product}=    Generate Honey Product    honey_type=Sidr    weight_grams=500
+    ${order}=    Generate Honey Order    quantity_grams=1000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Honey Shop Types** | — | Returns supported honey types. |
+| **Get Honey Pack Types** | — | Returns supported honey pack types. |
+| **Generate Honey Shop** | `name=None, city=None, status=None, overrides=None` | Generates a honey shop with beekeepers, products, services, certifications and status. |
+| **Generate Honey Beekeeper** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a beekeeper with specialty, certifications, experience, languages and status. |
+| **Generate Honey Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a honey customer with type, contact, preferences, history and status. |
+| **Generate Honey Product** | `shop=None, name=None, honey_type=None, pack_type=None, weight_grams=None, price_per_kg=None, overrides=None` | Generates a honey product with type, pack, weight, price, total price, cost, margin and shelf life. |
+| **Generate Honey Order** | `shop=None, product=None, customer=None, quantity_grams=None, order_date=None, status=None, overrides=None` | Generates a honey order with weight, subtotal, discount, delivery, VAT and total. |
+| **Generate Honey Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a honey delivery with driver, distance, timing, fee, tip and status. |
+| **Generate Honey Gift Box** | `shop=None, customer=None, name=None, jar_count=None, price=None, order_date=None, status=None, overrides=None` | Generates a honey gift box with jar count, packaging, price, cost, margin, VAT and total. |
+| **Generate Honey Subscription** | `shop=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a honey subscription with plan, monthly jars, discount, VAT, total and remaining deliveries. |
+| **Generate Honey Quality Test** | `shop=None, product=None, inspector=None, test_date=None, status=None, overrides=None` | Generates a honey quality test with moisture, purity, defects, score, grade, passed and status. |
+| **Generate Honey Shop Invoice** | `shop=None, order=None, delivery=None, gift_box=None, subscription=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled honey shop invoice from orders, deliveries, gift boxes and subscriptions. |
+
+### 186. EdTech Platforms — `EdTechPlatformDataGenerator`
+
+EdTech platforms, instructors, students, courses, enrollments, live classes, quizzes, certificates, corporate contracts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/EdTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate EdTech Platform    city=Riyadh
+    ${course}=    Generate EdTech Course    lessons=24    price=499
+    ${enrollment}=    Generate EdTech Enrollment    months=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get EdTech Subjects** | — | Returns supported edtech subjects. |
+| **Get EdTech Plans** | — | Returns supported edtech subscription plans. |
+| **Generate EdTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates an edtech platform with instructors, courses, plans, features, languages and status. |
+| **Generate EdTech Instructor** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates an instructor with specialty, certifications, experience, rating and hourly rate. |
+| **Generate EdTech Student** | `platform=None, name=None, student_type=None, status=None, overrides=None` | Generates a student with type, contact, interests, progress and status. |
+| **Generate EdTech Course** | `platform=None, instructor=None, title=None, subject=None, lessons=None, price=None, overrides=None` | Generates a course with subject, lessons, duration, price, cost, margin, ratings and status. |
+| **Generate EdTech Enrollment** | `platform=None, student=None, course=None, plan=None, months=None, start_date=None, discount_percent=None, status=None, overrides=None` | Generates an enrollment with plan, period, discount, VAT and total. |
+| **Generate Live Class Session** | `platform=None, course=None, instructor=None, topic=None, session_date=None, duration_minutes=None, students=None, status=None, overrides=None` | Generates a live class session with attendees, duration, fee, VAT and total. |
+| **Generate Quiz Assessment** | `platform=None, course=None, student=None, quiz_title=None, quiz_date=None, questions=None, status=None, overrides=None` | Generates a quiz assessment with correctness, score, grade, pass status and status. |
+| **Generate EdTech Certificate** | `platform=None, student=None, course=None, completion_date=None, score_percent=None, status=None, overrides=None` | Generates a certificate with eligibility, final score, grade, issue date, expiry and status. |
+| **Generate Corporate Training Contract** | `platform=None, company_name=None, course=None, seats=None, price_per_seat=None, start_date=None, status=None, overrides=None` | Generates a corporate training contract with seats, pricing, discount, VAT and total. |
+| **Generate EdTech Invoice** | `platform=None, enrollment=None, live_class=None, corporate_contract=None, enrollments=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled edtech invoice from enrollments, live classes and corporate contracts. |
+
+### 187. Basketball Clubs — `BasketballClubDataGenerator`
+
+Basketball clubs, players, coaches, teams, games, tournaments, entries, training sessions, memberships, court bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/BasketballClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Basketball Club    city=Riyadh
+    ${game}=    Generate Basketball Game    points_home=98    points_away=91
+    ${booking}=    Generate Basketball Court Booking    duration_minutes=120
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Basketball Positions** | — | Returns supported basketball positions. |
+| **Get Basketball Match Formats** | — | Returns supported basketball match formats. |
+| **Generate Basketball Club** | `name=None, city=None, status=None, overrides=None` | Generates a basketball club with courts, teams, players, coaches, facilities and pricing. |
+| **Generate Basketball Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a basketball player with position, level, physical stats, scoring averages and contacts. |
+| **Generate Basketball Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a basketball coach with specialty, certifications, experience, languages and rate. |
+| **Generate Basketball Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a basketball team with division, squad size, coach, format and status. |
+| **Generate Basketball Game** | `club=None, home_team=None, away_team=None, game_date=None, points_home=None, points_away=None, status=None, overrides=None` | Generates a basketball game with teams, points, winner, margin and status. |
+| **Generate Basketball Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a basketball tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Basketball Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Basketball Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Basketball Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a basketball membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Basketball Court Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a court booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Basketball Club Invoice** | `club=None, court_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled basketball invoice from court bookings, entries, training and memberships. |
+
+### 188. Urology Clinics — `UrologyClinicDataGenerator`
+
+Urology clinics, urologists, patients, consultations, tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/UrologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Urology Clinic    city=Riyadh
+    ${patient}=    Generate Urology Patient    condition=Kidney Stones    risk_score=7
+    ${plan}=    Generate Urology Treatment Plan    weeks=8
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Urology Conditions** | — | Returns supported urology conditions. |
+| **Get Urology Tests** | — | Returns supported urology tests. |
+| **Generate Urology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a urology clinic with specialists, rooms, equipment, services, insurers and fees. |
+| **Generate Urologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a urologist with specialty, certifications, languages, experience and fee. |
+| **Generate Urology Patient** | `clinic=None, name=None, condition=None, risk_score=None, status=None, overrides=None` | Generates a patient with condition, risk-derived level, kidney function, symptoms and contacts. |
+| **Generate Urology Consultation** | `clinic=None, patient=None, urologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Urology Test** | `clinic=None, patient=None, urologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a urology test with value, flag, criticality, cost, VAT and total. |
+| **Generate Urology Treatment Plan** | `clinic=None, patient=None, urologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Urology Procedure** | `clinic=None, patient=None, urologist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a urology procedure with type, anesthesia, duration, cost, VAT and total. |
+| **Generate Urology Appointment** | `clinic=None, patient=None, urologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Urology Prescription** | `clinic=None, patient=None, urologist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a urology prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Urology Clinic Invoice** | `clinic=None, consultation=None, test=None, treatment_plan=None, procedure=None, appointment=None, prescription=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled urology invoice from consultations, tests, plans, procedures, appointments and prescriptions. |
+
+### 189. Flooring Services — `FlooringServiceDataGenerator`
+
+Flooring companies, installers, customers, crews, inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/FlooringServiceDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Flooring Company    city=Riyadh
+    ${quote}=    Generate Flooring Quote    floor_area_sqm=120
+    ${job}=    Generate Flooring Job    days=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Flooring Service Types** | — | Returns supported flooring service types. |
+| **Get Flooring Materials** | — | Returns supported flooring materials. |
+| **Generate Flooring Company** | `name=None, city=None, status=None, overrides=None` | Generates a flooring company with crews, services, materials, showroom and pricing. |
+| **Generate Flooring Installer** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a flooring installer with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Flooring Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a flooring customer with property type, address, room count, area and status. |
+| **Generate Flooring Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a flooring crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Flooring Inspection** | `company=None, customer=None, installer=None, inspection_date=None, status=None, overrides=None` | Generates a flooring inspection with surface issues, moisture, score, grade, fee, VAT and total. |
+| **Generate Flooring Quote** | `company=None, customer=None, service_type=None, floor_area_sqm=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a flooring quote with area, material, labor and removal costs, discount, VAT and total. |
+| **Generate Flooring Job** | `company=None, quote=None, installer=None, crew=None, start_date=None, days=None, status=None, overrides=None` | Generates a flooring job with schedule, crew, material, labor, removal costs, VAT and total. |
+| **Generate Flooring Warranty** | `company=None, quote=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a flooring warranty with coverage, exclusions, dates, inspection and claim state. |
+| **Generate Flooring Maintenance Visit** | `company=None, job=None, quote=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a flooring maintenance visit with labor, materials, VAT and total. |
+| **Generate Flooring Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled flooring invoice from quotes, jobs, inspections and maintenance visits. |
+
+### 190. Arcades — `ArcadeDataGenerator`
+
+Arcades, technicians, customers, games, cards, party packages, tournaments, prize redemptions, visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/ArcadeDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${arcade}=    Generate Arcade    city=Riyadh
+    ${card}=    Generate Arcade Card    tokens=200
+    ${party}=    Generate Arcade Party Package    guests=12    hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Arcade Game Types** | — | Returns supported arcade game types. |
+| **Get Arcade Prize Tiers** | — | Returns supported arcade prize tiers. |
+| **Generate Arcade** | `name=None, city=None, status=None, overrides=None` | Generates an arcade with machines, games, prizes, party rooms, services and pricing. |
+| **Generate Arcade Technician** | `arcade=None, name=None, specialty=None, status=None, overrides=None` | Generates an arcade technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Arcade Customer** | `arcade=None, name=None, customer_type=None, status=None, overrides=None` | Generates an arcade customer with type, contact, preferences, loyalty and status. |
+| **Generate Arcade Game** | `arcade=None, name=None, game_type=None, tokens_per_play=None, status=None, overrides=None` | Generates an arcade game machine with type, token cost, payout tickets, revenue and status. |
+| **Generate Arcade Card** | `arcade=None, customer=None, tokens=None, card_date=None, status=None, overrides=None` | Generates an arcade game card with tokens, bonus tokens, price per token, VAT and total. |
+| **Generate Arcade Party Package** | `arcade=None, customer=None, package_name=None, party_date=None, guests=None, hours=None, discount_percent=None, status=None, overrides=None` | Generates an arcade party package with guests, hours, add-ons, discount, VAT and total. |
+| **Generate Arcade Tournament** | `arcade=None, name=None, game_type=None, start_date=None, days=None, players=None, entry_fee=None, status=None, overrides=None` | Generates an arcade tournament with game type, dates, players, entry fees, prize pool and status. |
+| **Generate Arcade Prize Redemption** | `arcade=None, customer=None, prize_name=None, prize_tier=None, tickets_redeemed=None, redemption_date=None, status=None, overrides=None` | Generates a prize redemption with ticket cost, prize value, VAT and total. |
+| **Generate Arcade Visit** | `arcade=None, customer=None, card=None, visit_date=None, duration_minutes=None, players=None, status=None, overrides=None` | Generates an arcade visit with players, duration, play cost, snacks, VAT and total. |
+| **Generate Arcade Invoice** | `arcade=None, card=None, party_package=None, tournament=None, visit=None, prize_redemption=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled arcade invoice from cards, parties, tournaments, visits and prize redemptions. |
+
+### 191. Cheese Shops — `CheeseShopDataGenerator`
+
+Cheese shops, cheesemakers, customers, products, orders, deliveries, gift boxes, subscriptions, quality tests and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/CheeseShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Cheese Shop    city=Riyadh
+    ${product}=    Generate Cheese Product    cheese_type=Cheddar    weight_grams=500
+    ${order}=    Generate Cheese Order    quantity_grams=1000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Cheese Types** | — | Returns supported cheese types. |
+| **Get Cheese Pack Types** | — | Returns supported cheese pack types. |
+| **Generate Cheese Shop** | `name=None, city=None, status=None, overrides=None` | Generates a cheese shop with cheesemakers, products, services, certifications and status. |
+| **Generate Cheesemaker** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a cheesemaker with specialty, certifications, experience, languages and status. |
+| **Generate Cheese Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a cheese customer with type, contact, preferences, history and status. |
+| **Generate Cheese Product** | `shop=None, name=None, cheese_type=None, pack_type=None, weight_grams=None, price_per_kg=None, overrides=None` | Generates a cheese product with type, pack, weight, price, total price, cost, margin and expiry. |
+| **Generate Cheese Order** | `shop=None, product=None, customer=None, quantity_grams=None, order_date=None, status=None, overrides=None` | Generates a cheese order with weight, subtotal, discount, delivery, VAT and total. |
+| **Generate Cheese Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a cheese delivery with driver, distance, timing, temperature, fee, tip and status. |
+| **Generate Cheese Gift Box** | `shop=None, customer=None, name=None, cheese_count=None, price=None, order_date=None, status=None, overrides=None` | Generates a cheese gift box with cheese count, packaging, price, cost, margin, VAT and total. |
+| **Generate Cheese Subscription** | `shop=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a cheese subscription with plan, monthly boxes, discount, VAT, total and remaining deliveries. |
+| **Generate Cheese Quality Test** | `shop=None, product=None, inspector=None, test_date=None, status=None, overrides=None` | Generates a cheese quality test with moisture, fat, defects, score, grade, passed and status. |
+| **Generate Cheese Shop Invoice** | `shop=None, order=None, delivery=None, gift_box=None, subscription=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled cheese shop invoice from orders, deliveries, gift boxes and subscriptions. |
+
+### 192. HR Platforms — `HRPlatformDataGenerator`
+
+HR platforms, consultants, employees, job openings, candidates, recruitments, subscriptions, training courses, payroll runs and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/HRPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate HR Platform    city=Riyadh
+    ${employee}=    Generate HR Employee    salary=15000
+    ${payroll}=    Generate HR Payroll Run
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get HR Platform Modules** | — | Returns supported HR platform modules. |
+| **Get HR Plans** | — | Returns supported HR platform subscription plans. |
+| **Generate HR Platform** | `name=None, city=None, status=None, overrides=None` | Generates an HR platform with modules, plans, features, integrations and status. |
+| **Generate HR Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates an HR consultant with specialty, certifications, experience, languages and hourly rate. |
+| **Generate HR Employee** | `platform=None, name=None, department=None, salary=None, status=None, overrides=None` | Generates an HR employee with department, salary, allowances, hire date and status. |
+| **Generate HR Job Opening** | `platform=None, title=None, department=None, openings=None, salary_min=None, salary_max=None, status=None, overrides=None` | Generates a job opening with department, openings count, salary range, requirements and status. |
+| **Generate HR Candidate** | `platform=None, job=None, name=None, experience_years=None, expected_salary=None, status=None, overrides=None` | Generates a candidate with experience, expected salary, skills, stage and status. |
+| **Generate HR Recruitment** | `platform=None, job=None, candidate=None, offer_salary=None, placement_fee_percent=None, start_date=None, status=None, overrides=None` | Generates a recruitment record with salary, placement fee, VAT, total and status. |
+| **Generate HR Subscription** | `platform=None, customer_name=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates an HR platform subscription with plan, seats, discount, VAT, total and status. |
+| **Generate HR Training Course** | `platform=None, name=None, hours=None, price=None, status=None, overrides=None` | Generates an HR training course with hours, price, cost, margin, seats and status. |
+| **Generate HR Payroll Run** | `platform=None, employees=None, month=None, status=None, overrides=None` | Generates a payroll run with gross, deductions, net, contributions, admin fee, VAT and total cost. |
+| **Generate HR Platform Invoice** | `platform=None, subscription=None, training_courses=None, recruitment=None, payroll_run=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled HR platform invoice from subscriptions, courses, recruitment and payroll runs. |
+
+### 193. Baseball Clubs — `BaseballClubDataGenerator`
+
+Baseball clubs, players, coaches, teams, games, tournaments, entries, training sessions, memberships, field bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/BaseballClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Baseball Club    city=Riyadh
+    ${game}=    Generate Baseball Game    runs_home=7    runs_away=4
+    ${booking}=    Generate Baseball Field Booking    duration_minutes=120
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Baseball Positions** | — | Returns supported baseball positions. |
+| **Get Baseball Match Formats** | — | Returns supported baseball match formats. |
+| **Generate Baseball Club** | `name=None, city=None, status=None, overrides=None` | Generates a baseball club with fields, teams, players, coaches, facilities and pricing. |
+| **Generate Baseball Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a baseball player with position, level, physical stats, batting stats and contacts. |
+| **Generate Baseball Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a baseball coach with specialty, certifications, experience, languages and rate. |
+| **Generate Baseball Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a baseball team with division, roster size, coach, format and status. |
+| **Generate Baseball Game** | `club=None, home_team=None, away_team=None, game_date=None, runs_home=None, runs_away=None, status=None, overrides=None` | Generates a baseball game with teams, runs, winner, margin and status. |
+| **Generate Baseball Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a baseball tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Baseball Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Baseball Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Baseball Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a baseball membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Baseball Field Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a field booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Baseball Club Invoice** | `club=None, field_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled baseball invoice from field bookings, entries, training and memberships. |
+
+### 194. Allergy Clinics — `AllergyClinicDataGenerator`
+
+Allergy clinics, allergists, patients, consultations, allergy tests, immunotherapy plans, prescriptions, appointments, assessments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/AllergyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Allergy Clinic    city=Riyadh
+    ${patient}=    Generate Allergy Patient    condition=Peanut Allergy    severity_score=8
+    ${plan}=    Generate Immunotherapy Plan    weeks=16
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Allergy Conditions** | — | Returns supported allergy conditions. |
+| **Get Allergy Tests** | — | Returns supported allergy tests. |
+| **Generate Allergy Clinic** | `name=None, city=None, status=None, overrides=None` | Generates an allergy clinic with specialists, rooms, tests, services, insurers and fees. |
+| **Generate Allergist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates an allergist with specialty, certifications, languages, experience and fee. |
+| **Generate Allergy Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a patient with condition, severity-derived level, IgE level, reactions and contacts. |
+| **Generate Allergy Consultation** | `clinic=None, patient=None, allergist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Allergy Test** | `clinic=None, patient=None, allergist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates an allergy test with value, flag, criticality, cost, VAT and total. |
+| **Generate Immunotherapy Plan** | `clinic=None, patient=None, allergist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates an immunotherapy plan with build-up sessions, maintenance, cost, discount, VAT and total. |
+| **Generate Allergy Prescription** | `clinic=None, patient=None, allergist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates an allergy prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Allergy Appointment** | `clinic=None, patient=None, allergist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Allergy Assessment** | `clinic=None, patient=None, allergist=None, assessment_date=None, status=None, overrides=None` | Generates an allergy assessment with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate Allergy Clinic Invoice** | `clinic=None, consultation=None, test=None, immunotherapy_plan=None, prescription=None, appointment=None, assessment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled allergy invoice from consultations, tests, immunotherapy, prescriptions, appointments and assessments. |
+
+### 195. Fencing Services — `FencingServiceDataGenerator`
+
+Fencing companies, installers, customers, crews, inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/FencingServiceDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Fencing Company    city=Riyadh
+    ${quote}=    Generate Fencing Quote    linear_meters=120
+    ${job}=    Generate Fencing Job    days=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Fencing Service Types** | — | Returns supported fencing service types. |
+| **Get Fencing Materials** | — | Returns supported fencing materials. |
+| **Generate Fencing Company** | `name=None, city=None, status=None, overrides=None` | Generates a fencing company with crews, services, materials, certifications and pricing. |
+| **Generate Fence Installer** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a fence installer with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Fencing Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a fencing customer with property type, address, fence details and status. |
+| **Generate Fencing Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a fencing crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Fence Inspection** | `company=None, customer=None, installer=None, inspection_date=None, status=None, overrides=None` | Generates a fence inspection with issues, stability score, grade, fee, VAT and total. |
+| **Generate Fencing Quote** | `company=None, customer=None, service_type=None, linear_meters=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a fencing quote with length, material, labor and removal costs, discount, VAT and total. |
+| **Generate Fencing Job** | `company=None, quote=None, installer=None, crew=None, start_date=None, days=None, status=None, overrides=None` | Generates a fencing job with schedule, crew, material, labor, removal costs, VAT and total. |
+| **Generate Fence Warranty** | `company=None, quote=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a fence warranty with coverage, exclusions, dates, inspection and claim state. |
+| **Generate Fencing Maintenance Visit** | `company=None, job=None, quote=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a fencing maintenance visit with labor, materials, VAT and total. |
+| **Generate Fencing Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled fencing invoice from quotes, jobs, inspections and maintenance visits. |
+
+### 196. Ski Mountains — `SkiMountainDataGenerator`
+
+Ski resorts, instructors, guests, ski passes, lessons, equipment rentals, lodge bookings, trails, rescue reports and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/SkiMountainDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${resort}=    Generate Ski Resort    city=AlUla
+    ${pass}=    Generate Ski Pass    pass_type=Weekend    days=2
+    ${booking}=    Generate Ski Lodge Booking    nights=3    guests=4
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Ski Resort Activities** | — | Returns supported ski resort activities. |
+| **Get Ski Pass Types** | — | Returns supported ski pass types. |
+| **Generate Ski Mountain Resort** | `name=None, city=None, status=None, overrides=None` | Generates a ski resort with trails, lifts, lodge, school, rental shop, activities and pricing. |
+| **Generate Ski Instructor** | `resort=None, name=None, specialty=None, status=None, overrides=None` | Generates a ski instructor with specialty, certifications, languages, experience and hourly rate. |
+| **Generate Ski Guest** | `resort=None, name=None, skill_level=None, status=None, overrides=None` | Generates a ski guest with skill level, contact, preferences, history and status. |
+| **Generate Ski Pass** | `resort=None, guest=None, pass_type=None, start_date=None, days=None, passes=None, discount_percent=None, status=None, overrides=None` | Generates a ski pass with type, dates, passes, discount, VAT and total. |
+| **Generate Ski Mountain Lesson** | `resort=None, instructor=None, guest=None, lesson_date=None, hours=None, participants=None, status=None, overrides=None` | Generates a ski lesson with instructor, duration, participants, cost, VAT and total. |
+| **Generate Ski Rental** | `resort=None, guest=None, rental_date=None, days=None, equipment=None, discount_percent=None, status=None, overrides=None` | Generates a ski equipment rental with equipment, days, discount, VAT and total. |
+| **Generate Ski Lodge Booking** | `resort=None, guest=None, room_type=None, check_in=None, nights=None, guests=None, discount_percent=None, status=None, overrides=None` | Generates a ski lodge booking with room type, nights, guests, discount, VAT and total. |
+| **Generate Ski Trail** | `resort=None, name=None, difficulty=None, length_km=None, status=None, overrides=None` | Generates a ski trail with difficulty, length, vertical drop, capacity and status. |
+| **Generate Ski Rescue Report** | `resort=None, guest=None, rescue_date=None, incident_type=None, severity=None, status=None, overrides=None` | Generates a ski rescue report with incident severity, rescue cost, VAT and total. |
+| **Generate Ski Resort Invoice** | `resort=None, ski_pass=None, ski_lesson=None, ski_rental=None, lodge_booking=None, rescue_report=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled ski resort invoice from passes, lessons, rentals, lodge bookings and rescue reports. |
+
+### 197. Burger Shops — `BurgerShopDataGenerator`
+
+Burger shops, chefs, customers, burger products, orders, deliveries, combo meals, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/BurgerShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Burger Shop    city=Riyadh
+    ${product}=    Generate Burger Product    burger_type=Cheeseburger
+    ${order}=    Generate Burger Order    burgers_count=4    sides_count=2    drinks_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Burger Types** | — | Returns supported burger types. |
+| **Get Burger Toppings** | — | Returns supported burger toppings. |
+| **Generate Burger Shop** | `name=None, city=None, status=None, overrides=None` | Generates a burger shop with kitchens, chefs, menu, services and pricing. |
+| **Generate Burger Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a burger chef with specialty, certifications, experience, languages and status. |
+| **Generate Burger Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a burger customer with type, contact, preferences, history and status. |
+| **Generate Burger Product** | `shop=None, name=None, burger_type=None, toppings_count=None, price=None, overrides=None` | Generates a burger product with type, toppings, price, cost, margin and calories. |
+| **Generate Burger Order** | `shop=None, product=None, customer=None, burgers_count=None, sides_count=None, drinks_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a burger order with item counts, subtotal, discount, delivery, VAT and total. |
+| **Generate Burger Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a burger delivery with distance, timing, fee, tip and status. |
+| **Generate Burger Combo Meal** | `shop=None, product=None, name=None, side=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a combo meal with burger, side, drink, price, cost, margin, VAT and total. |
+| **Generate Burger Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Burger Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a burger quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Burger Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled burger-shop invoice from orders, deliveries, combos and catering orders. |
+
+### 198. Fleet Management Platforms — `FleetManagementPlatformDataGenerator`
+
+Fleet platforms, managers, vehicles, drivers, trips, maintenance records, fuel logs, subscriptions, inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/FleetManagementPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate Fleet Platform    city=Riyadh
+    ${trip}=    Generate Fleet Trip    distance_km=120
+    ${maintenance}=    Generate Fleet Maintenance Record    labor_hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Fleet Platform Modules** | — | Returns supported fleet platform modules. |
+| **Get Fleet Plans** | — | Returns supported fleet platform subscription plans. |
+| **Generate Fleet Platform** | `name=None, city=None, status=None, overrides=None` | Generates a fleet management platform with modules, plans, features, integrations and status. |
+| **Generate Fleet Manager** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a fleet manager with specialty, certifications, experience, languages and status. |
+| **Generate Fleet Platform Vehicle** | `platform=None, plate_number=None, vehicle_type=None, status=None, overrides=None` | Generates a fleet vehicle with type, plate, odometer, fuel type, capacity and status. |
+| **Generate Fleet Driver** | `platform=None, vehicle=None, name=None, license_class=None, status=None, overrides=None` | Generates a fleet driver with license, experience, safety rating, salary and status. |
+| **Generate Fleet Trip** | `platform=None, vehicle=None, driver=None, trip_date=None, distance_km=None, status=None, overrides=None` | Generates a fleet trip with distance, fuel liters, fuel cost, driver fee, VAT and total. |
+| **Generate Fleet Maintenance Record** | `platform=None, vehicle=None, garage=None, maintenance_date=None, labor_hours=None, parts_cost=None, status=None, overrides=None` | Generates a maintenance record with labor, parts, subtotal, VAT and total. |
+| **Generate Fleet Fuel Log** | `platform=None, vehicle=None, driver=None, fuel_date=None, liters=None, price_per_liter=None, status=None, overrides=None` | Generates a fuel log with liters, price per liter, subtotal, VAT and total. |
+| **Generate Fleet Subscription** | `platform=None, customer_name=None, plan=None, months=None, vehicles_count=None, start_date=None, status=None, overrides=None` | Generates a fleet platform subscription with plan, vehicles, discount, VAT and total. |
+| **Generate Fleet Inspection** | `platform=None, vehicle=None, driver=None, inspection_date=None, status=None, overrides=None` | Generates a vehicle inspection with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate Fleet Platform Invoice** | `platform=None, subscription=None, maintenance=None, fuel_logs=None, inspection=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled fleet platform invoice from subscriptions, maintenance, fuel logs and inspections. |
+
+### 199. Lacrosse Clubs — `LacrosseClubDataGenerator`
+
+Lacrosse clubs, players, coaches, teams, games, tournaments, entries, training sessions, memberships, field bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/LacrosseClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Lacrosse Club    city=Riyadh
+    ${game}=    Generate Lacrosse Game    goals_home=12    goals_away=9
+    ${booking}=    Generate Lacrosse Field Booking    duration_minutes=120
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Lacrosse Positions** | — | Returns supported lacrosse positions. |
+| **Get Lacrosse Match Formats** | — | Returns supported lacrosse match formats. |
+| **Generate Lacrosse Club** | `name=None, city=None, status=None, overrides=None` | Generates a lacrosse club with fields, teams, players, coaches, facilities and pricing. |
+| **Generate Lacrosse Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a lacrosse player with position, level, physical stats, scoring stats and contacts. |
+| **Generate Lacrosse Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a lacrosse coach with specialty, certifications, experience, languages and rate. |
+| **Generate Lacrosse Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a lacrosse team with division, roster size, coach, format and status. |
+| **Generate Lacrosse Game** | `club=None, home_team=None, away_team=None, game_date=None, goals_home=None, goals_away=None, status=None, overrides=None` | Generates a lacrosse game with teams, goals, winner, margin and status. |
+| **Generate Lacrosse Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a lacrosse tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Lacrosse Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Lacrosse Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Lacrosse Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a lacrosse membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Lacrosse Field Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a field booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Lacrosse Club Invoice** | `club=None, field_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled lacrosse invoice from field bookings, entries, training and memberships. |
+
+### 200. Rheumatology Clinics — `RheumatologyClinicDataGenerator`
+
+Rheumatology clinics, rheumatologists, patients, consultations, tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/RheumatologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Rheumatology Clinic    city=Riyadh
+    ${patient}=    Generate Rheumatology Patient    condition=Gout    severity_score=6
+    ${plan}=    Generate Rheumatology Treatment Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Rheumatology Conditions** | — | Returns supported rheumatology conditions. |
+| **Get Rheumatology Tests** | — | Returns supported rheumatology tests. |
+| **Generate Rheumatology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a rheumatology clinic with specialists, rooms, tests, infusion suite, services and fees. |
+| **Generate Rheumatologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a rheumatologist with specialty, certifications, languages, experience and fee. |
+| **Generate Rheumatology Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a patient with condition, severity-derived level, inflammatory markers, joints and contacts. |
+| **Generate Rheumatology Consultation** | `clinic=None, patient=None, rheumatologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Rheumatology Test** | `clinic=None, patient=None, rheumatologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a rheumatology test with value, flag, criticality, cost, VAT and total. |
+| **Generate Rheumatology Treatment Plan** | `clinic=None, patient=None, rheumatologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Rheumatology Procedure** | `clinic=None, patient=None, rheumatologist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a rheumatology procedure with type, anesthesia, duration, cost, VAT and total. |
+| **Generate Rheumatology Prescription** | `clinic=None, patient=None, rheumatologist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a rheumatology prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Rheumatology Appointment** | `clinic=None, patient=None, rheumatologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Rheumatology Clinic Invoice** | `clinic=None, consultation=None, test=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled rheumatology invoice from consultations, tests, plans, procedures, prescriptions and appointments. |
+
+### 201. Gutter Cleaning — `GutterCleaningDataGenerator`
+
+Gutter companies, technicians, customers, crews, inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/GutterCleaningDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Gutter Company    city=Riyadh
+    ${quote}=    Generate Gutter Quote    linear_meters=80
+    ${job}=    Generate Gutter Job    days=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Gutter Service Types** | — | Returns supported gutter service types. |
+| **Get Gutter Materials** | — | Returns supported gutter materials. |
+| **Generate Gutter Company** | `name=None, city=None, status=None, overrides=None` | Generates a gutter company with crews, services, materials, certifications and pricing. |
+| **Generate Gutter Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a gutter technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Gutter Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a gutter customer with property type, address, gutter length, stories and status. |
+| **Generate Gutter Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a gutter crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Gutter Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a gutter inspection with issues, flow score, grade, fee, VAT and total. |
+| **Generate Gutter Quote** | `company=None, customer=None, service_type=None, linear_meters=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a gutter quote with length, material, labor and removal costs, discount, VAT and total. |
+| **Generate Gutter Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, days=None, status=None, overrides=None` | Generates a gutter job with schedule, crew, material, labor, removal costs, VAT and total. |
+| **Generate Gutter Warranty** | `company=None, quote=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a gutter warranty with coverage, exclusions, dates, inspection and claim state. |
+| **Generate Gutter Maintenance Visit** | `company=None, job=None, quote=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a gutter maintenance visit with labor, materials, VAT and total. |
+| **Generate Gutter Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled gutter invoice from quotes, jobs, inspections and maintenance visits. |
+
+### 202. Star Domes — `StarDomeDataGenerator`
+
+Star-dome planetariums, astronomers, visitors, shows, ticket orders, memberships, education programs, dome rentals, audio guides and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/StarDomeDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${planetarium}=    Generate Planetarium    city=Riyadh
+    ${ticket}=    Generate Planetarium Ticket Order    ticket_type=Family
+    ${show}=    Generate Planetarium Show    show_name=Black Holes
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Star Dome Shows** | — | Returns supported planetarium show names. |
+| **Get Star Dome Ticket Types** | — | Returns supported planetarium ticket types. |
+| **Generate Star Dome** | `name=None, city=None, status=None, overrides=None` | Generates a planetarium with dome, seat capacity, shows, astronomers, facilities and pricing. |
+| **Generate Star Dome Astronomer** | `planetarium=None, name=None, specialty=None, status=None, overrides=None` | Generates an astronomer/presenter with specialty, certifications, languages and presentation rate. |
+| **Generate Star Dome Visitor** | `planetarium=None, name=None, visitor_type=None, status=None, overrides=None` | Generates a visitor with type, contact, preferences, visit history and status. |
+| **Generate Star Dome Show** | `planetarium=None, astronomer=None, show_name=None, show_date=None, start_time=None, duration_minutes=None, status=None, overrides=None` | Generates a scheduled show with presenter, time, duration, language, seats and status. |
+| **Generate Star Dome Ticket Order** | `planetarium=None, visitor=None, show=None, visit_date=None, ticket_type=None, visitors=None, discount_percent=None, status=None, overrides=None` | Generates a ticket order with visitor type, ticket prices, discount, VAT and total. |
+| **Generate Star Dome Membership** | `planetarium=None, visitor=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a planetarium membership with tier, benefits, fees, discount, VAT and total. |
+| **Generate Star Dome Education Program** | `planetarium=None, astronomer=None, program_name=None, program_date=None, students=None, duration_minutes=None, status=None, overrides=None` | Generates an education program with students, duration, materials, fee, VAT and total. |
+| **Generate Star Dome Dome Rental** | `planetarium=None, customer_name=None, event_name=None, rental_date=None, hours=None, guests=None, discount_percent=None, status=None, overrides=None` | Generates a dome rental with date, hours, guests, hourly rate, discount, VAT and total. |
+| **Generate Star Dome Audio Guide** | `planetarium=None, visitor=None, show=None, language=None, devices=None, rental_date=None, status=None, overrides=None` | Generates an audio guide rental with language, devices, daily rate, discount, VAT and total. |
+| **Generate Star Dome Invoice** | `planetarium=None, ticket_order=None, membership=None, education_program=None, dome_rental=None, audio_guide=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled planetarium invoice from ticket orders, memberships, programs, dome rentals and audio guides. |
+
+### 203. Smoothie Bars — `SmoothieBarDataGenerator`
+
+Smoothie bars, chefs, customers, products, orders, deliveries, combos, subscriptions, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/SmoothieBarDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${bar}=    Generate Smoothie Bar    city=Riyadh
+    ${product}=    Generate Smoothie Product    smoothie_type=Berry Blast    size=Large
+    ${order}=    Generate Smoothie Order    smoothies_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Smoothie Types** | — | Returns supported smoothie types. |
+| **Get Smoothie Sizes** | — | Returns supported smoothie sizes. |
+| **Generate Smoothie Bar** | `name=None, city=None, status=None, overrides=None` | Generates a smoothie bar with blenders, chefs, menu, services, ingredients and pricing. |
+| **Generate Smoothie Chef** | `bar=None, name=None, specialty=None, status=None, overrides=None` | Generates a smoothie chef with specialty, certifications, experience, languages and status. |
+| **Generate Smoothie Customer** | `bar=None, name=None, customer_type=None, status=None, overrides=None` | Generates a smoothie customer with type, contact, preferences, history and status. |
+| **Generate Smoothie Product** | `bar=None, name=None, smoothie_type=None, size=None, price=None, overrides=None` | Generates a smoothie product with type, size, ingredients, price, cost, margin and calories. |
+| **Generate Smoothie Order** | `bar=None, product=None, customer=None, smoothies_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a smoothie order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Smoothie Delivery** | `bar=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a smoothie delivery with distance, timing, fee, tip and status. |
+| **Generate Smoothie Combo** | `bar=None, product=None, name=None, snack=None, price=None, combo_date=None, status=None, overrides=None` | Generates a smoothie combo with snack, price, cost, margin, VAT and total. |
+| **Generate Smoothie Subscription** | `bar=None, customer=None, plan=None, months=None, start_date=None, status=None, overrides=None` | Generates a smoothie subscription with plan, discounts, VAT, total and remaining deliveries. |
+| **Generate Smoothie Quality Check** | `bar=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a smoothie quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Smoothie Bar Invoice** | `bar=None, order=None, delivery=None, combo=None, subscription=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled smoothie-bar invoice from orders, deliveries, combos and subscriptions. |
+
+### 204. InsurTech Platforms — `InsurTechPlatformDataGenerator`
+
+InsurTech platforms, consultants, customers, policies, claims, quotes, subscriptions, commissions, renewals and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/InsurTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate InsurTech Platform    city=Riyadh
+    ${policy}=    Generate Insurance Policy    policy_type=Health    premium=450
+    ${claim}=    Generate Insurance Claim    claim_amount=10000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get InsurTech Modules** | — | Returns supported insurtech platform modules. |
+| **Get InsurTech Plans** | — | Returns supported insurtech platform subscription plans. |
+| **Generate InsurTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates an insurtech platform with modules, plans, features, integrations and status. |
+| **Generate InsurTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates an insurtech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate InsurTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates an insurance customer with type, contact, risk profile, policies and status. |
+| **Generate Insurance Policy** | `platform=None, customer=None, policy_type=None, coverage_amount=None, premium=None, start_date=None, months=None, status=None, overrides=None` | Generates an insurance policy with coverage, monthly premium, annual premium, VAT, total and dates. |
+| **Generate InsurTech Claim** | `platform=None, policy=None, claim_type=None, incident_date=None, claim_amount=None, status=None, overrides=None` | Generates an insurance claim with approved amount, deductible, payout, processing fee, VAT and total. |
+| **Generate Insurance Quote** | `platform=None, customer=None, policy_type=None, coverage_amount=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates an insurance quote with coverage, rate, base premium, discount, VAT and total. |
+| **Generate InsurTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, users=None, start_date=None, status=None, overrides=None` | Generates an insurtech subscription with plan, users, discount, VAT and total. |
+| **Generate InsurTech Commission** | `platform=None, policy=None, agent_name=None, commission_percent=None, commission_date=None, status=None, overrides=None` | Generates an agent commission with rate, base premium, commission, VAT and total. |
+| **Generate Insurance Renewal** | `platform=None, policy=None, renewal_date=None, premium_change_percent=None, discount_percent=None, status=None, overrides=None` | Generates a policy renewal with changed premium, discount, VAT and total. |
+| **Generate InsurTech Platform Invoice** | `platform=None, subscription=None, quote=None, commission=None, renewal=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled insurtech invoice from subscriptions, quotes, commissions and renewals. |
+
+### 205. Karate Clubs — `KarateClubDataGenerator`
+
+Karate clubs, karatekas, sensei, teams, bouts, tournaments, entries, training sessions, memberships, dojo bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/KarateClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Karate Club    city=Riyadh
+    ${bout}=    Generate Karate Bout    points_home=3    points_away=1
+    ${booking}=    Generate Karate Dojo Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Karate Belts** | — | Returns supported karate belt ranks. |
+| **Get Karate Competition Formats** | — | Returns supported karate competition formats. |
+| **Generate Karate Club** | `name=None, city=None, status=None, overrides=None` | Generates a karate club with dojos, teams, karatekas, sensei, facilities and pricing. |
+| **Generate Karateka** | `club=None, name=None, belt=None, level=None, status=None, overrides=None` | Generates a karateka with belt rank, level, strengths, competition stats and contacts. |
+| **Generate Karate Sensei** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a karate sensei with specialty, certifications, experience, languages and rate. |
+| **Generate Karate Team** | `club=None, sensei=None, name=None, format=None, members_count=None, status=None, overrides=None` | Generates a karate team with format, coach, roster size, wins and status. |
+| **Generate Karate Bout** | `club=None, home_competitor=None, away_competitor=None, bout_date=None, points_home=None, points_away=None, status=None, overrides=None` | Generates a karate bout with competitors, points, winner, margin and status. |
+| **Generate Karate Tournament** | `club=None, name=None, format=None, start_date=None, days=None, competitors=None, status=None, overrides=None` | Generates a karate tournament with dates, competitors, entry fees, prize pool and status. |
+| **Generate Karate Tournament Entry** | `club=None, tournament=None, competitor=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with category, fee, payment state and status. |
+| **Generate Karate Training Session** | `club=None, sensei=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with sensei, team, duration, attendees, cost, VAT and total. |
+| **Generate Karate Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a karate membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Karate Dojo Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a dojo booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Karate Club Invoice** | `club=None, dojo_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled karate invoice from dojo bookings, entries, training and memberships. |
+
+### 206. Pulmonology Clinics — `PulmonologyClinicDataGenerator`
+
+Pulmonology clinics, pulmonologists, patients, consultations, tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/PulmonologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Pulmonology Clinic    city=Riyadh
+    ${patient}=    Generate Pulmonology Patient    condition=Asthma    severity_score=6
+    ${plan}=    Generate Pulmonology Treatment Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Pulmonology Conditions** | — | Returns supported pulmonology conditions. |
+| **Get Pulmonology Tests** | — | Returns supported pulmonology tests. |
+| **Generate Pulmonology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a pulmonology clinic with specialists, labs, pulmonary function lab, sleep lab and fees. |
+| **Generate Pulmonologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a pulmonologist with specialty, certifications, languages, experience and fee. |
+| **Generate Pulmonology Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a patient with condition, severity level, lung function, oxygen saturation and contacts. |
+| **Generate Pulmonology Consultation** | `clinic=None, patient=None, pulmonologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Pulmonology Test** | `clinic=None, patient=None, pulmonologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a pulmonology test with value, flag, criticality, cost, VAT and total. |
+| **Generate Pulmonology Treatment Plan** | `clinic=None, patient=None, pulmonologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Pulmonology Procedure** | `clinic=None, patient=None, pulmonologist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a pulmonology procedure with type, sedation, duration, cost, VAT and total. |
+| **Generate Pulmonology Prescription** | `clinic=None, patient=None, pulmonologist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a pulmonology prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Pulmonology Appointment** | `clinic=None, patient=None, pulmonologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Pulmonology Clinic Invoice** | `clinic=None, consultation=None, test=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled pulmonology invoice from consultations, tests, plans, procedures, prescriptions and appointments. |
+
+### 207. Solar Cleaning — `SolarCleaningDataGenerator`
+
+Solar cleaning companies, technicians, customers, crews, inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/SolarCleaningDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Solar Cleaning Company    city=Riyadh
+    ${quote}=    Generate Solar Cleaning Quote    panel_count=24
+    ${job}=    Generate Solar Cleaning Job    hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Solar Cleaning Services** | — | Returns supported solar cleaning service types. |
+| **Get Solar Panel Types** | — | Returns supported solar panel types. |
+| **Generate Solar Cleaning Company** | `name=None, city=None, status=None, overrides=None` | Generates a solar cleaning company with crews, services, equipment, certifications and pricing. |
+| **Generate Solar Cleaning Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a solar technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Solar Cleaning Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a solar customer with property type, panel count, capacity, soiling and status. |
+| **Generate Solar Cleaning Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a solar cleaning crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Solar Cleaning Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a solar inspection with issues, performance score, grade, fee, VAT and total. |
+| **Generate Solar Cleaning Quote** | `company=None, customer=None, service_type=None, panel_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a solar cleaning quote with panel count, material, labor and access costs, discount, VAT and total. |
+| **Generate Solar Cleaning Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a solar cleaning job with schedule, crew, cleaning agents, labor, VAT and total. |
+| **Generate Solar Cleaning Warranty** | `company=None, quote=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a solar cleaning warranty with coverage, exclusions, dates, inspection and claim state. |
+| **Generate Solar Cleaning Maintenance Visit** | `company=None, job=None, quote=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a solar cleaning maintenance visit with labor, materials, VAT and total. |
+| **Generate Solar Cleaning Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled solar cleaning invoice from quotes, jobs, inspections and maintenance visits. |
+
+### 208. Bingo Halls — `BingoHallDataGenerator`
+
+Bingo halls, callers, players, sessions, card purchases, ticket orders, food orders, memberships, prize payouts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/BingoHallDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${hall}=    Generate Bingo Hall    city=Riyadh
+    ${cards}=    Generate Bingo Card Purchase    cards_count=6
+    ${session}=    Generate Bingo Session    tickets_sold=80
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Bingo Game Types** | — | Returns supported bingo game types. |
+| **Get Bingo Prize Tiers** | — | Returns supported bingo prize tiers. |
+| **Generate Bingo Hall** | `name=None, city=None, status=None, overrides=None` | Generates a bingo hall with seating, callers, games, prize shop, café and pricing. |
+| **Generate Bingo Caller** | `hall=None, name=None, specialty=None, status=None, overrides=None` | Generates a bingo caller with specialty, certifications, experience, languages and rate. |
+| **Generate Bingo Player** | `hall=None, name=None, player_type=None, status=None, overrides=None` | Generates a bingo player with type, preferences, balances, history and status. |
+| **Generate Bingo Session** | `hall=None, caller=None, session_date=None, game_type=None, tickets_sold=None, status=None, overrides=None` | Generates a bingo session with ticket sales, prize pool, house share, VAT and total. |
+| **Generate Bingo Card Purchase** | `hall=None, player=None, cards_count=None, purchase_date=None, discount_percent=None, status=None, overrides=None` | Generates a bingo card purchase with card count, discount, VAT and total. |
+| **Generate Bingo Ticket Order** | `hall=None, player=None, session=None, tickets_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a bingo ticket order with ticket count, discount, VAT and total. |
+| **Generate Bingo Food Order** | `hall=None, player=None, items_count=None, item_price=None, order_date=None, status=None, overrides=None` | Generates a bingo food order with items, service fee, VAT and total. |
+| **Generate Bingo Membership** | `hall=None, player=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a bingo membership with tier, benefits, fees, discount, VAT and total. |
+| **Generate Bingo Prize Payout** | `hall=None, player=None, session=None, prize_tier=None, prize_amount=None, payout_date=None, status=None, overrides=None` | Generates a prize payout with prize amount, tax, net payout and status. |
+| **Generate Bingo Hall Invoice** | `hall=None, card_purchase=None, ticket_order=None, food_order=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled bingo-hall invoice from card purchases, ticket orders, food orders and memberships. |
+
+### 209. Waffle Shops — `WaffleShopDataGenerator`
+
+Waffle shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/WaffleShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Waffle Shop    city=Riyadh
+    ${product}=    Generate Waffle Product    waffle_type=Belgian    toppings_count=4
+    ${order}=    Generate Waffle Order    waffles_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Waffle Types** | — | Returns supported waffle types. |
+| **Get Waffle Toppings** | — | Returns supported waffle toppings. |
+| **Generate Waffle Shop** | `name=None, city=None, status=None, overrides=None` | Generates a waffle shop with irons, chefs, menu, services, toppings and pricing. |
+| **Generate Waffle Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a waffle chef with specialty, certifications, experience, languages and status. |
+| **Generate Waffle Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a waffle customer with type, contact, preferences, history and status. |
+| **Generate Waffle Product** | `shop=None, name=None, waffle_type=None, toppings_count=None, price=None, overrides=None` | Generates a waffle product with type, toppings, price, cost, margin and calories. |
+| **Generate Waffle Order** | `shop=None, product=None, customer=None, waffles_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a waffle order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Waffle Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a waffle delivery with distance, timing, fee, tip and status. |
+| **Generate Waffle Combo** | `shop=None, product=None, name=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a waffle combo with drink, price, cost, margin, VAT and total. |
+| **Generate Waffle Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Waffle Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a waffle quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Waffle Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled waffle-shop invoice from orders, deliveries, combos and catering orders. |
+
+### 210. CleanTech Platforms — `CleanTechPlatformDataGenerator`
+
+CleanTech platforms, consultants, customers, projects, carbon credits, subscriptions, audits, energy reports, training workshops and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/CleanTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate CleanTech Platform    city=Riyadh
+    ${project}=    Generate CleanTech Project    capacity_kw=250
+    ${credit}=    Generate Carbon Credit    credits_count=120
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get CleanTech Modules** | — | Returns supported cleantech platform modules. |
+| **Get CleanTech Plans** | — | Returns supported cleantech platform subscription plans. |
+| **Generate CleanTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates a cleantech platform with modules, plans, features, integrations and status. |
+| **Generate CleanTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a cleantech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate CleanTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a cleantech customer with company details, emissions, sustainability score and status. |
+| **Generate CleanTech Project** | `platform=None, customer=None, project_type=None, capacity_kw=None, budget=None, reduction_tons=None, start_date=None, months=None, status=None, overrides=None` | Generates a cleantech project with capacity, emission reduction, budget, cost, VAT and total. |
+| **Generate Carbon Credit** | `platform=None, project=None, customer=None, credits_count=None, price_per_credit=None, purchase_date=None, discount_percent=None, status=None, overrides=None` | Generates a carbon credit purchase with credits, price, discount, VAT and total. |
+| **Generate CleanTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, users=None, start_date=None, status=None, overrides=None` | Generates a cleantech platform subscription with plan, users, discount, VAT and total. |
+| **Generate CleanTech Audit** | `platform=None, customer=None, auditor=None, audit_date=None, status=None, overrides=None` | Generates a cleantech audit with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate CleanTech Energy Report** | `platform=None, customer=None, report_month=None, consumption_kwh=None, renewable_kwh=None, rate_per_kwh=None, status=None, overrides=None` | Generates an energy report with consumption, renewable share, grid usage, energy cost, savings, VAT and total. |
+| **Generate CleanTech Training Workshop** | `platform=None, title=None, hours=None, price=None, seats=None, workshop_date=None, status=None, overrides=None` | Generates a cleantech training workshop with hours, price, cost, margin, VAT and total. |
+| **Generate CleanTech Platform Invoice** | `platform=None, subscription=None, project=None, carbon_credit=None, audit=None, training_workshop=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled cleantech invoice from subscriptions, projects, carbon credits, audits and workshops. |
+
+### 211. Hockey Clubs — `HockeyClubDataGenerator`
+
+Hockey clubs, players, coaches, teams, games, tournaments, entries, training sessions, memberships, rink bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/HockeyClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Hockey Club    city=Riyadh
+    ${game}=    Generate Hockey Game    goals_home=4    goals_away=2
+    ${booking}=    Generate Hockey Rink Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Hockey Positions** | — | Returns supported hockey positions. |
+| **Get Hockey Match Formats** | — | Returns supported hockey match formats. |
+| **Generate Hockey Club** | `name=None, city=None, status=None, overrides=None` | Generates a hockey club with rinks, teams, players, coaches, facilities and pricing. |
+| **Generate Hockey Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a hockey player with position, level, physical stats, scoring stats and contacts. |
+| **Generate Hockey Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a hockey coach with specialty, certifications, experience, languages and rate. |
+| **Generate Hockey Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a hockey team with division, roster size, coach, format and status. |
+| **Generate Hockey Game** | `club=None, home_team=None, away_team=None, game_date=None, goals_home=None, goals_away=None, status=None, overrides=None` | Generates a hockey game with teams, goals, winner, margin and status. |
+| **Generate Hockey Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a hockey tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Hockey Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Hockey Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Hockey Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a hockey membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Hockey Rink Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a rink booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Hockey Club Invoice** | `club=None, rink_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled hockey invoice from rink bookings, entries, training and memberships. |
+
+### 212. Gastroenterology Clinics — `GastroenterologyClinicDataGenerator`
+
+Gastroenterology clinics, gastroenterologists, patients, consultations, tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/GastroenterologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Gastroenterology Clinic    city=Riyadh
+    ${patient}=    Generate Gastroenterology Patient    condition=GERD    severity_score=6
+    ${plan}=    Generate Gastroenterology Treatment Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Gastroenterology Conditions** | — | Returns supported gastroenterology conditions. |
+| **Get Gastroenterology Tests** | — | Returns supported gastroenterology tests. |
+| **Generate Gastroenterology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a gastroenterology clinic with specialists, endoscopy suites, labs, services and fees. |
+| **Generate Gastroenterologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a gastroenterologist with specialty, certifications, languages, experience and fee. |
+| **Generate Gastroenterology Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a patient with condition, severity level, liver enzymes, GI symptoms and contacts. |
+| **Generate Gastroenterology Consultation** | `clinic=None, patient=None, gastroenterologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Gastroenterology Test** | `clinic=None, patient=None, gastroenterologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a gastroenterology test with value, flag, criticality, cost, VAT and total. |
+| **Generate Gastroenterology Treatment Plan** | `clinic=None, patient=None, gastroenterologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Gastroenterology Procedure** | `clinic=None, patient=None, gastroenterologist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a gastroenterology procedure with type, sedation, duration, cost, VAT and total. |
+| **Generate Gastroenterology Prescription** | `clinic=None, patient=None, gastroenterologist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a gastroenterology prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Gastroenterology Appointment** | `clinic=None, patient=None, gastroenterologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Gastroenterology Clinic Invoice** | `clinic=None, consultation=None, test=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled gastroenterology invoice from consultations, tests, plans, procedures, prescriptions and appointments. |
+
+### 213. Carpet Cleaning — `CarpetCleaningDataGenerator`
+
+Carpet cleaning companies, technicians, customers, crews, inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/CarpetCleaningDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Carpet Cleaning Company    city=Riyadh
+    ${quote}=    Generate Carpet Cleaning Quote    area_sqm=80
+    ${job}=    Generate Carpet Cleaning Job    hours=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Carpet Cleaning Services** | — | Returns supported carpet cleaning service types. |
+| **Get Carpet Fibers** | — | Returns supported carpet fiber types. |
+| **Generate Carpet Cleaning Company** | `name=None, city=None, status=None, overrides=None` | Generates a carpet cleaning company with crews, services, machines, certifications and pricing. |
+| **Generate Carpet Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a carpet technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Carpet Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a carpet customer with property type, address, room count, area, fiber and status. |
+| **Generate Carpet Cleaning Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a carpet cleaning crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Carpet Cleaning Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a carpet inspection with issues, cleanliness score, grade, fee, VAT and total. |
+| **Generate Carpet Cleaning Quote** | `company=None, customer=None, service_type=None, area_sqm=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a carpet cleaning quote with area, material, labor and treatment costs, discount, VAT and total. |
+| **Generate Carpet Cleaning Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a carpet cleaning job with schedule, crew, chemicals, labor, VAT and total. |
+| **Generate Carpet Cleaning Warranty** | `company=None, quote=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a carpet cleaning warranty with coverage, exclusions, dates, inspection and claim state. |
+| **Generate Carpet Cleaning Maintenance Visit** | `company=None, job=None, quote=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a carpet cleaning maintenance visit with labor, materials, VAT and total. |
+| **Generate Carpet Cleaning Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled carpet cleaning invoice from quotes, jobs, inspections and maintenance visits. |
+
+### 214. Beach Clubs — `BeachClubDataGenerator`
+
+Beach clubs, lifeguards, guests, passes, cabana bookings, activity bookings, memberships, equipment rentals, food orders and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/BeachClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Beach Club    city=Jeddah
+    ${cabana}=    Generate Cabana Booking    hours=4    guests=5
+    ${pass}=    Generate Beach Pass    pass_type=Family
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Beach Activities** | — | Returns supported beach club activities. |
+| **Get Beach Pass Types** | — | Returns supported beach pass types. |
+| **Generate Beach Club** | `name=None, city=None, status=None, overrides=None` | Generates a beach club with beach access, cabanas, loungers, activities, restaurant and pricing. |
+| **Generate Beach Lifeguard** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a beach lifeguard with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Beach Guest** | `club=None, name=None, guest_type=None, status=None, overrides=None` | Generates a beach guest with type, contact, preferences, visit history and status. |
+| **Generate Beach Pass** | `club=None, guest=None, pass_type=None, start_date=None, days=None, passes=None, discount_percent=None, status=None, overrides=None` | Generates a beach pass with type, dates, pass count, discount, VAT and total. |
+| **Generate Cabana Booking** | `club=None, guest=None, cabana_type=None, booking_date=None, hours=None, guests=None, discount_percent=None, status=None, overrides=None` | Generates a cabana booking with type, hours, guests, discount, VAT and total. |
+| **Generate Beach Activity Booking** | `club=None, guest=None, activity=None, activity_date=None, participants=None, unit_price=None, discount_percent=None, status=None, overrides=None` | Generates an activity booking with participants, unit price, discount, VAT and total. |
+| **Generate Beach Membership** | `club=None, guest=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a beach membership with tier, benefits, fees, discount, VAT and total. |
+| **Generate Beach Equipment Rental** | `club=None, guest=None, equipment=None, rental_date=None, hours=None, quantity=None, discount_percent=None, status=None, overrides=None` | Generates an equipment rental with hourly rate, hours, quantity, discount, VAT and total. |
+| **Generate Beach Food Order** | `club=None, guest=None, items_count=None, item_price=None, order_date=None, status=None, overrides=None` | Generates a beach food order with items, service fee, VAT and total. |
+| **Generate Beach Club Invoice** | `club=None, beach_pass=None, cabana_booking=None, activity_booking=None, membership=None, equipment_rental=None, food_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled beach club invoice from passes, cabanas, activities, memberships, rentals and food orders. |
+
+### 215. Sushi Bars — `SushiBarDataGenerator`
+
+Sushi bars, chefs, customers, products, orders, deliveries, platters, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/SushiBarDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${bar}=    Generate Sushi Bar    city=Riyadh
+    ${product}=    Generate Sushi Product    fish_type=Salmon    style=Nigiri
+    ${order}=    Generate Sushi Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Sushi Fish Types** | — | Returns supported sushi fish and filling types. |
+| **Get Sushi Styles** | — | Returns supported sushi serving styles. |
+| **Generate Sushi Bar** | `name=None, city=None, status=None, overrides=None` | Generates a sushi bar with chefs, counter, menu, services, fish suppliers and pricing. |
+| **Generate Sushi Chef** | `bar=None, name=None, specialty=None, status=None, overrides=None` | Generates a sushi chef with specialty, certifications, experience, languages and status. |
+| **Generate Sushi Customer** | `bar=None, name=None, customer_type=None, status=None, overrides=None` | Generates a sushi customer with type, contact, preferences, history and status. |
+| **Generate Sushi Product** | `bar=None, name=None, fish_type=None, style=None, pieces=None, price=None, overrides=None` | Generates a sushi product with fish, style, piece count, price, cost, margin and calories. |
+| **Generate Sushi Order** | `bar=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a sushi order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Sushi Delivery** | `bar=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a sushi delivery with distance, timing, fee, tip and status. |
+| **Generate Sushi Platter** | `bar=None, name=None, pieces=None, price=None, platter_date=None, status=None, overrides=None` | Generates a sushi platter with piece count, price, cost, margin, VAT and total. |
+| **Generate Sushi Catering Order** | `bar=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a sushi catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Sushi Quality Check** | `bar=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a sushi quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Sushi Bar Invoice** | `bar=None, order=None, delivery=None, platter=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled sushi-bar invoice from orders, deliveries, platters and catering orders. |
+
+### 216. RetailTech Platforms — `RetailTechPlatformDataGenerator`
+
+RetailTech platforms, consultants, customers, products, sale orders, subscriptions, store audits, stock counts, training workshops and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/RetailTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate RetailTech Platform    city=Riyadh
+    ${product}=    Generate Retail Product    cost=40    price=80    stock=120
+    ${order}=    Generate Retail Sale Order    quantity=5
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get RetailTech Modules** | — | Returns supported retail technology platform modules. |
+| **Get RetailTech Plans** | — | Returns supported retail technology subscription plans. |
+| **Generate RetailTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates a retail-tech platform with modules, plans, features, integrations and status. |
+| **Generate RetailTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a retail-tech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate RetailTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a retail customer with business details, store count, sales, loyalty and status. |
+| **Generate Retail Product** | `platform=None, customer=None, name=None, category=None, cost=None, price=None, stock=None, overrides=None` | Generates a retail product with category, cost, price, margin, stock and reorder level. |
+| **Generate Retail Sale Order** | `platform=None, customer=None, product=None, quantity=None, sale_date=None, discount_percent=None, status=None, overrides=None` | Generates a retail sale order with item quantity, discount, VAT and total. |
+| **Generate RetailTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, stores=None, start_date=None, status=None, overrides=None` | Generates a retail-tech subscription with plan, stores, discount, VAT and total. |
+| **Generate Retail Store Audit** | `platform=None, customer=None, auditor=None, audit_date=None, status=None, overrides=None` | Generates a retail store audit with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate Retail Stock Count** | `platform=None, customer=None, product=None, count_date=None, system_qty=None, counted_qty=None, status=None, overrides=None` | Generates a stock count with system and counted quantities, variance, variance value and status. |
+| **Generate Retail Training Workshop** | `platform=None, title=None, hours=None, price=None, seats=None, workshop_date=None, status=None, overrides=None` | Generates a retail training workshop with hours, price, cost, margin, VAT and total. |
+| **Generate RetailTech Platform Invoice** | `platform=None, subscription=None, sale_order=None, audit=None, training_workshop=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled retail-tech invoice from subscriptions, sale orders, audits and workshops. |
+
+### 217. Curling Clubs — `CurlingClubDataGenerator`
+
+Curling clubs, curlers, coaches, teams, games, bonspiels, entries, training sessions, memberships, sheet bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/CurlingClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Curling Club    city=Riyadh
+    ${game}=    Generate Curling Game    points_home=6    points_away=4
+    ${booking}=    Generate Curling Sheet Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Curling Positions** | — | Returns supported curling positions. |
+| **Get Curling Match Formats** | — | Returns supported curling match formats. |
+| **Generate Curling Club** | `name=None, city=None, status=None, overrides=None` | Generates a curling club with sheets, teams, curlers, coaches, facilities and pricing. |
+| **Generate Curling Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a curler with position, level, delivery hand, stats and contacts. |
+| **Generate Curling Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a curling coach with specialty, certifications, experience, languages and rate. |
+| **Generate Curling Team** | `club=None, coach=None, name=None, format=None, players_count=None, status=None, overrides=None` | Generates a curling team with format, coach, roster size, wins and status. |
+| **Generate Curling Game** | `club=None, home_team=None, away_team=None, game_date=None, points_home=None, points_away=None, status=None, overrides=None` | Generates a curling game with teams, points, winner, margin and status. |
+| **Generate Curling Bonspiel** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a bonspiel/tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Curling Bonspiel Entry** | `club=None, bonspiel=None, team=None, entry_date=None, status=None, overrides=None` | Generates a bonspiel entry with seed, fee, payment state and status. |
+| **Generate Curling Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Curling Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a curling membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Curling Sheet Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates an ice sheet booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Curling Club Invoice** | `club=None, sheet_booking=None, bonspiel_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled curling invoice from sheet bookings, entries, training and memberships. |
+
+### 218. Hematology Clinics — `HematologyClinicDataGenerator`
+
+Hematology clinics, hematologists, patients, consultations, tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/HematologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Hematology Clinic    city=Riyadh
+    ${patient}=    Generate Hematology Patient    condition=Anemia    severity_score=6
+    ${plan}=    Generate Hematology Treatment Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Hematology Conditions** | — | Returns supported hematology conditions. |
+| **Get Hematology Tests** | — | Returns supported hematology tests. |
+| **Generate Hematology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a hematology clinic with specialists, labs, infusion chairs, services and fees. |
+| **Generate Hematologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a hematologist with specialty, certifications, languages, experience and fee. |
+| **Generate Hematology Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a patient with condition, severity level, blood counts, symptoms and contacts. |
+| **Generate Hematology Consultation** | `clinic=None, patient=None, hematologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Hematology Test** | `clinic=None, patient=None, hematologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a hematology test with value, flag, criticality, cost, VAT and total. |
+| **Generate Hematology Treatment Plan** | `clinic=None, patient=None, hematologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Hematology Procedure** | `clinic=None, patient=None, hematologist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a hematology procedure with type, sedation, duration, cost, VAT and total. |
+| **Generate Hematology Prescription** | `clinic=None, patient=None, hematologist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a hematology prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Hematology Appointment** | `clinic=None, patient=None, hematologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Hematology Clinic Invoice** | `clinic=None, consultation=None, test=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled hematology invoice from consultations, tests, plans, procedures, prescriptions and appointments. |
+
+### 219. Mattress Cleaning — `MattressCleaningDataGenerator`
+
+Mattress cleaning companies, technicians, customers, crews, inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/MattressCleaningDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Mattress Cleaning Company    city=Riyadh
+    ${quote}=    Generate Mattress Cleaning Quote    mattress_count=2
+    ${job}=    Generate Mattress Cleaning Job    hours=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Mattress Cleaning Services** | — | Returns supported mattress cleaning service types. |
+| **Get Mattress Sizes** | — | Returns supported mattress sizes. |
+| **Generate Mattress Cleaning Company** | `name=None, city=None, status=None, overrides=None` | Generates a mattress cleaning company with crews, services, machines, certifications and pricing. |
+| **Generate Mattress Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a mattress technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Mattress Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a mattress customer with property type, address, mattress count, sizes and status. |
+| **Generate Mattress Cleaning Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a mattress cleaning crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Mattress Cleaning Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a mattress inspection with issues, cleanliness score, grade, fee, VAT and total. |
+| **Generate Mattress Cleaning Quote** | `company=None, customer=None, service_type=None, mattress_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a mattress cleaning quote with mattress count, material, labor and treatment costs, discount, VAT and total. |
+| **Generate Mattress Cleaning Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a mattress cleaning job with schedule, crew, chemicals, labor, VAT and total. |
+| **Generate Mattress Cleaning Warranty** | `company=None, quote=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a mattress cleaning warranty with coverage, exclusions, dates, inspection and claim state. |
+| **Generate Mattress Cleaning Maintenance Visit** | `company=None, job=None, quote=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a mattress cleaning maintenance visit with labor, materials, VAT and total. |
+| **Generate Mattress Cleaning Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled mattress cleaning invoice from quotes, jobs, inspections and maintenance visits. |
+
+### 220. Farm Parks — `FarmParkDataGenerator`
+
+Farm parks, guides, visitors, ticket orders, activity bookings, memberships, pony rides, workshops, food orders and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/FarmParkDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${park}=    Generate Farm Park    city=Riyadh
+    ${ticket}=    Generate Farm Ticket Order    ticket_type=Family
+    ${ride}=    Generate Pony Ride Booking    riders=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Farm Park Activities** | — | Returns supported farm park activities. |
+| **Get Farm Park Ticket Types** | — | Returns supported farm park ticket types. |
+| **Generate Farm Park** | `name=None, city=None, status=None, overrides=None` | Generates a farm park with animals, activities, guides, cafe, market and pricing. |
+| **Generate Farm Guide** | `park=None, name=None, specialty=None, status=None, overrides=None` | Generates a farm guide with specialty, certifications, experience, languages and rate. |
+| **Generate Farm Visitor** | `park=None, name=None, visitor_type=None, status=None, overrides=None` | Generates a farm visitor with type, contact, preferences, visit history and status. |
+| **Generate Farm Ticket Order** | `park=None, visitor=None, ticket_type=None, visit_date=None, visitors=None, discount_percent=None, status=None, overrides=None` | Generates a farm ticket order with ticket type, visitors, discount, VAT and total. |
+| **Generate Farm Activity Booking** | `park=None, visitor=None, guide=None, activity=None, activity_date=None, participants=None, unit_price=None, discount_percent=None, status=None, overrides=None` | Generates an activity booking with participants, unit price, discount, VAT and total. |
+| **Generate Farm Membership** | `park=None, visitor=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a farm membership with tier, benefits, fees, discount, VAT and total. |
+| **Generate Pony Ride Booking** | `park=None, visitor=None, ride_date=None, riders=None, duration_minutes=None, discount_percent=None, status=None, overrides=None` | Generates a pony ride booking with riders, duration, discount, VAT and total. |
+| **Generate Farm Workshop** | `park=None, guide=None, title=None, workshop_date=None, participants=None, unit_price=None, discount_percent=None, status=None, overrides=None` | Generates a farm workshop with participants, unit price, discount, VAT and total. |
+| **Generate Farm Food Order** | `park=None, visitor=None, items_count=None, item_price=None, order_date=None, status=None, overrides=None` | Generates a farm food order with items, service fee, VAT and total. |
+| **Generate Farm Park Invoice** | `park=None, ticket_order=None, activity_booking=None, membership=None, pony_ride=None, workshop=None, food_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled farm park invoice from tickets, activities, memberships, pony rides, workshops and food orders. |
+
+### 221. Ramen Shops — `RamenShopDataGenerator`
+
+Ramen shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/RamenShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Ramen Shop    city=Riyadh
+    ${product}=    Generate Ramen Product    broth_type=Tonkotsu    noodle_type=Thin
+    ${order}=    Generate Ramen Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Ramen Broth Types** | — | Returns supported ramen broth types. |
+| **Get Ramen Noodle Types** | — | Returns supported ramen noodle types. |
+| **Generate Ramen Shop** | `name=None, city=None, status=None, overrides=None` | Generates a ramen shop with chefs, counter, menu, services, broth kettles and pricing. |
+| **Generate Ramen Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a ramen chef with specialty, certifications, experience, languages and status. |
+| **Generate Ramen Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a ramen customer with type, contact, preferences, history and status. |
+| **Generate Ramen Product** | `shop=None, name=None, broth_type=None, noodle_type=None, toppings_count=None, price=None, overrides=None` | Generates a ramen product with broth, noodles, toppings, price, cost, margin and calories. |
+| **Generate Ramen Order** | `shop=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a ramen order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Ramen Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a ramen delivery with distance, timing, fee, tip and status. |
+| **Generate Ramen Combo** | `shop=None, product=None, name=None, side=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a ramen combo with side, drink, price, cost, margin, VAT and total. |
+| **Generate Ramen Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a ramen catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Ramen Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a ramen quality check with broth temperature, defects, score, grade, passed and status. |
+| **Generate Ramen Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled ramen-shop invoice from orders, deliveries, combos and catering orders. |
+
+### 222. LegalTech Platforms — `LegalTechPlatformDataGenerator`
+
+LegalTech platforms, consultants, customers, legal cases, contract reviews, time entries, subscriptions, compliance audits, training workshops and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/LegalTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate LegalTech Platform    city=Riyadh
+    ${case}=    Generate Legal Case    case_type=Litigation
+    ${review}=    Generate Contract Review    pages=25
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get LegalTech Modules** | — | Returns supported legal technology platform modules. |
+| **Get LegalTech Plans** | — | Returns supported legal technology subscription plans. |
+| **Generate LegalTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates a legal-tech platform with modules, plans, features, integrations and status. |
+| **Generate LegalTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a legal-tech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate LegalTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a legal customer with firm details, size, practice area, users and status. |
+| **Generate Legal Case** | `platform=None, customer=None, case_type=None, case_title=None, opened_date=None, months=None, budget=None, priority=None, status=None, overrides=None` | Generates a legal case with type, client, dates, budget, billable target and status. |
+| **Generate Contract Review** | `platform=None, customer=None, contract_name=None, reviewer=None, review_date=None, pages=None, rate_per_page=None, discount_percent=None, status=None, overrides=None` | Generates a contract review with pages, rate, discount, VAT and total. |
+| **Generate Legal Time Entry** | `platform=None, customer=None, legal_case=None, lawyer=None, entry_date=None, hours=None, hourly_rate=None, discount_percent=None, status=None, overrides=None` | Generates a billable time entry with hours, hourly rate, discount, VAT and total. |
+| **Generate LegalTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, users=None, start_date=None, status=None, overrides=None` | Generates a legal-tech subscription with plan, users, discount, VAT and total. |
+| **Generate Legal Compliance Audit** | `platform=None, customer=None, auditor=None, audit_date=None, status=None, overrides=None` | Generates a legal compliance audit with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate Legal Training Workshop** | `platform=None, title=None, hours=None, price=None, seats=None, workshop_date=None, status=None, overrides=None` | Generates a legal training workshop with hours, price, cost, margin, seats and status. |
+| **Generate LegalTech Platform Invoice** | `platform=None, subscription=None, contract_review=None, time_entry=None, compliance_audit=None, training_workshop=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled legal-tech invoice from subscriptions, contract reviews, time entries, audits and workshops. |
+
+### 223. Pickleball Clubs — `PickleballClubDataGenerator`
+
+Pickleball clubs, players, coaches, teams, games, tournaments, entries, training sessions, memberships, court bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/PickleballClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Pickleball Club    city=Riyadh
+    ${game}=    Generate Pickleball Game    points_home=11    points_away=7
+    ${booking}=    Generate Pickleball Court Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Pickleball Positions** | — | Returns supported pickleball positions and roles. |
+| **Get Pickleball Match Formats** | — | Returns supported pickleball match formats. |
+| **Generate Pickleball Club** | `name=None, city=None, status=None, overrides=None` | Generates a pickleball club with courts, teams, players, coaches, facilities and pricing. |
+| **Generate Pickleball Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a pickleball player with role, level, DUPR rating, stats and contacts. |
+| **Generate Pickleball Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a pickleball coach with specialty, certifications, experience, languages and rate. |
+| **Generate Pickleball Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a pickleball team with division, roster size, coach, format and status. |
+| **Generate Pickleball Game** | `club=None, home_team=None, away_team=None, game_date=None, points_home=None, points_away=None, status=None, overrides=None` | Generates a pickleball game with teams, points, winner, margin and status. |
+| **Generate Pickleball Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a pickleball tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Pickleball Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Pickleball Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Pickleball Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a pickleball membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Pickleball Court Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a court booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Pickleball Club Invoice** | `club=None, court_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled pickleball invoice from court bookings, entries, training and memberships. |
+
+### 224. Neurosurgery Clinics — `NeurosurgeryClinicDataGenerator`
+
+Neurosurgery clinics, neurosurgeons, patients, consultations, tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/NeurosurgeryClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Neurosurgery Clinic    city=Riyadh
+    ${patient}=    Generate Neurosurgery Patient    condition=Brain Tumor    severity_score=7
+    ${plan}=    Generate Neurosurgery Treatment Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Neurosurgery Conditions** | — | Returns supported neurosurgery conditions. |
+| **Get Neurosurgery Tests** | — | Returns supported neurosurgery tests. |
+| **Generate Neurosurgery Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a neurosurgery clinic with specialists, operating rooms, ICU, imaging, services and fees. |
+| **Generate Neurosurgeon** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a neurosurgeon with specialty, certifications, languages, experience and fee. |
+| **Generate Neurosurgery Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a patient with condition, severity level, neuro observations, imaging findings and contacts. |
+| **Generate Neurosurgery Consultation** | `clinic=None, patient=None, neurosurgeon=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Neurosurgery Test** | `clinic=None, patient=None, neurosurgeon=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a neurosurgery test with value, flag, criticality, cost, VAT and total. |
+| **Generate Neurosurgery Treatment Plan** | `clinic=None, patient=None, neurosurgeon=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Neurosurgery Procedure** | `clinic=None, patient=None, neurosurgeon=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a neurosurgery procedure with type, anesthesia, duration, cost, VAT and total. |
+| **Generate Neurosurgery Prescription** | `clinic=None, patient=None, neurosurgeon=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a neurosurgery prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Neurosurgery Appointment** | `clinic=None, patient=None, neurosurgeon=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Neurosurgery Clinic Invoice** | `clinic=None, consultation=None, test=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled neurosurgery invoice from consultations, tests, plans, procedures, prescriptions and appointments. |
+
+### 225. Duct Cleaning — `DuctCleaningDataGenerator`
+
+Duct cleaning companies, technicians, customers, crews, inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/DuctCleaningDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Duct Cleaning Company    city=Riyadh
+    ${quote}=    Generate Duct Cleaning Quote    vents_count=12
+    ${job}=    Generate Duct Cleaning Job    hours=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Duct Cleaning Services** | — | Returns supported duct cleaning service types. |
+| **Get Duct System Types** | — | Returns supported duct/HVAC system types. |
+| **Generate Duct Cleaning Company** | `name=None, city=None, status=None, overrides=None` | Generates a duct cleaning company with crews, services, machines, certifications and pricing. |
+| **Generate Duct Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a duct technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Duct Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a duct customer with property type, address, vent count, system type and status. |
+| **Generate Duct Cleaning Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a duct cleaning crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Duct Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a duct inspection with issues, air quality score, grade, fee, VAT and total. |
+| **Generate Duct Cleaning Quote** | `company=None, customer=None, service_type=None, vents_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a duct cleaning quote with vent count, material, labor and treatment costs, discount, VAT and total. |
+| **Generate Duct Cleaning Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a duct cleaning job with schedule, crew, chemicals, labor, VAT and total. |
+| **Generate Duct Cleaning Warranty** | `company=None, quote=None, job=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a duct cleaning warranty with coverage, exclusions, dates, inspection and claim state. |
+| **Generate Duct Cleaning Maintenance Visit** | `company=None, job=None, quote=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a duct cleaning maintenance visit with labor, materials, VAT and total. |
+| **Generate Duct Cleaning Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled duct cleaning invoice from quotes, jobs, inspections and maintenance visits. |
+
+### 226. Corn Mazes — `CornMazeDataGenerator`
+
+Corn mazes, guides, visitors, ticket orders, attraction bookings, memberships, pumpkin picking, school trips, food orders and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/CornMazeDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${maze}=    Generate Corn Maze    city=Riyadh
+    ${ticket}=    Generate Corn Maze Ticket Order    ticket_type=Family
+    ${booking}=    Generate Corn Maze Attraction Booking    participants=4
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Corn Maze Attractions** | — | Returns supported corn maze attractions. |
+| **Get Corn Maze Ticket Types** | — | Returns supported corn maze ticket types. |
+| **Generate Corn Maze** | `name=None, city=None, status=None, overrides=None` | Generates a corn maze venue with acreage, attractions, guides, shop, café and pricing. |
+| **Generate Corn Maze Guide** | `maze=None, name=None, specialty=None, status=None, overrides=None` | Generates a corn maze guide with specialty, certifications, experience, languages and rate. |
+| **Generate Corn Maze Visitor** | `maze=None, name=None, visitor_type=None, status=None, overrides=None` | Generates a corn maze visitor with type, preferences, visit history and status. |
+| **Generate Corn Maze Ticket Order** | `maze=None, visitor=None, ticket_type=None, visit_date=None, visitors=None, discount_percent=None, status=None, overrides=None` | Generates a ticket order with ticket type, visitors, discount, VAT and total. |
+| **Generate Corn Maze Attraction Booking** | `maze=None, visitor=None, guide=None, attraction=None, attraction_date=None, participants=None, unit_price=None, discount_percent=None, status=None, overrides=None` | Generates an attraction booking with participants, unit price, discount, VAT and total. |
+| **Generate Corn Maze Membership** | `maze=None, visitor=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a corn maze membership with tier, benefits, fees, discount, VAT and total. |
+| **Generate Corn Maze Pumpkin Picking** | `maze=None, visitor=None, visit_date=None, pumpkins=None, weight_kg=None, discount_percent=None, status=None, overrides=None` | Generates a pumpkin picking booking with pumpkins, total weight, price per kg, discount, VAT and total. |
+| **Generate Corn Maze School Trip** | `maze=None, guide=None, school_name=None, visit_date=None, students=None, program=None, discount_percent=None, status=None, overrides=None` | Generates a school trip with students, teachers, program, discount, VAT and total. |
+| **Generate Corn Maze Food Order** | `maze=None, visitor=None, items_count=None, item_price=None, order_date=None, status=None, overrides=None` | Generates a food order with items, service fee, VAT and total. |
+| **Generate Corn Maze Invoice** | `maze=None, ticket_order=None, attraction_booking=None, membership=None, pumpkin_picking=None, school_trip=None, food_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled corn maze invoice from tickets, attractions, memberships, pumpkin picking, school trips and food orders. |
+
+### 227. Taco Shops — `TacoShopDataGenerator`
+
+Taco shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/TacoShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Taco Shop    city=Riyadh
+    ${product}=    Generate Taco Product    taco_type=Beef    salsa=Medium
+    ${order}=    Generate Taco Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Taco Types** | — | Returns supported taco types. |
+| **Get Taco Salsas** | — | Returns supported taco salsas. |
+| **Generate Taco Shop** | `name=None, city=None, status=None, overrides=None` | Generates a taco shop with grills, chefs, menu, services, salsas and pricing. |
+| **Generate Taco Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a taco chef with specialty, certifications, experience, languages and status. |
+| **Generate Taco Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a taco customer with type, contact, preferences, history and status. |
+| **Generate Taco Product** | `shop=None, name=None, taco_type=None, salsa=None, toppings_count=None, price=None, overrides=None` | Generates a taco product with type, salsa, toppings, price, cost, margin and calories. |
+| **Generate Taco Order** | `shop=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a taco order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Taco Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a taco delivery with distance, timing, fee, tip and status. |
+| **Generate Taco Combo** | `shop=None, product=None, name=None, side=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a taco combo with side, drink, price, cost, margin, VAT and total. |
+| **Generate Taco Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a taco catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Taco Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a taco quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Taco Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled taco-shop invoice from orders, deliveries, combos and catering orders. |
+
+### 228. PropTech Platforms — `PropTechPlatformDataGenerator`
+
+PropTech platforms, consultants, customers, properties, leases, maintenance requests, rent invoices, subscriptions, inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/PropTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate PropTech Platform    city=Riyadh
+    ${property}=    Generate Property    units=20    rent_per_unit=3500
+    ${lease}=    Generate Lease    months=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get PropTech Modules** | — | Returns supported property technology platform modules. |
+| **Get PropTech Plans** | — | Returns supported property technology subscription plans. |
+| **Generate PropTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates a prop-tech platform with modules, plans, features, integrations and status. |
+| **Generate PropTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a prop-tech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate PropTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a property-management customer with business details, portfolio size, units and status. |
+| **Generate Property** | `platform=None, customer=None, property_type=None, name=None, city=None, units=None, rent_per_unit=None, occupied_units=None, status=None, overrides=None` | Generates a property with units, rent, occupancy, gross monthly rent and status. |
+| **Generate Lease** | `platform=None, property=None, tenant_name=None, start_date=None, months=None, monthly_rent=None, deposit_months=None, status=None, overrides=None` | Generates a lease with dates, monthly rent, deposit, total lease value and status. |
+| **Generate PropTech Maintenance Request** | `platform=None, property=None, tenant_name=None, title=None, reported_date=None, priority=None, cost_estimate=None, status=None, overrides=None` | Generates a maintenance request with priority, assigned vendor, cost, VAT and total. |
+| **Generate PropTech Rent Invoice** | `platform=None, lease=None, billing_month=None, discount_percent=None, status=None, overrides=None` | Generates a rent invoice with billing month, monthly rent, discount, VAT and total. |
+| **Generate PropTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, units=None, start_date=None, status=None, overrides=None` | Generates a prop-tech subscription with plan, units, discount, VAT and total. |
+| **Generate Property Inspection** | `platform=None, property=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a property inspection with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate PropTech Platform Invoice** | `platform=None, subscription=None, rent_invoice=None, maintenance_request=None, property_inspection=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled prop-tech invoice from subscriptions, rent invoices, maintenance requests and inspections. |
+
+### 229. Dodgeball Clubs — `DodgeballClubDataGenerator`
+
+Dodgeball clubs, players, coaches, teams, games, tournaments, entries, training sessions, memberships, court bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/DodgeballClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Dodgeball Club    city=Riyadh
+    ${game}=    Generate Dodgeball Game    points_home=7    points_away=4
+    ${booking}=    Generate Dodgeball Court Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Dodgeball Positions** | — | Returns supported dodgeball positions. |
+| **Get Dodgeball Match Formats** | — | Returns supported dodgeball match formats. |
+| **Generate Dodgeball Club** | `name=None, city=None, status=None, overrides=None` | Generates a dodgeball club with courts, teams, players, coaches, facilities and pricing. |
+| **Generate Dodgeball Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a dodgeball player with position, level, throwing accuracy, dodges and contacts. |
+| **Generate Dodgeball Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a dodgeball coach with specialty, certifications, experience, languages and rate. |
+| **Generate Dodgeball Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a dodgeball team with division, roster size, coach, format and status. |
+| **Generate Dodgeball Game** | `club=None, home_team=None, away_team=None, game_date=None, points_home=None, points_away=None, status=None, overrides=None` | Generates a dodgeball game with teams, points, winner, margin and status. |
+| **Generate Dodgeball Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, status=None, overrides=None` | Generates a dodgeball tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Dodgeball Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Dodgeball Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Dodgeball Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a dodgeball membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Dodgeball Court Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a court booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Dodgeball Club Invoice** | `club=None, court_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled dodgeball invoice from court bookings, entries, training and memberships. |
+
+### 230. Infectious Disease Clinics — `InfectiousDiseaseClinicDataGenerator`
+
+Infectious disease clinics, specialists, patients, consultations, tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/InfectiousDiseaseClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Infectious Disease Clinic    city=Riyadh
+    ${patient}=    Generate Infectious Disease Patient    condition=Influenza    severity_score=6
+    ${plan}=    Generate Infectious Disease Treatment Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Infectious Disease Conditions** | — | Returns supported infectious disease conditions. |
+| **Get Infectious Disease Tests** | — | Returns supported infectious disease tests. |
+| **Generate Infectious Disease Clinic** | `name=None, city=None, status=None, overrides=None` | Generates an infectious disease clinic with specialists, isolation rooms, labs, services and fees. |
+| **Generate Infectious Disease Specialist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates an infectious disease specialist with specialty, certifications, languages, experience and fee. |
+| **Generate Infectious Disease Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a patient with condition, severity level, temperature, isolation flag and contacts. |
+| **Generate Infectious Disease Consultation** | `clinic=None, patient=None, specialist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Infectious Disease Test** | `clinic=None, patient=None, specialist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates an infectious disease test with value, flag, criticality, cost, VAT and total. |
+| **Generate Infectious Disease Treatment Plan** | `clinic=None, patient=None, specialist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Infectious Disease Procedure** | `clinic=None, patient=None, specialist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates an infectious disease procedure with type, isolation, duration, cost, VAT and total. |
+| **Generate Infectious Disease Prescription** | `clinic=None, patient=None, specialist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates an infectious disease prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Infectious Disease Appointment** | `clinic=None, patient=None, specialist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Infectious Disease Clinic Invoice** | `clinic=None, consultation=None, test=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled infectious disease invoice from consultations, tests, plans, procedures, prescriptions and appointments. |
+
+### 231. Air Quality Testing — `AirQualityTestingDataGenerator`
+
+Air quality testing companies, technicians, customers, crews, inspections, quotes, testing jobs, lab samples, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/AirQualityTestingDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Air Quality Company    city=Riyadh
+    ${quote}=    Generate Air Quality Quote    rooms_count=6
+    ${sample}=    Generate Air Quality Sample    sample_type=Dust
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Air Quality Services** | — | Returns supported air quality testing service types. |
+| **Get Air Quality Sample Types** | — | Returns supported air quality sample types. |
+| **Generate Air Quality Company** | `name=None, city=None, status=None, overrides=None` | Generates an air quality company with crews, services, lab equipment, certifications and pricing. |
+| **Generate Air Quality Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates an air quality technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Air Quality Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates an air quality customer with property type, rooms, occupants, concerns and status. |
+| **Generate Air Quality Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates an air quality crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Air Quality Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates an air inspection with issues, air quality score, grade, fee, VAT and total. |
+| **Generate Air Quality Quote** | `company=None, customer=None, service_type=None, rooms_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates an air quality quote with rooms, sampling, material, labor and lab costs, discount, VAT and total. |
+| **Generate Air Quality Testing Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates an air quality testing job with schedule, crew, materials, labor, lab fees, VAT and total. |
+| **Generate Air Quality Sample** | `company=None, job=None, technician=None, sample_type=None, sample_date=None, location=None, status=None, overrides=None` | Generates an air quality lab sample with type, location, result, flag, cost, VAT and total. |
+| **Generate Air Quality Maintenance Visit** | `company=None, job=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates an air quality maintenance visit with labor, materials, VAT and total. |
+| **Generate Air Quality Invoice** | `company=None, quote=None, job=None, samples=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled air quality invoice from quotes, jobs, lab samples and maintenance visits. |
+
+### 232. Nature Reserves — `NatureReserveDataGenerator`
+
+Nature reserves, rangers, visitors, tours, memberships, camping permits, guided hikes, school programs, wildlife sightings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/NatureReserveDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${reserve}=    Generate Nature Reserve    city=AlUla
+    ${tour}=    Generate Nature Reserve Tour    participants=4
+    ${permit}=    Generate Nature Reserve Camping Permit    nights=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Nature Reserve Habitats** | — | Returns supported nature reserve habitats. |
+| **Get Nature Reserve Programs** | — | Returns supported nature reserve programs. |
+| **Generate Nature Reserve** | `name=None, city=None, status=None, overrides=None` | Generates a nature reserve with area, habitats, wildlife, rangers, facilities and pricing. |
+| **Generate Nature Reserve Ranger** | `reserve=None, name=None, specialty=None, status=None, overrides=None` | Generates a nature reserve ranger with specialty, certifications, experience, languages and rate. |
+| **Generate Nature Reserve Visitor** | `reserve=None, name=None, visitor_type=None, status=None, overrides=None` | Generates a nature reserve visitor with type, preferences, visit history and status. |
+| **Generate Nature Reserve Tour** | `reserve=None, visitor=None, ranger=None, program=None, tour_date=None, participants=None, price_per_person=None, discount_percent=None, status=None, overrides=None` | Generates a nature reserve tour with participants, price, discount, VAT and total. |
+| **Generate Nature Reserve Membership** | `reserve=None, visitor=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a nature reserve membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Nature Reserve Camping Permit** | `reserve=None, visitor=None, ranger=None, start_date=None, nights=None, tents=None, price_per_night=None, discount_percent=None, status=None, overrides=None` | Generates a camping permit with nights, tents, discount, VAT and total. |
+| **Generate Nature Reserve Guided Hike** | `reserve=None, visitor=None, ranger=None, trail=None, start_date=None, duration_hours=None, participants=None, difficulty=None, discount_percent=None, status=None, overrides=None` | Generates a guided hike with trail, duration, participants, discount, VAT and total. |
+| **Generate Nature Reserve School Program** | `reserve=None, visitor=None, ranger=None, school_name=None, program=None, visit_date=None, students=None, price_per_student=None, discount_percent=None, status=None, overrides=None` | Generates a school program visit with students, teachers, discount, VAT and total. |
+| **Generate Nature Reserve Wildlife Sighting** | `reserve=None, ranger=None, species=None, sighting_date=None, location=None, status=None, overrides=None` | Generates a wildlife sighting with species, count, habitat, location, conservation status and status. |
+| **Generate Nature Reserve Invoice** | `reserve=None, tour=None, membership=None, camping_permit=None, guided_hike=None, school_program=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled nature reserve invoice from tours, memberships, camping permits, hikes and school programs. |
+
+### 233. Dim Sum Restaurants — `DimSumDataGenerator`
+
+Dim sum restaurants, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/DimSumDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${restaurant}=    Generate Dim Sum Restaurant    city=Riyadh
+    ${product}=    Generate Dim Sum Product    dim_sum_type=Har Gow
+    ${order}=    Generate Dim Sum Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Dim Sum Types** | — | Returns supported dim sum types. |
+| **Get Dim Sum Teas** | — | Returns supported dim sum teas. |
+| **Generate Dim Sum Restaurant** | `name=None, city=None, status=None, overrides=None` | Generates a dim sum restaurant with dining rooms, chefs, teas, menu, services and pricing. |
+| **Generate Dim Sum Chef** | `restaurant=None, name=None, specialty=None, status=None, overrides=None` | Generates a dim sum chef with specialty, certifications, experience, languages and status. |
+| **Generate Dim Sum Customer** | `restaurant=None, name=None, customer_type=None, status=None, overrides=None` | Generates a dim sum customer with type, contact, preferences, history and status. |
+| **Generate Dim Sum Product** | `restaurant=None, name=None, dim_sum_type=None, price=None, overrides=None` | Generates a dim sum product with type, pieces, price, cost, margin and calories. |
+| **Generate Dim Sum Order** | `restaurant=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a dim sum order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Dim Sum Delivery** | `restaurant=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a dim sum delivery with distance, timing, fee, tip and status. |
+| **Generate Dim Sum Combo** | `restaurant=None, product=None, name=None, tea=None, side=None, price=None, combo_date=None, status=None, overrides=None` | Generates a dim sum combo with tea, side, price, cost, margin, VAT and total. |
+| **Generate Dim Sum Catering Order** | `restaurant=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a dim sum catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Dim Sum Quality Check** | `restaurant=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a dim sum quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Dim Sum Restaurant Invoice** | `restaurant=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled dim sum invoice from orders, deliveries, combos and catering orders. |
+
+### 234. Martech Platforms — `MartechPlatformDataGenerator`
+
+Martech platforms, consultants, customers, campaigns, leads, landing pages, subscriptions, campaign reports, marketing audits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/MartechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate Martech Platform    city=Riyadh
+    ${campaign}=    Generate Martech Campaign    budget=25000    channel=Email
+    ${lead}=    Generate Martech Lead    campaign=${campaign}
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Martech Modules** | — | Returns supported marketing technology platform modules. |
+| **Get Martech Plans** | — | Returns supported marketing technology subscription plans. |
+| **Generate Martech Platform** | `name=None, city=None, status=None, overrides=None` | Generates a martech platform with modules, plans, features, integrations and status. |
+| **Generate Martech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a martech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate Martech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a marketing technology customer with business details, contacts, channels, spend and status. |
+| **Generate Martech Campaign** | `platform=None, customer=None, name=None, channel=None, budget=None, start_date=None, duration_days=None, status=None, overrides=None` | Generates a marketing campaign with channel, budget, dates, spend, conversions, revenue and ROAS. |
+| **Generate Martech Lead** | `platform=None, campaign=None, name=None, channel=None, stage=None, valuation=None, status=None, overrides=None` | Generates a marketing lead with source, score, grade, valuation, stage and status. |
+| **Generate Martech Landing Page** | `platform=None, campaign=None, name=None, slug=None, visitors=None, conversions=None, status=None, overrides=None` | Generates a landing page with visits, conversions, conversion rate, bounce rate and status. |
+| **Generate Martech Subscription** | `platform=None, customer_name=None, plan=None, months=None, contacts=None, start_date=None, status=None, overrides=None` | Generates a martech subscription with plan, contacts, discount, VAT and total. |
+| **Generate Martech Campaign Report** | `platform=None, campaign=None, report_date=None, status=None, overrides=None` | Generates a campaign report with spend, leads, conversions, ROI, grade, pass status and status. |
+| **Generate Martech Marketing Audit** | `platform=None, customer=None, consultant=None, audit_date=None, focus_area=None, status=None, overrides=None` | Generates a marketing audit with issues, score, grade, findings, fee, VAT and total. |
+| **Generate Martech Platform Invoice** | `platform=None, subscription=None, campaign=None, landing_page=None, marketing_audit=None, campaign_report=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled martech invoice from subscriptions, campaigns, landing pages, audits and reports. |
+
+### 235. Disc Golf Clubs — `DiscGolfClubDataGenerator`
+
+Disc golf clubs, players, coaches, courses, rounds, tournaments, entries, training sessions, memberships, equipment rentals and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/DiscGolfClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Disc Golf Club    city=Riyadh
+    ${round}=    Generate Disc Golf Round    holes=18    par=54    strokes=58
+    ${booking}=    Generate Disc Golf Equipment Rental    discs_count=5    days=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Disc Golf Disc Types** | — | Returns supported disc golf disc types. |
+| **Get Disc Golf Formats** | — | Returns supported disc golf round formats. |
+| **Generate Disc Golf Club** | `name=None, city=None, status=None, overrides=None` | Generates a disc golf club with courses, players, coaches, amenities and pricing. |
+| **Generate Disc Golf Player** | `club=None, name=None, level=None, dominant_hand=None, status=None, overrides=None` | Generates a disc golf player with level, rating, win percentage, equipment and contacts. |
+| **Generate Disc Golf Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a disc golf coach with specialty, certifications, experience, languages and rate. |
+| **Generate Disc Golf Course** | `club=None, name=None, holes=None, par=None, length_m=None, difficulty=None, status=None, overrides=None` | Generates a disc golf course with holes, par, length, difficulty and status. |
+| **Generate Disc Golf Round** | `club=None, player=None, course=None, round_date=None, holes=None, par=None, strokes=None, status=None, overrides=None` | Generates a disc golf round with holes, par, strokes, score to par, birdies and status. |
+| **Generate Disc Golf Tournament** | `club=None, name=None, format=None, start_date=None, days=None, players=None, entry_fee=None, status=None, overrides=None` | Generates a disc golf tournament with dates, players, entry fees, prize pool and status. |
+| **Generate Disc Golf Tournament Entry** | `club=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Disc Golf Training Session** | `club=None, coach=None, player=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, player, duration, attendees, cost, VAT and total. |
+| **Generate Disc Golf Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a disc golf membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Disc Golf Equipment Rental** | `club=None, player=None, rental_date=None, discs_count=None, days=None, price_per_disc_per_day=None, discount_percent=None, status=None, overrides=None` | Generates a disc golf equipment rental with discs, days, rate, discount, VAT and total. |
+| **Generate Disc Golf Club Invoice** | `club=None, equipment_rental=None, tournament_entry=None, training_session=None, membership=None, round_record=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled disc golf invoice from rentals, entries, training, memberships and rounds. |
+
+### 236. Ophthalmology Clinics — `OphthalmologyClinicDataGenerator`
+
+Ophthalmology clinics, ophthalmologists, patients, consultations, eye tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/OphthalmologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Ophthalmology Clinic    city=Riyadh
+    ${patient}=    Generate Ophthalmology Patient    condition=Glaucoma    severity_score=7
+    ${plan}=    Generate Ophthalmology Treatment Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Ophthalmology Conditions** | — | Returns supported ophthalmology conditions. |
+| **Get Ophthalmology Procedures** | — | Returns supported ophthalmology procedures and eye tests. |
+| **Generate Ophthalmology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates an ophthalmology clinic with doctors, rooms, equipment, services and fees. |
+| **Generate Ophthalmologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates an ophthalmologist with specialty, certifications, languages, experience and fee. |
+| **Generate Ophthalmology Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a patient with eye condition, severity level, visual acuity, eye pressure and contacts. |
+| **Generate Ophthalmology Consultation** | `clinic=None, patient=None, ophthalmologist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Ophthalmology Eye Test** | `clinic=None, patient=None, ophthalmologist=None, test_name=None, test_date=None, status=None, overrides=None` | Generates an eye test with visual acuity, eye pressure, result flag, cost, VAT and total. |
+| **Generate Ophthalmology Treatment Plan** | `clinic=None, patient=None, ophthalmologist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Ophthalmology Procedure** | `clinic=None, patient=None, ophthalmologist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates an ophthalmology procedure with type, duration, cost, VAT and total. |
+| **Generate Ophthalmology Prescription** | `clinic=None, patient=None, ophthalmologist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates an ophthalmology prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Ophthalmology Appointment** | `clinic=None, patient=None, ophthalmologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Ophthalmology Clinic Invoice** | `clinic=None, consultation=None, eye_test=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled ophthalmology invoice from consultations, tests, plans, procedures, prescriptions and appointments. |
+
+### 237. Restoration Services — `RestorationServicesDataGenerator`
+
+Property restoration companies, technicians, customers, crews, inspections, quotes, jobs, drying records, warranties and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/RestorationServicesDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Restoration Company    city=Riyadh
+    ${quote}=    Generate Restoration Quote    service_type=Water Damage Restoration
+    ${job}=    Generate Restoration Job    hours=6
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Restoration Services** | — | Returns supported restoration service types. |
+| **Get Restoration Damage Types** | — | Returns supported property damage types. |
+| **Generate Restoration Company** | `name=None, city=None, status=None, overrides=None` | Generates a restoration company with crews, services, certifications, equipment and pricing. |
+| **Generate Restoration Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a restoration technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Restoration Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a restoration customer with property type, damage details, insurance and status. |
+| **Generate Restoration Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a restoration crew with leader, member count, equipment, capacity and status. |
+| **Generate Restoration Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a restoration inspection with moisture, issues, score, grade, fee, VAT and total. |
+| **Generate Restoration Quote** | `company=None, customer=None, service_type=None, rooms_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a restoration quote with rooms, materials, labor, equipment, discount, VAT and total. |
+| **Generate Restoration Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a restoration job with schedule, crew, materials, labor, equipment, VAT and total. |
+| **Generate Restoration Drying Record** | `company=None, job=None, technician=None, record_date=None, day_number=None, moisture_before=None, moisture_after=None, equipment_hours=None, status=None, overrides=None` | Generates a drying record with moisture readings, dry goal, equipment hours, cost, VAT and total. |
+| **Generate Restoration Warranty** | `company=None, job=None, quote=None, customer=None, warranty_years=None, start_date=None, status=None, overrides=None` | Generates a restoration warranty with coverage, dates, fee, VAT and total. |
+| **Generate Restoration Invoice** | `company=None, quote=None, job=None, inspection=None, drying_record=None, warranty=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled restoration invoice from quotes, jobs, inspections, drying records and warranties. |
+
+### 238. Zipline Parks — `ZiplineParkDataGenerator`
+
+Zipline parks, courses, guides, riders, ticket orders, ride bookings, memberships, group events, safety inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/ZiplineParkDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${park}=    Generate Zipline Park    city=Riyadh
+    ${booking}=    Generate Zipline Ride Booking    participants=4
+    ${event}=    Generate Zipline Group Event    guests=20
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Zipline Park Courses** | — | Returns supported zipline park course types. |
+| **Get Zipline Rider Levels** | — | Returns supported zipline rider levels. |
+| **Generate Zipline Park** | `name=None, city=None, status=None, overrides=None` | Generates a zipline park with courses, lines, guides, safety features and pricing. |
+| **Generate Zipline Course** | `park=None, name=None, length_m=None, lines_count=None, height_m=None, duration_minutes=None, difficulty=None, price=None, status=None, overrides=None` | Generates a zipline course with lines, length, height, duration, difficulty, price and status. |
+| **Generate Zipline Guide** | `park=None, name=None, specialty=None, status=None, overrides=None` | Generates a zipline guide with specialty, certifications, experience, languages and rate. |
+| **Generate Zipline Rider** | `park=None, name=None, rider_level=None, status=None, overrides=None` | Generates a zipline rider with level, weight, age, safety waiver, history and status. |
+| **Generate Zipline Ticket Order** | `park=None, rider=None, ticket_type=None, visit_date=None, visitors=None, discount_percent=None, status=None, overrides=None` | Generates a zipline ticket order with ticket type, visitors, discount, VAT and total. |
+| **Generate Zipline Ride Booking** | `park=None, course=None, rider=None, guide=None, booking_date=None, participants=None, discount_percent=None, status=None, overrides=None` | Generates a zipline ride booking with participants, course price, discount, VAT and total. |
+| **Generate Zipline Membership** | `park=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a zipline membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Zipline Group Event** | `park=None, customer_name=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a zipline group event with guests, per-guest price, discount, VAT and total. |
+| **Generate Zipline Safety Inspection** | `park=None, course=None, inspector=None, inspection_date=None, status=None, overrides=None` | Generates a safety inspection with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate Zipline Park Invoice** | `park=None, ticket_order=None, booking=None, membership=None, event=None, inspection=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled zipline invoice from ticket orders, bookings, memberships, events and inspections. |
+
+### 239. Poke Bowl Shops — `PokeBowlShopDataGenerator`
+
+Poke bowl shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/PokeBowlShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Poke Bowl Shop    city=Riyadh
+    ${product}=    Generate Poke Bowl Product    base=White Rice    protein=Salmon
+    ${order}=    Generate Poke Bowl Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Poke Bowl Bases** | — | Returns supported poke bowl bases. |
+| **Get Poke Bowl Toppings** | — | Returns supported poke bowl toppings. |
+| **Generate Poke Bowl Shop** | `name=None, city=None, status=None, overrides=None` | Generates a poke bowl shop with bases, proteins, toppings, services and pricing. |
+| **Generate Poke Bowl Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a poke bowl chef with specialty, certifications, experience, languages and status. |
+| **Generate Poke Bowl Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a poke bowl customer with type, contact, preferences, history and status. |
+| **Generate Poke Bowl Product** | `shop=None, name=None, base=None, protein=None, toppings_count=None, price=None, overrides=None` | Generates a poke bowl product with base, protein, toppings, price, cost, margin and calories. |
+| **Generate Poke Bowl Order** | `shop=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a poke bowl order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Poke Bowl Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a poke bowl delivery with distance, timing, fee, tip and status. |
+| **Generate Poke Bowl Combo** | `shop=None, product=None, name=None, side=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a poke bowl combo with side, drink, price, cost, margin, VAT and total. |
+| **Generate Poke Bowl Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a poke bowl catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Poke Bowl Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a poke bowl quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Poke Bowl Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled poke bowl invoice from orders, deliveries, combos and catering orders. |
+
+### 240. Cybersecurity Platforms — `CybersecurityPlatformDataGenerator`
+
+Cybersecurity platforms, consultants, customers, security assessments, incidents, remediation tasks, subscriptions, compliance audits, threat alerts and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/CybersecurityPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate Cybersecurity Platform    city=Riyadh
+    ${assessment}=    Generate Security Assessment    findings=3
+    ${incident}=    Generate Cybersecurity Incident    severity=High    downtime_hours=4
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Cybersecurity Modules** | — | Returns supported cybersecurity platform modules. |
+| **Get Cybersecurity Plans** | — | Returns supported cybersecurity subscription plans. |
+| **Generate Cybersecurity Platform** | `name=None, city=None, status=None, overrides=None` | Generates a cybersecurity platform with modules, plans, features, integrations and status. |
+| **Generate Cybersecurity Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a cybersecurity consultant with specialty, certifications, experience, languages and rate. |
+| **Generate Cybersecurity Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a cybersecurity customer with business details, endpoints, spend, compliance and status. |
+| **Generate Security Assessment** | `platform=None, customer=None, consultant=None, assessment_date=None, findings=None, status=None, overrides=None` | Generates a security assessment with findings, score, grade, pass status, fee, VAT and total. |
+| **Generate Cybersecurity Incident** | `platform=None, customer=None, consultant=None, title=None, incident_date=None, severity=None, downtime_hours=None, status=None, overrides=None` | Generates a security incident with severity, downtime, affected assets, response cost, VAT and total. |
+| **Generate Remediation Task** | `platform=None, incident=None, customer=None, consultant=None, title=None, due_date=None, priority=None, estimated_hours=None, status=None, overrides=None` | Generates a remediation task with priority, estimated hours, hourly rate, VAT and total. |
+| **Generate Cybersecurity Subscription** | `platform=None, customer_name=None, plan=None, months=None, endpoints=None, start_date=None, status=None, overrides=None` | Generates a cybersecurity subscription with plan, endpoints, discount, VAT and total. |
+| **Generate Compliance Audit** | `platform=None, customer=None, consultant=None, framework=None, audit_date=None, controls_failed=None, status=None, overrides=None` | Generates a compliance audit with controls, score, grade, pass status, fee, VAT and total. |
+| **Generate Threat Alert** | `platform=None, customer=None, alert_name=None, alert_date=None, severity=None, status=None, overrides=None` | Generates a threat alert with severity, source, affected assets, risk score, response cost, VAT and total. |
+| **Generate Cybersecurity Platform Invoice** | `platform=None, subscription=None, assessment=None, incident=None, remediation_task=None, compliance_audit=None, threat_alert=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled cybersecurity invoice from subscriptions, assessments, incidents, remediation, audits and alerts. |
+
+### 241. Ultimate Frisbee Clubs — `UltimateFrisbeeClubDataGenerator`
+
+Ultimate frisbee clubs, players, coaches, teams, games, tournaments, entries, training sessions, memberships, field bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/UltimateFrisbeeClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Ultimate Frisbee Club    city=Riyadh
+    ${game}=    Generate Ultimate Frisbee Game    scores_home=15    scores_away=11
+    ${booking}=    Generate Ultimate Frisbee Field Booking    duration_minutes=120
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Ultimate Frisbee Disc Types** | — | Returns supported ultimate frisbee disc types. |
+| **Get Ultimate Frisbee Formats** | — | Returns supported ultimate frisbee match formats. |
+| **Generate Ultimate Frisbee Club** | `name=None, city=None, status=None, overrides=None` | Generates an ultimate frisbee club with fields, teams, players, coaches, facilities and pricing. |
+| **Generate Ultimate Frisbee Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates an ultimate frisbee player with position, level, win percentage, stats and contacts. |
+| **Generate Ultimate Frisbee Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates an ultimate frisbee coach with specialty, certifications, experience, languages and rate. |
+| **Generate Ultimate Frisbee Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates an ultimate frisbee team with division, roster size, coach, format and status. |
+| **Generate Ultimate Frisbee Game** | `club=None, home_team=None, away_team=None, game_date=None, scores_home=None, scores_away=None, status=None, overrides=None` | Generates an ultimate frisbee game with teams, scores, winner, margin and status. |
+| **Generate Ultimate Frisbee Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, entry_fee=None, status=None, overrides=None` | Generates an ultimate frisbee tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Ultimate Frisbee Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Ultimate Frisbee Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Ultimate Frisbee Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates an ultimate frisbee membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Ultimate Frisbee Field Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a field booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Ultimate Frisbee Club Invoice** | `club=None, field_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled ultimate frisbee invoice from field bookings, entries, training and memberships. |
+
+### 242. Cosmetic Clinics — `CosmeticClinicDataGenerator`
+
+Cosmetic clinics, cosmetic doctors, patients, consultations, skin tests, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/CosmeticClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Cosmetic Clinic    city=Riyadh
+    ${patient}=    Generate Cosmetic Patient    concern=Acne    severity_score=6
+    ${plan}=    Generate Cosmetic Treatment Plan    weeks=8
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Cosmetic Conditions** | — | Returns supported cosmetic skin conditions and concerns. |
+| **Get Cosmetic Procedures** | — | Returns supported cosmetic procedures and treatments. |
+| **Generate Cosmetic Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a cosmetic clinic with doctors, treatment rooms, equipment, services and fees. |
+| **Generate Cosmetic Doctor** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a cosmetic doctor with specialty, certifications, languages, experience and fee. |
+| **Generate Cosmetic Patient** | `clinic=None, name=None, concern=None, severity_score=None, status=None, overrides=None` | Generates a cosmetic patient with concern, severity level, skin details and contacts. |
+| **Generate Cosmetic Consultation** | `clinic=None, patient=None, doctor=None, concern=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a cosmetic consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Cosmetic Skin Test** | `clinic=None, patient=None, doctor=None, test_name=None, test_date=None, status=None, overrides=None` | Generates a cosmetic skin test with skin score, moisture, pigmentation, flag, cost, VAT and total. |
+| **Generate Cosmetic Treatment Plan** | `clinic=None, patient=None, doctor=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a cosmetic treatment plan with sessions, goals, products, cost, discount, VAT and total. |
+| **Generate Cosmetic Procedure** | `clinic=None, patient=None, doctor=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a cosmetic procedure with type, duration, cost, VAT and total. |
+| **Generate Cosmetic Prescription** | `clinic=None, patient=None, doctor=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a cosmetic prescription with product, dosage, quantity, cost, VAT and total. |
+| **Generate Cosmetic Appointment** | `clinic=None, patient=None, doctor=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Cosmetic Clinic Invoice** | `clinic=None, consultation=None, skin_test=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled cosmetic invoice from consultations, skin tests, plans, procedures, prescriptions and appointments. |
+
+### 243. Elevator Maintenance — `ElevatorMaintenanceDataGenerator`
+
+Elevator maintenance companies, technicians, customers, crews, inspections, quotes, jobs, safety certificates, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/ElevatorMaintenanceDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Elevator Company    city=Riyadh
+    ${quote}=    Generate Elevator Maintenance Quote    elevators_count=3    floors=12
+    ${job}=    Generate Elevator Maintenance Job    hours=4
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Elevator Services** | — | Returns supported elevator maintenance service types. |
+| **Get Elevator Types** | — | Returns supported elevator and lift types. |
+| **Generate Elevator Company** | `name=None, city=None, status=None, overrides=None` | Generates an elevator maintenance company with crews, services, certifications and pricing. |
+| **Generate Elevator Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates an elevator technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Elevator Customer** | `company=None, name=None, building_type=None, status=None, overrides=None` | Generates an elevator customer with building type, floors, elevator count, contract and status. |
+| **Generate Elevator Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates an elevator maintenance crew with leader, member count, skills, vehicle, capacity and status. |
+| **Generate Elevator Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates an elevator inspection with issues, score, grade, fee, VAT and total. |
+| **Generate Elevator Maintenance Quote** | `company=None, customer=None, service_type=None, elevators_count=None, floors=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates an elevator maintenance quote with elevators, floors, materials, labor, discount, VAT and total. |
+| **Generate Elevator Maintenance Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, emergency_call=None, status=None, overrides=None` | Generates an elevator maintenance job with schedule, crew, materials, labor, emergency fee, VAT and total. |
+| **Generate Elevator Safety Certificate** | `company=None, job=None, quote=None, customer=None, valid_months=None, start_date=None, status=None, overrides=None` | Generates an elevator safety certificate with dates, coverage, fee, VAT and total. |
+| **Generate Elevator Maintenance Visit** | `company=None, job=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a maintenance visit with labor, materials, VAT and total. |
+| **Generate Elevator Company Invoice** | `company=None, quote=None, job=None, inspection=None, certificate=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled elevator invoice from quotes, jobs, inspections, certificates and maintenance visits. |
+
+### 244. Axe Throwing — `AxeThrowingDataGenerator`
+
+Axe throwing venues, coaches, players, lanes, ticket orders, bookings, memberships, leagues, league entries and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/AxeThrowingDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${venue}=    Generate Axe Throwing Venue    city=Riyadh
+    ${booking}=    Generate Axe Throwing Booking    duration_minutes=90
+    ${league}=    Generate Axe Throwing League    teams=5    entry_fee=400
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Axe Throwing Axe Types** | — | Returns supported axe and throwing tool types. |
+| **Get Axe Throwing Formats** | — | Returns supported axe throwing game formats. |
+| **Generate Axe Throwing Venue** | `name=None, city=None, status=None, overrides=None` | Generates an axe throwing venue with lanes, coaches, axes, amenities and pricing. |
+| **Generate Axe Throwing Coach** | `venue=None, name=None, specialty=None, status=None, overrides=None` | Generates an axe throwing coach with specialty, certifications, experience, languages and rate. |
+| **Generate Axe Throwing Player** | `venue=None, name=None, throwing_level=None, status=None, overrides=None` | Generates an axe throwing player with level, accuracy, bullseyes, league wins and contacts. |
+| **Generate Axe Throwing Lane** | `venue=None, name=None, distance_m=None, capacity=None, hourly_rate=None, status=None, overrides=None` | Generates an axe throwing lane with distance, capacity, hourly rate and status. |
+| **Generate Axe Throwing Ticket Order** | `venue=None, player=None, ticket_type=None, visit_date=None, visitors=None, discount_percent=None, status=None, overrides=None` | Generates an axe throwing ticket order with type, visitors, discount, VAT and total. |
+| **Generate Axe Throwing Booking** | `venue=None, lane=None, player=None, coach=None, booking_date=None, duration_minutes=None, participants=None, discount_percent=None, status=None, overrides=None` | Generates an axe throwing booking with duration, participants, discount, VAT and total. |
+| **Generate Axe Throwing Membership** | `venue=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates an axe throwing membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Axe Throwing League** | `venue=None, name=None, start_date=None, weeks=None, teams=None, entry_fee=None, status=None, overrides=None` | Generates an axe throwing league with dates, teams, entry fees, prize pool and status. |
+| **Generate Axe Throwing League Entry** | `venue=None, league=None, player=None, team_name=None, entry_date=None, status=None, overrides=None` | Generates a league entry with team, seed, fee, payment state and status. |
+| **Generate Axe Throwing Venue Invoice** | `venue=None, ticket_order=None, booking=None, membership=None, league_entry=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled axe throwing invoice from ticket orders, bookings, memberships and league entries. |
+
+### 245. Shawarma Shops — `ShawarmaShopDataGenerator`
+
+Shawarma shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/ShawarmaShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Shawarma Shop    city=Riyadh
+    ${product}=    Generate Shawarma Product    shawarma_type=Chicken    bread=Saj
+    ${order}=    Generate Shawarma Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Shawarma Types** | — | Returns supported shawarma types. |
+| **Get Shawarma Sauces** | — | Returns supported shawarma sauces. |
+| **Generate Shawarma Shop** | `name=None, city=None, status=None, overrides=None` | Generates a shawarma shop with grills, chefs, breads, sauces, services and pricing. |
+| **Generate Shawarma Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a shawarma chef with specialty, certifications, experience, languages and status. |
+| **Generate Shawarma Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a shawarma customer with type, contact, preferences, history and status. |
+| **Generate Shawarma Product** | `shop=None, name=None, shawarma_type=None, bread=None, size=None, price=None, overrides=None` | Generates a shawarma product with type, bread, size, price, cost, margin and calories. |
+| **Generate Shawarma Order** | `shop=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a shawarma order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Shawarma Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a shawarma delivery with distance, timing, fee, tip and status. |
+| **Generate Shawarma Combo** | `shop=None, product=None, name=None, side=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a shawarma combo with side, drink, price, cost, margin, VAT and total. |
+| **Generate Shawarma Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a shawarma catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Shawarma Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a shawarma quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Shawarma Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled shawarma invoice from orders, deliveries, combos and catering orders. |
+
+### 246. ConstructionTech Platforms — `ConstructionTechPlatformDataGenerator`
+
+Construction technology platforms, consultants, customers, projects, site reports, equipment rentals, change orders, subscriptions, safety inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/ConstructionTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate ConstructionTech Platform    city=Riyadh
+    ${project}=    Generate ConstructionTech Project    budget=1000000
+    ${rental}=    Generate ConstructionTech Equipment Rental    units=2    days=7
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get ConstructionTech Modules** | — | Returns supported construction technology platform modules. |
+| **Get ConstructionTech Plans** | — | Returns supported construction technology subscription plans. |
+| **Generate ConstructionTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates a construction technology platform with modules, plans, features, integrations and status. |
+| **Generate ConstructionTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a construction technology consultant with specialty, certifications, experience and rate. |
+| **Generate ConstructionTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a construction technology customer with business details, project portfolio, spend and status. |
+| **Generate ConstructionTech Project** | `platform=None, customer=None, name=None, project_type=None, budget=None, start_date=None, duration_days=None, spent=None, progress_percent=None, status=None, overrides=None` | Generates a construction project with budget, spend, cost variance, progress and status. |
+| **Generate ConstructionTech Site Report** | `platform=None, project=None, report_date=None, workers=None, hours=None, weather=None, progress_percent=None, incidents=None, status=None, overrides=None` | Generates a site report with workers, hours, labor and equipment costs, progress, delays and incidents. |
+| **Generate ConstructionTech Equipment Rental** | `platform=None, project=None, equipment_name=None, rental_date=None, units=None, days=None, daily_rate=None, discount_percent=None, status=None, overrides=None` | Generates a construction equipment rental with units, days, daily rate, discount, VAT and total. |
+| **Generate ConstructionTech Change Order** | `platform=None, project=None, title=None, order_date=None, amount=None, days_added=None, status=None, overrides=None` | Generates a change order with scope, amount, days added, VAT and total. |
+| **Generate ConstructionTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, units=None, start_date=None, status=None, overrides=None` | Generates a construction technology subscription with plan, units, discount, VAT and total. |
+| **Generate ConstructionTech Safety Inspection** | `platform=None, project=None, inspector=None, inspection_date=None, issues=None, status=None, overrides=None` | Generates a safety inspection with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate ConstructionTech Platform Invoice** | `platform=None, subscription=None, equipment_rental=None, change_order=None, safety_inspection=None, project=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled construction technology invoice from subscriptions, rentals, change orders and inspections. |
+
+### 247. Kabaddi Clubs — `KabaddiClubDataGenerator`
+
+Kabaddi clubs, players, coaches, teams, matches, tournaments, entries, training sessions, memberships, court bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/KabaddiClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Kabaddi Club    city=Riyadh
+    ${match}=    Generate Kabaddi Match    points_home=38    points_away=31
+    ${booking}=    Generate Kabaddi Court Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Kabaddi Positions** | — | Returns supported kabaddi player positions. |
+| **Get Kabaddi Formats** | — | Returns supported kabaddi match formats. |
+| **Generate Kabaddi Club** | `name=None, city=None, status=None, overrides=None` | Generates a kabaddi club with courts, teams, players, coaches, facilities and pricing. |
+| **Generate Kabaddi Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a kabaddi player with position, level, win percentage, raid/tackle stats and contacts. |
+| **Generate Kabaddi Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a kabaddi coach with specialty, certifications, experience, languages and rate. |
+| **Generate Kabaddi Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a kabaddi team with division, roster size, coach, format and status. |
+| **Generate Kabaddi Match** | `club=None, home_team=None, away_team=None, match_date=None, points_home=None, points_away=None, status=None, overrides=None` | Generates a kabaddi match with teams, points, winner, margin and status. |
+| **Generate Kabaddi Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, entry_fee=None, status=None, overrides=None` | Generates a kabaddi tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Kabaddi Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Kabaddi Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Kabaddi Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a kabaddi membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Kabaddi Court Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a court booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Kabaddi Club Invoice** | `club=None, court_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled kabaddi invoice from court bookings, entries, training and memberships. |
+
+### 248. Radiology Clinics — `RadiologyClinicDataGenerator`
+
+Radiology clinics, radiologists, patients, orders, scans, reports, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/RadiologyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Radiology Clinic    city=Riyadh
+    ${scan}=    Generate Radiology Scan    modality=MRI    body_part=Brain
+    ${report}=    Generate Radiology Report    critical=True
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Radiology Modalities** | — | Returns supported radiology imaging modalities. |
+| **Get Radiology Procedures** | — | Returns supported radiology and interventional procedures. |
+| **Generate Radiology Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a radiology clinic with radiologists, modalities, scanners, services and fees. |
+| **Generate Radiologist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a radiologist with specialty, certifications, languages, experience and fee. |
+| **Generate Radiology Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a radiology patient with condition, severity level, body area, contrast flags and contacts. |
+| **Generate Radiology Order** | `clinic=None, patient=None, radiologist=None, modality=None, body_part=None, order_date=None, priority=None, status=None, overrides=None` | Generates a radiology order with modality, body part, priority, clinical notes and status. |
+| **Generate Radiology Scan** | `clinic=None, order=None, patient=None, radiologist=None, modality=None, body_part=None, scan_date=None, duration_minutes=None, status=None, overrides=None` | Generates a radiology scan with modality, findings score, critical flag, cost, VAT and total. |
+| **Generate Radiology Report** | `clinic=None, scan=None, radiologist=None, report_date=None, critical=None, status=None, overrides=None` | Generates a radiology report with findings, impression, critical flag, fee, VAT and total. |
+| **Generate Radiology Procedure** | `clinic=None, patient=None, radiologist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a radiology procedure with type, duration, cost, VAT and total. |
+| **Generate Radiology Prescription** | `clinic=None, patient=None, radiologist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a radiology-related prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Radiology Appointment** | `clinic=None, patient=None, radiologist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates a radiology appointment with schedule, duration, fee, VAT and status. |
+| **Generate Radiology Clinic Invoice** | `clinic=None, order=None, scan=None, report=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled radiology invoice from orders, scans, reports, procedures, prescriptions and appointments. |
+
+### 249. Fire Safety Inspections — `FireSafetyInspectionDataGenerator`
+
+Fire safety companies, technicians, customers, crews, inspections, quotes, jobs, certificates, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/FireSafetyInspectionDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Fire Safety Company    city=Riyadh
+    ${quote}=    Generate Fire Safety Quote    equipment_count=8
+    ${inspection}=    Generate Fire Safety Inspection    issues=2
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Fire Safety Services** | — | Returns supported fire safety service types. |
+| **Get Fire Safety Equipment** | — | Returns supported fire safety equipment types. |
+| **Generate Fire Safety Company** | `name=None, city=None, status=None, overrides=None` | Generates a fire safety company with crews, services, certifications, equipment and pricing. |
+| **Generate Fire Safety Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a fire safety technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Fire Safety Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a fire safety customer with property type, rooms, equipment count, risk and status. |
+| **Generate Fire Safety Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a fire safety crew with leader, member count, skills, vehicle and status. |
+| **Generate Fire Safety Inspection** | `company=None, customer=None, technician=None, inspection_date=None, issues=None, status=None, overrides=None` | Generates a fire safety inspection with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate Fire Safety Quote** | `company=None, customer=None, service_type=None, equipment_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a fire safety quote with equipment, materials, labor, discount, VAT and total. |
+| **Generate Fire Safety Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a fire safety job with schedule, crew, materials, labor, VAT and total. |
+| **Generate Fire Safety Certificate** | `company=None, job=None, quote=None, customer=None, valid_months=None, start_date=None, status=None, overrides=None` | Generates a fire safety certificate with dates, coverage, fee, VAT and total. |
+| **Generate Fire Safety Maintenance Visit** | `company=None, job=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a fire safety maintenance visit with labor, materials, VAT and total. |
+| **Generate Fire Safety Company Invoice** | `company=None, quote=None, job=None, inspection=None, certificate=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled fire safety invoice from quotes, jobs, inspections, certificates and visits. |
+
+### 250. FootGolf — `FootGolfDataGenerator`
+
+Footgolf clubs, players, coaches, courses, rounds, tournaments, entries, training sessions, memberships and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/FootGolfDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate FootGolf Club    city=Riyadh
+    ${round}=    Generate FootGolf Round    holes=18    par=72    strokes=76
+    ${course}=    Generate FootGolf Course    holes=9    par=36
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get FootGolf Formats** | — | Returns supported footgolf match formats. |
+| **Get FootGolf Ball Types** | — | Returns supported footgolf ball types. |
+| **Generate FootGolf Club** | `name=None, city=None, status=None, overrides=None` | Generates a footgolf club with courses, players, coaches, facilities and pricing. |
+| **Generate FootGolf Player** | `club=None, name=None, level=None, dominant_foot=None, status=None, overrides=None` | Generates a footgolf player with level, win percentage, scoring stats and contacts. |
+| **Generate FootGolf Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a footgolf coach with specialty, certifications, experience, languages and rate. |
+| **Generate FootGolf Course** | `club=None, name=None, holes=None, par=None, length_m=None, difficulty=None, status=None, overrides=None` | Generates a footgolf course with holes, par, length, difficulty and status. |
+| **Generate FootGolf Round** | `club=None, player=None, course=None, round_date=None, holes=None, par=None, strokes=None, status=None, overrides=None` | Generates a footgolf round with holes, par, strokes, score to par, birdies and status. |
+| **Generate FootGolf Tournament** | `club=None, name=None, format=None, start_date=None, days=None, players=None, entry_fee=None, status=None, overrides=None` | Generates a footgolf tournament with dates, players, entry fees, prize pool and status. |
+| **Generate FootGolf Tournament Entry** | `club=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate FootGolf Training Session** | `club=None, coach=None, player=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, player, duration, attendees, cost, VAT and total. |
+| **Generate FootGolf Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a footgolf membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate FootGolf Club Invoice** | `club=None, round_record=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled footgolf invoice from rounds, entries, training and memberships. |
+
+### 251. Crepe Shops — `CrepeShopDataGenerator`
+
+Crepe shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/CrepeShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Crepe Shop    city=Riyadh
+    ${product}=    Generate Crepe Product    crepe_type=Sweet    filling=Nutella
+    ${order}=    Generate Crepe Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Crepe Types** | — | Returns supported crepe types. |
+| **Get Crepe Fillings** | — | Returns supported crepe fillings and toppings. |
+| **Generate Crepe Shop** | `name=None, city=None, status=None, overrides=None` | Generates a crepe shop with griddles, chefs, fillings, services and pricing. |
+| **Generate Crepe Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a crepe chef with specialty, certifications, experience, languages and status. |
+| **Generate Crepe Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a crepe customer with type, contact, preferences, history and status. |
+| **Generate Crepe Product** | `shop=None, name=None, crepe_type=None, filling=None, price=None, overrides=None` | Generates a crepe product with type, filling, price, cost, margin and calories. |
+| **Generate Crepe Order** | `shop=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a crepe order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Crepe Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a crepe delivery with distance, timing, fee, tip and status. |
+| **Generate Crepe Combo** | `shop=None, product=None, name=None, side=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a crepe combo with side, drink, price, cost, margin, VAT and total. |
+| **Generate Crepe Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a crepe catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Crepe Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a crepe quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Crepe Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled crepe-shop invoice from orders, deliveries, combos and catering orders. |
+
+### 252. FinTech Platforms — `FinTechPlatformDataGenerator`
+
+FinTech platforms, consultants, customers, payment transactions, refunds, settlements, subscriptions, compliance audits, risk assessments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/FinTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate FinTech Platform    city=Riyadh
+    ${transaction}=    Generate FinTech Payment Transaction    amount=1000    fee_percent=1.5
+    ${settlement}=    Generate FinTech Settlement    transactions_count=25    gross_amount=50000
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get FinTech Modules** | — | Returns supported fintech platform modules. |
+| **Get FinTech Plans** | — | Returns supported fintech subscription plans. |
+| **Generate FinTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates a fintech platform with modules, plans, features, compliance frameworks and status. |
+| **Generate FinTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a fintech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate FinTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a fintech customer with business details, accounts, merchants, spend, risk and status. |
+| **Generate FinTech Payment Transaction** | `platform=None, customer=None, transaction_date=None, amount=None, currency=None, fee_percent=None, status=None, overrides=None` | Generates a payment transaction with gross amount, fee, VAT on fee, net amount and status. |
+| **Generate FinTech Refund** | `platform=None, transaction=None, customer=None, refund_date=None, amount=None, reason=None, status=None, overrides=None` | Generates a refund with refund amount, VAT, total and status. |
+| **Generate FinTech Settlement** | `platform=None, customer=None, settlement_date=None, transactions_count=None, gross_amount=None, fee_percent=None, status=None, overrides=None` | Generates a merchant settlement with transaction count, gross amount, fee, VAT and net payout. |
+| **Generate FinTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, units=None, start_date=None, status=None, overrides=None` | Generates a fintech subscription with plan, units, discount, VAT and total. |
+| **Generate FinTech Compliance Audit** | `platform=None, customer=None, consultant=None, framework=None, audit_date=None, controls_failed=None, status=None, overrides=None` | Generates a compliance audit with controls, score, grade, pass status, fee, VAT and total. |
+| **Generate FinTech Risk Assessment** | `platform=None, customer=None, consultant=None, assessment_date=None, findings=None, status=None, overrides=None` | Generates a risk assessment with findings, risk score, level, approval, fee, VAT and total. |
+| **Generate FinTech Platform Invoice** | `platform=None, subscription=None, payment_transaction=None, refund=None, settlement=None, compliance_audit=None, risk_assessment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled fintech invoice from subscriptions, transactions, refunds, settlements, audits and risk assessments. |
+
+### 253. Sepak Takraw Clubs — `SepakTakrawClubDataGenerator`
+
+Sepak takraw clubs, players, coaches, teams, matches, tournaments, entries, training sessions, memberships, court bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/SepakTakrawClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Sepak Takraw Club    city=Riyadh
+    ${match}=    Generate Sepak Takraw Match    points_home=21    points_away=18
+    ${booking}=    Generate Sepak Takraw Court Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Sepak Takraw Positions** | — | Returns supported sepak takraw positions. |
+| **Get Sepak Takraw Formats** | — | Returns supported sepak takraw match formats. |
+| **Generate Sepak Takraw Club** | `name=None, city=None, status=None, overrides=None` | Generates a sepak takraw club with courts, teams, players, coaches, facilities and pricing. |
+| **Generate Sepak Takraw Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a sepak takraw player with position, level, win percentage, spikes and contacts. |
+| **Generate Sepak Takraw Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a sepak takraw coach with specialty, certifications, experience, languages and rate. |
+| **Generate Sepak Takraw Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a sepak takraw team with division, roster size, coach, format and status. |
+| **Generate Sepak Takraw Match** | `club=None, home_team=None, away_team=None, match_date=None, points_home=None, points_away=None, status=None, overrides=None` | Generates a sepak takraw match with teams, points, winner, margin and status. |
+| **Generate Sepak Takraw Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, entry_fee=None, status=None, overrides=None` | Generates a sepak takraw tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Sepak Takraw Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Sepak Takraw Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Sepak Takraw Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a sepak takraw membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Sepak Takraw Court Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a court booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Sepak Takraw Club Invoice** | `club=None, court_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled sepak takraw invoice from court bookings, entries, training and memberships. |
+
+### 254. Endoscopy Clinics — `EndoscopyClinicDataGenerator`
+
+Endoscopy clinics, endoscopists, patients, consultations, procedures, biopsies, treatment plans, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/EndoscopyClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Endoscopy Clinic    city=Riyadh
+    ${procedure}=    Generate Endoscopy Procedure    procedure_type=Colonoscopy
+    ${biopsy}=    Generate Endoscopy Biopsy    pathology=Benign
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Endoscopy Procedures** | — | Returns supported endoscopy procedures. |
+| **Get Endoscopy Sedations** | — | Returns supported endoscopy sedation levels. |
+| **Generate Endoscopy Clinic** | `name=None, city=None, status=None, overrides=None` | Generates an endoscopy clinic with specialists, procedure rooms, equipment, services and fees. |
+| **Generate Endoscopist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates an endoscopist with specialty, certifications, languages, experience and fee. |
+| **Generate Endoscopy Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates an endoscopy patient with condition, severity level, prep status and contacts. |
+| **Generate Endoscopy Consultation** | `clinic=None, patient=None, endoscopist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Endoscopy Procedure** | `clinic=None, patient=None, endoscopist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates an endoscopy procedure with type, sedation, findings, grade, cost, VAT and total. |
+| **Generate Endoscopy Biopsy** | `clinic=None, patient=None, endoscopist=None, procedure=None, biopsy_date=None, pathology=None, status=None, overrides=None` | Generates an endoscopy biopsy with pathology result, grade, fee, VAT and total. |
+| **Generate Endoscopy Treatment Plan** | `clinic=None, patient=None, endoscopist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with visits, goals, medications, cost, discount, VAT and total. |
+| **Generate Endoscopy Prescription** | `clinic=None, patient=None, endoscopist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates an endoscopy prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Endoscopy Appointment** | `clinic=None, patient=None, endoscopist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Endoscopy Clinic Invoice** | `clinic=None, consultation=None, procedure=None, biopsy=None, treatment_plan=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled endoscopy invoice from consultations, procedures, biopsies, plans, prescriptions and appointments. |
+
+### 255. Radon Testing — `RadonTestingDataGenerator`
+
+Radon testing companies, technicians, customers, crews, inspections, quotes, testing jobs, lab results, mitigation certificates and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/RadonTestingDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Radon Testing Company    city=Riyadh
+    ${result}=    Generate Radon Lab Result    radon_bq_m3=180
+    ${quote}=    Generate Radon Quote    rooms_count=6
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Radon Services** | — | Returns supported radon testing and mitigation services. |
+| **Get Radon Test Types** | — | Returns supported radon test device types. |
+| **Generate Radon Testing Company** | `name=None, city=None, status=None, overrides=None` | Generates a radon testing company with crews, services, devices, certifications and pricing. |
+| **Generate Radon Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a radon technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Radon Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a radon customer with property type, basement details, rooms, risk and status. |
+| **Generate Radon Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a radon crew with leader, member count, skills, vehicle and status. |
+| **Generate Radon Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a radon inspection with issues, score, grade, fee, VAT and total. |
+| **Generate Radon Quote** | `company=None, customer=None, service_type=None, rooms_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a radon quote with rooms, test devices, material, labor, discount, VAT and total. |
+| **Generate Radon Testing Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a radon testing job with schedule, crew, material, labor, equipment, VAT and total. |
+| **Generate Radon Lab Result** | `company=None, job=None, technician=None, test_date=None, radon_bq_m3=None, status=None, overrides=None` | Generates a radon lab result with concentration, action level, risk level, mitigation flag, cost, VAT and total. |
+| **Generate Radon Mitigation Certificate** | `company=None, job=None, quote=None, customer=None, valid_years=None, start_date=None, status=None, overrides=None` | Generates a radon mitigation certificate with dates, coverage, fee, VAT and total. |
+| **Generate Radon Invoice** | `company=None, quote=None, job=None, inspection=None, lab_result=None, certificate=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled radon invoice from quotes, jobs, inspections, lab results and certificates. |
+
+### 256. Driving Ranges — `DrivingRangeDataGenerator`
+
+Driving range venues, coaches, players, bays, ball bucket orders, bay bookings, memberships, lesson packages, tournaments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/DrivingRangeDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${venue}=    Generate Driving Range Venue    city=Riyadh
+    ${order}=    Generate Driving Range Ball Bucket Order    buckets=2
+    ${booking}=    Generate Driving Range Bay Booking    duration_minutes=90
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Driving Range Ball Types** | — | Returns supported driving range ball types. |
+| **Get Driving Range Services** | — | Returns supported driving range services. |
+| **Generate Driving Range Venue** | `name=None, city=None, status=None, overrides=None` | Generates a driving range venue with bays, coaches, ball types, services and pricing. |
+| **Generate Driving Range Coach** | `venue=None, name=None, specialty=None, status=None, overrides=None` | Generates a driving range coach with specialty, certifications, experience, languages and rate. |
+| **Generate Driving Range Player** | `venue=None, name=None, level=None, status=None, overrides=None` | Generates a driving range player with level, swing stats, handicap, membership and contacts. |
+| **Generate Driving Range Bay** | `venue=None, name=None, bay_type=None, distance_m=None, capacity=None, hourly_rate=None, status=None, overrides=None` | Generates a driving range bay with type, distance, capacity, hourly rate and status. |
+| **Generate Driving Range Ball Bucket Order** | `venue=None, player=None, ball_type=None, order_date=None, buckets=None, discount_percent=None, status=None, overrides=None` | Generates a ball bucket order with buckets, balls, discount, VAT and total. |
+| **Generate Driving Range Bay Booking** | `venue=None, bay=None, player=None, coach=None, booking_date=None, duration_minutes=None, participants=None, discount_percent=None, status=None, overrides=None` | Generates a bay booking with duration, participants, discount, VAT and total. |
+| **Generate Driving Range Membership** | `venue=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a driving range membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Driving Range Lesson Package** | `venue=None, coach=None, player=None, purchase_date=None, lessons_count=None, duration_minutes=None, discount_percent=None, status=None, overrides=None` | Generates a lesson package with lessons, duration, discount, VAT and total. |
+| **Generate Driving Range Tournament** | `venue=None, name=None, format=None, start_date=None, days=None, players=None, entry_fee=None, status=None, overrides=None` | Generates a driving range tournament with dates, players, entry fees, prize pool and status. |
+| **Generate Driving Range Venue Invoice** | `venue=None, bucket_order=None, bay_booking=None, membership=None, lesson_package=None, tournament=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled driving range invoice from bucket orders, bookings, memberships, lesson packages and tournaments. |
+
+### 257. Falafel Shops — `FalafelShopDataGenerator`
+
+Falafel shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/FalafelShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Falafel Shop    city=Riyadh
+    ${product}=    Generate Falafel Product    falafel_type=Classic    bread=Pita
+    ${order}=    Generate Falafel Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Falafel Types** | — | Returns supported falafel types. |
+| **Get Falafel Sauces** | — | Returns supported falafel sauces. |
+| **Generate Falafel Shop** | `name=None, city=None, status=None, overrides=None` | Generates a falafel shop with fryers, chefs, breads, sauces, services and pricing. |
+| **Generate Falafel Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a falafel chef with specialty, certifications, experience, languages and status. |
+| **Generate Falafel Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a falafel customer with type, contact, preferences, history and status. |
+| **Generate Falafel Product** | `shop=None, name=None, falafel_type=None, bread=None, size=None, price=None, overrides=None` | Generates a falafel product with type, bread, size, price, cost, margin and calories. |
+| **Generate Falafel Order** | `shop=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a falafel order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Falafel Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a falafel delivery with distance, timing, fee, tip and status. |
+| **Generate Falafel Combo** | `shop=None, product=None, name=None, side=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a falafel combo with side, drink, price, cost, margin, VAT and total. |
+| **Generate Falafel Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a falafel catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Falafel Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a falafel quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Falafel Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled falafel-shop invoice from orders, deliveries, combos and catering orders. |
+
+### 258. AgriTech Platforms — `AgriTechPlatformDataGenerator`
+
+AgriTech platforms, consultants, customers, farms, crop plans, sensor readings, subscriptions, yield forecasts, quality inspections and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/AgriTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate AgriTech Platform    city=Riyadh
+    ${farm}=    Generate AgriTech Farm    area_hectares=50    crop_type=Wheat
+    ${forecast}=    Generate AgriTech Yield Forecast    area_hectares=50    yield_per_hectare=6
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get AgriTech Modules** | — | Returns supported agritech platform modules. |
+| **Get AgriTech Plans** | — | Returns supported agritech subscription plans. |
+| **Generate AgriTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates an agritech platform with modules, plans, features, integrations and status. |
+| **Generate AgriTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates an agritech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate AgriTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates an agritech customer with business details, farm count, hectares, spend and status. |
+| **Generate AgriTech Farm** | `platform=None, customer=None, name=None, crop_type=None, area_hectares=None, fields_count=None, irrigation=None, soil_type=None, expected_yield_tons=None, status=None, overrides=None` | Generates an agritech farm with area, fields, crop, irrigation, soil, sensors and expected yield. |
+| **Generate AgriTech Crop Plan** | `platform=None, farm=None, crop_type=None, planting_date=None, harvest_date=None, seed_cost=None, fertilizer_cost=None, labor_cost=None, discount_percent=None, status=None, overrides=None` | Generates a crop plan with dates, costs, discount, VAT and total. |
+| **Generate AgriTech Sensor Reading** | `platform=None, farm=None, sensor_type=None, reading_date=None, reading=None, unit=None, threshold=None, status=None, overrides=None` | Generates a sensor reading with value, threshold, alert flag, battery and status. |
+| **Generate AgriTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, hectares=None, start_date=None, status=None, overrides=None` | Generates an agritech subscription with plan, hectares, discount, VAT and total. |
+| **Generate AgriTech Yield Forecast** | `platform=None, farm=None, crop_type=None, forecast_date=None, area_hectares=None, yield_per_hectare=None, price_per_ton=None, cost_per_hectare=None, status=None, overrides=None` | Generates a yield forecast with total yield, revenue, cost, net profit and margin. |
+| **Generate AgriTech Quality Inspection** | `platform=None, farm=None, inspector=None, inspection_date=None, issues=None, status=None, overrides=None` | Generates a produce quality inspection with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate AgriTech Platform Invoice** | `platform=None, subscription=None, crop_plan=None, quality_inspection=None, sensor_reading=None, yield_forecast=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled agritech invoice from subscriptions, crop plans, quality inspections, sensors and forecasts. |
+
+### 259. Athletics Clubs — `AthleticsClubDataGenerator`
+
+Athletics clubs, athletes, coaches, teams, meets, event entries, results, training sessions, memberships, track bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/AthleticsClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Athletics Club    city=Riyadh
+    ${result}=    Generate Athletics Result    event_name=100m    place=1
+    ${booking}=    Generate Athletics Track Booking    duration_minutes=120
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Athletics Events** | — | Returns supported athletics events. |
+| **Get Athletics Disciplines** | — | Returns supported athletics disciplines. |
+| **Generate Athletics Club** | `name=None, city=None, status=None, overrides=None` | Generates an athletics club with tracks, teams, athletes, coaches, facilities and pricing. |
+| **Generate Athlete** | `club=None, name=None, event_name=None, level=None, status=None, overrides=None` | Generates an athlete with event, level, win percentage, personal bests and contacts. |
+| **Generate Athletics Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates an athletics coach with specialty, certifications, experience, languages and rate. |
+| **Generate Athletics Team** | `club=None, coach=None, name=None, division=None, athletes_count=None, status=None, overrides=None` | Generates an athletics team with division, roster size, coach, discipline and status. |
+| **Generate Athletics Meet** | `club=None, name=None, meet_date=None, events_count=None, participants=None, spectators=None, ticket_price=None, status=None, overrides=None` | Generates an athletics meet with date, events, participants, spectators, ticket revenue and status. |
+| **Generate Athletics Event Entry** | `club=None, meet=None, athlete=None, event_name=None, entry_date=None, status=None, overrides=None` | Generates an event entry with seed, lane, heat, entry fee and status. |
+| **Generate Athletics Result** | `club=None, meet=None, event_entry=None, athlete=None, event_name=None, result_date=None, result_value=None, place=None, status=None, overrides=None` | Generates a meet result with mark, unit, place, points, personal-best flag and status. |
+| **Generate Athletics Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Athletics Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates an athletics membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Athletics Track Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a track booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Athletics Club Invoice** | `club=None, event_entry=None, training_session=None, membership=None, track_booking=None, result=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled athletics invoice from entries, training, memberships and track bookings. |
+
+### 260. Rehabilitation Clinics — `RehabilitationClinicDataGenerator`
+
+Rehabilitation clinics, therapists, patients, consultations, assessments, treatment plans, therapy sessions, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/RehabilitationClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Rehabilitation Clinic    city=Riyadh
+    ${assessment}=    Generate Rehabilitation Assessment    pain_score=6
+    ${plan}=    Generate Rehabilitation Treatment Plan    weeks=8
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Rehabilitation Therapies** | — | Returns supported rehabilitation therapy types. |
+| **Get Rehabilitation Conditions** | — | Returns supported rehabilitation conditions. |
+| **Generate Rehabilitation Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a rehabilitation clinic with therapists, gym, treatment rooms, services and fees. |
+| **Generate Rehabilitation Therapist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a rehabilitation therapist with specialty, certifications, experience, languages and rate. |
+| **Generate Rehabilitation Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a rehabilitation patient with condition, severity level, pain score and contacts. |
+| **Generate Rehabilitation Consultation** | `clinic=None, patient=None, therapist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, plan, fee, VAT, total and follow-up. |
+| **Generate Rehabilitation Assessment** | `clinic=None, patient=None, therapist=None, assessment_date=None, pain_score=None, mobility_score=None, status=None, overrides=None` | Generates a functional assessment with pain, mobility, function scores, grade, fee, VAT and total. |
+| **Generate Rehabilitation Treatment Plan** | `clinic=None, patient=None, therapist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a treatment plan with sessions, goals, therapies, cost, discount, VAT and total. |
+| **Generate Rehabilitation Therapy Session** | `clinic=None, plan=None, therapist=None, patient=None, session_date=None, duration_minutes=None, status=None, overrides=None` | Generates a therapy session with therapist, patient, duration, cost, VAT and total. |
+| **Generate Rehabilitation Prescription** | `clinic=None, patient=None, therapist=None, item_name=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a rehabilitation prescription for assistive devices or supplies with cost, VAT and total. |
+| **Generate Rehabilitation Appointment** | `clinic=None, patient=None, therapist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates an appointment with schedule, duration, fee, VAT and status. |
+| **Generate Rehabilitation Clinic Invoice** | `clinic=None, consultation=None, assessment=None, treatment_plan=None, therapy_session=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled rehabilitation invoice from consultations, assessments, plans, sessions, prescriptions and appointments. |
+
+### 261. Water Softener Services — `WaterSoftenerServiceDataGenerator`
+
+Water softener companies, technicians, customers, crews, inspections, quotes, jobs, maintenance visits, salt deliveries and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/WaterSoftenerServiceDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Water Softener Company    city=Riyadh
+    ${quote}=    Generate Water Softener Quote    rooms_count=6
+    ${delivery}=    Generate Water Softener Salt Delivery    bags=6
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Water Softener Services** | — | Returns supported water softener services. |
+| **Get Water Softener Types** | — | Returns supported water softener system types. |
+| **Generate Water Softener Company** | `name=None, city=None, status=None, overrides=None` | Generates a water softener company with crews, services, system types, certifications and pricing. |
+| **Generate Water Softener Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a water softener technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Water Softener Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a water softener customer with property type, water hardness, system details and status. |
+| **Generate Water Softener Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a water softener crew with leader, member count, skills, vehicle and status. |
+| **Generate Water Softener Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a water softener inspection with hardness, issues, score, grade, fee, VAT and total. |
+| **Generate Water Softener Quote** | `company=None, customer=None, service_type=None, rooms_count=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a water softener quote with rooms, materials, labor, equipment, discount, VAT and total. |
+| **Generate Water Softener Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a water softener job with schedule, crew, materials, labor, equipment, VAT and total. |
+| **Generate Water Softener Maintenance Visit** | `company=None, job=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a maintenance visit with labor, materials, VAT and total. |
+| **Generate Water Softener Salt Delivery** | `company=None, customer=None, delivery_date=None, bags=None, price_per_bag=None, delivery_fee=None, status=None, overrides=None` | Generates a salt delivery with bags, price per bag, delivery fee, discount, VAT and total. |
+| **Generate Water Softener Company Invoice** | `company=None, quote=None, job=None, inspection=None, maintenance_visit=None, salt_delivery=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled water softener invoice from quotes, jobs, inspections, maintenance visits and salt deliveries. |
+
+### 262. GlowGolf Venues — `GlowGolfDataGenerator`
+
+Glow-golf venues, courses, players, ticket orders, bookings, memberships, tournaments, entries, party events and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/GlowGolfDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${venue}=    Generate GlowGolf Venue    city=Riyadh
+    ${booking}=    Generate GlowGolf Booking    participants=4
+    ${party}=    Generate GlowGolf Party Event    guests=20
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get GlowGolf Formats** | — | Returns supported glow-golf formats. |
+| **Get GlowGolf Ball Types** | — | Returns supported glow-golf ball types. |
+| **Generate GlowGolf Venue** | `name=None, city=None, status=None, overrides=None` | Generates a glow-golf venue with courses, party rooms, ball types, formats and pricing. |
+| **Generate GlowGolf Course** | `venue=None, name=None, holes=None, par=None, length_m=None, difficulty=None, price=None, status=None, overrides=None` | Generates a glow-golf course with holes, par, length, difficulty, price and status. |
+| **Generate GlowGolf Player** | `venue=None, name=None, level=None, status=None, overrides=None` | Generates a glow-golf player with level, win percentage, scoring stats and contacts. |
+| **Generate GlowGolf Ticket Order** | `venue=None, player=None, ticket_type=None, visit_date=None, visitors=None, discount_percent=None, status=None, overrides=None` | Generates a glow-golf ticket order with type, visitors, discount, VAT and total. |
+| **Generate GlowGolf Booking** | `venue=None, course=None, player=None, booking_date=None, participants=None, discount_percent=None, status=None, overrides=None` | Generates a glow-golf booking with participants, course price, discount, VAT and total. |
+| **Generate GlowGolf Membership** | `venue=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a glow-golf membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate GlowGolf Tournament** | `venue=None, name=None, format=None, start_date=None, days=None, players=None, entry_fee=None, status=None, overrides=None` | Generates a glow-golf tournament with dates, players, entry fees, prize pool and status. |
+| **Generate GlowGolf Tournament Entry** | `venue=None, tournament=None, player=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate GlowGolf Party Event** | `venue=None, customer_name=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a glow-golf party event with guests, per-guest price, discount, VAT and total. |
+| **Generate GlowGolf Venue Invoice** | `venue=None, ticket_order=None, booking=None, membership=None, tournament_entry=None, party_event=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled glow-golf invoice from ticket orders, bookings, memberships, entries and party events. |
+
+### 263. Gelato Shops — `GelatoShopDataGenerator`
+
+Gelato shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/GelatoShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Gelato Shop    city=Riyadh
+    ${product}=    Generate Gelato Product    flavor=Pistachio    serving=Cup
+    ${order}=    Generate Gelato Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Gelato Flavors** | — | Returns supported gelato flavors. |
+| **Get Gelato Toppings** | — | Returns supported gelato toppings. |
+| **Generate Gelato Shop** | `name=None, city=None, status=None, overrides=None` | Generates a gelato shop with freezers, chefs, flavors, toppings, services and pricing. |
+| **Generate Gelato Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a gelato chef with specialty, certifications, experience, languages and status. |
+| **Generate Gelato Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a gelato customer with type, contact, preferences, history and status. |
+| **Generate Gelato Product** | `shop=None, name=None, flavor=None, serving=None, toppings_count=None, price=None, overrides=None` | Generates a gelato product with flavor, serving, toppings, price, cost, margin and calories. |
+| **Generate Gelato Order** | `shop=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a gelato order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Gelato Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a gelato delivery with distance, timing, fee, tip and status. |
+| **Generate Gelato Combo** | `shop=None, product=None, name=None, drink=None, topping=None, price=None, combo_date=None, status=None, overrides=None` | Generates a gelato combo with drink, topping, price, cost, margin, VAT and total. |
+| **Generate Gelato Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a gelato catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Gelato Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a gelato quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Gelato Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled gelato-shop invoice from orders, deliveries, combos and catering orders. |
+
+### 264. HealthTech Platforms — `HealthTechPlatformDataGenerator`
+
+Health-tech platforms, consultants, provider customers, patient enrollments, remote readings, care plans, appointments, subscriptions, compliance audits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/HealthTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate HealthTech Platform    city=Riyadh
+    ${reading}=    Generate HealthTech Remote Reading    metric=Blood Glucose    value=180
+    ${plan}=    Generate HealthTech Care Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get HealthTech Modules** | — | Returns supported health-tech platform modules. |
+| **Get HealthTech Plans** | — | Returns supported health-tech subscription plans. |
+| **Generate HealthTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates a health-tech platform with modules, plans, features, integrations and status. |
+| **Generate HealthTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates a health-tech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate HealthTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates a health-tech customer with provider type, patients, clinicians, spend and status. |
+| **Generate HealthTech Enrollment** | `platform=None, customer=None, patient_name=None, program=None, start_date=None, risk_score=None, status=None, overrides=None` | Generates a patient enrollment with program, risk score, risk level, fee and status. |
+| **Generate HealthTech Remote Reading** | `platform=None, enrollment=None, metric=None, reading_date=None, value=None, threshold=None, status=None, overrides=None` | Generates a remote monitoring reading with value, threshold, alert flag, unit and status. |
+| **Generate HealthTech Care Plan** | `platform=None, enrollment=None, clinician=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a care plan with visits, goals, cost, discount, VAT and total. |
+| **Generate HealthTech Appointment** | `platform=None, customer=None, enrollment=None, provider_name=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates a health-tech appointment with schedule, duration, fee, VAT and status. |
+| **Generate HealthTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, patients=None, start_date=None, status=None, overrides=None` | Generates a health-tech subscription with plan, patients, discount, VAT and total. |
+| **Generate HealthTech Compliance Audit** | `platform=None, customer=None, consultant=None, framework=None, audit_date=None, controls_failed=None, status=None, overrides=None` | Generates a compliance audit with controls, score, grade, pass status, fee, VAT and total. |
+| **Generate HealthTech Platform Invoice** | `platform=None, subscription=None, care_plan=None, appointment=None, compliance_audit=None, enrollment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled health-tech invoice from subscriptions, care plans, appointments and compliance audits. |
+
+### 265. Softball Clubs — `SoftballClubDataGenerator`
+
+Softball clubs, players, coaches, teams, games, tournaments, entries, training sessions, memberships, field bookings and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/SoftballClubDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${club}=    Generate Softball Club    city=Riyadh
+    ${game}=    Generate Softball Game    runs_home=7    runs_away=4
+    ${booking}=    Generate Softball Field Booking    duration_minutes=120
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Softball Positions** | — | Returns supported softball positions. |
+| **Get Softball Formats** | — | Returns supported softball match formats. |
+| **Generate Softball Club** | `name=None, city=None, status=None, overrides=None` | Generates a softball club with fields, teams, players, coaches, facilities and pricing. |
+| **Generate Softball Player** | `club=None, name=None, position=None, level=None, status=None, overrides=None` | Generates a softball player with position, level, win percentage, batting stats and contacts. |
+| **Generate Softball Coach** | `club=None, name=None, specialty=None, status=None, overrides=None` | Generates a softball coach with specialty, certifications, experience, languages and rate. |
+| **Generate Softball Team** | `club=None, coach=None, name=None, division=None, players_count=None, status=None, overrides=None` | Generates a softball team with division, roster size, coach, format and status. |
+| **Generate Softball Game** | `club=None, home_team=None, away_team=None, game_date=None, runs_home=None, runs_away=None, status=None, overrides=None` | Generates a softball game with teams, runs, winner, margin and status. |
+| **Generate Softball Tournament** | `club=None, name=None, format=None, start_date=None, days=None, teams=None, entry_fee=None, status=None, overrides=None` | Generates a softball tournament with dates, teams, entry fees, prize pool and status. |
+| **Generate Softball Tournament Entry** | `club=None, tournament=None, team=None, entry_date=None, status=None, overrides=None` | Generates a tournament entry with seed, fee, payment state and status. |
+| **Generate Softball Training Session** | `club=None, coach=None, team=None, session_date=None, duration_minutes=None, attendees=None, status=None, overrides=None` | Generates a training session with coach, team, duration, attendees, cost, VAT and total. |
+| **Generate Softball Membership** | `club=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a softball membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Softball Field Booking** | `club=None, team=None, booking_date=None, duration_minutes=None, status=None, overrides=None` | Generates a field booking with date, duration, hourly rate, discount, VAT and total. |
+| **Generate Softball Club Invoice** | `club=None, field_booking=None, tournament_entry=None, training_session=None, membership=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled softball invoice from field bookings, entries, training and memberships. |
+
+### 266. Pain Management Clinics — `PainManagementClinicDataGenerator`
+
+Pain management clinics, pain specialists, patients, consultations, assessments, treatment plans, procedures, prescriptions, appointments and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/PainManagementClinicDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${clinic}=    Generate Pain Management Clinic    city=Riyadh
+    ${assessment}=    Generate Pain Assessment    pain_score=7
+    ${plan}=    Generate Pain Treatment Plan    weeks=12
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Pain Conditions** | — | Returns supported pain conditions. |
+| **Get Pain Procedures** | — | Returns supported pain management procedures. |
+| **Generate Pain Management Clinic** | `name=None, city=None, status=None, overrides=None` | Generates a pain management clinic with specialists, procedure rooms, equipment, services and fees. |
+| **Generate Pain Specialist** | `clinic=None, name=None, specialty=None, status=None, overrides=None` | Generates a pain specialist with specialty, certifications, languages, experience and fee. |
+| **Generate Pain Patient** | `clinic=None, name=None, condition=None, severity_score=None, status=None, overrides=None` | Generates a pain patient with condition, severity level, pain score, history and contacts. |
+| **Generate Pain Management Consultation** | `clinic=None, patient=None, specialist=None, condition=None, consultation_date=None, duration_minutes=None, status=None, overrides=None` | Generates a consultation with diagnosis, pain score, plan, fee, VAT, total and follow-up. |
+| **Generate Pain Assessment** | `clinic=None, patient=None, specialist=None, assessment_date=None, pain_score=None, function_score=None, status=None, overrides=None` | Generates a pain assessment with pain and function scores, grade, fee, VAT and total. |
+| **Generate Pain Treatment Plan** | `clinic=None, patient=None, specialist=None, consultation=None, plan_name=None, start_date=None, weeks=None, status=None, overrides=None` | Generates a pain treatment plan with visits, goals, procedures, cost, discount, VAT and total. |
+| **Generate Pain Procedure** | `clinic=None, patient=None, specialist=None, procedure_type=None, procedure_date=None, duration_minutes=None, status=None, overrides=None` | Generates a pain procedure with type, guidance, duration, cost, VAT and total. |
+| **Generate Pain Prescription** | `clinic=None, patient=None, specialist=None, medication=None, start_date=None, quantity=None, status=None, overrides=None` | Generates a pain prescription with medication, dosage, quantity, cost, VAT and total. |
+| **Generate Pain Appointment** | `clinic=None, patient=None, specialist=None, appointment_type=None, start_date=None, status=None, overrides=None` | Generates a pain clinic appointment with schedule, duration, fee, VAT and status. |
+| **Generate Pain Clinic Invoice** | `clinic=None, consultation=None, assessment=None, treatment_plan=None, procedure=None, prescription=None, appointment=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled pain clinic invoice from consultations, assessments, plans, procedures, prescriptions and appointments. |
+
+### 267. Pressure Washing — `PressureWashingDataGenerator`
+
+Pressure washing companies, technicians, customers, crews, inspections, quotes, jobs, warranties, maintenance visits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/PressureWashingDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${company}=    Generate Pressure Washing Company    city=Riyadh
+    ${quote}=    Generate Pressure Washing Quote    area_sqm=120
+    ${job}=    Generate Pressure Washing Job    hours=4
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Pressure Washing Services** | — | Returns supported pressure washing services. |
+| **Get Pressure Washing Surfaces** | — | Returns supported pressure washing surface types. |
+| **Generate Pressure Washing Company** | `name=None, city=None, status=None, overrides=None` | Generates a pressure washing company with crews, services, equipment, certifications and pricing. |
+| **Generate Pressure Washing Technician** | `company=None, name=None, specialty=None, status=None, overrides=None` | Generates a pressure washing technician with specialty, certifications, experience, languages and hourly rate. |
+| **Generate Pressure Washing Customer** | `company=None, name=None, property_type=None, status=None, overrides=None` | Generates a pressure washing customer with property type, surfaces, area, concerns and status. |
+| **Generate Pressure Washing Crew** | `company=None, name=None, leader=None, members=None, status=None, overrides=None` | Generates a pressure washing crew with leader, member count, skills, vehicle and status. |
+| **Generate Pressure Washing Inspection** | `company=None, customer=None, technician=None, inspection_date=None, status=None, overrides=None` | Generates a pressure washing inspection with issues, score, grade, fee, VAT and total. |
+| **Generate Pressure Washing Quote** | `company=None, customer=None, service_type=None, area_sqm=None, quote_date=None, discount_percent=None, status=None, overrides=None` | Generates a pressure washing quote with area, materials, labor, equipment, discount, VAT and total. |
+| **Generate Pressure Washing Job** | `company=None, quote=None, technician=None, crew=None, start_date=None, hours=None, status=None, overrides=None` | Generates a pressure washing job with schedule, crew, materials, labor, equipment, VAT and total. |
+| **Generate Pressure Washing Warranty** | `company=None, job=None, quote=None, customer=None, warranty_months=None, start_date=None, status=None, overrides=None` | Generates a pressure washing warranty with dates, coverage, fee, VAT and total. |
+| **Generate Pressure Washing Maintenance Visit** | `company=None, job=None, customer=None, visit_date=None, hours=None, status=None, overrides=None` | Generates a pressure washing maintenance visit with labor, materials, VAT and total. |
+| **Generate Pressure Washing Company Invoice** | `company=None, quote=None, job=None, inspection=None, warranty=None, maintenance_visit=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled pressure washing invoice from quotes, jobs, inspections, warranties and maintenance visits. |
+
+### 268. Bumper Cars — `BumperCarsDataGenerator`
+
+Bumper car venues, arenas, attendants, drivers, ticket orders, bookings, memberships, safety inspections, party events and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/BumperCarsDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${venue}=    Generate Bumper Cars Venue    city=Riyadh
+    ${booking}=    Generate Bumper Cars Booking    participants=4
+    ${party}=    Generate Bumper Cars Party Event    guests=20
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Bumper Car Ticket Types** | — | Returns supported bumper car ticket types. |
+| **Get Bumper Car Modes** | — | Returns supported bumper car arena modes. |
+| **Generate Bumper Cars Venue** | `name=None, city=None, status=None, overrides=None` | Generates a bumper car venue with arenas, modes, ticket types, party rooms and pricing. |
+| **Generate Bumper Cars Arena** | `venue=None, name=None, mode=None, capacity=None, ride_minutes=None, price_per_ride=None, status=None, overrides=None` | Generates a bumper car arena with mode, capacity, ride duration, price and status. |
+| **Generate Bumper Cars Attendant** | `venue=None, name=None, specialty=None, status=None, overrides=None` | Generates a bumper car attendant with specialty, certifications, experience, languages and rate. |
+| **Generate Bumper Cars Driver** | `venue=None, name=None, level=None, status=None, overrides=None` | Generates a bumper car driver with level, age, height, rides count and contacts. |
+| **Generate Bumper Cars Ticket Order** | `venue=None, driver=None, ticket_type=None, visit_date=None, visitors=None, discount_percent=None, status=None, overrides=None` | Generates a bumper car ticket order with type, visitors, discount, VAT and total. |
+| **Generate Bumper Cars Booking** | `venue=None, arena=None, driver=None, booking_date=None, participants=None, discount_percent=None, status=None, overrides=None` | Generates a bumper car booking with participants, ride price, discount, VAT and total. |
+| **Generate Bumper Cars Membership** | `venue=None, member_name=None, tier=None, months=None, start_date=None, status=None, overrides=None` | Generates a bumper car membership with tier, fees, benefits, discount, VAT and total. |
+| **Generate Bumper Cars Safety Inspection** | `venue=None, arena=None, inspector=None, inspection_date=None, issues=None, status=None, overrides=None` | Generates a safety inspection with issues, score, grade, pass status, fee, VAT and total. |
+| **Generate Bumper Cars Party Event** | `venue=None, customer_name=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a bumper car party event with guests, per-guest price, discount, VAT and total. |
+| **Generate Bumper Cars Venue Invoice** | `venue=None, ticket_order=None, booking=None, membership=None, safety_inspection=None, party_event=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled bumper car invoice from ticket orders, bookings, memberships, inspections and party events. |
+
+### 269. Pancake Shops — `PancakeShopDataGenerator`
+
+Pancake shops, chefs, customers, products, orders, deliveries, combos, catering orders, quality checks and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/PancakeShopDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${shop}=    Generate Pancake Shop    city=Riyadh
+    ${product}=    Generate Pancake Product    pancake_type=Buttermilk    topping=Maple Syrup
+    ${order}=    Generate Pancake Order    items_count=3
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get Pancake Types** | — | Returns supported pancake types. |
+| **Get Pancake Toppings** | — | Returns supported pancake toppings. |
+| **Generate Pancake Shop** | `name=None, city=None, status=None, overrides=None` | Generates a pancake shop with griddles, chefs, pancake types, toppings, services and pricing. |
+| **Generate Pancake Chef** | `shop=None, name=None, specialty=None, status=None, overrides=None` | Generates a pancake chef with specialty, certifications, experience, languages and status. |
+| **Generate Pancake Customer** | `shop=None, name=None, customer_type=None, status=None, overrides=None` | Generates a pancake customer with type, contact, preferences, history and status. |
+| **Generate Pancake Product** | `shop=None, name=None, pancake_type=None, topping=None, size=None, price=None, overrides=None` | Generates a pancake product with type, topping, size, price, cost, margin and calories. |
+| **Generate Pancake Order** | `shop=None, product=None, customer=None, items_count=None, order_date=None, discount_percent=None, status=None, overrides=None` | Generates a pancake order with item count, subtotal, discount, delivery, VAT and total. |
+| **Generate Pancake Delivery** | `shop=None, order=None, driver=None, delivery_date=None, status=None, overrides=None` | Generates a pancake delivery with distance, timing, fee, tip and status. |
+| **Generate Pancake Combo** | `shop=None, product=None, name=None, side=None, drink=None, price=None, combo_date=None, status=None, overrides=None` | Generates a pancake combo with side, drink, price, cost, margin, VAT and total. |
+| **Generate Pancake Catering Order** | `shop=None, customer=None, event_date=None, guests=None, per_guest=None, discount_percent=None, status=None, overrides=None` | Generates a pancake catering order with guests, per-guest price, discount, VAT and total. |
+| **Generate Pancake Quality Check** | `shop=None, product=None, inspector=None, check_date=None, status=None, overrides=None` | Generates a pancake quality check with temperature, defects, score, grade, passed and status. |
+| **Generate Pancake Shop Invoice** | `shop=None, order=None, delivery=None, combo=None, catering_order=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled pancake-shop invoice from orders, deliveries, combos and catering orders. |
+
+### 270. HRTech Platforms — `HRTechPlatformDataGenerator`
+
+HR technology platforms, consultants, customers, job requisitions, candidates, applications, payroll runs, subscriptions, compliance audits and invoices.
+
+**Import:** `Library    Libraries/Utilities/DataGenerators/Technology/HRTechPlatformDataGenerator.py`
+
+**Example:**
+
+```robot
+    ${platform}=    Generate HRTech Platform    city=Riyadh
+    ${requisition}=    Generate HRTech Job Requisition    openings=3    posting_fee=750
+    ${payroll}=    Generate HRTech Payroll Run    employees_count=50
+```
+
+| Keyword | Arguments | Description |
+| --- | --- | --- |
+| **Get HRTech Modules** | — | Returns supported HR technology platform modules. |
+| **Get HRTech Plans** | — | Returns supported HR technology subscription plans. |
+| **Generate HRTech Platform** | `name=None, city=None, status=None, overrides=None` | Generates an HR-tech platform with modules, plans, features, integrations and status. |
+| **Generate HRTech Consultant** | `platform=None, name=None, specialty=None, status=None, overrides=None` | Generates an HR-tech consultant with specialty, certifications, experience, languages and rate. |
+| **Generate HRTech Customer** | `platform=None, name=None, customer_type=None, status=None, overrides=None` | Generates an HR-tech customer with company details, employees, spend, modules and status. |
+| **Generate HRTech Job Requisition** | `platform=None, customer=None, title=None, department=None, location=None, openings=None, salary_per_hire=None, posting_fee=None, status=None, overrides=None` | Generates a job requisition with openings, salary budget, posting fee and status. |
+| **Generate HRTech Candidate** | `platform=None, name=None, target_title=None, experience_years=None, source=None, status=None, overrides=None` | Generates a candidate with target title, experience, salary expectations, rating and contacts. |
+| **Generate HRTech Application** | `platform=None, requisition=None, candidate=None, application_date=None, stage=None, match_score=None, status=None, overrides=None` | Generates a job application with stage, match score, interview score, fee and status. |
+| **Generate HRTech Payroll Run** | `platform=None, customer=None, pay_period=None, employees_count=None, gross_total=None, deductions_total=None, status=None, overrides=None` | Generates a payroll run with gross, deductions, net pay, employer contributions and service fee. |
+| **Generate HRTech Subscription** | `platform=None, customer_name=None, plan=None, months=None, employees=None, start_date=None, status=None, overrides=None` | Generates an HR-tech subscription with plan, employees, discount, VAT and total. |
+| **Generate HRTech Compliance Audit** | `platform=None, customer=None, consultant=None, framework=None, audit_date=None, controls_failed=None, status=None, overrides=None` | Generates a compliance audit with controls, score, grade, pass status, fee, VAT and total. |
+| **Generate HRTech Platform Invoice** | `platform=None, subscription=None, job_requisition=None, payroll_run=None, compliance_audit=None, application=None, discount_percent=None, status=None, overrides=None` | Generates a reconciled HR-tech invoice from subscriptions, requisitions, payroll runs, audits and applications. |
 
 ## Return value conventions
 

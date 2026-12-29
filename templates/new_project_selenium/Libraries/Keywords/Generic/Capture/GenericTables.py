@@ -2112,3 +2112,1513 @@ class GenericTables(GenericSupport):
             if self._bool(fail_on_error):
                 self._fail(message)
         return ok
+
+    @keyword("Generic Assert Table Column Empty Count At Least")
+    def generic_assert_table_column_empty_count_at_least(self, table_locator, column_index, minimum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column has at least the minimum number of empty values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_count`` (required): Minimum required number of empty values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has at least the minimum empty values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Empty Count At Least | //table | 0 | 1 |
+        """
+        actual = self.generic_capture_table_column_empty_count(
+            table_locator, column_index, include_header=include_header
+        )
+        ok = int(actual) >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} empty value(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Non Empty Count At Most")
+    def generic_assert_table_column_non_empty_count_at_most(self, table_locator, column_index, maximum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column has at most the maximum number of non-empty values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_count`` (required): Maximum allowed number of non-empty values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has at most the maximum non-empty values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Non Empty Count At Most | //table | 1 | 3 |
+        """
+        actual = self.generic_capture_table_column_non_empty_count(
+            table_locator, column_index, include_header=include_header
+        )
+        ok = int(actual) <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} non-empty value(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Row Count Not Equals")
+    def generic_assert_table_row_count_not_equals(self, table_locator, unexpected_count, include_header=True, fail_on_error=True):
+        """Asserts a table row count differs from the unexpected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``unexpected_count`` (required): Row count that must not match the table.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the table row count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Table Row Count Not Equals | //table | 0 |
+        """
+        rows = self._rows(table_locator, True, self._bool(include_header), True)
+        actual = len(rows)
+        ok = actual != int(unexpected_count)
+        if not ok:
+            message = f"Table '{table_locator}' has {actual} row(s), expected a count other than {unexpected_count}"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+        return ok
+
+    @keyword("Generic Assert Table Cell By Header Contains")
+    def generic_assert_table_cell_by_header_contains(
+        self,
+        table_locator,
+        row_index,
+        header_text,
+        expected_substring,
+        include_header=True,
+        ignore_case=True,
+        fail_on_error=True,
+    ):
+        """Asserts a table cell located by column header contains the expected text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``header_text`` (required): Table header text used to locate the column.
+        - ``expected_substring`` (required): Substring expected in the cell value.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the located cell contains the expected substring.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell By Header Contains | //table | 0 | Email | example |
+        """
+        column_index = self.generic_get_table_column_index(table_locator, header_text)
+        if column_index < 0:
+            message = f"Column header '{header_text}' was not found in '{table_locator}'"
+            logger.error(message)
+            if self._bool(fail_on_error):
+                self._fail(message)
+            return False
+        effective_row = int(row_index) if self._bool(include_header) else int(row_index) + 1
+        return self.generic_assert_table_cell_contains(
+            table_locator,
+            effective_row,
+            column_index,
+            expected_substring,
+            include_header=True,
+            ignore_case=ignore_case,
+            fail_on_error=fail_on_error,
+        )
+
+    @keyword("Generic Assert Table Column Empty Count Equals")
+    def generic_assert_table_column_empty_count_equals(self, table_locator, column_index, expected_count, include_header=False, fail_on_error=True):
+        """Asserts a table column has exactly the expected number of empty values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_count`` (required): Exact expected number of empty values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has exactly the expected number of empty values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Empty Count Equals | //table | 0 | 2 |
+        """
+        actual = self.generic_capture_table_column_empty_count(
+            table_locator, column_index, include_header=include_header
+        )
+        ok = int(actual) == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} empty value(s), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Capture Table Column Header Index")
+    def generic_capture_table_column_header_index(self, table_locator, header_text, exact=False, ignore_case=True):
+        """Returns the zero-based column index for a table header text, or -1 when absent.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``header_text`` (required): Header text to locate.
+        - ``exact`` (default ``False``): When ``True``, require exact normalized matching; ``False`` allows substring matching.
+        - ``ignore_case`` (default ``True``): When ``True``, compare case-insensitively.
+
+        Returns:
+        Integer zero-based column index, or ``-1`` when the header is not found.
+
+        Example:
+        | ${result}= | Generic Capture Table Column Header Index | //table | Email |
+        """
+        return int(self.generic_get_table_column_index(
+            table_locator, header_text, exact=exact, ignore_case=ignore_case
+        ))
+
+    @keyword("Generic Assert Table Column Unique Count Equals")
+    def generic_assert_table_column_unique_count_equals(self, table_locator, column_index, expected_count, include_header=False, fail_on_error=True):
+        """Asserts a table column has exactly the expected number of unique values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_count`` (required): Exact expected number of unique values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has exactly the expected number of unique values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Unique Count Equals | //table | 0 | 3 |
+        """
+        actual = self.generic_capture_table_column_unique_count(table_locator, column_index, include_header=include_header)
+        ok = int(actual) == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} unique value(s), expected exactly {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Non Empty Count Equals")
+    def generic_assert_table_column_non_empty_count_equals(self, table_locator, column_index, expected_count, include_header=False, fail_on_error=True):
+        """Asserts a table column has exactly the expected number of non-empty values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_count`` (required): Exact expected number of non-empty values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has exactly the expected number of non-empty values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Non Empty Count Equals | //table | 1 | 2 |
+        """
+        actual = self.generic_capture_table_column_non_empty_count(table_locator, column_index, include_header=include_header)
+        ok = int(actual) == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} non-empty value(s), expected exactly {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Cell Text Length At Least")
+    def generic_assert_table_cell_text_length_at_least(self, table_locator, row_index, column_index, minimum_length, include_header=True, fail_on_error=True):
+        """Asserts a table cell's stripped text length is at least the minimum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_length`` (required): Minimum required text length.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the cell text length is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Text Length At Least | //table | 0 | 0 | 3 |
+        """
+        actual = int(self.generic_capture_table_cell_text_length(table_locator, row_index, column_index, include_header=include_header))
+        ok = actual >= int(minimum_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table cell ({row_index}, {column_index}) text length was {actual}, expected at least {minimum_length}")
+        return ok
+
+    @keyword("Generic Assert Table Cell Text Length At Most")
+    def generic_assert_table_cell_text_length_at_most(self, table_locator, row_index, column_index, maximum_length, include_header=True, fail_on_error=True):
+        """Asserts a table cell's stripped text length is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_length`` (required): Maximum allowed text length.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the cell text length is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell Text Length At Most | //table | 0 | 0 | 20 |
+        """
+        actual = int(self.generic_capture_table_cell_text_length(table_locator, row_index, column_index, include_header=include_header))
+        ok = actual <= int(maximum_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table cell ({row_index}, {column_index}) text length was {actual}, expected at most {maximum_length}")
+        return ok
+
+    @keyword("Generic Assert Table Cell By Header Not Contains")
+    def generic_assert_table_cell_by_header_not_contains(self, table_locator, row_index, header_text, unexpected_substring, include_header=True, ignore_case=True, fail_on_error=True):
+        """Asserts a table cell located by column header does not contain the given text.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``header_text`` (required): Table header text used to locate the column.
+        - ``unexpected_substring`` (required): Substring that must not appear in the cell value.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``ignore_case`` (default ``True``): When ``True``, compare text case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the cell value does not contain the substring.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell By Header Not Contains | //table | 0 | Email | spam |
+        """
+        column_index = self.generic_get_table_column_index(table_locator, header_text)
+        if column_index < 0:
+            if self._bool(fail_on_error):
+                self._fail(f"Column header '{header_text}' was not found in '{table_locator}'")
+            return False
+        effective_row = int(row_index) if self._bool(include_header) else int(row_index) + 1
+        actual = str(self.generic_capture_table_cell_text(table_locator, effective_row, column_index) or "")
+        needle = str(unexpected_substring)
+        ok = needle.lower() not in actual.lower() if self._bool(ignore_case) else needle not in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table cell '{header_text}' was '{actual}', expected not to contain '{unexpected_substring}'")
+        return ok
+
+    @keyword("Generic Assert Table Cell By Header Matches Regex")
+    def generic_assert_table_cell_by_header_matches_regex(self, table_locator, row_index, header_text, pattern, include_header=True, ignore_case=False, fail_on_error=True):
+        """Asserts a table cell located by column header matches a regular expression.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``header_text`` (required): Table header text used to locate the column.
+        - ``pattern`` (required): Regular expression expected to match the cell text.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``ignore_case`` (default ``False``): When ``True``, match case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the cell text matches the regular expression.
+
+        Example:
+        | ${result}= | Generic Assert Table Cell By Header Matches Regex | //table | 0 | Email | ^.+@.+$ |
+        """
+        column_index = self.generic_get_table_column_index(table_locator, header_text)
+        if column_index < 0:
+            if self._bool(fail_on_error):
+                self._fail(f"Column header '{header_text}' was not found in '{table_locator}'")
+            return False
+        effective_row = int(row_index) if self._bool(include_header) else int(row_index) + 1
+        actual = str(self.generic_capture_table_cell_text(table_locator, effective_row, column_index) or "")
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), actual, flags) is not None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table cell '{header_text}' was '{actual}', expected to match '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert Table Column Sum Equals")
+    def generic_assert_table_column_sum_equals(self, table_locator, column_index, expected_sum, include_header=False, fail_on_error=True):
+        """Asserts the sum of numeric values in a table column equals the expected sum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_sum`` (required): Expected numeric sum of the column.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the numeric column sum equals the expected sum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Sum Equals | //table | 2 | 100 |
+        """
+        actual = float(self.generic_capture_table_column_sum(table_locator, column_index, include_header=include_header) or 0.0)
+        ok = abs(actual - float(expected_sum)) < 0.01
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} sum was {actual}, expected {expected_sum}")
+        return ok
+
+    @keyword("Generic Assert Table Column Average At Least")
+    def generic_assert_table_column_average_at_least(self, table_locator, column_index, minimum_average, include_header=False, fail_on_error=True):
+        """Asserts the average of numeric values in a table column is at least the minimum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_average`` (required): Minimum allowed numeric average.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the numeric column average is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Average At Least | //table | 2 | 10 |
+        """
+        actual = self.generic_capture_table_column_average(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) >= float(minimum_average)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} average was {actual}, expected at least {minimum_average}")
+        return ok
+
+    @keyword("Generic Assert Table Column Sum At Least")
+    def generic_assert_table_column_sum_at_least(self, table_locator, column_index, minimum_sum, include_header=False, fail_on_error=True):
+        """Asserts the sum of numeric values in a table column is at least the minimum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_sum`` (required): Minimum allowed numeric column sum.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the numeric column sum is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Sum At Least | //table | 2 | 100 |
+        """
+        actual = float(self.generic_capture_table_column_sum(table_locator, column_index, include_header=include_header) or 0.0)
+        ok = actual >= float(minimum_sum)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} sum was {actual}, expected at least {minimum_sum}")
+        return ok
+
+    @keyword("Generic Assert Table Column Average At Most")
+    def generic_assert_table_column_average_at_most(self, table_locator, column_index, maximum_average, include_header=False, fail_on_error=True):
+        """Asserts the average of numeric values in a table column is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_average`` (required): Maximum allowed numeric average.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the numeric column average is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Average At Most | //table | 2 | 50 |
+        """
+        actual = self.generic_capture_table_column_average(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) <= float(maximum_average)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} average was {actual}, expected at most {maximum_average}")
+        return ok
+
+    @keyword("Generic Assert Table Column Sum At Most")
+    def generic_assert_table_column_sum_at_most(self, table_locator, column_index, maximum_sum, include_header=False, fail_on_error=True):
+        """Asserts the sum of numeric values in a table column is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_sum`` (required): Maximum allowed numeric column sum.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the numeric column sum is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Sum At Most | //table | 2 | 100 |
+        """
+        actual = float(self.generic_capture_table_column_sum(table_locator, column_index, include_header=include_header) or 0.0)
+        ok = actual <= float(maximum_sum)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} sum was {actual}, expected at most {maximum_sum}")
+        return ok
+
+    @keyword("Generic Assert Table Column Average Equals")
+    def generic_assert_table_column_average_equals(self, table_locator, column_index, expected_average, tolerance=0.01, include_header=False, fail_on_error=True):
+        """Asserts the average of numeric values in a table column equals the expected average.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_average`` (required): Expected numeric column average.
+        - ``tolerance`` (default ``0.01``): Allowed absolute difference.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the numeric column average is within tolerance of the expected average.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Average Equals | //table | 2 | 15 |
+        """
+        actual = self.generic_capture_table_column_average(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and abs(float(actual) - float(expected_average)) <= abs(float(tolerance))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} average was {actual}, expected {expected_average} (+/- {tolerance})")
+        return ok
+
+    @keyword("Generic Assert Table Column Numeric Count At Most")
+    def generic_assert_table_column_numeric_count_at_most(self, table_locator, column_index, maximum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column contains at most the maximum count of numeric values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_count`` (required): Maximum allowed number of numeric values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has at most the maximum numeric values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Numeric Count At Most | //table | 2 | 5 |
+        """
+        actual = int(self.generic_capture_table_column_numeric_count(table_locator, column_index, include_header=include_header) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} numeric value(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Range At Most")
+    def generic_assert_table_column_range_at_most(self, table_locator, column_index, maximum_range, include_header=False, fail_on_error=True):
+        """Asserts the numeric range (max minus min) of a table column is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_range`` (required): Maximum allowed numeric range.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column numeric range is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Range At Most | //table | 2 | 100 |
+        """
+        actual = self.generic_capture_table_column_range(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) <= float(maximum_range)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} range was {actual}, expected at most {maximum_range}")
+        return ok
+
+    @keyword("Generic Assert Table Column Non Numeric Count At Least")
+    def generic_assert_table_column_non_numeric_count_at_least(self, table_locator, column_index, minimum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column contains at least the minimum count of non-numeric values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_count`` (required): Minimum required number of non-numeric values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has at least the minimum non-numeric values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Non Numeric Count At Least | //table | 1 | 2 |
+        """
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        numeric = int(self.generic_capture_table_column_numeric_count(table_locator, column_index, include_header=include_header) or 0)
+        actual = max(0, len(values) - numeric)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} non-numeric value(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Non Numeric Count At Most")
+    def generic_assert_table_column_non_numeric_count_at_most(self, table_locator, column_index, maximum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column contains at most the maximum count of non-numeric values.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_count`` (required): Maximum allowed number of non-numeric values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column has at most the maximum non-numeric values.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Non Numeric Count At Most | //table | 1 | 3 |
+        """
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        numeric = int(self.generic_capture_table_column_numeric_count(table_locator, column_index, include_header=include_header) or 0)
+        actual = max(0, len(values) - numeric)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} non-numeric value(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Median At Most")
+    def generic_assert_table_column_median_at_most(self, table_locator, column_index, maximum_median, include_header=False, fail_on_error=True):
+        """Asserts the median of numeric values in a table column is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_median`` (required): Maximum allowed column median.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column median is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Median At Most | //table | 2 | 50 |
+        """
+        actual = self.generic_capture_table_column_median(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) <= float(maximum_median)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} median was {actual}, expected at most {maximum_median}")
+        return ok
+
+    @keyword("Generic Assert Table Column Median At Least")
+    def generic_assert_table_column_median_at_least(self, table_locator, column_index, minimum_median, include_header=False, fail_on_error=True):
+        """Asserts the median of numeric values in a table column is at least the minimum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_median`` (required): Minimum required column median.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column median is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Median At Least | //table | 2 | 10 |
+        """
+        actual = self.generic_capture_table_column_median(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) >= float(minimum_median)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} median was {actual}, expected at least {minimum_median}")
+        return ok
+
+    @keyword("Generic Assert Table Column Max Value At Most")
+    def generic_assert_table_column_max_value_at_most(self, table_locator, column_index, maximum_value, include_header=False, fail_on_error=True):
+        """Asserts the maximum numeric value in a table column is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_value`` (required): Maximum allowed numeric value in the column.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column maximum value is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Max Value At Most | //table | 2 | 100 |
+        """
+        actual = self.generic_capture_table_column_max_value(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) <= float(maximum_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} max value was {actual}, expected at most {maximum_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Min Value At Least")
+    def generic_assert_table_column_min_value_at_least(self, table_locator, column_index, minimum_value, include_header=False, fail_on_error=True):
+        """Asserts the minimum numeric value in a table column is at least the minimum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_value`` (required): Minimum required numeric value in the column.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column minimum value is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Min Value At Least | //table | 2 | 10 |
+        """
+        actual = self.generic_capture_table_column_min_value(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) >= float(minimum_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} min value was {actual}, expected at least {minimum_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Sum Not Equals")
+    def generic_assert_table_column_sum_not_equals(self, table_locator, column_index, unexpected_sum, include_header=False, fail_on_error=True):
+        """Asserts the sum of numeric values in a table column differs from the unexpected sum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_sum`` (required): Column sum that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column sum differs from the unexpected sum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Sum Not Equals | //table | 2 | 0 |
+        """
+        actual = self.generic_capture_table_column_sum(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and abs(float(actual) - float(unexpected_sum)) > 1e-9
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} sum was {actual}, expected something other than {unexpected_sum}")
+        return ok
+
+    @keyword("Generic Assert Table Column Average Not Equals")
+    def generic_assert_table_column_average_not_equals(self, table_locator, column_index, unexpected_average, tolerance=0.01, include_header=False, fail_on_error=True):
+        """Asserts the average of numeric values in a table column differs from the unexpected average.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_average`` (required): Column average that must not match.
+        - ``tolerance`` (default ``0.01``): Absolute difference treated as equal.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column average differs from the unexpected average.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Average Not Equals | //table | 2 | 0 |
+        """
+        actual = self.generic_capture_table_column_average(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and abs(float(actual) - float(unexpected_average)) > float(tolerance)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} average was {actual}, expected something other than {unexpected_average}")
+        return ok
+
+    @keyword("Generic Assert Table Column Standard Deviation At Least")
+    def generic_assert_table_column_standard_deviation_at_least(self, table_locator, column_index, minimum_std, include_header=False, fail_on_error=True):
+        """Asserts the standard deviation of numeric values in a table column is at least the minimum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_std`` (required): Minimum required column standard deviation.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column standard deviation is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Standard Deviation At Least | //table | 2 | 0 |
+        """
+        actual = self.generic_capture_table_column_standard_deviation(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) >= float(minimum_std)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} standard deviation was {actual}, expected at least {minimum_std}")
+        return ok
+
+    @keyword("Generic Assert Table Column Standard Deviation At Most")
+    def generic_assert_table_column_standard_deviation_at_most(self, table_locator, column_index, maximum_std, include_header=False, fail_on_error=True):
+        """Asserts the standard deviation of numeric values in a table column is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_std`` (required): Maximum allowed column standard deviation.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column standard deviation is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Standard Deviation At Most | //table | 2 | 100 |
+        """
+        actual = self.generic_capture_table_column_standard_deviation(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) <= float(maximum_std)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} standard deviation was {actual}, expected at most {maximum_std}")
+        return ok
+
+    @keyword("Generic Assert Table Column First Value Equals")
+    def generic_assert_table_column_first_value_equals(self, table_locator, column_index, expected_value, include_header=False, fail_on_error=True):
+        """Asserts the first cell value in a table column equals the expected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected first cell value as text.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first cell value equals the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column First Value Equals | //table | 0 | Alice |
+        """
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        actual = str(values[0]).strip() if values else ""
+        ok = bool(values) and actual == str(expected_value).strip()
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} first value was '{actual}', expected '{expected_value}'")
+        return ok
+
+    @keyword("Generic Assert Table Column Last Value Equals")
+    def generic_assert_table_column_last_value_equals(self, table_locator, column_index, expected_value, include_header=False, fail_on_error=True):
+        """Asserts the last cell value in a table column equals the expected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected last cell value as text.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last cell value equals the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Last Value Equals | //table | 0 | Total |
+        """
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        actual = str(values[-1]).strip() if values else ""
+        ok = bool(values) and actual == str(expected_value).strip()
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} last value was '{actual}', expected '{expected_value}'")
+        return ok
+
+    @keyword("Generic Assert Table Headers Count At Least")
+    def generic_assert_table_headers_count_at_least(self, table_locator, minimum_count, fail_on_error=True):
+        """Asserts the table has at least the minimum number of header cells.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``minimum_count`` (required): Minimum number of header cells required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the table header count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Headers Count At Least | //table | 2 |
+        """
+        actual = len(self.generic_capture_table_headers(table_locator))
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' has {actual} header cell(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Headers Count At Most")
+    def generic_assert_table_headers_count_at_most(self, table_locator, maximum_count, fail_on_error=True):
+        """Asserts the table has at most the maximum number of header cells.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``maximum_count`` (required): Maximum allowed number of header cells.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the table header count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Headers Count At Most | //table | 20 |
+        """
+        actual = len(self.generic_capture_table_headers(table_locator))
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' has {actual} header cell(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Headers Count Not Equals")
+    def generic_assert_table_headers_count_not_equals(self, table_locator, unexpected_count, fail_on_error=True):
+        """Asserts the table header cell count differs from the unexpected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``unexpected_count`` (required): Header count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the table header count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Table Headers Count Not Equals | //table | 0 |
+        """
+        actual = len(self.generic_capture_table_headers(table_locator))
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' has {actual} header cell(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Row Cell Count At Least")
+    def generic_assert_table_row_cell_count_at_least(self, table_locator, row_index, minimum_count, include_header=True, fail_on_error=True):
+        """Asserts a table row has at least the minimum number of cells.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``minimum_count`` (required): Minimum number of cells required in the row.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the row cell count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Row Cell Count At Least | //table | 0 | 2 |
+        """
+        actual = int(self.generic_capture_table_row_cell_count(table_locator, row_index, include_header) or 0)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' row {row_index} has {actual} cell(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Row Cell Count At Most")
+    def generic_assert_table_row_cell_count_at_most(self, table_locator, row_index, maximum_count, include_header=True, fail_on_error=True):
+        """Asserts a table row has at most the maximum number of cells.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``maximum_count`` (required): Maximum allowed number of cells in the row.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the row cell count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Row Cell Count At Most | //table | 0 | 10 |
+        """
+        actual = int(self.generic_capture_table_row_cell_count(table_locator, row_index, include_header) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' row {row_index} has {actual} cell(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Row Cell Count Not Equals")
+    def generic_assert_table_row_cell_count_not_equals(self, table_locator, row_index, unexpected_count, include_header=True, fail_on_error=True):
+        """Asserts a table row cell count differs from the unexpected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``row_index`` (required): Zero-based row index (after header handling).
+        - ``unexpected_count`` (required): Cell count that must not match.
+        - ``include_header`` (default ``True``): When ``False``, ignore the header row; when ``True``, count it as row 0.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the row cell count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Table Row Cell Count Not Equals | //table | 0 | 0 |
+        """
+        actual = int(self.generic_capture_table_row_cell_count(table_locator, row_index, include_header) or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' row {row_index} has {actual} cell(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Headers Count Equals")
+    def generic_assert_table_headers_count_equals(self, table_locator, expected_count, fail_on_error=True):
+        """Asserts the table header cell count equals the expected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``expected_count`` (required): Expected number of header cells.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the table header count matches.
+
+        Example:
+        | ${result}= | Generic Assert Table Headers Count Equals | //table | 2 |
+        """
+        actual = len(self.generic_capture_table_headers(table_locator))
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' has {actual} header cell(s), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Non Empty Count Not Equals")
+    def generic_assert_table_column_non_empty_count_not_equals(self, table_locator, column_index, unexpected_count, include_header=False, fail_on_error=True):
+        """Asserts a table column's non-empty cell count differs from the unexpected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_count`` (required): Non-empty cell count that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column non-empty count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Non Empty Count Not Equals | //table | 1 | 0 |
+        """
+        actual = int(self.generic_capture_table_column_non_empty_count(table_locator, column_index, include_header) or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} non-empty cell(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Empty Count Not Equals")
+    def generic_assert_table_column_empty_count_not_equals(self, table_locator, column_index, unexpected_count, include_header=False, fail_on_error=True):
+        """Asserts a table column's empty cell count differs from the unexpected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_count`` (required): Empty cell count that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column empty cell count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Empty Count Not Equals | //table | 0 | 0 |
+        """
+        actual = int(self.generic_capture_table_column_empty_count(table_locator, column_index, include_header) or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} empty cell(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Unique Count Not Equals")
+    def generic_assert_table_column_unique_count_not_equals(self, table_locator, column_index, unexpected_count, include_header=False, fail_on_error=True):
+        """Asserts a table column's unique value count differs from the unexpected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_count`` (required): Unique value count that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column unique count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Unique Count Not Equals | //table | 0 | 0 |
+        """
+        actual = int(self.generic_capture_table_column_unique_count(table_locator, column_index, include_header) or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} unique value(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Unique Count At Most")
+    def generic_assert_table_column_unique_count_at_most(self, table_locator, column_index, maximum_count, include_header=False, fail_on_error=True):
+        """Asserts a table column's unique value count is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_count`` (required): Maximum allowed number of unique values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column unique count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Unique Count At Most | //table | 0 | 5 |
+        """
+        actual = int(self.generic_capture_table_column_unique_count(table_locator, column_index, include_header) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} unique value(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Non Numeric Count Not Equals")
+    def generic_assert_table_column_non_numeric_count_not_equals(self, table_locator, column_index, unexpected_count, include_header=False, fail_on_error=True):
+        """Asserts a table column's non-numeric value count differs from the unexpected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_count`` (required): Non-numeric value count that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column non-numeric count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Non Numeric Count Not Equals | //table | 0 | 0 |
+        """
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        numeric = int(self.generic_capture_table_column_numeric_count(table_locator, column_index, include_header=include_header) or 0)
+        actual = max(0, len(values) - numeric)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} non-numeric value(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Standard Deviation Not Equals")
+    def generic_assert_table_column_standard_deviation_not_equals(self, table_locator, column_index, unexpected_value, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric standard deviation differs from the unexpected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_value`` (required): Standard deviation value that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column standard deviation differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Standard Deviation Not Equals | //table | 2 | 0 |
+        """
+        actual = self.generic_capture_table_column_standard_deviation(table_locator, column_index, include_header)
+        ok = actual is not None and float(actual) != float(unexpected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} standard deviation was {actual}, expected something other than {unexpected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Min Value Not Equals")
+    def generic_assert_table_column_min_value_not_equals(self, table_locator, column_index, unexpected_value, include_header=False, fail_on_error=True):
+        """Asserts a table column's minimum numeric value differs from the unexpected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_value`` (required): Minimum value that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column minimum value differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Min Value Not Equals | //table | 2 | 0 |
+        """
+        actual = self.generic_capture_table_column_min_value(table_locator, column_index, include_header)
+        ok = actual is not None and float(actual) != float(unexpected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} min value was {actual}, expected something other than {unexpected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Max Value Not Equals")
+    def generic_assert_table_column_max_value_not_equals(self, table_locator, column_index, unexpected_value, include_header=False, fail_on_error=True):
+        """Asserts a table column's minimum numeric value differs from the unexpected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_value`` (required): Minimum value that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column minimum value differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Min Value Not Equals | //table | 2 | 0 |
+        """
+        actual = self.generic_capture_table_column_max_value(table_locator, column_index, include_header)
+        ok = actual is not None and float(actual) != float(unexpected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} max value was {actual}, expected something other than {unexpected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Range Not Equals")
+    def generic_assert_table_column_range_not_equals(self, table_locator, column_index, unexpected_range, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric range differs from the unexpected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_range`` (required): Range value that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column numeric range differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Range Not Equals | //table | 2 | 0 |
+        """
+        actual = self.generic_capture_table_column_range(table_locator, column_index, include_header)
+        ok = actual is not None and float(actual) != float(unexpected_range)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} range was {actual}, expected something other than {unexpected_range}")
+        return ok
+
+    @keyword("Generic Assert Table Column Standard Deviation Equals")
+    def generic_assert_table_column_standard_deviation_equals(self, table_locator, column_index, expected_value, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric standard deviation equals the expected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected standard deviation value.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column standard deviation equals the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Standard Deviation Equals | //table | 2 | 5.0 |
+        """
+        actual = self.generic_capture_table_column_standard_deviation(table_locator, column_index, include_header)
+        ok = actual is not None and float(actual) == float(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} standard deviation was {actual}, expected {expected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Non Numeric Count Equals")
+    def generic_assert_table_column_non_numeric_count_equals(self, table_locator, column_index, expected_count, include_header=False, fail_on_error=True):
+        """Asserts a table column's non-numeric value count equals the expected count.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_count`` (required): Expected number of non-numeric values.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column non-numeric count matches.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Non Numeric Count Equals | //table | 1 | 2 |
+        """
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        numeric = int(self.generic_capture_table_column_numeric_count(table_locator, column_index, include_header=include_header) or 0)
+        actual = max(0, len(values) - numeric)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} has {actual} non-numeric value(s), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Table Column Median Equals")
+    def generic_assert_table_column_median_equals(self, table_locator, column_index, expected_value, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric median equals the expected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected median value.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column median equals the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Median Equals | //table | 2 | 15.0 |
+        """
+        actual = self.generic_capture_table_column_median(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) == float(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} median was {actual}, expected {expected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Median Not Equals")
+    def generic_assert_table_column_median_not_equals(self, table_locator, column_index, unexpected_value, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric median differs from the unexpected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_value`` (required): Median value that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column median differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Median Not Equals | //table | 2 | 0 |
+        """
+        actual = self.generic_capture_table_column_median(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) != float(unexpected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} median was {actual}, expected something other than {unexpected_value}")
+        return ok
+
+    def _capture_table_column_variance(self, table_locator, column_index, include_header=False):
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        numbers = []
+        for value in values:
+            text = str(value or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+            try:
+                numbers.append(float(text))
+            except ValueError:
+                continue
+        if not numbers:
+            return None
+        mean = sum(numbers) / len(numbers)
+        variance = sum((number - mean) ** 2 for number in numbers) / len(numbers)
+        return round(variance, 2)
+
+    @keyword("Generic Assert Table Column Variance Equals")
+    def generic_assert_table_column_variance_equals(self, table_locator, column_index, expected_value, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric population variance equals the expected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected population variance.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column variance equals the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Variance Equals | //table | 2 | 25.0 |
+        """
+        actual = self._capture_table_column_variance(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) == float(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} variance was {actual}, expected {expected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Variance Not Equals")
+    def generic_assert_table_column_variance_not_equals(self, table_locator, column_index, unexpected_value, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric population variance differs from the unexpected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_value`` (required): Variance value that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column variance differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Variance Not Equals | //table | 2 | 0 |
+        """
+        actual = self._capture_table_column_variance(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) != float(unexpected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} variance was {actual}, expected something other than {unexpected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Variance At Least")
+    def generic_assert_table_column_variance_at_least(self, table_locator, column_index, minimum_variance, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric population variance is at least the minimum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``minimum_variance`` (required): Minimum required population variance.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column variance is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Variance At Least | //table | 2 | 10.0 |
+        """
+        actual = self._capture_table_column_variance(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) >= float(minimum_variance)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} variance was {actual}, expected at least {minimum_variance}")
+        return ok
+
+    @keyword("Generic Assert Table Column Variance At Most")
+    def generic_assert_table_column_variance_at_most(self, table_locator, column_index, maximum_variance, include_header=False, fail_on_error=True):
+        """Asserts a table column's numeric population variance is at most the maximum.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``maximum_variance`` (required): Maximum allowed population variance.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column variance is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Variance At Most | //table | 2 | 100.0 |
+        """
+        actual = self._capture_table_column_variance(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) <= float(maximum_variance)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} variance was {actual}, expected at most {maximum_variance}")
+        return ok
+
+    def _capture_table_column_product(self, table_locator, column_index, include_header=False):
+        values = self.generic_capture_table_column(table_locator, column_index, include_header=include_header)
+        numbers = []
+        for value in values:
+            text = str(value or "").replace(",", "").replace("%", "").replace("SAR", "").strip()
+            try:
+                numbers.append(float(text))
+            except ValueError:
+                continue
+        if not numbers:
+            return None
+        product = 1.0
+        for number in numbers:
+            product *= number
+        return round(product, 2)
+
+    @keyword("Generic Assert Table Column Product Equals")
+    def generic_assert_table_column_product_equals(self, table_locator, column_index, expected_value, include_header=False, fail_on_error=True):
+        """Asserts the product of numeric values in a table column equals the expected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``expected_value`` (required): Expected numeric product.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column product equals the expected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Product Equals | //table | 2 | 200.0 |
+        """
+        actual = self._capture_table_column_product(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) == float(expected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} product was {actual}, expected {expected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Product Not Equals")
+    def generic_assert_table_column_product_not_equals(self, table_locator, column_index, unexpected_value, include_header=False, fail_on_error=True):
+        """Asserts the product of numeric values in a table column differs from the unexpected value.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``unexpected_value`` (required): Numeric product that must not match.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column product differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Product Not Equals | //table | 2 | 0 |
+        """
+        actual = self._capture_table_column_product(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) != float(unexpected_value)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} product was {actual}, expected something other than {unexpected_value}")
+        return ok
+
+    @keyword("Generic Assert Table Column Sum Greater Than")
+    def generic_assert_table_column_sum_greater_than(self, table_locator, column_index, threshold, include_header=False, fail_on_error=True):
+        """Asserts the numeric sum of a table column is strictly greater than the threshold.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``threshold`` (required): Numeric sum threshold.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column sum is strictly greater than the threshold.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Sum Greater Than | //table | 1 | 25 |
+        """
+        actual = self.generic_capture_table_column_sum(table_locator, column_index, include_header=include_header)
+        ok = float(actual) > float(threshold)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} sum was {actual}, expected greater than {threshold}")
+        return ok
+
+    @keyword("Generic Assert Table Column Sum Less Than")
+    def generic_assert_table_column_sum_less_than(self, table_locator, column_index, threshold, include_header=False, fail_on_error=True):
+        """Asserts the numeric sum of a table column is strictly less than the threshold.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``threshold`` (required): Numeric sum threshold.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column sum is strictly less than the threshold.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Sum Less Than | //table | 1 | 100 |
+        """
+        actual = self.generic_capture_table_column_sum(table_locator, column_index, include_header=include_header)
+        ok = float(actual) < float(threshold)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} sum was {actual}, expected less than {threshold}")
+        return ok
+
+    @keyword("Generic Assert Table Column Average Greater Than")
+    def generic_assert_table_column_average_greater_than(self, table_locator, column_index, threshold, include_header=False, fail_on_error=True):
+        """Asserts the numeric average of a table column is strictly greater than the threshold.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``threshold`` (required): Numeric average threshold.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column average is strictly greater than the threshold.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Average Greater Than | //table | 1 | 10 |
+        """
+        actual = self.generic_capture_table_column_average(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) > float(threshold)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} average was {actual}, expected greater than {threshold}")
+        return ok
+
+    @keyword("Generic Assert Table Column Average Less Than")
+    def generic_assert_table_column_average_less_than(self, table_locator, column_index, threshold, include_header=False, fail_on_error=True):
+        """Asserts the numeric average of a table column is strictly less than the threshold.
+
+        Arguments:
+        - ``table_locator`` (required): XPath or CSS selector for the table element.
+        - ``column_index`` (required): Zero-based column index.
+        - ``threshold`` (required): Numeric average threshold.
+        - ``include_header`` (default ``False``): When ``False``, ignore the header row; when ``True``, include it.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the column average is strictly less than the threshold.
+
+        Example:
+        | ${result}= | Generic Assert Table Column Average Less Than | //table | 1 | 100 |
+        """
+        actual = self.generic_capture_table_column_average(table_locator, column_index, include_header=include_header)
+        ok = actual is not None and float(actual) < float(threshold)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Table '{table_locator}' column {column_index} average was {actual}, expected less than {threshold}")
+        return ok

@@ -1188,3 +1188,1219 @@ class GenericAccessibility(GenericSupport):
         if not ok and self._bool(fail_on_error):
             self._fail(f"Document title length was {actual}, expected at least {minimum_length}")
         return ok
+
+    @keyword("Generic Assert Page Title Length At Most")
+    def generic_assert_page_title_length_at_most(self, maximum_length, fail_on_error=True):
+        """Asserts the document title length is at most the maximum number of characters.
+
+        Arguments:
+        - ``maximum_length`` (required): Maximum allowed title character length.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the title length is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Title Length At Most | 60 |
+        """
+        actual = self.generic_capture_document_title_length()
+        ok = actual <= int(maximum_length)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Document title length was {actual}, expected at most {maximum_length}")
+        return ok
+
+    @keyword("Generic Capture Document Language")
+    def generic_capture_document_language(self):
+        """Returns the document language from the html lang attribute, falling back to the browser language.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        String language code such as ``en`` or ``ar``, or an empty string if unavailable.
+
+        Example:
+        | ${result}= | Generic Capture Document Language |
+        """
+        result = self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return String(document.documentElement.getAttribute('lang') || navigator.language || '').trim(); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Assert Page Has No Autofocus")
+    def generic_assert_page_has_no_autofocus(self, fail_on_error=True):
+        """Asserts the page has no elements with the autofocus attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no autofocus elements are present.
+
+        Example:
+        | ${result}= | Generic Assert Page Has No Autofocus |
+        """
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll('[autofocus]').length; }",
+            all_elements=False,
+        ) or 0)
+        ok = count == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page has {count} element(s) with autofocus")
+        return ok
+
+    @keyword("Generic Capture Heading Level Counts")
+    def generic_capture_heading_level_counts(self):
+        """Returns a dictionary with the count of each heading level (h1-h6).
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        Dictionary with keys ``h1``, ``h2``, ``h3``, ``h4``, ``h5``, ``h6`` containing integer counts.
+
+        Example:
+        | ${result}= | Generic Capture Heading Level Counts |
+        """
+        script = (
+            "(elements,arg)=>{ const counts = {'h1': 0, 'h2': 0, 'h3': 0, 'h4': 0, 'h5': 0, 'h6': 0}; "
+            "Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).forEach((el) => { "
+            "const tag = String(el.tagName || '').toLowerCase(); if (tag in counts) { counts[tag] += 1; } }); return counts; }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        data = dict(result or {})
+        return {key: int(data.get(key, 0) or 0) for key in ("h1", "h2", "h3", "h4", "h5", "h6")}
+
+    @keyword("Generic Assert Page Has Heading Count At Most")
+    def generic_assert_page_has_heading_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts the page has at most the maximum number of heading elements.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum number of heading elements allowed.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the heading count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Heading Count At Most | 10 |
+        """
+        actual = self.generic_capture_heading_count()
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page has {actual} heading(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Focusable Elements Count At Most")
+    def generic_assert_focusable_elements_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts the page has at most maximum_count focusable elements.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum number of focusable elements allowed.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the focusable element count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Focusable Elements Count At Most | 50 |
+        """
+        focusable = self.generic_capture_focusable_elements()
+        actual = len(focusable)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} focusable elements, expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Capture Links With Target Blank Missing Rel")
+    def generic_capture_links_with_target_blank_missing_rel(self):
+        """Returns links opening in a new tab without a rel attribute containing ``noopener`` or ``noreferrer``.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of captured link descriptors (``href``, ``text`` and ``rel``).
+
+        Example:
+        | ${result}= | Generic Capture Links With Target Blank Missing Rel |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('a[target=_blank]')).filter((link) => { "
+            "const rel = String(link.getAttribute('rel') || '').toLowerCase(); "
+            "return !rel.includes('noopener') && !rel.includes('noreferrer'); })"
+            ".map((link) => ({ href: String(link.getAttribute('href') || ''), text: String(link.innerText || link.textContent || '').replace(/\\s+/g, ' ').trim(), "
+            "rel: String(link.getAttribute('rel') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Target Blank Links Have Rel")
+    def generic_assert_all_target_blank_links_have_rel(self, fail_on_error=True):
+        """Asserts every link with target=_blank has rel containing noopener or noreferrer.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when all target=_blank links include a safe rel value.
+
+        Example:
+        | ${result}= | Generic Assert All Target Blank Links Have Rel |
+        """
+        links = self.generic_capture_links_with_target_blank_missing_rel()
+        ok = len(links) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Target=_blank links missing safe rel found: {links}")
+        return ok
+
+    @keyword("Generic Capture Buttons Without Type")
+    def generic_capture_buttons_without_type(self):
+        """Returns button elements that have no explicit non-empty type attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of button descriptors (``id``, ``class`` and ``text``).
+
+        Example:
+        | ${result}= | Generic Capture Buttons Without Type |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('button')).filter((button) => { "
+            "const type = button.getAttribute('type'); return !type || String(type).trim() === ''; })"
+            ".map((button) => ({ id: String(button.id || ''), class: String(button.className || ''), "
+            "text: String(button.innerText || button.textContent || '').replace(/\\s+/g, ' ').trim() })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Buttons Have Type")
+    def generic_assert_all_buttons_have_type(self, fail_on_error=True):
+        """Asserts every button element defines an explicit non-empty type attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every button has an explicit type attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Buttons Have Type |
+        """
+        buttons = self.generic_capture_buttons_without_type()
+        ok = len(buttons) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Buttons without type attribute found: {buttons}")
+        return ok
+
+    @keyword("Generic Capture Buttons Without Accessible Names")
+    def generic_capture_buttons_without_accessible_names(self):
+        """Returns buttons that have no visible text, aria-label or title.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of button descriptors (``id``, ``class`` and ``html`` snippet).
+
+        Example:
+        | ${result}= | Generic Capture Buttons Without Accessible Names |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('button')).filter((button) => { "
+            "const text = String(button.innerText || button.textContent || '').replace(/\\s+/g, ' ').trim(); "
+            "const label = String(button.getAttribute('aria-label') || '').trim(); "
+            "const title = String(button.getAttribute('title') || '').trim(); "
+            "return text === '' && label === '' && title === ''; })"
+            ".map((button) => ({ id: String(button.id || ''), class: String(button.className || ''), "
+            "html: String(button.outerHTML || '').slice(0, 160) })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert Page Has No Buttons Without Accessible Names")
+    def generic_assert_page_has_no_buttons_without_accessible_names(self, fail_on_error=True):
+        """Asserts every button has visible text, an aria-label or a title.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every button has an accessible name.
+
+        Example:
+        | ${result}= | Generic Assert Page Has No Buttons Without Accessible Names |
+        """
+        buttons = self.generic_capture_buttons_without_accessible_names()
+        ok = len(buttons) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Buttons without accessible names found: {buttons}")
+        return ok
+
+    @keyword("Generic Capture Empty Headings")
+    def generic_capture_empty_headings(self):
+        """Returns heading elements whose normalized visible text is empty.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of empty heading descriptors (``tag``, ``id`` and ``class``).
+
+        Example:
+        | ${result}= | Generic Capture Empty Headings |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter((heading) => { "
+            "return String(heading.innerText || heading.textContent || '').replace(/\\s+/g, ' ').trim() === ''; })"
+            ".map((heading) => ({ tag: String(heading.tagName || '').toLowerCase(), id: String(heading.id || ''), class: String(heading.className || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert Page Has Exactly One Main Landmark")
+    def generic_assert_page_has_exactly_one_main_landmark(self, fail_on_error=True):
+        """Asserts the page has exactly one main landmark (``<main>`` or role=main).
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when exactly one main landmark exists.
+
+        Example:
+        | ${result}= | Generic Assert Page Has Exactly One Main Landmark |
+        """
+        count = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll('main, [role=main]').length; }",
+            all_elements=False,
+        ) or 0)
+        ok = count == 1
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Page has {count} main landmark(s), expected exactly 1")
+        return ok
+
+    @keyword("Generic Capture Inputs Without Autocomplete")
+    def generic_capture_inputs_without_autocomplete(self):
+        """Returns visible input fields that have no autocomplete attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of input descriptors (``id``, ``name``, ``type`` and ``placeholder``).
+
+        Example:
+        | ${result}= | Generic Capture Inputs Without Autocomplete |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('input')).filter((input) => { "
+            "const type = String(input.getAttribute('type') || 'text').toLowerCase(); "
+            "if (['hidden', 'submit', 'button', 'reset', 'image', 'file'].includes(type)) { return false; } "
+            "const style = window.getComputedStyle(input); const rect = input.getBoundingClientRect(); "
+            "if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) { return false; } "
+            "return !String(input.getAttribute('autocomplete') || '').trim(); })"
+            ".map((input) => ({ id: String(input.id || ''), name: String(input.getAttribute('name') || ''), "
+            "type: String(input.getAttribute('type') || 'text').toLowerCase(), placeholder: String(input.getAttribute('placeholder') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Inputs Have Autocomplete")
+    def generic_assert_all_inputs_have_autocomplete(self, fail_on_error=True):
+        """Asserts every visible input field defines a non-empty autocomplete attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when all visible input fields define an autocomplete attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Inputs Have Autocomplete |
+        """
+        inputs = self.generic_capture_inputs_without_autocomplete()
+        ok = len(inputs) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Inputs without autocomplete attribute found: {inputs}")
+        return ok
+
+    @keyword("Generic Capture Iframes Without Title")
+    def generic_capture_iframes_without_title(self):
+        """Returns iframe elements that have no non-empty title attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of iframe descriptors (``id``, ``src`` and ``name``).
+
+        Example:
+        | ${result}= | Generic Capture Iframes Without Title |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('iframe')).filter((frame) => { "
+            "return String(frame.getAttribute('title') || '').trim() === ''; })"
+            ".map((frame) => ({ id: String(frame.id || ''), src: String(frame.getAttribute('src') || ''), name: String(frame.getAttribute('name') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Iframes Have Title")
+    def generic_assert_all_iframes_have_title(self, fail_on_error=True):
+        """Asserts every iframe element defines a non-empty title attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every iframe has a title attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Iframes Have Title |
+        """
+        frames = self.generic_capture_iframes_without_title()
+        ok = len(frames) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframes without title attribute found: {frames}")
+        return ok
+
+    @keyword("Generic Capture Tables Without Headers")
+    def generic_capture_tables_without_headers(self):
+        """Returns table elements that have no header cells, scope attributes or caption.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of table descriptors (``index``, ``id``, ``headers`` and ``rows``).
+
+        Example:
+        | ${result}= | Generic Capture Tables Without Headers |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('table')).filter((table) => { "
+            "const hasTh = Array.from(table.querySelectorAll('tr')).some((row) => Array.from(row.children).some((cell) => cell.tagName === 'TH')); "
+            "const hasScope = table.querySelector('[scope]') !== null; const hasCaption = table.querySelector('caption') !== null; "
+            "return !hasTh && !hasScope && !hasCaption; })"
+            ".map((table, index) => ({ index: index, id: String(table.id || ''), headers: table.querySelectorAll('th').length, rows: table.querySelectorAll('tr').length })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Tables Have Headers")
+    def generic_assert_all_tables_have_headers(self, fail_on_error=True):
+        """Asserts every table element has at least one header cell, scope attribute or caption.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every table has an accessible header.
+
+        Example:
+        | ${result}= | Generic Assert All Tables Have Headers |
+        """
+        tables = self.generic_capture_tables_without_headers()
+        ok = len(tables) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Tables without headers found: {tables}")
+        return ok
+
+    @keyword("Generic Capture Videos Without Captions")
+    def generic_capture_videos_without_captions(self):
+        """Returns video elements that have no captions/subtitles track or accessible label.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of video descriptors (``index``, ``id`` and ``src``).
+
+        Example:
+        | ${result}= | Generic Capture Videos Without Captions |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('video')).filter((video) => { "
+            "const tracks = Array.from(video.querySelectorAll('track')).some((track) => ['captions', 'subtitles'].includes(String(track.getAttribute('kind') || '').toLowerCase())); "
+            "const label = String(video.getAttribute('aria-label') || video.getAttribute('title') || '').trim(); "
+            "return !tracks && label === ''; })"
+            ".map((video, index) => ({ index: index, id: String(video.id || ''), src: String(video.getAttribute('src') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Videos Have Captions")
+    def generic_assert_all_videos_have_captions(self, fail_on_error=True):
+        """Asserts every video element has a captions/subtitles track or accessible label.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every video has captions, subtitles or a label.
+
+        Example:
+        | ${result}= | Generic Assert All Videos Have Captions |
+        """
+        videos = self.generic_capture_videos_without_captions()
+        ok = len(videos) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Videos without captions found: {videos}")
+        return ok
+
+    @keyword("Generic Capture Images Without Dimensions")
+    def generic_capture_images_without_dimensions(self):
+        """Returns image elements missing positive width or height attributes.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of image descriptors (``index``, ``id``, ``src``, ``width`` and ``height``).
+
+        Example:
+        | ${result}= | Generic Capture Images Without Dimensions |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('img')).filter((img) => { "
+            "const width = Number(img.getAttribute('width') || 0); const height = Number(img.getAttribute('height') || 0); "
+            "return !(width > 0) || !(height > 0); })"
+            ".map((img, index) => ({ index: index, id: String(img.id || ''), src: String(img.getAttribute('src') || ''), width: String(img.getAttribute('width') || ''), height: String(img.getAttribute('height') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Images Have Dimensions")
+    def generic_assert_all_images_have_dimensions(self, fail_on_error=True):
+        """Asserts every image element defines positive width and height attributes.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every image has positive width and height attributes.
+
+        Example:
+        | ${result}= | Generic Assert All Images Have Dimensions |
+        """
+        images = self.generic_capture_images_without_dimensions()
+        ok = len(images) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Images without dimensions found: {images}")
+        return ok
+
+    @keyword("Generic Capture Inputs Without Placeholders")
+    def generic_capture_inputs_without_placeholders(self):
+        """Returns visible text-like input elements that have no non-empty placeholder attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of input descriptors (``index``, ``id``, ``name`` and ``type``).
+
+        Example:
+        | ${result}= | Generic Capture Inputs Without Placeholders |
+        """
+        script = (
+            "(elements,arg)=>{ const skip = ['hidden', 'submit', 'button', 'reset', 'image', 'checkbox', 'radio', 'file']; "
+            "return Array.from(document.querySelectorAll('input')).filter((input) => { "
+            "const type = String(input.getAttribute('type') || 'text').toLowerCase(); "
+            "if (skip.includes(type)) { return false; } "
+            "const style = window.getComputedStyle(input); const rect = input.getBoundingClientRect(); "
+            "if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) { return false; } "
+            "return String(input.getAttribute('placeholder') || '').trim() === ''; })"
+            ".map((input, index) => ({ index: index, id: String(input.id || ''), name: String(input.getAttribute('name') || ''), type: String(input.getAttribute('type') || 'text') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Inputs Have Placeholders")
+    def generic_assert_all_inputs_have_placeholders(self, fail_on_error=True):
+        """Asserts every visible text-like input defines a non-empty placeholder attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every visible text-like input has a placeholder.
+
+        Example:
+        | ${result}= | Generic Assert All Inputs Have Placeholders |
+        """
+        inputs = self.generic_capture_inputs_without_placeholders()
+        ok = len(inputs) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Inputs without placeholders found: {inputs}")
+        return ok
+
+    @keyword("Generic Capture Iframes Without Sandbox")
+    def generic_capture_iframes_without_sandbox(self):
+        """Returns iframe elements that have no sandbox attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of iframe descriptors (``index``, ``id``, ``src`` and ``name``).
+
+        Example:
+        | ${result}= | Generic Capture Iframes Without Sandbox |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('iframe')).filter((frame) => { "
+            "return !frame.hasAttribute('sandbox'); })"
+            ".map((frame, index) => ({ index: index, id: String(frame.id || ''), src: String(frame.getAttribute('src') || ''), name: String(frame.getAttribute('name') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Iframes Have Sandbox")
+    def generic_assert_all_iframes_have_sandbox(self, fail_on_error=True):
+        """Asserts every iframe element defines a sandbox attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every iframe has a sandbox attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Iframes Have Sandbox |
+        """
+        frames = self.generic_capture_iframes_without_sandbox()
+        ok = len(frames) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Iframes without sandbox attribute found: {frames}")
+        return ok
+
+    @keyword("Generic Capture Links Without Accessible Name")
+    def generic_capture_links_without_accessible_name(self):
+        """Returns link elements that have no visible text and no accessible label.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of link descriptors (``index``, ``id``, ``href`` and ``text``).
+
+        Example:
+        | ${result}= | Generic Capture Links Without Accessible Name |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('a')).filter((link) => { "
+            "const text = clean(link.innerText || link.textContent || link.getAttribute('aria-label') || link.getAttribute('title') || ''); "
+            "const imgAlt = Array.from(link.querySelectorAll('img[alt]')).some((img) => clean(img.getAttribute('alt')) !== ''); "
+            "return text === '' && !imgAlt; })"
+            ".map((link, index) => ({ index: index, id: String(link.id || ''), href: String(link.getAttribute('href') || ''), text: clean(link.innerText || link.textContent || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Links Have Accessible Name")
+    def generic_assert_all_links_have_accessible_name(self, fail_on_error=True):
+        """Asserts every link element has visible text, an aria-label/title or a described image.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every link has an accessible name.
+
+        Example:
+        | ${result}= | Generic Assert All Links Have Accessible Name |
+        """
+        links = self.generic_capture_links_without_accessible_name()
+        ok = len(links) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Links without accessible name found: {links}")
+        return ok
+
+    @keyword("Generic Capture Forms Without Accessible Name")
+    def generic_capture_forms_without_accessible_name(self):
+        """Returns form elements that have no accessible label, title, aria-labelledby or name.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of form descriptors (``index``, ``id``, ``action`` and ``method``).
+
+        Example:
+        | ${result}= | Generic Capture Forms Without Accessible Name |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('form')).filter((form) => { "
+            "const label = clean(form.getAttribute('aria-label') || form.getAttribute('title') || form.getAttribute('name') || ''); "
+            "return label === '' && !form.hasAttribute('aria-labelledby'); })"
+            ".map((form, index) => ({ index: index, id: String(form.id || ''), action: String(form.getAttribute('action') || ''), method: String(form.getAttribute('method') || 'get') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Forms Have Accessible Name")
+    def generic_assert_all_forms_have_accessible_name(self, fail_on_error=True):
+        """Asserts every form element has an accessible label, title, aria-labelledby or name.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every form has an accessible name.
+
+        Example:
+        | ${result}= | Generic Assert All Forms Have Accessible Name |
+        """
+        forms = self.generic_capture_forms_without_accessible_name()
+        ok = len(forms) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Forms without accessible name found: {forms}")
+        return ok
+
+    @keyword("Generic Capture Selects Without Accessible Name")
+    def generic_capture_selects_without_accessible_name(self):
+        """Returns select elements that have no accessible label, title, aria-labelledby or name.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of select descriptors (``index``, ``id`` and ``name``).
+
+        Example:
+        | ${result}= | Generic Capture Selects Without Accessible Name |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('select')).filter((select) => { "
+            "let label = clean(select.getAttribute('aria-label') || select.getAttribute('title') || select.getAttribute('name') || ''); "
+            "if (!label && select.labels && select.labels.length) { label = clean(Array.from(select.labels).map((l) => l.innerText || l.textContent || '').join(' ')); } "
+            "if (!label && select.closest) { const wrap = select.closest('label'); if (wrap) { label = clean(wrap.innerText || wrap.textContent || ''); } } "
+            "return label === '' && !select.hasAttribute('aria-labelledby'); })"
+            ".map((select, index) => ({ index: index, id: String(select.id || ''), name: String(select.getAttribute('name') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Selects Have Accessible Name")
+    def generic_assert_all_selects_have_accessible_name(self, fail_on_error=True):
+        """Asserts every select element has an accessible label, title, aria-labelledby or name.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every select has an accessible name.
+
+        Example:
+        | ${result}= | Generic Assert All Selects Have Accessible Name |
+        """
+        selects = self.generic_capture_selects_without_accessible_name()
+        ok = len(selects) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Selects without accessible name found: {selects}")
+        return ok
+
+    @keyword("Generic Capture Textareas Without Accessible Name")
+    def generic_capture_textareas_without_accessible_name(self):
+        """Returns textarea elements that have no accessible label, title, aria-labelledby or name.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of textarea descriptors (``index``, ``id`` and ``name``).
+
+        Example:
+        | ${result}= | Generic Capture Textareas Without Accessible Name |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('textarea')).filter((field) => { "
+            "let label = clean(field.getAttribute('aria-label') || field.getAttribute('title') || field.getAttribute('name') || ''); "
+            "if (!label && field.labels && field.labels.length) { label = clean(Array.from(field.labels).map((l) => l.innerText || l.textContent || '').join(' ')); } "
+            "if (!label && field.closest) { const wrap = field.closest('label'); if (wrap) { label = clean(wrap.innerText || wrap.textContent || ''); } } "
+            "return label === '' && !field.hasAttribute('aria-labelledby'); })"
+            ".map((field, index) => ({ index: index, id: String(field.id || ''), name: String(field.getAttribute('name') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Textareas Have Accessible Name")
+    def generic_assert_all_textareas_have_accessible_name(self, fail_on_error=True):
+        """Asserts every textarea element has an accessible label, title, aria-labelledby or name.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every textarea has an accessible name.
+
+        Example:
+        | ${result}= | Generic Assert All Textareas Have Accessible Name |
+        """
+        textareas = self.generic_capture_textareas_without_accessible_name()
+        ok = len(textareas) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Textareas without accessible name found: {textareas}")
+        return ok
+
+    @keyword("Generic Capture Fieldsets Without Legend")
+    def generic_capture_fieldsets_without_legend(self):
+        """Returns fieldset elements that have no non-empty legend.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of fieldset descriptors (``index``, ``id`` and ``name``).
+
+        Example:
+        | ${result}= | Generic Capture Fieldsets Without Legend |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('fieldset')).filter((fieldset) => { "
+            "const legend = fieldset.querySelector('legend'); "
+            "return !(legend && clean(legend.innerText || legend.textContent || '') !== ''); })"
+            ".map((fieldset, index) => ({ index: index, id: String(fieldset.id || ''), name: String(fieldset.getAttribute('name') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Fieldsets Have Legend")
+    def generic_assert_all_fieldsets_have_legend(self, fail_on_error=True):
+        """Asserts every fieldset element has a non-empty legend.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every fieldset has a non-empty legend.
+
+        Example:
+        | ${result}= | Generic Assert All Fieldsets Have Legend |
+        """
+        fieldsets = self.generic_capture_fieldsets_without_legend()
+        ok = len(fieldsets) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Fieldsets without legend found: {fieldsets}")
+        return ok
+
+    @keyword("Generic Capture Inputs Without Name")
+    def generic_capture_inputs_without_name(self):
+        """Returns input elements that have no non-empty name attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of input descriptors (``index``, ``id`` and ``type``).
+
+        Example:
+        | ${result}= | Generic Capture Inputs Without Name |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('input')).filter((field) => clean(field.getAttribute('name') || '') === '')"
+            ".map((field, index) => ({ index: index, id: String(field.id || ''), type: String(field.getAttribute('type') || 'text') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Inputs Have Name")
+    def generic_assert_all_inputs_have_name(self, fail_on_error=True):
+        """Asserts every input element has a non-empty name attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every input has a non-empty name attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Inputs Have Name |
+        """
+        inputs = self.generic_capture_inputs_without_name()
+        ok = len(inputs) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Inputs without name found: {inputs}")
+        return ok
+
+    @keyword("Generic Capture Selects Without Name")
+    def generic_capture_selects_without_name(self):
+        """Returns select elements that have no non-empty name attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of select descriptors (``index``, ``id`` and ``type``).
+
+        Example:
+        | ${result}= | Generic Capture Selects Without Name |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('select')).filter((field) => clean(field.getAttribute('name') || '') === '')"
+            ".map((field, index) => ({ index: index, id: String(field.id || ''), type: 'select' })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Selects Have Name")
+    def generic_assert_all_selects_have_name(self, fail_on_error=True):
+        """Asserts every select element has a non-empty name attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every select has a non-empty name attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Selects Have Name |
+        """
+        selects = self.generic_capture_selects_without_name()
+        ok = len(selects) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Selects without name found: {selects}")
+        return ok
+
+    @keyword("Generic Capture Textareas Without Name")
+    def generic_capture_textareas_without_name(self):
+        """Returns textarea elements that have no non-empty name attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of textarea descriptors (``index``, ``id`` and ``type``).
+
+        Example:
+        | ${result}= | Generic Capture Textareas Without Name |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('textarea')).filter((field) => clean(field.getAttribute('name') || '') === '')"
+            ".map((field, index) => ({ index: index, id: String(field.id || ''), type: 'textarea' })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Textareas Have Name")
+    def generic_assert_all_textareas_have_name(self, fail_on_error=True):
+        """Asserts every textarea element has a non-empty name attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every textarea has a non-empty name attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Textareas Have Name |
+        """
+        textareas = self.generic_capture_textareas_without_name()
+        ok = len(textareas) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Textareas without name found: {textareas}")
+        return ok
+
+    @keyword("Generic Capture Buttons Without Name")
+    def generic_capture_buttons_without_name(self):
+        """Returns button elements that have no non-empty name attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of button descriptors (``index``, ``id`` and ``type``).
+
+        Example:
+        | ${result}= | Generic Capture Buttons Without Name |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('button')).filter((field) => clean(field.getAttribute('name') || '') === '')"
+            ".map((field, index) => ({ index: index, id: String(field.id || ''), type: String(field.getAttribute('type') || 'submit') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Buttons Have Name")
+    def generic_assert_all_buttons_have_name(self, fail_on_error=True):
+        """Asserts every button element has a non-empty name attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every button has a non-empty name attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Buttons Have Name |
+        """
+        buttons = self.generic_capture_buttons_without_name()
+        ok = len(buttons) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Buttons without name found: {buttons}")
+        return ok
+
+    @keyword("Generic Capture Links Without Text")
+    def generic_capture_links_without_text(self):
+        """Returns link elements that have no visible text content.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of link descriptors (``index``, ``id`` and ``href``).
+
+        Example:
+        | ${result}= | Generic Capture Links Without Text |
+        """
+        script = (
+            "(elements,arg)=>{ const clean = (v) => String(v || '').replace(/\\s+/g, ' ').trim(); "
+            "return Array.from(document.querySelectorAll('a')).filter((link) => clean(link.innerText || link.textContent || '') === '')"
+            ".map((link, index) => ({ index: index, id: String(link.id || ''), href: String(link.getAttribute('href') || '') })); }"
+        )
+        result = self.web.evaluate_javascript("html", script, all_elements=False)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Links Have Text")
+    def generic_assert_all_links_have_text(self, fail_on_error=True):
+        """Asserts every link element has visible text content.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every link has visible text.
+
+        Example:
+        | ${result}= | Generic Assert All Links Have Text |
+        """
+        links = self.generic_capture_links_without_text()
+        ok = len(links) == 0
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Links without text found: {links}")
+        return ok
+
+    @keyword("Generic Capture Audio Without Controls")
+    def generic_capture_audio_without_controls(self):
+        """Returns audio elements on the page that lack a controls attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of audio source/id/HTML descriptors without playback controls.
+
+        Example:
+        | ${result}= | Generic Capture Audio Without Controls |
+        """
+        result = self._eval(
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('audio')).filter((audio) => !audio.hasAttribute('controls'))"
+            ".map((audio) => String(audio.getAttribute('src') || audio.id || String(audio.outerHTML || '').slice(0, 120))); }"
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Audio Have Controls")
+    def generic_assert_all_audio_have_controls(self, fail_on_error=True):
+        """Asserts every audio element on the page exposes playback controls.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every audio element has a controls attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Audio Have Controls |
+        """
+        return self._finish(self.generic_capture_audio_without_controls(), "audio elements without controls", fail_on_error)
+
+    @keyword("Generic Capture Videos Without Controls")
+    def generic_capture_videos_without_controls(self):
+        """Returns video elements on the page that lack a controls attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of video source/id/HTML descriptors without playback controls.
+
+        Example:
+        | ${result}= | Generic Capture Videos Without Controls |
+        """
+        result = self._eval(
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('video')).filter((video) => !video.hasAttribute('controls'))"
+            ".map((video) => String(video.getAttribute('src') || video.id || String(video.outerHTML || '').slice(0, 120))); }"
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Videos Have Controls")
+    def generic_assert_all_videos_have_controls(self, fail_on_error=True):
+        """Asserts every video element on the page exposes playback controls.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every video element has a controls attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Videos Have Controls |
+        """
+        return self._finish(self.generic_capture_videos_without_controls(), "video elements without controls", fail_on_error)
+
+    @keyword("Generic Capture Forms Without Autocomplete")
+    def generic_capture_forms_without_autocomplete(self):
+        """Returns form descriptors for forms that lack a non-empty autocomplete attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of form id/name/index descriptors without autocomplete.
+
+        Example:
+        | ${result}= | Generic Capture Forms Without Autocomplete |
+        """
+        result = self._eval(
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('form')).filter((form) => !String(form.getAttribute('autocomplete') || '').trim())"
+            ".map((form, index) => String(form.id || form.getAttribute('name') || ('form-' + (index + 1)))); }"
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Forms Have Autocomplete")
+    def generic_assert_all_forms_have_autocomplete(self, fail_on_error=True):
+        """Asserts every form on the page defines a non-empty autocomplete attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every form has a non-empty autocomplete attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Forms Have Autocomplete |
+        """
+        return self._finish(self.generic_capture_forms_without_autocomplete(), "forms without autocomplete", fail_on_error)
+
+    @keyword("Generic Capture Links Without Title")
+    def generic_capture_links_without_title(self):
+        """Returns link descriptors for links that lack a non-empty title attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of link descriptors (``index``, ``id`` and ``href``) without title.
+
+        Example:
+        | ${result}= | Generic Capture Links Without Title |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('a'))"
+            ".filter((link) => !String(link.getAttribute('title') || '').trim())"
+            ".map((link, index) => ({ index: index, id: String(link.id || ''), href: String(link.getAttribute('href') || '') })); }"
+        )
+        result = self._eval(script)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Links Have Title")
+    def generic_assert_all_links_have_title(self, fail_on_error=True):
+        """Asserts every link element has a non-empty title attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every link has a non-empty title attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Links Have Title |
+        """
+        return self._finish(self.generic_capture_links_without_title(), "links without title", fail_on_error)
+
+    @keyword("Generic Capture Links Without Aria Label")
+    def generic_capture_links_without_aria_label(self):
+        """Returns link descriptors for links that lack a non-empty aria-label attribute.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of link descriptors (``index``, ``id`` and ``href``) without aria-label.
+
+        Example:
+        | ${result}= | Generic Capture Links Without Aria Label |
+        """
+        script = (
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('a'))"
+            ".filter((link) => !String(link.getAttribute('aria-label') || '').trim())"
+            ".map((link, index) => ({ index: index, id: String(link.id || ''), href: String(link.getAttribute('href') || '') })); }"
+        )
+        result = self._eval(script)
+        return [dict(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Links Have Aria Label")
+    def generic_assert_all_links_have_aria_label(self, fail_on_error=True):
+        """Asserts every link element has a non-empty aria-label attribute.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every link has a non-empty aria-label attribute.
+
+        Example:
+        | ${result}= | Generic Assert All Links Have Aria Label |
+        """
+        return self._finish(self.generic_capture_links_without_aria_label(), "links without aria-label", fail_on_error)
+
+    @keyword("Generic Capture Tables Without Captions")
+    def generic_capture_tables_without_captions(self):
+        """Returns table descriptors for tables that lack a non-empty caption element.
+
+        Arguments:
+        No arguments.
+
+        Returns:
+        List of table id/index descriptors without captions.
+
+        Example:
+        | ${result}= | Generic Capture Tables Without Captions |
+        """
+        result = self._eval(
+            "(elements,arg)=>{ return Array.from(document.querySelectorAll('table')).filter((table) => { "
+            "const caption = table.querySelector('caption'); return !caption || !String(caption.innerText || caption.textContent || '').trim(); })"
+            ".map((table, index) => String(table.id || table.getAttribute('aria-label') || ('table-' + (index + 1)))); }"
+        )
+        return [str(item) for item in (result or [])]
+
+    @keyword("Generic Assert All Tables Have Captions")
+    def generic_assert_all_tables_have_captions(self, fail_on_error=True):
+        """Asserts every table on the page has a non-empty caption element.
+
+        Arguments:
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when every table has a non-empty caption.
+
+        Example:
+        | ${result}= | Generic Assert All Tables Have Captions |
+        """
+        return self._finish(self.generic_capture_tables_without_captions(), "tables without captions", fail_on_error)

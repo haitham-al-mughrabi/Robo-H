@@ -2421,3 +2421,1305 @@ class GenericCaptures(GenericSupport):
             all_elements=False,
         )
         return str(result or "")
+
+    @keyword("Generic Capture Element Margin Bottom")
+    def generic_capture_element_margin_bottom(self, element_locator):
+        """Returns the computed CSS margin-bottom of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``margin-bottom`` value (for example ``8px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin Bottom | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).marginBottom || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Margin Right")
+    def generic_capture_element_margin_right(self, element_locator):
+        """Returns the computed CSS margin-right of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``margin-right`` value (for example ``8px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin Right | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).marginRight || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Min Height")
+    def generic_capture_element_min_height(self, element_locator):
+        """Returns the computed CSS min-height of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``min-height`` value (for example ``120px`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Min Height | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).minHeight || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Max Width")
+    def generic_capture_element_max_width(self, element_locator):
+        """Returns the computed CSS max-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``max-width`` value (for example ``600px`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Max Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).maxWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Padding Inline Start")
+    def generic_capture_element_padding_inline_start(self, element_locator):
+        """Returns the computed CSS padding-inline-start value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``padding-inline-start`` value (for example ``16px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding Inline Start | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.paddingInlineStart || style.paddingLeft || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Margin Inline End")
+    def generic_capture_element_margin_inline_end(self, element_locator):
+        """Returns the computed CSS margin-inline-end value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``margin-inline-end`` value (for example ``8px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin Inline End | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.marginInlineEnd || style.marginRight || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Padding Inline End")
+    def generic_capture_element_padding_inline_end(self, element_locator):
+        """Returns the computed CSS padding-inline-end value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``padding-inline-end`` value (for example ``16px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding Inline End | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.paddingInlineEnd || style.paddingRight || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Margin Inline Start")
+    def generic_capture_element_margin_inline_start(self, element_locator):
+        """Returns the computed CSS margin-inline-start value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``margin-inline-start`` value (for example ``8px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin Inline Start | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.marginInlineStart || style.marginLeft || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Top Width")
+    def generic_capture_element_border_top_width(self, element_locator):
+        """Returns the computed CSS border-top-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-top-width value (for example ``1px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Top Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderTopWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Left Width")
+    def generic_capture_element_border_left_width(self, element_locator):
+        """Returns the computed CSS border-left-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-left-width value (for example ``2px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Left Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderLeftWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Bottom Width")
+    def generic_capture_element_border_bottom_width(self, element_locator):
+        """Returns the computed CSS border-bottom-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-bottom-width value (for example ``1px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Bottom Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBottomWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Right Width")
+    def generic_capture_element_border_right_width(self, element_locator):
+        """Returns the computed CSS border-right-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-right-width value (for example ``2px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Right Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderRightWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Top Color")
+    def generic_capture_element_border_top_color(self, element_locator):
+        """Returns the computed CSS border-top-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-top-color value (for example ``rgb(0, 0, 0)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Top Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderTopColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Background Color")
+    def generic_capture_element_background_color(self, element_locator):
+        """Returns the computed CSS background-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed background-color value (for example ``rgb(255, 255, 255)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Background Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.backgroundColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Bottom Color")
+    def generic_capture_element_border_bottom_color(self, element_locator):
+        """Returns the computed CSS border-bottom-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-bottom-color value.
+
+        Example:
+        | ${result}= | Generic Capture Element Border Bottom Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBottomColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Left Color")
+    def generic_capture_element_border_left_color(self, element_locator):
+        """Returns the computed CSS border-left-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-left-color value.
+
+        Example:
+        | ${result}= | Generic Capture Element Border Left Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderLeftColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Right Color")
+    def generic_capture_element_border_right_color(self, element_locator):
+        """Returns the computed CSS border-right-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-right-color value.
+
+        Example:
+        | ${result}= | Generic Capture Element Border Right Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderRightColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Outline Color")
+    def generic_capture_element_outline_color(self, element_locator):
+        """Returns the computed CSS outline-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed outline-color value.
+
+        Example:
+        | ${result}= | Generic Capture Element Outline Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.outlineColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Outline Style")
+    def generic_capture_element_outline_style(self, element_locator):
+        """Returns the computed CSS outline-style of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed outline-style value (for example ``solid`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Outline Style | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.outlineStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Outline Width")
+    def generic_capture_element_outline_width(self, element_locator):
+        """Returns the computed CSS outline-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed outline-width value (for example ``2px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Outline Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.outlineWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Outline Offset")
+    def generic_capture_element_outline_offset(self, element_locator):
+        """Returns the computed CSS outline-offset of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed outline-offset value (for example ``0px`` or ``2px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Outline Offset | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.outlineOffset || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Bottom Style")
+    def generic_capture_element_border_bottom_style(self, element_locator):
+        """Returns the computed CSS border-bottom-style of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-bottom-style value (for example ``solid`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Bottom Style | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBottomStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Top Style")
+    def generic_capture_element_border_top_style(self, element_locator):
+        """Returns the computed CSS border-top-style of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-top-style value (for example ``solid`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Top Style | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderTopStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Left Style")
+    def generic_capture_element_border_left_style(self, element_locator):
+        """Returns the computed CSS border-left-style of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-left-style value (for example ``solid`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Left Style | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderLeftStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Right Style")
+    def generic_capture_element_border_right_style(self, element_locator):
+        """Returns the computed CSS border-right-style of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-right-style value (for example ``solid`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Right Style | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderRightStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Box Sizing")
+    def generic_capture_element_box_sizing(self, element_locator):
+        """Returns the computed CSS box-sizing of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed box-sizing value (for example ``border-box`` or ``content-box``).
+
+        Example:
+        | ${result}= | Generic Capture Element Box Sizing | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.boxSizing || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Padding Block Start")
+    def generic_capture_element_padding_block_start(self, element_locator):
+        """Returns the computed CSS padding-block-start of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed padding-block-start value (for example ``8px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding Block Start | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.paddingBlockStart || style.paddingTop || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Padding Block End")
+    def generic_capture_element_padding_block_end(self, element_locator):
+        """Returns the computed CSS padding-block-end of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed padding-block-end value (for example ``8px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Padding Block End | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.paddingBlockEnd || style.paddingBottom || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Margin Block Start")
+    def generic_capture_element_margin_block_start(self, element_locator):
+        """Returns the computed CSS margin-block-start of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed margin-block-start value (for example ``16px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin Block Start | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.marginBlockStart || style.marginTop || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Margin Block End")
+    def generic_capture_element_margin_block_end(self, element_locator):
+        """Returns the computed CSS margin-block-end of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed margin-block-end value (for example ``16px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Margin Block End | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.marginBlockEnd || style.marginBottom || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Inline Start Style")
+    def generic_capture_element_border_inline_start_style(self, element_locator):
+        """Returns the computed CSS border-inline-start-style of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-inline-start-style value (for example ``solid`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Inline Start Style | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineStartStyle || style.borderLeftStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Inline End Style")
+    def generic_capture_element_border_inline_end_style(self, element_locator):
+        """Returns the computed CSS border-inline-end-style of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-inline-end-style value (for example ``solid`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Inline End Style | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineEndStyle || style.borderRightStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Inline Start Width")
+    def generic_capture_element_border_inline_start_width(self, element_locator):
+        """Returns the computed CSS border-inline-start-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-inline-start-width value (for example ``1px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Inline Start Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineStartWidth || style.borderLeftWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Inline End Width")
+    def generic_capture_element_border_inline_end_width(self, element_locator):
+        """Returns the computed CSS border-inline-end-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-inline-end-width value (for example ``1px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Inline End Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineEndWidth || style.borderRightWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Inline Start Color")
+    def generic_capture_element_border_inline_start_color(self, element_locator):
+        """Returns the computed CSS border-inline-start-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-inline-start-color value (for example ``rgb(0, 0, 0)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Inline Start Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineStartColor || style.borderLeftColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Inline End Color")
+    def generic_capture_element_border_inline_end_color(self, element_locator):
+        """Returns the computed CSS border-inline-end-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-inline-end-color value (for example ``rgb(0, 0, 0)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Inline End Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderInlineEndColor || style.borderRightColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Block Start Width")
+    def generic_capture_element_border_block_start_width(self, element_locator):
+        """Returns the computed CSS border-block-start-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-block-start-width value (for example ``1px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Block Start Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBlockStartWidth || style.borderTopWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Block End Width")
+    def generic_capture_element_border_block_end_width(self, element_locator):
+        """Returns the computed CSS border-block-end-width of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-block-end-width value (for example ``1px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Block End Width | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBlockEndWidth || style.borderBottomWidth || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Block Start Color")
+    def generic_capture_element_border_block_start_color(self, element_locator):
+        """Returns the computed CSS border-block-start-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-block-start-color value (for example ``rgb(0, 0, 0)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Block Start Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBlockStartColor || style.borderTopColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Block End Color")
+    def generic_capture_element_border_block_end_color(self, element_locator):
+        """Returns the computed CSS border-block-end-color of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed border-block-end-color value (for example ``rgb(0, 0, 0)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Block End Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.borderBlockEndColor || style.borderBottomColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Font Style")
+    def generic_capture_element_font_style(self, element_locator):
+        """Returns the computed CSS font-style of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed font-style value (for example ``normal`` or ``italic``).
+
+        Example:
+        | ${result}= | Generic Capture Element Font Style | //p |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).fontStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element White Space")
+    def generic_capture_element_white_space(self, element_locator):
+        """Returns the computed CSS white-space property of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed white-space value (for example ``normal`` or ``nowrap``).
+
+        Example:
+        | ${result}= | Generic Capture Element White Space | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).whiteSpace || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Text Indent")
+    def generic_capture_element_text_indent(self, element_locator):
+        """Returns the computed CSS text-indent of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed text-indent value (for example ``16px`` or ``0px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Text Indent | //p |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).textIndent || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Word Break")
+    def generic_capture_element_word_break(self, element_locator):
+        """Returns the computed CSS word-break property of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed word-break value (for example ``normal`` or ``break-word``).
+
+        Example:
+        | ${result}= | Generic Capture Element Word Break | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).wordBreak || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Overflow X")
+    def generic_capture_element_overflow_x(self, element_locator):
+        """Returns the computed CSS overflow-x value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed overflow-x value (for example ``visible``, ``hidden`` or ``auto``).
+
+        Example:
+        | ${result}= | Generic Capture Element Overflow X | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).overflowX || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Overflow Y")
+    def generic_capture_element_overflow_y(self, element_locator):
+        """Returns the computed CSS overflow-y value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed overflow-y value (for example ``visible``, ``hidden`` or ``scroll``).
+
+        Example:
+        | ${result}= | Generic Capture Element Overflow Y | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).overflowY || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Float")
+    def generic_capture_element_float(self, element_locator):
+        """Returns the computed CSS float property of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed float value (for example ``none``, ``left`` or ``right``).
+
+        Example:
+        | ${result}= | Generic Capture Element Float | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).float || window.getComputedStyle(elements).cssFloat || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Clear")
+    def generic_capture_element_clear(self, element_locator):
+        """Returns the computed CSS clear property of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed clear value (for example ``none``, ``left`` or ``both``).
+
+        Example:
+        | ${result}= | Generic Capture Element Clear | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).clear || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Background Image")
+    def generic_capture_element_background_image(self, element_locator):
+        """Returns the computed CSS background-image value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed background-image value (for example ``none`` or ``url(...)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Background Image | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).backgroundImage || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Text Decoration")
+    def generic_capture_element_text_decoration(self, element_locator):
+        """Returns the computed CSS text-decoration-line value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed text-decoration value (for example ``none`` or ``underline``).
+
+        Example:
+        | ${result}= | Generic Capture Element Text Decoration | //a |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.textDecorationLine || style.textDecoration || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Style")
+    def generic_capture_element_border_style(self, element_locator):
+        """Returns the computed CSS border-style shorthand of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``border-style`` value (for example ``solid`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Style | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).borderStyle || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Border Color")
+    def generic_capture_element_border_color(self, element_locator):
+        """Returns the computed CSS border-color shorthand of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``border-color`` value (for example ``rgb(0, 0, 0)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Border Color | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).borderColor || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Background Size")
+    def generic_capture_element_background_size(self, element_locator):
+        """Returns the computed CSS background-size of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``background-size`` value (for example ``auto`` or ``cover``).
+
+        Example:
+        | ${result}= | Generic Capture Element Background Size | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).backgroundSize || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element User Select")
+    def generic_capture_element_user_select(self, element_locator):
+        """Returns the computed CSS user-select behavior of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed user-select value (for example ``auto``, ``none`` or ``text``).
+
+        Example:
+        | ${result}= | Generic Capture Element User Select | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } const style = window.getComputedStyle(elements); return String(style.userSelect || style.webkitUserSelect || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Object Fit")
+    def generic_capture_element_object_fit(self, element_locator):
+        """Returns the computed CSS object-fit value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``object-fit`` value (for example ``contain`` or ``cover``).
+
+        Example:
+        | ${result}= | Generic Capture Element Object Fit | //img |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).objectFit || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Filter")
+    def generic_capture_element_filter(self, element_locator):
+        """Returns the computed CSS filter value of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed CSS filter value (for example ``none`` or ``blur(2px)``).
+
+        Example:
+        | ${result}= | Generic Capture Element Filter | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).filter || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Mix Blend Mode")
+    def generic_capture_element_mix_blend_mode(self, element_locator):
+        """Returns the computed CSS mix-blend-mode of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed mix-blend-mode value (for example ``normal`` or ``multiply``).
+
+        Example:
+        | ${result}= | Generic Capture Element Mix Blend Mode | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).mixBlendMode || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element List Style Type")
+    def generic_capture_element_list_style_type(self, element_locator):
+        """Returns the computed CSS list-style-type of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed list-style-type value (for example ``disc`` or ``none``).
+
+        Example:
+        | ${result}= | Generic Capture Element List Style Type | //ul |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).listStyleType || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Background Repeat")
+    def generic_capture_element_background_repeat(self, element_locator):
+        """Returns the computed CSS background-repeat of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``background-repeat`` value (for example ``no-repeat`` or ``repeat``).
+
+        Example:
+        | ${result}= | Generic Capture Element Background Repeat | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).backgroundRepeat || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Word Spacing")
+    def generic_capture_element_word_spacing(self, element_locator):
+        """Returns the computed CSS word-spacing of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``word-spacing`` value (for example ``normal`` or ``2px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Word Spacing | //p |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).wordSpacing || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Background Position")
+    def generic_capture_element_background_position(self, element_locator):
+        """Returns the computed CSS background-position of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``background-position`` value (for example ``50% 50%``).
+
+        Example:
+        | ${result}= | Generic Capture Element Background Position | //div |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).backgroundPosition || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")
+
+    @keyword("Generic Capture Element Text Shadow")
+    def generic_capture_element_text_shadow(self, element_locator):
+        """Returns the computed CSS text-shadow of an element.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the target element.
+
+        Returns:
+        String computed ``text-shadow`` value (for example ``none`` or ``rgb(0, 0, 0) 1px 1px 2px``).
+
+        Example:
+        | ${result}= | Generic Capture Element Text Shadow | //h1 |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements) { return ''; } return String(window.getComputedStyle(elements).textShadow || ''); }",
+            all_elements=False,
+        )
+        return str(result or "")

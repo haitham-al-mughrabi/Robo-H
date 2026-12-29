@@ -978,3 +978,1231 @@ class GenericUploaders(GenericSupport):
             all_elements=False,
         )
         return str(result or "")
+
+    @keyword("Generic Assert Upload Field File Count Equals")
+    def generic_assert_upload_field_file_count_equals(self, element_locator, expected_count, fail_on_error=True):
+        """Asserts a file input has exactly the expected number of selected files.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_count`` (required): Exact expected number of selected files.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected file count equals the expected count.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Count Equals | //input[@type='file'] | 2 |
+        """
+        actual = self.generic_capture_upload_field_file_count(element_locator)
+        ok = int(actual) == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has {actual} selected file(s), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Total Size Bytes At Least")
+    def generic_assert_upload_field_total_size_bytes_at_least(self, element_locator, minimum_bytes, fail_on_error=True):
+        """Asserts the total size of selected upload files is at least the minimum number of bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_bytes`` (required): Minimum required total size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the total selected file size is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Total Size Bytes At Least | //input[@type='file'] | 1024 |
+        """
+        actual = self.generic_capture_upload_field_total_size_bytes(element_locator)
+        ok = int(actual) >= int(minimum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' total size was {actual} byte(s), expected at least {minimum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Accepts Csv")
+    def generic_assert_upload_field_accepts_csv(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts CSV files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts CSV types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Csv | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        ok = any(token in ("text/csv", "application/vnd.ms-excel", "text/comma-separated-values", "*/*", "*") or token.endswith(".csv") for token in tokens)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include CSV")
+        return ok
+
+    @keyword("Generic Assert Upload Field Last File Name Ends With")
+    def generic_assert_upload_field_last_file_name_ends_with(self, element_locator, expected_suffix, ignore_case=False, fail_on_error=True):
+        """Asserts the last selected file name ends with the expected suffix.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_suffix`` (required): Expected suffix of the last file name.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last file name ends with the suffix.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Last File Name Ends With | //input[@type='file'] | .csv |
+        """
+        actual = self.generic_capture_upload_field_last_file_name(element_locator)
+        suffix = str(expected_suffix)
+        ok = bool(actual) and (str(actual).lower().endswith(suffix.lower()) if self._bool(ignore_case) else str(actual).endswith(suffix))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Last selected file name was '{actual}', expected to end with '{expected_suffix}'")
+        return ok
+
+    @keyword("Generic Assert Upload Field Accepts Json")
+    def generic_assert_upload_field_accepts_json(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts JSON files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts JSON types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Json | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        ok = any(token in ("application/json", "text/json", "*/*", "*") or token.endswith(".json") for token in tokens)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include JSON")
+        return ok
+
+    @keyword("Generic Assert Upload Field Accepts Zip")
+    def generic_assert_upload_field_accepts_zip(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts ZIP files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts ZIP types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Zip | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        ok = any(token in ("application/zip", "application/x-zip-compressed", "application/x-zip", "*/*", "*") or token.endswith(".zip") for token in tokens)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include ZIP")
+        return ok
+
+    @keyword("Generic Assert Upload Field Accepts Excel")
+    def generic_assert_upload_field_accepts_excel(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts Excel files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts Excel types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Excel | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        excel_mimes = ("application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        ok = any(token in excel_mimes + ("*/*", "*") or token.endswith((".xls", ".xlsx", ".xlsm")) for token in tokens)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include Excel")
+        return ok
+
+    @keyword("Generic Assert Upload Field Accepts Text")
+    def generic_assert_upload_field_accepts_text(self, element_locator, fail_on_error=True):
+        """Asserts a file input accepts plain text files based on its accept attribute.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file input accepts text types or extensions.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Accepts Text | //input[@type='file'] |
+        """
+        tokens = [str(token).strip().lower() for token in self.generic_capture_upload_field_accept_types(element_locator)]
+        ok = any(token in ("text/plain", "*/*", "*") or token.startswith("text/") or token.endswith((".txt", ".log", ".md")) for token in tokens)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' accept types {tokens} do not include text files")
+        return ok
+
+    @keyword("Generic Capture Upload Field Largest File Size Bytes")
+    def generic_capture_upload_field_largest_file_size_bytes(self, element_locator):
+        """Returns the size in bytes of the largest selected file, or -1 when no file is selected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer size in bytes of the largest selected file, or ``-1`` when no file is selected.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Largest File Size Bytes | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return -1; } "
+            "return Math.max(...Array.from(elements.files).map((file) => Number(file.size || 0))); }",
+            all_elements=False,
+        )
+        try:
+            return int(result)
+        except (TypeError, ValueError):
+            return -1
+
+    @keyword("Generic Capture Upload Field Smallest File Size Bytes")
+    def generic_capture_upload_field_smallest_file_size_bytes(self, element_locator):
+        """Returns the size in bytes of the smallest selected file, or -1 when no file is selected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer size in bytes of the smallest selected file, or ``-1`` when no file is selected.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Smallest File Size Bytes | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return -1; } "
+            "return Math.min(...Array.from(elements.files).map((file) => Number(file.size || 0))); }",
+            all_elements=False,
+        )
+        try:
+            return int(result)
+        except (TypeError, ValueError):
+            return -1
+
+    @keyword("Generic Assert Upload Field File Count Not Equals")
+    def generic_assert_upload_field_file_count_not_equals(self, element_locator, unexpected_count, fail_on_error=True):
+        """Asserts a file input's selected file count differs from the unexpected count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_count`` (required): File count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected file count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Count Not Equals | //input[@type='file'] | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_file_count(element_locator))
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' file count was {actual}, expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Total Size Bytes At Most")
+    def generic_assert_upload_field_total_size_bytes_at_most(self, element_locator, maximum_bytes, fail_on_error=True):
+        """Asserts the total size of selected files is at most the maximum number of bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_bytes`` (required): Maximum allowed total size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the total selected file size is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Total Size Bytes At Most | //input[@type='file'] | 1048576 |
+        """
+        actual = int(self.generic_capture_upload_field_total_size_bytes(element_locator))
+        ok = actual <= int(maximum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' total size was {actual} bytes, expected at most {maximum_bytes}")
+        return ok
+
+    @keyword("Generic Capture Upload Field Average File Size Bytes")
+    def generic_capture_upload_field_average_file_size_bytes(self, element_locator):
+        """Returns the average size in bytes of selected files, or -1 when no file is selected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer average file size in bytes rounded down, or ``-1`` when no file is selected.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Average File Size Bytes | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return -1; } "
+            "const sizes = Array.from(elements.files).map((file) => Number(file.size || 0)); "
+            "return Math.floor(sizes.reduce((sum, size) => sum + size, 0) / sizes.length); }",
+            all_elements=False,
+        )
+        try:
+            return int(result)
+        except (TypeError, ValueError):
+            return -1
+
+    @keyword("Generic Capture Upload Field Median File Size Bytes")
+    def generic_capture_upload_field_median_file_size_bytes(self, element_locator):
+        """Returns the median size in bytes of selected files, or -1 when no file is selected.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer median file size in bytes rounded down, or ``-1`` when no file is selected.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Median File Size Bytes | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files || !elements.files.length) { return -1; } "
+            "const sizes = Array.from(elements.files).map((file) => Number(file.size || 0)).sort((a, b) => a - b); "
+            "const mid = Math.floor(sizes.length / 2); "
+            "return sizes.length % 2 === 1 ? sizes[mid] : Math.floor((sizes[mid - 1] + sizes[mid]) / 2); }",
+            all_elements=False,
+        )
+        try:
+            return int(result)
+        except (TypeError, ValueError):
+            return -1
+
+    @keyword("Generic Capture Upload Field File Sizes Bytes")
+    def generic_capture_upload_field_file_sizes_bytes(self, element_locator):
+        """Returns the sizes in bytes of all selected files in a file input.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        List of integer file sizes in bytes (empty list when no files are selected).
+
+        Example:
+        | ${result}= | Generic Capture Upload Field File Sizes Bytes | //input[@type='file'] |
+        """
+        locator = self._strip_locator(element_locator)
+        result = self.web.evaluate_javascript(
+            locator,
+            "(elements,arg)=>{ if (!elements || !elements.files) { return []; } "
+            "return Array.from(elements.files).map((file) => Number(file.size || 0)); }",
+            all_elements=False,
+        )
+        return [int(size) for size in (result or [])]
+
+    @keyword("Generic Assert Upload Field Total Size Bytes Equals")
+    def generic_assert_upload_field_total_size_bytes_equals(self, element_locator, expected_bytes, fail_on_error=True):
+        """Asserts the total size of selected files equals the expected number of bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_bytes`` (required): Exact expected total size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the total selected file size equals the expected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Total Size Bytes Equals | //input[@type='file'] | 1024 |
+        """
+        actual = int(self.generic_capture_upload_field_total_size_bytes(element_locator))
+        ok = actual == int(expected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' total size was {actual} bytes, expected {expected_bytes}")
+        return ok
+
+    @keyword("Generic Capture Upload Field File Size Range Bytes")
+    def generic_capture_upload_field_file_size_range_bytes(self, element_locator):
+        """Returns the byte range between the largest and smallest selected files.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer difference in bytes between largest and smallest selected files (0 when fewer than two files are selected).
+
+        Example:
+        | ${result}= | Generic Capture Upload Field File Size Range Bytes | //input[@type='file'] |
+        """
+        sizes = self.generic_capture_upload_field_file_sizes_bytes(element_locator)
+        if len(sizes) < 2:
+            return 0
+        return int(max(sizes) - min(sizes))
+
+    @keyword("Generic Assert Upload Field File Size Range Bytes At Most")
+    def generic_assert_upload_field_file_size_range_bytes_at_most(self, element_locator, maximum_range, fail_on_error=True):
+        """Asserts the byte range between largest and smallest selected files is at most the maximum.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_range`` (required): Maximum allowed difference in bytes between largest and smallest files.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected file size range is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Size Range Bytes At Most | //input[@type='file'] | 1024 |
+        """
+        actual = int(self.generic_capture_upload_field_file_size_range_bytes(element_locator))
+        ok = actual <= int(maximum_range)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' file size range was {actual} bytes, expected at most {maximum_range}")
+        return ok
+
+    @keyword("Generic Assert Upload Field File Size Range Bytes At Least")
+    def generic_assert_upload_field_file_size_range_bytes_at_least(self, element_locator, minimum_range, fail_on_error=True):
+        """Asserts the byte range between largest and smallest selected files is at least the minimum.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_range`` (required): Minimum required difference in bytes between largest and smallest files.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected file size range is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Size Range Bytes At Least | //input[@type='file'] | 100 |
+        """
+        actual = int(self.generic_capture_upload_field_file_size_range_bytes(element_locator))
+        ok = actual >= int(minimum_range)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' file size range was {actual} bytes, expected at least {minimum_range}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Largest File Size Bytes At Most")
+    def generic_assert_upload_field_largest_file_size_bytes_at_most(self, element_locator, maximum_bytes, fail_on_error=True):
+        """Asserts the largest selected file size is at most the maximum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_bytes`` (required): Maximum allowed size in bytes for the largest selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the largest selected file size is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Largest File Size Bytes At Most | //input[@type='file'] | 1048576 |
+        """
+        actual = int(self.generic_capture_upload_field_largest_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual <= int(maximum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' largest file was {actual} bytes, expected at most {maximum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Smallest File Size Bytes At Least")
+    def generic_assert_upload_field_smallest_file_size_bytes_at_least(self, element_locator, minimum_bytes, fail_on_error=True):
+        """Asserts the smallest selected file size is at least the minimum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_bytes`` (required): Minimum allowed size in bytes for the smallest selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the smallest selected file size is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Smallest File Size Bytes At Least | //input[@type='file'] | 100 |
+        """
+        actual = int(self.generic_capture_upload_field_smallest_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual >= int(minimum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' smallest file was {actual} bytes, expected at least {minimum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Smallest File Size Bytes At Most")
+    def generic_assert_upload_field_smallest_file_size_bytes_at_most(self, element_locator, maximum_bytes, fail_on_error=True):
+        """Asserts the smallest selected file size is at most the maximum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_bytes`` (required): Maximum allowed size in bytes for the smallest selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the smallest selected file size is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Smallest File Size Bytes At Most | //input[@type='file'] | 2048 |
+        """
+        actual = int(self.generic_capture_upload_field_smallest_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual <= int(maximum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' smallest file was {actual} bytes, expected at most {maximum_bytes}")
+        return ok
+
+    @keyword("Generic Capture Upload Field First File Extension")
+    def generic_capture_upload_field_first_file_extension(self, element_locator):
+        """Returns the lowercase file extension of the first selected file.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Lowercase file extension without the leading dot, or an empty string when unavailable.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field First File Extension | //input[@type='file'] |
+        """
+        name = str(self.generic_capture_upload_field_first_file_name(element_locator) or "")
+        if "." not in name:
+            return ""
+        return name.rsplit(".", 1)[-1].strip().lower()
+
+    @keyword("Generic Assert Upload Field First File Extension Equals")
+    def generic_assert_upload_field_first_file_extension_equals(self, element_locator, expected_extension, fail_on_error=True):
+        """Asserts the first selected file has the expected extension.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_extension`` (required): Expected extension without the leading dot, compared case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first selected file extension matches.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field First File Extension Equals | //input[@type='file'] | pdf |
+        """
+        actual = self.generic_capture_upload_field_first_file_extension(element_locator)
+        expected = str(expected_extension).strip().lower().lstrip(".")
+        ok = actual != "" and actual == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' first file extension was '{actual}', expected '{expected}'")
+        return ok
+
+    @keyword("Generic Assert Upload Field Largest File Size Bytes At Least")
+    def generic_assert_upload_field_largest_file_size_bytes_at_least(self, element_locator, minimum_bytes, fail_on_error=True):
+        """Asserts the largest selected file size is at least the minimum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_bytes`` (required): Minimum allowed size in bytes for the largest selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the largest selected file size is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Largest File Size Bytes At Least | //input[@type='file'] | 500 |
+        """
+        actual = int(self.generic_capture_upload_field_largest_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual >= int(minimum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' largest file was {actual} bytes, expected at least {minimum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Smallest File Size Bytes Equals")
+    def generic_assert_upload_field_smallest_file_size_bytes_equals(self, element_locator, expected_bytes, fail_on_error=True):
+        """Asserts the smallest selected file size equals the expected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_bytes`` (required): Exact expected size in bytes for the smallest selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the smallest selected file size equals the expected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Smallest File Size Bytes Equals | //input[@type='file'] | 100 |
+        """
+        actual = int(self.generic_capture_upload_field_smallest_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual == int(expected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' smallest file was {actual} bytes, expected {expected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Last File Name Equals")
+    def generic_assert_upload_field_last_file_name_equals(self, element_locator, expected_name, fail_on_error=True):
+        """Asserts the last selected file name equals the expected name.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_name`` (required): Exact expected name for the last selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last selected file name matches.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Last File Name Equals | //input[@type='file'] | photo.jpg |
+        """
+        actual = str(self.generic_capture_upload_field_last_file_name(element_locator) or "")
+        ok = actual != "" and actual == str(expected_name)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' last file name was '{actual}', expected '{expected_name}'")
+        return ok
+
+    @keyword("Generic Assert Upload Field First File Name Contains")
+    def generic_assert_upload_field_first_file_name_contains(self, element_locator, expected_fragment, ignore_case=False, fail_on_error=True):
+        """Asserts the first selected file name contains the expected fragment.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_fragment`` (required): Substring expected in the first selected file name.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first selected file name contains the fragment.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field First File Name Contains | //input[@type='file'] | report |
+        """
+        actual = str(self.generic_capture_upload_field_first_file_name(element_locator) or "")
+        needle = str(expected_fragment)
+        ok = needle.lower() in actual.lower() if self._bool(ignore_case) else needle in actual
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' first file name was '{actual}', expected to contain '{expected_fragment}'")
+        return ok
+
+    @keyword("Generic Assert Upload Field First File Size Bytes At Most")
+    def generic_assert_upload_field_first_file_size_bytes_at_most(self, element_locator, maximum_bytes, fail_on_error=True):
+        """Asserts the first selected file size is at most the maximum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_bytes`` (required): Maximum allowed size in bytes for the first selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first selected file size is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field First File Size Bytes At Most | //input[@type='file'] | 1048576 |
+        """
+        actual = int(self.generic_capture_upload_field_first_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual <= int(maximum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' first file was {actual} bytes, expected at most {maximum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Last File Size Bytes At Least")
+    def generic_assert_upload_field_last_file_size_bytes_at_least(self, element_locator, minimum_bytes, fail_on_error=True):
+        """Asserts the last selected file size is at least the minimum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_bytes`` (required): Minimum allowed size in bytes for the last selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last selected file size is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Last File Size Bytes At Least | //input[@type='file'] | 100 |
+        """
+        actual = int(self.generic_capture_upload_field_last_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual >= int(minimum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' last file was {actual} bytes, expected at least {minimum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field First File Size Bytes At Least")
+    def generic_assert_upload_field_first_file_size_bytes_at_least(self, element_locator, minimum_bytes, fail_on_error=True):
+        """Asserts the first selected file size is at least the minimum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_bytes`` (required): Minimum allowed size in bytes for the first selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first selected file size is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field First File Size Bytes At Least | ${LOCATOR} | 100 |
+        """
+        actual = int(self.generic_capture_upload_field_first_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual >= int(minimum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' first file was {actual} bytes, expected at least {minimum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Last File Size Bytes At Most")
+    def generic_assert_upload_field_last_file_size_bytes_at_most(self, element_locator, maximum_bytes, fail_on_error=True):
+        """Asserts the last selected file size is at most the maximum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_bytes`` (required): Maximum allowed size in bytes for the last selected file.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last selected file size is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Last File Size Bytes At Most | ${LOCATOR} | 1048576 |
+        """
+        actual = int(self.generic_capture_upload_field_last_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual <= int(maximum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' last file was {actual} bytes, expected at most {maximum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field First File Size Bytes Not Equals")
+    def generic_assert_upload_field_first_file_size_bytes_not_equals(self, element_locator, unexpected_bytes, fail_on_error=True):
+        """Asserts the first selected file size differs from the unexpected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_bytes`` (required): File size in bytes that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first selected file size differs from the unexpected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field First File Size Bytes Not Equals | ${LOCATOR} | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_first_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual != int(unexpected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' first file was {actual} bytes, expected something other than {unexpected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Last File Size Bytes Not Equals")
+    def generic_assert_upload_field_last_file_size_bytes_not_equals(self, element_locator, unexpected_bytes, fail_on_error=True):
+        """Asserts the last selected file size differs from the unexpected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_bytes`` (required): File size in bytes that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last selected file size differs from the unexpected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Last File Size Bytes Not Equals | ${LOCATOR} | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_last_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual != int(unexpected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' last file was {actual} bytes, expected something other than {unexpected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Total Size Bytes Not Equals")
+    def generic_assert_upload_field_total_size_bytes_not_equals(self, element_locator, unexpected_bytes, fail_on_error=True):
+        """Asserts the total selected file size differs from the unexpected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_bytes`` (required): Total size in bytes that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the total selected file size differs from the unexpected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Total Size Bytes Not Equals | //input[@type='file'] | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_total_size_bytes(element_locator))
+        ok = actual != int(unexpected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' total size was {actual} bytes, expected something other than {unexpected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Average File Size Bytes At Most")
+    def generic_assert_upload_field_average_file_size_bytes_at_most(self, element_locator, maximum_bytes, fail_on_error=True):
+        """Asserts the average selected file size is at most the maximum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_bytes`` (required): Maximum allowed average file size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the average selected file size is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Average File Size Bytes At Most | //input[@type='file'] | 1048576 |
+        """
+        actual = int(self.generic_capture_upload_field_average_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual <= int(maximum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' average file size was {actual} bytes, expected at most {maximum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Average File Size Bytes At Least")
+    def generic_assert_upload_field_average_file_size_bytes_at_least(self, element_locator, minimum_bytes, fail_on_error=True):
+        """Asserts the average selected file size is at least the minimum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_bytes`` (required): Minimum allowed average file size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the average selected file size is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Average File Size Bytes At Least | //input[@type='file'] | 100 |
+        """
+        actual = int(self.generic_capture_upload_field_average_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual >= int(minimum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' average file size was {actual} bytes, expected at least {minimum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Average File Size Bytes Not Equals")
+    def generic_assert_upload_field_average_file_size_bytes_not_equals(self, element_locator, unexpected_bytes, fail_on_error=True):
+        """Asserts the average selected file size differs from the unexpected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_bytes`` (required): Average file size in bytes that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the average selected file size differs from the unexpected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Average File Size Bytes Not Equals | //input[@type='file'] | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_average_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual != int(unexpected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' average file size was {actual} bytes, expected something other than {unexpected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Largest File Size Bytes Equals")
+    def generic_assert_upload_field_largest_file_size_bytes_equals(self, element_locator, expected_bytes, fail_on_error=True):
+        """Asserts the largest selected file size equals the expected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_bytes`` (required): Expected largest file size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the largest selected file size equals the expected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Largest File Size Bytes Equals | //input[@type='file'] | 300 |
+        """
+        actual = int(self.generic_capture_upload_field_largest_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual == int(expected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' largest file was {actual} bytes, expected {expected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Largest File Size Bytes Not Equals")
+    def generic_assert_upload_field_largest_file_size_bytes_not_equals(self, element_locator, unexpected_bytes, fail_on_error=True):
+        """Asserts the largest selected file size differs from the unexpected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_bytes`` (required): Largest file size in bytes that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the largest selected file size differs from the unexpected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Largest File Size Bytes Not Equals | //input[@type='file'] | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_largest_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual != int(unexpected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' largest file was {actual} bytes, expected something other than {unexpected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Smallest File Size Bytes Not Equals")
+    def generic_assert_upload_field_smallest_file_size_bytes_not_equals(self, element_locator, unexpected_bytes, fail_on_error=True):
+        """Asserts the smallest selected file size differs from the unexpected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_bytes`` (required): File size in bytes that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the smallest selected file size differs from the unexpected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Smallest File Size Bytes Not Equals | //input[@type='file'] | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_smallest_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual != int(unexpected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' smallest file was {actual} bytes, expected something other than {unexpected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field File Size Range Bytes Equals")
+    def generic_assert_upload_field_file_size_range_bytes_equals(self, element_locator, expected_range, fail_on_error=True):
+        """Asserts the byte range between largest and smallest selected files equals the expected range.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_range`` (required): Expected byte difference between largest and smallest files.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected file size range equals the expected range.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Size Range Bytes Equals | //input[@type='file'] | 200 |
+        """
+        actual = int(self.generic_capture_upload_field_file_size_range_bytes(element_locator))
+        ok = actual == int(expected_range)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' file size range was {actual} bytes, expected {expected_range}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Average File Size Bytes Equals")
+    def generic_assert_upload_field_average_file_size_bytes_equals(self, element_locator, expected_bytes, fail_on_error=True):
+        """Asserts the average selected file size equals the expected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_bytes`` (required): Expected average file size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the average selected file size equals the expected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Average File Size Bytes Equals | //input[@type='file'] | 200 |
+        """
+        actual = int(self.generic_capture_upload_field_average_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual == int(expected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' average file size was {actual} bytes, expected {expected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field File Size Range Bytes Not Equals")
+    def generic_assert_upload_field_file_size_range_bytes_not_equals(self, element_locator, unexpected_range, fail_on_error=True):
+        """Asserts the byte range between largest and smallest selected files differs from the unexpected range.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_range`` (required): Byte range that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected file size range differs from the unexpected range.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Size Range Bytes Not Equals | //input[@type='file'] | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_file_size_range_bytes(element_locator))
+        ok = actual != int(unexpected_range)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' file size range was {actual} bytes, expected something other than {unexpected_range}")
+        return ok
+
+    @keyword("Generic Assert Upload Field First File Extension Not Equals")
+    def generic_assert_upload_field_first_file_extension_not_equals(self, element_locator, unexpected_extension, fail_on_error=True):
+        """Asserts the first selected file extension differs from the unexpected extension.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_extension`` (required): File extension that must not match (with or without leading dot).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the first selected file extension differs from the unexpected extension.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field First File Extension Not Equals | //input[@type='file'] | .exe |
+        """
+        actual = str(self.generic_capture_upload_field_first_file_extension(element_locator) or "").strip().lower().lstrip(".")
+        unexpected = str(unexpected_extension).strip().lower().lstrip(".")
+        ok = actual != unexpected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' first file extension was '.{actual}', expected something other than '.{unexpected}'")
+        return ok
+
+    @keyword("Generic Assert Upload Field Last File Extension Equals")
+    def generic_assert_upload_field_last_file_extension_equals(self, element_locator, expected_extension, fail_on_error=True):
+        """Asserts the last selected file extension equals the expected extension.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_extension`` (required): Expected file extension (with or without leading dot).
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the last selected file extension matches.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Last File Extension Equals | //input[@type='file'] | .jpg |
+        """
+        actual = str(self.generic_capture_upload_field_last_file_extension(element_locator) or "").strip().lower().lstrip(".")
+        expected = str(expected_extension).strip().lower().lstrip(".")
+        ok = actual == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' last file extension was '.{actual}', expected '.{expected}'")
+        return ok
+
+    @keyword("Generic Assert Upload Field Median File Size Bytes At Least")
+    def generic_assert_upload_field_median_file_size_bytes_at_least(self, element_locator, minimum_bytes, fail_on_error=True):
+        """Asserts the median selected file size is at least the minimum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_bytes`` (required): Minimum allowed median file size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when at least one file is selected and the median size is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Median File Size Bytes At Least | //input[@type='file'] | 100 |
+        """
+        actual = int(self.generic_capture_upload_field_median_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual >= int(minimum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' median file size was {actual} bytes, expected at least {minimum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Median File Size Bytes At Most")
+    def generic_assert_upload_field_median_file_size_bytes_at_most(self, element_locator, maximum_bytes, fail_on_error=True):
+        """Asserts the median selected file size is at most the maximum bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_bytes`` (required): Maximum allowed median file size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when at least one file is selected and the median size is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Median File Size Bytes At Most | //input[@type='file'] | 1048576 |
+        """
+        actual = int(self.generic_capture_upload_field_median_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual <= int(maximum_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' median file size was {actual} bytes, expected at most {maximum_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Median File Size Bytes Equals")
+    def generic_assert_upload_field_median_file_size_bytes_equals(self, element_locator, expected_bytes, fail_on_error=True):
+        """Asserts the median selected file size equals the expected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_bytes`` (required): Expected median file size in bytes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when at least one file is selected and the median size equals the expected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Median File Size Bytes Equals | //input[@type='file'] | 2000 |
+        """
+        actual = int(self.generic_capture_upload_field_median_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual == int(expected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' median file size was {actual} bytes, expected {expected_bytes}")
+        return ok
+
+    @keyword("Generic Assert Upload Field Median File Size Bytes Not Equals")
+    def generic_assert_upload_field_median_file_size_bytes_not_equals(self, element_locator, unexpected_bytes, fail_on_error=True):
+        """Asserts the median selected file size differs from the unexpected bytes.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_bytes`` (required): Median file size in bytes that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when at least one file is selected and the median size differs from the unexpected bytes.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Median File Size Bytes Not Equals | //input[@type='file'] | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_median_file_size_bytes(element_locator))
+        ok = actual >= 0 and actual != int(unexpected_bytes)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' median file size was {actual} bytes, expected something other than {unexpected_bytes}")
+        return ok
+
+    @keyword("Generic Capture Upload Field File Extension Count")
+    def generic_capture_upload_field_file_extension_count(self, element_locator):
+        """Returns the number of selected files that have a file extension.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Integer count of selected files with extensions.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field File Extension Count | //input[@type='file'] |
+        """
+        return len(self.generic_capture_upload_field_file_extensions(element_locator))
+
+    @keyword("Generic Assert Upload Field File Extension Count Equals")
+    def generic_assert_upload_field_file_extension_count_equals(self, element_locator, expected_count, fail_on_error=True):
+        """Asserts the number of selected files with extensions equals the expected count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_count`` (required): Expected number of selected files with extensions.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file extension count matches.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Extension Count Equals | //input[@type='file'] | 2 |
+        """
+        actual = int(self.generic_capture_upload_field_file_extension_count(element_locator))
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has {actual} file(s) with extensions, expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Upload Field File Extension Count At Least")
+    def generic_assert_upload_field_file_extension_count_at_least(self, element_locator, minimum_count, fail_on_error=True):
+        """Asserts the number of selected files with extensions is at least the minimum.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``minimum_count`` (required): Minimum required number of selected files with extensions.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file extension count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Extension Count At Least | //input[@type='file'] | 1 |
+        """
+        actual = int(self.generic_capture_upload_field_file_extension_count(element_locator))
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has {actual} file(s) with extensions, expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Upload Field File Extension Count At Most")
+    def generic_assert_upload_field_file_extension_count_at_most(self, element_locator, maximum_count, fail_on_error=True):
+        """Asserts the number of selected files with extensions is at most the maximum.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``maximum_count`` (required): Maximum allowed number of selected files with extensions.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file extension count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Extension Count At Most | //input[@type='file'] | 5 |
+        """
+        actual = int(self.generic_capture_upload_field_file_extension_count(element_locator))
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has {actual} file(s) with extensions, expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Upload Field File Extension Count Not Equals")
+    def generic_assert_upload_field_file_extension_count_not_equals(self, element_locator, unexpected_count, fail_on_error=True):
+        """Asserts the number of selected files with extensions differs from the unexpected count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``unexpected_count`` (required): File extension count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the file extension count differs.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field File Extension Count Not Equals | //input[@type='file'] | 0 |
+        """
+        actual = int(self.generic_capture_upload_field_file_extension_count(element_locator))
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has {actual} file(s) with extensions, expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Upload Field All File Extensions Equal")
+    def generic_assert_upload_field_all_file_extensions_equal(self, element_locator, fail_on_error=True):
+        """Asserts every selected file has an extension and all extensions are equal.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when at least one file is selected and all selected files share the same extension.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field All File Extensions Equal | //input[@type='file'] |
+        """
+        extensions = self.generic_capture_upload_field_file_extensions(element_locator)
+        try:
+            file_count = int(self.generic_capture_upload_field_file_count(element_locator))
+        except Exception:
+            file_count = 0
+        ok = file_count > 0 and len(extensions) == file_count and len(set(extensions)) == 1
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' extensions were {extensions} for {file_count} selected file(s), expected all equal to one extension")
+        return ok
+
+    @keyword("Generic Capture Upload Field Unique File Extensions")
+    def generic_capture_upload_field_unique_file_extensions(self, element_locator):
+        """Returns sorted unique lowercase file extensions for selected upload files.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+
+        Returns:
+        Sorted list of unique extension strings such as ``['.jpg', '.pdf']``.
+
+        Example:
+        | ${result}= | Generic Capture Upload Field Unique File Extensions | //input[@type='file'] |
+        """
+        extensions = self.generic_capture_upload_field_file_extensions(element_locator)
+        return sorted(set(extensions))
+
+    @keyword("Generic Assert Upload Field Unique File Extension Count Equals")
+    def generic_assert_upload_field_unique_file_extension_count_equals(self, element_locator, expected_count, fail_on_error=True):
+        """Asserts the number of unique selected file extensions equals the expected count.
+
+        Arguments:
+        - ``element_locator`` (required): XPath or CSS selector for the file input.
+        - ``expected_count`` (required): Expected number of unique file extensions.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the unique file extension count matches.
+
+        Example:
+        | ${result}= | Generic Assert Upload Field Unique File Extension Count Equals | //input[@type='file'] | 2 |
+        """
+        extensions = self.generic_capture_upload_field_unique_file_extensions(element_locator)
+        actual = len(extensions)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Upload field '{element_locator}' has {actual} unique extension(s) {extensions}, expected {expected_count}")
+        return ok

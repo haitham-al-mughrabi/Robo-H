@@ -1237,3 +1237,1284 @@ class GenericTogglers(GenericSupport):
         if not ok and self._bool(fail_on_error):
             self._fail(f"Radio group '{group_name}' has {actual} option(s), expected at least {minimum_count}")
         return ok
+
+    @keyword("Generic Check Checkbox By Label")
+    def generic_check_checkbox_by_label(self, label_text, exact=True):
+        """Checks a checkbox located by its visible label.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text associated with the checkbox.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized label matching; ``False`` allows substring matching.
+
+        Returns:
+        None. Performs the check action and fails if the checkbox is not found.
+
+        Example:
+        | Generic Check Checkbox By Label | Accept terms |
+        """
+        self.generic_toggle_checkbox_by_label(label_text, checked=True, exact=exact)
+
+    @keyword("Generic Uncheck Checkbox By Label")
+    def generic_uncheck_checkbox_by_label(self, label_text, exact=True):
+        """Unchecks a checkbox located by its visible label.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text associated with the checkbox.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized label matching; ``False`` allows substring matching.
+
+        Returns:
+        None. Performs the uncheck action and fails if the checkbox is not found.
+
+        Example:
+        | Generic Uncheck Checkbox By Label | Subscribe |
+        """
+        self.generic_toggle_checkbox_by_label(label_text, checked=False, exact=exact)
+
+    @keyword("Generic Capture Checkbox State By Label")
+    def generic_capture_checkbox_state_by_label(self, label_text, exact=True):
+        """Returns the checked state of a checkbox located by its visible label.
+
+        Arguments:
+        - ``label_text`` (required): Visible label text associated with the checkbox.
+        - ``exact`` (default ``True``): When ``True``, require exact normalized label matching; ``False`` allows substring matching.
+
+        Returns:
+        Boolean checked state of the checkbox.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox State By Label | Accept terms |
+        """
+        script = (
+            "(elements,arg)=>{ const wanted = String(arg[0]).replace(/\\s+/g, ' ').trim(); "
+            "const exact = arg[1]; const norm = (s) => String(s || '').replace(/\\s+/g, ' ').trim(); "
+            "const labels = Array.from(document.querySelectorAll('label')); "
+            "let label = labels.find((item) => exact ? norm(item.textContent) === wanted : norm(item.textContent).includes(wanted)); "
+            "if (!label) { return null; } let control = null; "
+            "if (label.htmlFor) { control = document.getElementById(label.htmlFor); } "
+            "if (!control) { control = label.querySelector('input[type=checkbox]'); } "
+            "if (!control) { let sibling = label.nextElementSibling; while (sibling && !control) { "
+            "if (sibling.matches && sibling.matches('input[type=checkbox]')) { control = sibling; } "
+            "else if (sibling.querySelector) { control = sibling.querySelector('input[type=checkbox]'); } "
+            "sibling = sibling.nextElementSibling; } } "
+            "if (!control) { return null; } return Boolean(control.checked); }"
+        )
+        result = self.web.evaluate_javascript(
+            "body",
+            script,
+            arg=[label_text, self._bool(exact)],
+            all_elements=False,
+        )
+        if result is None:
+            self._fail(f"Checkbox with label '{label_text}' was not found")
+        return bool(result)
+
+    @keyword("Generic Assert Radio Button Group Option Count Equals")
+    def generic_assert_radio_button_group_option_count_equals(self, group_name, expected_count, fail_on_error=True):
+        """Asserts a radio button group has exactly the expected number of options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``expected_count`` (required): Exact expected number of radio options.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the group has the expected option count.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Option Count Equals | plan | 3 |
+        """
+        actual = self.generic_capture_radio_button_group_count(group_name)
+        ok = int(actual) == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} option(s), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Capture Radio Button Group Selected Index")
+    def generic_capture_radio_button_group_selected_index(self, group_name):
+        """Returns the zero-based index of the selected radio in a named group, or -1 when none is selected.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+
+        Returns:
+        Integer zero-based index of the checked radio, or ``-1`` when none is selected.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Group Selected Index | plan |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); "
+            "const radios = Array.from(document.querySelectorAll('input[type=radio]')).filter((item) => item.getAttribute('name') === group); "
+            "return radios.findIndex((item) => Boolean(item.checked)); }"
+        )
+        result = self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False)
+        return int(result if result is not None else -1)
+
+    @keyword("Generic Assert Radio Button Group Option Count At Most")
+    def generic_assert_radio_button_group_option_count_at_most(self, group_name, maximum_count, fail_on_error=True):
+        """Asserts a radio button group has at most the maximum number of options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``maximum_count`` (required): Maximum allowed number of radio options.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the group has at most the maximum option count.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Option Count At Most | plan | 5 |
+        """
+        actual = self.generic_capture_radio_button_group_count(group_name)
+        ok = int(actual) <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} option(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Capture Radio Button Group Disabled Count")
+    def generic_capture_radio_button_group_disabled_count(self, group_name):
+        """Returns the number of disabled radio buttons in a named group.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+
+        Returns:
+        Integer count of disabled radio buttons in the group.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Group Disabled Count | plan |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); return Array.from(document.querySelectorAll('input[type=radio]'))"
+            ".filter((item) => item.getAttribute('name') === group && Boolean(item.disabled)).length; }"
+        )
+        result = self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False)
+        return int(result or 0)
+
+    @keyword("Generic Assert Radio Button Group Disabled Count Equals")
+    def generic_assert_radio_button_group_disabled_count_equals(self, group_name, expected_count, fail_on_error=True):
+        """Asserts a radio button group has exactly the expected number of disabled options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``expected_count`` (required): Exact expected number of disabled radio buttons.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the disabled option count matches.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Disabled Count Equals | plan | 1 |
+        """
+        actual = self.generic_capture_radio_button_group_disabled_count(group_name)
+        ok = int(actual) == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} disabled option(s), expected exactly {expected_count}")
+        return ok
+
+    @keyword("Generic Capture Radio Button Group Enabled Count")
+    def generic_capture_radio_button_group_enabled_count(self, group_name):
+        """Returns the number of enabled radio buttons in a named group.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+
+        Returns:
+        Integer count of enabled radio buttons in the group.
+
+        Example:
+        | ${result}= | Generic Capture Radio Button Group Enabled Count | plan |
+        """
+        script = (
+            "(elements,arg)=>{ const group = String(arg[0]); return Array.from(document.querySelectorAll('input[type=radio]'))"
+            ".filter((item) => item.getAttribute('name') === group && !item.disabled).length; }"
+        )
+        result = self.web.evaluate_javascript("html", script, arg=[str(group_name)], all_elements=False)
+        return int(result or 0)
+
+    @keyword("Generic Assert Radio Button Group Enabled Count At Least")
+    def generic_assert_radio_button_group_enabled_count_at_least(self, group_name, minimum_count, fail_on_error=True):
+        """Asserts a radio button group has at least the minimum number of enabled options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``minimum_count`` (required): Minimum number of enabled radio buttons required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the enabled option count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Enabled Count At Least | plan | 1 |
+        """
+        actual = self.generic_capture_radio_button_group_enabled_count(group_name)
+        ok = int(actual) >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} enabled option(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Index Equals")
+    def generic_assert_radio_button_group_selected_index_equals(self, group_name, expected_index, fail_on_error=True):
+        """Asserts a radio button group's selected option index equals the expected index.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``expected_index`` (required): Exact expected zero-based selected index.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected radio index matches.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Index Equals | plan | 1 |
+        """
+        actual = self.generic_capture_radio_button_group_selected_index(group_name)
+        ok = int(actual) == int(expected_index)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected index was {actual}, expected {expected_index}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Enabled Count Equals")
+    def generic_assert_radio_button_group_enabled_count_equals(self, group_name, expected_count, fail_on_error=True):
+        """Asserts a radio button group has exactly the expected number of enabled options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``expected_count`` (required): Exact expected number of enabled radio buttons.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the enabled option count matches.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Enabled Count Equals | plan | 2 |
+        """
+        actual = self.generic_capture_radio_button_group_enabled_count(group_name)
+        ok = int(actual) == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} enabled option(s), expected exactly {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Label Equals")
+    def generic_assert_radio_button_group_selected_label_equals(self, group_name, expected_label, ignore_case=False, fail_on_error=True):
+        """Asserts a radio button group's selected option label equals the expected label.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``expected_label`` (required): Expected visible label of the selected radio option.
+        - ``ignore_case`` (default ``False``): When ``True``, compare labels case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected option label matches.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Label Equals | plan | Annual |
+        """
+        actual = self.generic_capture_radio_button_group_selected_label(group_name)
+        expected = str(expected_label)
+        ok = str(actual).lower() == expected.lower() if self._bool(ignore_case) else str(actual) == expected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected label was '{actual}', expected '{expected_label}'")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Disabled Count At Most")
+    def generic_assert_radio_button_group_disabled_count_at_most(self, group_name, maximum_count, fail_on_error=True):
+        """Asserts a radio button group has at most the maximum number of disabled options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``maximum_count`` (required): Maximum allowed number of disabled radio buttons.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the disabled option count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Disabled Count At Most | plan | 1 |
+        """
+        actual = self.generic_capture_radio_button_group_disabled_count(group_name)
+        ok = int(actual) <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} disabled option(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Index At Least")
+    def generic_assert_radio_button_group_selected_index_at_least(self, group_name, minimum_index, fail_on_error=True):
+        """Asserts a radio button group's selected option index is at least the minimum.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``minimum_index`` (required): Minimum allowed zero-based selected index.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected radio index is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Index At Least | plan | 1 |
+        """
+        actual = self.generic_capture_radio_button_group_selected_index(group_name)
+        ok = int(actual) >= int(minimum_index)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected index was {actual}, expected at least {minimum_index}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Index At Most")
+    def generic_assert_radio_button_group_selected_index_at_most(self, group_name, maximum_index, fail_on_error=True):
+        """Asserts a radio button group's selected option index is at most the maximum.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``maximum_index`` (required): Maximum allowed zero-based selected index.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected radio index is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Index At Most | plan | 2 |
+        """
+        actual = self.generic_capture_radio_button_group_selected_index(group_name)
+        ok = int(actual) <= int(maximum_index)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected index was {actual}, expected at most {maximum_index}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Label Contains")
+    def generic_assert_radio_button_group_selected_label_contains(self, group_name, expected_fragment, ignore_case=False, fail_on_error=True):
+        """Asserts a radio button group's selected option label contains the expected fragment.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``expected_fragment`` (required): Substring expected in the selected option label.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected option label contains the fragment.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Label Contains | plan | Ann |
+        """
+        actual = self.generic_capture_radio_button_group_selected_label(group_name)
+        needle = str(expected_fragment)
+        ok = needle.lower() in str(actual).lower() if self._bool(ignore_case) else needle in str(actual)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected label was '{actual}', expected to contain '{expected_fragment}'")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Disabled Count At Least")
+    def generic_assert_radio_button_group_disabled_count_at_least(self, group_name, minimum_count, fail_on_error=True):
+        """Asserts a radio button group has at least the minimum number of disabled options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``minimum_count`` (required): Minimum number of disabled radio buttons required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the disabled option count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Disabled Count At Least | plan | 1 |
+        """
+        actual = self.generic_capture_radio_button_group_disabled_count(group_name)
+        ok = int(actual) >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} disabled option(s), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Label Not Contains")
+    def generic_assert_radio_button_group_selected_label_not_contains(self, group_name, unexpected_fragment, ignore_case=False, fail_on_error=True):
+        """Asserts a radio button group's selected option label does not contain the fragment.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``unexpected_fragment`` (required): Substring that must not appear in the selected option label.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected option label does not contain the fragment.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Label Not Contains | plan | Legacy |
+        """
+        actual = self.generic_capture_radio_button_group_selected_label(group_name)
+        needle = str(unexpected_fragment)
+        ok = needle.lower() not in str(actual).lower() if self._bool(ignore_case) else needle not in str(actual)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected label was '{actual}', expected not to contain '{unexpected_fragment}'")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Enabled Count At Most")
+    def generic_assert_radio_button_group_enabled_count_at_most(self, group_name, maximum_count, fail_on_error=True):
+        """Asserts a radio button group has at most the maximum number of enabled options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``maximum_count`` (required): Maximum number of enabled radio buttons allowed.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the enabled option count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Enabled Count At Most | plan | 3 |
+        """
+        actual = self.generic_capture_radio_button_group_enabled_count(group_name)
+        ok = int(actual) <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} enabled option(s), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Count At Most")
+    def generic_assert_checkbox_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts the page contains at most the given number of checkboxes.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checkbox count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Count At Most | 10 |
+        """
+        actual = int(self.web.evaluate_javascript(
+            "html",
+            "(elements,arg)=>{ return document.querySelectorAll('input[type=checkbox]').length; }",
+            all_elements=False,
+        ) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} checkbox(es), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Option Count Not Equals")
+    def generic_assert_radio_button_group_option_count_not_equals(self, group_name, unexpected_count, fail_on_error=True):
+        """Asserts a radio button group does not have the unexpected number of options.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``unexpected_count`` (required): Option count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the group option count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Option Count Not Equals | plan | 0 |
+        """
+        actual = len(self.generic_capture_radio_button_group_option_values(group_name))
+        ok = int(actual) != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} option(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Count Equals")
+    def generic_assert_checkbox_count_equals(self, expected_count, container_locator=None, fail_on_error=True):
+        """Asserts the page or container contains exactly the expected number of checkboxes.
+
+        Arguments:
+        - ``expected_count`` (required): Exact expected number of checkboxes.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checkbox count equals the expected count.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Count Equals | 4 |
+        """
+        actual = self.generic_capture_checkbox_count(container_locator)
+        ok = int(actual) == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} checkbox(es), expected exactly {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Count Not Equals")
+    def generic_assert_checkbox_count_not_equals(self, unexpected_count, container_locator=None, fail_on_error=True):
+        """Asserts the page or container does not contain the unexpected number of checkboxes.
+
+        Arguments:
+        - ``unexpected_count`` (required): Checkbox count that must not match.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checkbox count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Count Not Equals | 0 |
+        """
+        actual = self.generic_capture_checkbox_count(container_locator)
+        ok = int(actual) != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} checkbox(es), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Count By Name Equals")
+    def generic_assert_checkbox_count_by_name_equals(self, group_name, expected_count, fail_on_error=True):
+        """Asserts a checkbox name group contains exactly the expected number of checkboxes.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``expected_count`` (required): Exact expected checkbox count for the group.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the named group checkbox count equals the expected count.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Count By Name Equals | interests | 4 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name)
+        actual = int(counts.get("total", 0) or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} checkbox(es), expected exactly {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Count By Name At Least")
+    def generic_assert_checkbox_count_by_name_at_least(self, group_name, minimum_count, fail_on_error=True):
+        """Asserts a checkbox name group contains at least the minimum number of checkboxes.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``minimum_count`` (required): Minimum required checkbox count for the group.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the named group checkbox count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Count By Name At Least | interests | 1 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name)
+        actual = int(counts.get("total", 0) or 0)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} checkbox(es), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Index Not Equals")
+    def generic_assert_radio_button_group_selected_index_not_equals(self, group_name, unexpected_index, fail_on_error=True):
+        """Asserts a radio button group's selected option index differs from the unexpected index.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``unexpected_index`` (required): Selected index that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected option index differs from the unexpected index.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Index Not Equals | plan | 0 |
+        """
+        actual = int(self.generic_capture_radio_button_group_selected_index(group_name))
+        ok = actual != int(unexpected_index)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected index was {actual}, expected something other than {unexpected_index}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Disabled Count Not Equals")
+    def generic_assert_radio_button_group_disabled_count_not_equals(self, group_name, unexpected_count, fail_on_error=True):
+        """Asserts a radio button group's disabled option count differs from the unexpected count.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``unexpected_count`` (required): Disabled option count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the disabled option count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Disabled Count Not Equals | plan | 0 |
+        """
+        actual = int(self.generic_capture_radio_button_group_disabled_count(group_name))
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has {actual} disabled option(s), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Checked Checkbox Count At Least")
+    def generic_assert_checked_checkbox_count_at_least(self, minimum_count, container_locator=None, fail_on_error=True):
+        """Asserts at least the minimum number of checkboxes are checked.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of checked checkboxes required.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checked checkbox count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Checked Checkbox Count At Least | 1 |
+        """
+        actual = int(self.generic_capture_checked_checkbox_count(container_locator))
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} checked checkbox(es), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Checked Checkbox Count At Most")
+    def generic_assert_checked_checkbox_count_at_most(self, maximum_count, container_locator=None, fail_on_error=True):
+        """Asserts at most the maximum number of checkboxes are checked.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of checked checkboxes.
+        - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checked checkbox count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Checked Checkbox Count At Most | 3 |
+        """
+        actual = int(self.generic_capture_checked_checkbox_count(container_locator))
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} checked checkbox(es), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Unchecked Checkbox Count At Least")
+    def generic_assert_unchecked_checkbox_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts at least the minimum number of checkboxes are unchecked.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum number of unchecked checkboxes required.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the unchecked checkbox count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Unchecked Checkbox Count At Least | 1 |
+        """
+        actual = len(self.generic_capture_unchecked_checkboxes())
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} unchecked checkbox(es), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Unchecked Checkbox Count At Most")
+    def generic_assert_unchecked_checkbox_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts at most the maximum number of checkboxes are unchecked.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of unchecked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the unchecked checkbox count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Unchecked Checkbox Count At Most | 5 |
+        """
+        actual = len(self.generic_capture_unchecked_checkboxes())
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} unchecked checkbox(es), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Checked Checkbox Count Not Equals")
+    def generic_assert_checked_checkbox_count_not_equals(self, unexpected_count, fail_on_error=True):
+        """Asserts the checked checkbox count differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Checked checkbox count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checked checkbox count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Checked Checkbox Count Not Equals | 0 |
+        """
+        actual = int(self.generic_capture_checked_checkbox_count() or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} checked checkbox(es), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Unchecked Checkbox Count Not Equals")
+    def generic_assert_unchecked_checkbox_count_not_equals(self, unexpected_count, fail_on_error=True):
+        """Asserts the unchecked checkbox count differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Unchecked checkbox count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the unchecked checkbox count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Unchecked Checkbox Count Not Equals | 0 |
+        """
+        actual = int(self.generic_capture_unchecked_checkboxes_count() or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} unchecked checkbox(es), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Checked Checkbox Count Equals")
+    def generic_assert_checked_checkbox_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts the checked checkbox count equals the expected count.
+
+        Arguments:
+        - ``expected_count`` (required): Expected number of checked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checked checkbox count equals the expected count.
+
+        Example:
+        | ${result}= | Generic Assert Checked Checkbox Count Equals | 2 |
+        """
+        actual = int(self.generic_capture_checked_checkbox_count() or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} checked checkbox(es), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Unchecked Checkbox Count Equals")
+    def generic_assert_unchecked_checkbox_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts the unchecked checkbox count equals the expected count.
+
+        Arguments:
+        - ``expected_count`` (required): Expected number of unchecked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the unchecked checkbox count equals the expected count.
+
+        Example:
+        | ${result}= | Generic Assert Unchecked Checkbox Count Equals | 2 |
+        """
+        actual = int(self.generic_capture_unchecked_checkboxes_count() or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} unchecked checkbox(es), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Disabled Checkboxes Count Equals")
+    def generic_assert_disabled_checkboxes_count_equals(self, expected_count, fail_on_error=True):
+        """Asserts the disabled checkbox count equals the expected count.
+
+        Arguments:
+        - ``expected_count`` (required): Expected number of disabled checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the disabled checkbox count equals the expected count.
+
+        Example:
+        | ${result}= | Generic Assert Disabled Checkboxes Count Equals | 0 |
+        """
+        actual = int(self.generic_capture_disabled_checkboxes_count() or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} disabled checkbox(es), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Disabled Checkboxes Count Not Equals")
+    def generic_assert_disabled_checkboxes_count_not_equals(self, unexpected_count, fail_on_error=True):
+        """Asserts the disabled checkbox count differs from the unexpected count.
+
+        Arguments:
+        - ``unexpected_count`` (required): Disabled checkbox count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the disabled checkbox count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Disabled Checkboxes Count Not Equals | 2 |
+        """
+        actual = int(self.generic_capture_disabled_checkboxes_count() or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} disabled checkbox(es), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Disabled Checkboxes Count At Least")
+    def generic_assert_disabled_checkboxes_count_at_least(self, minimum_count, fail_on_error=True):
+        """Asserts the disabled checkbox count is at least the minimum.
+
+        Arguments:
+        - ``minimum_count`` (required): Minimum required number of disabled checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the disabled checkbox count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Disabled Checkboxes Count At Least | 1 |
+        """
+        actual = int(self.generic_capture_disabled_checkboxes_count() or 0)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} disabled checkbox(es), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Disabled Checkboxes Count At Most")
+    def generic_assert_disabled_checkboxes_count_at_most(self, maximum_count, fail_on_error=True):
+        """Asserts the disabled checkbox count is at most the maximum.
+
+        Arguments:
+        - ``maximum_count`` (required): Maximum allowed number of disabled checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the disabled checkbox count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Disabled Checkboxes Count At Most | 3 |
+        """
+        actual = int(self.generic_capture_disabled_checkboxes_count() or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Found {actual} disabled checkbox(es), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Count By Name Not Equals")
+    def generic_assert_checkbox_count_by_name_not_equals(self, group_name, unexpected_count, fail_on_error=True):
+        """Asserts a checkbox name group count differs from the unexpected count.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``unexpected_count`` (required): Checkbox count that must not match.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the named group checkbox count differs from the unexpected count.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Count By Name Not Equals | interests | 0 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name)
+        actual = int(counts.get("total", 0) or 0)
+        ok = actual != int(unexpected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} checkbox(es), expected something other than {unexpected_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Count By Name At Most")
+    def generic_assert_checkbox_count_by_name_at_most(self, group_name, maximum_count, fail_on_error=True):
+        """Asserts a checkbox name group contains at most the maximum number of checkboxes.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``maximum_count`` (required): Maximum allowed checkbox count for the group.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the named group checkbox count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Count By Name At Most | interests | 5 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name)
+        actual = int(counts.get("total", 0) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} checkbox(es), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Label Not Equals")
+    def generic_assert_radio_button_group_selected_label_not_equals(self, group_name, unexpected_label, ignore_case=False, fail_on_error=True):
+        """Asserts the selected radio button label differs from the unexpected label.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``unexpected_label`` (required): Label that must not match the selected radio button label.
+        - ``ignore_case`` (default ``False``): When ``True``, compare labels case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected label differs from the unexpected label.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Label Not Equals | plan | Basic |
+        """
+        actual = str(self.generic_capture_radio_button_group_selected_label(group_name) or "")
+        unexpected = str(unexpected_label)
+        ok = actual.lower() != unexpected.lower() if self._bool(ignore_case) else actual != unexpected
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected label was '{actual}', expected something other than '{unexpected_label}'")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Label Empty")
+    def generic_assert_radio_button_group_selected_label_empty(self, group_name, fail_on_error=True):
+        """Asserts the radio button group has no selected label.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when no radio button in the group is selected.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Label Empty | plan |
+        """
+        actual = str(self.generic_capture_radio_button_group_selected_label(group_name) or "").strip()
+        ok = actual == ""
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected label was '{actual}', expected empty")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Label Not Empty")
+    def generic_assert_radio_button_group_selected_label_not_empty(self, group_name, fail_on_error=True):
+        """Asserts the radio button group has a non-empty selected label.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a radio button is selected and its label is non-empty.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Label Not Empty | plan |
+        """
+        actual = str(self.generic_capture_radio_button_group_selected_label(group_name) or "").strip()
+        ok = actual != ""
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' has no selected label")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Label Matches Regex")
+    def generic_assert_radio_button_group_selected_label_matches_regex(self, group_name, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts the selected radio button label matches a regular expression.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``pattern`` (required): Regular expression pattern expected to match the selected label.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected label matches the pattern.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Label Matches Regex | plan | ^Annual |
+        """
+        import re
+        actual = str(self.generic_capture_radio_button_group_selected_label(group_name) or "")
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), actual, flags) is not None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected label '{actual}' did not match '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Selected Label Not Matches Regex")
+    def generic_assert_radio_button_group_selected_label_not_matches_regex(self, group_name, pattern, ignore_case=False, fail_on_error=True):
+        """Asserts the selected radio button label does not match a regular expression.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``pattern`` (required): Regular expression pattern that must not match the selected label.
+        - ``ignore_case`` (default ``False``): When ``True``, compare case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the selected label does not match the pattern.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Selected Label Not Matches Regex | plan | ^Basic |
+        """
+        import re
+        actual = str(self.generic_capture_radio_button_group_selected_label(group_name) or "")
+        flags = re.IGNORECASE if self._bool(ignore_case) else 0
+        ok = re.search(str(pattern), actual, flags) is None
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected label '{actual}' unexpectedly matched '{pattern}'")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Has Option Label")
+    def generic_assert_radio_button_group_has_option_label(self, group_name, expected_label, ignore_case=False, fail_on_error=True):
+        """Asserts a radio button group contains an option with the expected label.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``expected_label`` (required): Label expected among the group options.
+        - ``ignore_case`` (default ``False``): When ``True``, compare labels case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when an option with the expected label exists.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Has Option Label | plan | Annual Plan |
+        """
+        labels = [str(label) for label in (self.generic_capture_radio_button_group_labels(group_name) or [])]
+        expected = str(expected_label)
+        ok = any((label.lower() == expected.lower()) if self._bool(ignore_case) else (label == expected) for label in labels)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' does not contain label '{expected_label}'; found {labels}")
+        return ok
+
+    @keyword("Generic Assert Checked Checkbox Count By Name Equals")
+    def generic_assert_checked_checkbox_count_by_name_equals(self, group_name, expected_count, fail_on_error=True):
+        """Asserts the number of checked checkboxes in a name group equals the expected count.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``expected_count`` (required): Expected number of checked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checked checkbox count matches.
+
+        Example:
+        | ${result}= | Generic Assert Checked Checkbox Count By Name Equals | interests | 2 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name) or {}
+        actual = int(counts.get("checked", 0) or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} checked checkbox(es), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Unchecked Checkbox Count By Name Equals")
+    def generic_assert_unchecked_checkbox_count_by_name_equals(self, group_name, expected_count, fail_on_error=True):
+        """Asserts the number of unchecked checkboxes in a name group equals the expected count.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``expected_count`` (required): Expected number of unchecked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the unchecked checkbox count matches.
+
+        Example:
+        | ${result}= | Generic Assert Unchecked Checkbox Count By Name Equals | interests | 1 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name) or {}
+        actual = int(counts.get("unchecked", 0) or 0)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} unchecked checkbox(es), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Checked Checkbox Count By Name At Least")
+    def generic_assert_checked_checkbox_count_by_name_at_least(self, group_name, minimum_count, fail_on_error=True):
+        """Asserts the number of checked checkboxes in a name group is at least the minimum.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``minimum_count`` (required): Minimum required number of checked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checked checkbox count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Checked Checkbox Count By Name At Least | interests | 2 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name) or {}
+        actual = int(counts.get("checked", 0) or 0)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} checked checkbox(es), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Checked Checkbox Count By Name At Most")
+    def generic_assert_checked_checkbox_count_by_name_at_most(self, group_name, maximum_count, fail_on_error=True):
+        """Asserts the number of checked checkboxes in a name group is at most the maximum.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``maximum_count`` (required): Maximum allowed number of checked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the checked checkbox count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Checked Checkbox Count By Name At Most | interests | 4 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name) or {}
+        actual = int(counts.get("checked", 0) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} checked checkbox(es), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Unchecked Checkbox Count By Name At Least")
+    def generic_assert_unchecked_checkbox_count_by_name_at_least(self, group_name, minimum_count, fail_on_error=True):
+        """Asserts the number of unchecked checkboxes in a name group is at least the minimum.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``minimum_count`` (required): Minimum required number of unchecked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the unchecked checkbox count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Unchecked Checkbox Count By Name At Least | interests | 1 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name) or {}
+        actual = int(counts.get("unchecked", 0) or 0)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} unchecked checkbox(es), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Unchecked Checkbox Count By Name At Most")
+    def generic_assert_unchecked_checkbox_count_by_name_at_most(self, group_name, maximum_count, fail_on_error=True):
+        """Asserts the number of unchecked checkboxes in a name group is at most the maximum.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``maximum_count`` (required): Maximum allowed number of unchecked checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the unchecked checkbox count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Unchecked Checkbox Count By Name At Most | interests | 3 |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name) or {}
+        actual = int(counts.get("unchecked", 0) or 0)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} unchecked checkbox(es), expected at most {maximum_count}")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Value Equals")
+    def generic_assert_radio_button_group_value_equals(self, group_name, expected_value, ignore_case=False, fail_on_error=True):
+        """Asserts the selected value of a named radio button group equals the expected value.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``expected_value`` (required): Expected selected radio value.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a radio button is selected and its value matches.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Value Equals | plan | annual |
+        """
+        actual = self.generic_capture_radio_button_group_value(group_name)
+        expected = str(expected_value)
+        ok = actual is not None and ((actual.lower() == expected.lower()) if self._bool(ignore_case) else (actual == expected))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected value was '{actual}', expected '{expected_value}'")
+        return ok
+
+    @keyword("Generic Assert Radio Button Group Value Not Equals")
+    def generic_assert_radio_button_group_value_not_equals(self, group_name, unexpected_value, ignore_case=False, fail_on_error=True):
+        """Asserts the selected value of a named radio button group differs from the unexpected value.
+
+        Arguments:
+        - ``group_name`` (required): Radio button group ``name`` attribute.
+        - ``unexpected_value`` (required): Selected value that must not match.
+        - ``ignore_case`` (default ``False``): When ``True``, compare values case-insensitively.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when a radio button is selected and its value differs from the unexpected value.
+
+        Example:
+        | ${result}= | Generic Assert Radio Button Group Value Not Equals | plan | basic |
+        """
+        actual = self.generic_capture_radio_button_group_value(group_name)
+        unexpected = str(unexpected_value)
+        ok = actual is not None and ((actual.lower() != unexpected.lower()) if self._bool(ignore_case) else (actual != unexpected))
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Radio group '{group_name}' selected value was '{actual}', expected something other than '{unexpected_value}'")
+        return ok
+
+    @keyword("Generic Capture Checkbox Indeterminate Count By Name")
+    def generic_capture_checkbox_indeterminate_count_by_name(self, group_name=None):
+        """Returns the indeterminate checkbox count for a name group.
+
+        Arguments:
+        - ``group_name`` (default ``None``): Checkbox group ``name`` attribute; counts all checkboxes when omitted.
+
+        Returns:
+        Integer count of indeterminate checkboxes.
+
+        Example:
+        | ${result}= | Generic Capture Checkbox Indeterminate Count By Name | interests |
+        """
+        counts = self.generic_capture_checkbox_count_by_name(group_name) or {}
+        return int(counts.get("indeterminate", 0) or 0)
+
+    @keyword("Generic Assert Checkbox Indeterminate Count By Name Equals")
+    def generic_assert_checkbox_indeterminate_count_by_name_equals(self, group_name, expected_count, fail_on_error=True):
+        """Asserts the indeterminate checkbox count for a name group equals the expected count.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``expected_count`` (required): Expected number of indeterminate checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the indeterminate checkbox count matches.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Indeterminate Count By Name Equals | interests | 0 |
+        """
+        actual = self.generic_capture_checkbox_indeterminate_count_by_name(group_name)
+        ok = actual == int(expected_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} indeterminate checkbox(es), expected {expected_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Indeterminate Count By Name At Least")
+    def generic_assert_checkbox_indeterminate_count_by_name_at_least(self, group_name, minimum_count, fail_on_error=True):
+        """Asserts the indeterminate checkbox count for a name group is at least the minimum.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``minimum_count`` (required): Minimum required number of indeterminate checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the indeterminate checkbox count is at least the minimum.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Indeterminate Count By Name At Least | interests | 0 |
+        """
+        actual = self.generic_capture_checkbox_indeterminate_count_by_name(group_name)
+        ok = actual >= int(minimum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} indeterminate checkbox(es), expected at least {minimum_count}")
+        return ok
+
+    @keyword("Generic Assert Checkbox Indeterminate Count By Name At Most")
+    def generic_assert_checkbox_indeterminate_count_by_name_at_most(self, group_name, maximum_count, fail_on_error=True):
+        """Asserts the indeterminate checkbox count for a name group is at most the maximum.
+
+        Arguments:
+        - ``group_name`` (required): Checkbox group ``name`` attribute.
+        - ``maximum_count`` (required): Maximum allowed number of indeterminate checkboxes.
+        - ``fail_on_error`` (default ``True``): When ``True`` (default), fail the test on assertion mismatch; when ``False``, log and return ``False``.
+
+        Returns:
+        Boolean ``True`` when the indeterminate checkbox count is at most the maximum.
+
+        Example:
+        | ${result}= | Generic Assert Checkbox Indeterminate Count By Name At Most | interests | 0 |
+        """
+        actual = self.generic_capture_checkbox_indeterminate_count_by_name(group_name)
+        ok = actual <= int(maximum_count)
+        if not ok and self._bool(fail_on_error):
+            self._fail(f"Checkbox group '{group_name}' has {actual} indeterminate checkbox(es), expected at most {maximum_count}")
+        return ok
