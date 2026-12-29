@@ -321,3 +321,51 @@ class StringOperations:
         result = "".join(lowered)
         logger.info(f"Converted '{string}' to camelCase: {result}")
         return result
+
+    @keyword("Convert To Kebab Case")
+    def to_kebab_case(self, string):
+        """Converts a string to kebab-case.
+
+        Arguments:
+        - ``string`` (required): Text to convert.
+
+        Returns:
+        Lowercase kebab-case string.
+
+        Example:
+        | ${value}= | Convert To Kebab Case | HelloWorld |
+        """
+        words = re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", str(string))
+        return "-".join(word.lower() for word in words)
+
+    @keyword("Convert To Pascal Case")
+    def to_pascal_case(self, string):
+        """Converts a string to PascalCase.
+
+        Arguments:
+        - ``string`` (required): Text to convert.
+
+        Returns:
+        PascalCase string.
+
+        Example:
+        | ${value}= | Convert To Pascal Case | hello_world |
+        """
+        words = re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", str(string))
+        return "".join(word.capitalize() for word in words)
+
+    @keyword("Convert To Title Case")
+    def to_title_case(self, string):
+        """Converts a string to Title Case.
+
+        Arguments:
+        - ``string`` (required): Text to convert.
+
+        Returns:
+        Space-separated title-case string.
+
+        Example:
+        | ${value}= | Convert To Title Case | hello_world |
+        """
+        words = re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", str(string))
+        return " ".join(word.capitalize() for word in words)

@@ -1,6 +1,9 @@
 from robot.api.deco import keyword, library
 from collections import defaultdict
 from json import dumps, loads
+import csv
+import io
+import xml.etree.ElementTree as ET
 
 
 @library(doc_format='ROBOT')
@@ -261,3 +264,230 @@ class DataStructure:
             result_list.append(item_copy)
 
         return result_list
+
+    @keyword("Convert JSON String To Pretty JSON")
+    def convert_json_to_pretty_json(self, json_string, indent=2, sort_keys=False):
+        """Reformats a JSON string with indentation.
+
+        Arguments:
+        - ``json_string`` (required): JSON text to reformat.
+        - ``indent`` (default ``2``): Number of spaces per indentation level.
+        - ``sort_keys`` (default ``False``): Sort object keys alphabetically when ``True``.
+
+        Returns:
+        Pretty-printed JSON string.
+
+        Example:
+        | ${pretty}= | Convert JSON String To Pretty JSON | {"a":1} | 2 |
+        """
+        return dumps(loads(str(json_string)), indent=int(indent), sort_keys=bool(sort_keys), ensure_ascii=False)
+
+    @keyword("Convert JSON String To Minified JSON")
+    def convert_json_to_minified_json(self, json_string):
+        """Reformats a JSON string with no extra whitespace.
+
+        Arguments:
+        - ``json_string`` (required): JSON text to minify.
+
+        Returns:
+        Minified JSON string.
+
+        Example:
+        | ${minified}= | Convert JSON String To Minified JSON | {"a": 1} |
+        """
+        return dumps(loads(str(json_string)), separators=(",", ":"), ensure_ascii=False)
+
+    @keyword("Validate JSON String")
+    def validate_json_string(self, json_string):
+        """Checks whether text is valid JSON.
+
+        Arguments:
+        - ``json_string`` (required): Text to validate.
+
+        Returns:
+        Boolean ``True`` when valid JSON, otherwise ``False``.
+
+        Example:
+        | ${valid}= | Validate JSON String | {"a": 1} |
+        """
+        try:
+            loads(str(json_string))
+            return True
+        except (ValueError, TypeError):
+            return False
+
+    @keyword("Convert CSV String To List Of Dictionaries")
+    def convert_csv_to_list_of_dicts(self, csv_string, delimiter=","):
+        """Parses CSV text into a list of dictionaries using the header row.
+
+        Arguments:
+        - ``csv_string`` (required): CSV text including a header row.
+        - ``delimiter`` (default ``','``): Field delimiter character.
+
+        Returns:
+        List of row dictionaries.
+
+        Example:
+        | ${rows}= | Convert CSV String To List Of Dictionaries | name,age\\nAli,30 |
+        """
+        return list(csv.DictReader(io.StringIO(str(csv_string)), delimiter=str(delimiter)))
+
+    @keyword("Convert List Of Dictionaries To CSV String")
+    def convert_list_of_dicts_to_csv(self, rows, fieldnames=None, delimiter=","):
+        """Serializes a list of dictionaries into CSV text.
+
+        Arguments:
+        - ``rows`` (required): List or iterable of row dictionaries.
+        - ``fieldnames`` (default ``None``): Optional column order; defaults to keys of the first row.
+        - ``delimiter`` (default ``','``): Field delimiter character.
+
+        Returns:
+        CSV string with header row.
+
+        Example:
+        | ${csv}= | Convert List Of Dictionaries To CSV String | ${ROWS} |
+        """
+        row_list = list(rows)
+        if not row_list:
+            return ""
+        fields = list(fieldnames) if fieldnames else list(row_list[0].keys())
+        out = io.StringIO()
+        writer = csv.DictWriter(out, fieldnames=fields, delimiter=str(delimiter), lineterminator="\n", extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(row_list)
+        return out.getvalue()
+
+    @staticmethod
+    def _xml_element_to_value(element):
+        value = {}
+        if element.attrib:
+            for attr_name, attr_value in element.attrib.items():
+                value[f"@{attr_name}"] = str(attr_value)
+        text = (element.text or "").strip()
+        children = list(element)
+        if children:
+            for child in children:
+                child_value = DataStructure._xml_element_to_value(child)
+                if child.tag in value:
+                    if not isinstance(value[child.tag], list):
+                        value[child.tag] = [value[child.tag]]
+                    value[child.tag].append(child_value)
+                else:
+                    value[child.tag] = child_value
+            if text:
+                value["#text"] = text
+            return value
+        if text:
+            if value:
+                value["#text"] = text
+                return value
+            return text
+        return value
+
+    @keyword("Convert XML String To Dictionary")
+    def convert_xml_to_dictionary(self, xml_string):
+        """Parses XML text into a nested dictionary keyed by the root tag.
+
+        Arguments:
+        - ``xml_string`` (required): XML text to parse.
+
+        Returns:
+        Dictionary with the root element tag as its single key.
+
+        Example:
+        | ${data}= | Convert XML String To Dictionary | <root><name>Ali</name></root> |
+        """
+        root = ET.fromstring(str(xml_string).strip())
+        return {root.tag: self._xml_element_to_value(root)}
+
+    @staticmethod
+    def _append_xml_value(parent, tag, value):
+        if isinstance(value, list):
+            for item in value:
+                DataStructure._append_xml_value(parent, tag, item)
+            return
+        child = ET.SubElement(parent, str(tag))
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if str(key).startswith("@"):
+                    child.set(str(key)[1:], str(item))
+                elif str(key) == "#text":
+                    child.text = str(item)
+                else:
+                    DataStructure._append_xml_value(child, key, item)
+        elif value is not None:
+            child.text = str(value)
+
+    @keyword("Convert Dictionary To XML String")
+    def convert_dictionary_to_xml(self, data, root_tag=None):
+        """Serializes a dictionary into XML text.
+
+        Arguments:
+        - ``data`` (required): Dictionary using ``@attribute``, ``#text`` and child-tag keys; a single root-key wrapper is also accepted.
+        - ``root_tag`` (default ``None``): Optional root tag when ``data`` represents the root content instead of a root wrapper.
+
+        Returns:
+        XML string.
+
+        Example:
+        | ${xml}= | Convert Dictionary To XML String | {"root": {"name": "Ali"}} |
+        """
+        if not isinstance(data, dict):
+            raise ValueError("XML data must be a dictionary")
+        if root_tag is None:
+            if len(data) != 1:
+                raise ValueError("Provide root_tag or a dictionary with exactly one root key")
+            tag, content = next(iter(data.items()))
+        else:
+            tag, content = str(root_tag), data
+        root = ET.Element(str(tag))
+        if isinstance(content, dict):
+            for key, item in content.items():
+                if str(key).startswith("@"):
+                    root.set(str(key)[1:], str(item))
+                elif str(key) == "#text":
+                    root.text = str(item)
+                else:
+                    self._append_xml_value(root, key, item)
+        elif content is not None:
+            root.text = str(content)
+        return ET.tostring(root, encoding="unicode")
+
+    @keyword("Convert YAML String To Dictionary")
+    def convert_yaml_to_dictionary(self, yaml_string):
+        """Parses YAML text into a Python dictionary or list.
+
+        Arguments:
+        - ``yaml_string`` (required): YAML text to parse.
+
+        Returns:
+        Parsed Python object (usually a dictionary).
+
+        Example:
+        | ${data}= | Convert YAML String To Dictionary | name: Ali\\nage: 30 |
+        """
+        try:
+            import yaml
+        except ImportError as exc:
+            raise ImportError("PyYAML is required for YAML conversion keywords") from exc
+        return yaml.safe_load(str(yaml_string))
+
+    @keyword("Convert Dictionary To YAML String")
+    def convert_dictionary_to_yaml(self, data, sort_keys=False):
+        """Serializes a Python dictionary or list into YAML text.
+
+        Arguments:
+        - ``data`` (required): Dictionary or list to serialize.
+        - ``sort_keys`` (default ``False``): Sort keys alphabetically when ``True``.
+
+        Returns:
+        YAML string.
+
+        Example:
+        | ${yaml}= | Convert Dictionary To YAML String | {"name": "Ali"} |
+        """
+        try:
+            import yaml
+        except ImportError as exc:
+            raise ImportError("PyYAML is required for YAML conversion keywords") from exc
+        return yaml.safe_dump(data, sort_keys=bool(sort_keys), allow_unicode=True, default_flow_style=False)

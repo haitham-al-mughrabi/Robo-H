@@ -401,3 +401,86 @@ class DateUtils:
         except Exception as e:
             logger.error(f"Error in reverse_data: {str(e)}")
             return original_date
+
+    @keyword("Convert DateTime To Epoch")
+    def convert_datetime_to_epoch(self, datetime_value, input_format=None, timezone_name="UTC"):
+        """Converts a date/datetime string to a Unix epoch timestamp.
+
+        Arguments:
+        - ``datetime_value`` (required): Date or datetime text, optionally with a timezone offset.
+        - ``input_format`` (default ``None``): Optional strptime format; ISO parsing is used when omitted.
+        - ``timezone_name`` (default ``'UTC'``): IANA timezone used when the parsed value has no timezone.
+
+        Returns:
+        Integer Unix epoch timestamp in seconds.
+
+        Example:
+        | ${epoch}= | Convert DateTime To Epoch | 2025-01-01T12:00:00 | timezone_name=UTC |
+        """
+        from datetime import datetime, timezone
+        from zoneinfo import ZoneInfo
+
+        text = str(datetime_value).strip()
+        if input_format:
+            parsed = datetime.strptime(text, str(input_format))
+        else:
+            try:
+                parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+            except ValueError:
+                parsed = datetime.combine(datetime.strptime(text, "%Y-%m-%d").date(), datetime.min.time())
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=ZoneInfo(str(timezone_name)) if timezone_name else timezone.utc)
+        return int(parsed.timestamp())
+
+    @keyword("Convert Epoch To DateTime")
+    def convert_epoch_to_datetime(self, epoch, timezone_name="UTC", output_format=None):
+        """Converts a Unix epoch timestamp to a datetime string.
+
+        Arguments:
+        - ``epoch`` (required): Unix epoch timestamp in seconds.
+        - ``timezone_name`` (default ``'UTC'``): IANA timezone for the output datetime.
+        - ``output_format`` (default ``None``): Optional strftime format; ISO-8601 is used when omitted.
+
+        Returns:
+        Formatted datetime string.
+
+        Example:
+        | ${value}= | Convert Epoch To DateTime | 1735732800 | UTC |
+        """
+        from datetime import datetime, timezone
+        from zoneinfo import ZoneInfo
+
+        dt = datetime.fromtimestamp(float(epoch), ZoneInfo(str(timezone_name)) if timezone_name else timezone.utc)
+        return dt.strftime(str(output_format)) if output_format else dt.isoformat()
+
+    @keyword("Convert ISO Date To Epoch")
+    def convert_iso_date_to_epoch(self, iso_date, timezone_name="UTC"):
+        """Converts an ISO date or datetime string to a Unix epoch timestamp.
+
+        Arguments:
+        - ``iso_date`` (required): ISO date or datetime text.
+        - ``timezone_name`` (default ``'UTC'``): IANA timezone used when no offset is present.
+
+        Returns:
+        Integer Unix epoch timestamp in seconds.
+
+        Example:
+        | ${epoch}= | Convert ISO Date To Epoch | 2025-01-01 | timezone_name=UTC |
+        """
+        return self.convert_datetime_to_epoch(iso_date, input_format=None, timezone_name=timezone_name)
+
+    @keyword("Convert Epoch To ISO DateTime")
+    def convert_epoch_to_iso_datetime(self, epoch, timezone_name="UTC"):
+        """Converts a Unix epoch timestamp to an ISO-8601 datetime string.
+
+        Arguments:
+        - ``epoch`` (required): Unix epoch timestamp in seconds.
+        - ``timezone_name`` (default ``'UTC'``): IANA timezone for the output datetime.
+
+        Returns:
+        ISO-8601 datetime string with timezone offset.
+
+        Example:
+        | ${iso}= | Convert Epoch To ISO DateTime | 1735732800 | UTC |
+        """
+        return self.convert_epoch_to_datetime(epoch, timezone_name=timezone_name, output_format=None)

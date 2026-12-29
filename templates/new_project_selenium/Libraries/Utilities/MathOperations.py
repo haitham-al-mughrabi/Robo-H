@@ -1,6 +1,7 @@
 from robot.api import logger
 from robot.api.deco import keyword, library
 import re
+import math
 
 
 @library(doc_format = 'ROBOT')
@@ -411,3 +412,202 @@ class MathOperations:
         """
         n1, n2, _ = self.convert_to_numbers_with_type(num1, num2)
         return n1, n2
+
+    @keyword("Convert Decimal To Binary")
+    def convert_decimal_to_binary(self, value):
+        """Converts a base-10 integer to a binary string.
+
+        Arguments:
+        - ``value`` (required): Base-10 integer value or numeric string.
+
+        Returns:
+        Binary string without the ``0b`` prefix.
+
+        Example:
+        | ${bin}= | Convert Decimal To Binary | 10 |
+        """
+        return format(int(float(str(value).strip())), "b")
+
+    @keyword("Convert Binary To Decimal")
+    def convert_binary_to_decimal(self, value):
+        """Converts a binary string to a base-10 integer.
+
+        Arguments:
+        - ``value`` (required): Binary string, optionally prefixed with ``0b``.
+
+        Returns:
+        Base-10 integer.
+
+        Example:
+        | ${dec}= | Convert Binary To Decimal | 1010 |
+        """
+        text = str(value).strip().replace(" ", "").removeprefix("0b").removeprefix("0B")
+        return int(text, 2)
+
+    @keyword("Convert Decimal To Hex")
+    def convert_decimal_to_hex(self, value, uppercase=False):
+        """Converts a base-10 integer to a hexadecimal string.
+
+        Arguments:
+        - ``value`` (required): Base-10 integer value or numeric string.
+        - ``uppercase`` (default ``False``): Return uppercase hex digits when ``True``.
+
+        Returns:
+        Hexadecimal string without the ``0x`` prefix.
+
+        Example:
+        | ${hex}= | Convert Decimal To Hex | 255 |
+        """
+        text = format(int(float(str(value).strip())), "X" if self._is_true(uppercase) else "x")
+        return text
+
+    @keyword("Convert Hex To Decimal")
+    def convert_hex_to_decimal(self, value):
+        """Converts a hexadecimal string to a base-10 integer.
+
+        Arguments:
+        - ``value`` (required): Hexadecimal string, optionally prefixed with ``0x``.
+
+        Returns:
+        Base-10 integer.
+
+        Example:
+        | ${dec}= | Convert Hex To Decimal | ff |
+        """
+        text = str(value).strip().replace(" ", "").removeprefix("0x").removeprefix("0X")
+        return int(text, 16)
+
+    @keyword("Convert Decimal To Octal")
+    def convert_decimal_to_octal(self, value):
+        """Converts a base-10 integer to an octal string.
+
+        Arguments:
+        - ``value`` (required): Base-10 integer value or numeric string.
+
+        Returns:
+        Octal string without the ``0o`` prefix.
+
+        Example:
+        | ${octal}= | Convert Decimal To Octal | 64 |
+        """
+        return format(int(float(str(value).strip())), "o")
+
+    @keyword("Convert Octal To Decimal")
+    def convert_octal_to_decimal(self, value):
+        """Converts an octal string to a base-10 integer.
+
+        Arguments:
+        - ``value`` (required): Octal string, optionally prefixed with ``0o``.
+
+        Returns:
+        Base-10 integer.
+
+        Example:
+        | ${dec}= | Convert Octal To Decimal | 100 |
+        """
+        text = str(value).strip().replace(" ", "").removeprefix("0o").removeprefix("0O")
+        return int(text, 8)
+
+    @keyword("Convert Number To Roman")
+    def convert_number_to_roman(self, value):
+        """Converts an integer from 1 to 3999 to a Roman numeral.
+
+        Arguments:
+        - ``value`` (required): Integer in the range 1-3999.
+
+        Returns:
+        Uppercase Roman numeral string.
+
+        Example:
+        | ${roman}= | Convert Number To Roman | 2025 |
+        """
+        number = int(float(str(value).strip()))
+        if number < 1 or number > 3999:
+            raise ValueError("Number must be between 1 and 3999")
+        pairs = [(1000,"M"),(900,"CM"),(500,"D"),(400,"CD"),(100,"C"),(90,"XC"),(50,"L"),(40,"XL"),(10,"X"),(9,"IX"),(5,"V"),(4,"IV"),(1,"I")]
+        out = []
+        for arabic, roman in pairs:
+            while number >= arabic:
+                out.append(roman)
+                number -= arabic
+        return "".join(out)
+
+    @keyword("Convert Roman To Number")
+    def convert_roman_to_number(self, value):
+        """Converts a Roman numeral string to an integer.
+
+        Arguments:
+        - ``value`` (required): Roman numeral text.
+
+        Returns:
+        Integer value.
+
+        Example:
+        | ${number}= | Convert Roman To Number | MMXXV |
+        """
+        text = str(value).strip().upper()
+        if not text:
+            raise ValueError("Roman numeral cannot be empty")
+        values = {"I":1,"V":5,"X":10,"L":50,"C":100,"D":500,"M":1000}
+        total = 0
+        prev = 0
+        for char in reversed(text):
+            if char not in values:
+                raise ValueError(f"Invalid Roman numeral character: {char}")
+            current = values[char]
+            total = total - current if current < prev else total + current
+            prev = current
+        return total
+
+    @keyword("Round Number")
+    def round_number(self, value, decimal_places=None):
+        """Rounds a number to an integer or fixed decimal places.
+
+        Arguments:
+        - ``value`` (required): Number to round.
+        - ``decimal_places`` (default ``None``): Optional number of decimal places; returns an integer when omitted.
+
+        Returns:
+        Rounded integer or float.
+
+        Example:
+        | ${rounded}= | Round Number | 12.345 | 2 |
+        """
+        number = float(str(value).strip())
+        if decimal_places is None or str(decimal_places).strip() == "":
+            return int(round(number))
+        return round(number, int(decimal_places))
+
+    @keyword("Round Number Up")
+    def round_number_up(self, value):
+        """Rounds a number up to the nearest integer (ceiling).
+
+        Arguments:
+        - ``value`` (required): Number to round up.
+
+        Returns:
+        Ceiling integer.
+
+        Example:
+        | ${value}= | Round Number Up | 4.1 |
+        """
+        return int(math.ceil(float(str(value).strip())))
+
+    @keyword("Round Number Down")
+    def round_number_down(self, value):
+        """Rounds a number down to the nearest integer (floor).
+
+        Arguments:
+        - ``value`` (required): Number to round down.
+
+        Returns:
+        Floor integer.
+
+        Example:
+        | ${value}= | Round Number Down | 4.9 |
+        """
+        return int(math.floor(float(str(value).strip())))
+
+    @staticmethod
+    def _is_true(value):
+        return str(value).strip().lower() in ("1", "true", "yes", "on")
