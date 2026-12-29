@@ -38,8 +38,8 @@ Main library: **Browser** (not Selenium).
 
 ## Documentation
 
-- [Generic UI Keywords Reference](docs/generic-keywords-reference.md) — recently added shared Browser/Selenium keywords.
-- [Test Data Generator Libraries Reference](docs/generator-libraries-reference.md) — recently added `Libraries/Utilities` data generators.
+- [Generic UI Keywords Reference](docs/generic-keywords-reference.md) — shared Browser/Selenium keywords, organized under `Libraries/Keywords/Generic/<Category>/`.
+- [Test Data Generator Libraries Reference](docs/generator-libraries-reference.md) — data generators, organized under `Libraries/Utilities/DataGenerators/<Category>/`.
 
 ## Open in Robo-H
 

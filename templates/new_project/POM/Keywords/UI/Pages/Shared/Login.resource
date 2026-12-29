@@ -1,5 +1,5 @@
 *** Settings ***
-Library     Libraries/Keywords/GenericClickables.py
+Library     Libraries/Keywords/Generic/Interaction/GenericClickables.py
 Variables   POM/Locators/Shared/Main_Page_Navigation.py
 Variables   POM/Locators/Shared/Login.py
 

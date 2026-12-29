@@ -2540,35 +2540,10 @@ kbd { background: var(--panel2); border: 1px solid var(--border-strong); border-
 @media (max-width: 900px) { .results-layout { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .res-cards { grid-template-columns: 1fr 1fr; } .res-head-actions { width: 100%; } }
 
-/* ---------- terminal: tab strip + grouped actions + panes ---------- */
-.term-root { display: flex; flex-direction: row; height: 100%; gap: 8px; min-height: 0; }
-/* Side action rail: all buttons live here so panes use the full width + height. */
-.term-side { flex: none; width: 158px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; }
-.term-side.panel-card { background: linear-gradient(to bottom, var(--accent-soft), transparent 260px), var(--bg-soft); }
-.term-side-group { display: flex; flex-direction: column; gap: 2px; }
-.term-side-lb {
-  font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--faint); padding: 0 8px 3px;
-}
-.term-side-group button {
-  display: flex; align-items: center; gap: 8px; justify-content: flex-start; width: 100%;
-  font-size: 12px; background: transparent; border-color: transparent; white-space: nowrap;
-}
-.term-side-group button:hover { background: var(--panel2); border-color: transparent; color: var(--text); }
-.term-side-group button svg { color: var(--muted); flex: none; }
-.term-side-group button:hover svg, .term-side-group button.active svg { color: var(--text); }
-.term-side-group button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
-button.term-run svg { color: var(--green); }
-.term-side-group button.term-run:hover svg { color: var(--green); }
-.term-spacer { flex: none; }
+/* ---------- terminal: tab strip + panes ---------- */
+.term-root { display: flex; flex-direction: column; height: 100%; gap: 8px; min-height: 0; min-width: 0; }
 .term-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .term-tabsbar { padding: 6px 10px; flex: none; }
-@media (max-width: 640px) {
-  .term-root { flex-direction: column; }
-  .term-side { width: 100%; flex-direction: row; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; overflow: visible; }
-  .term-side-group { min-width: 140px; flex: 1 1 auto; }
-  .term-side .term-spacer { display: none; }
-}
 .term-tabs { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
 .term-tabs > svg:first-child { margin-inline-end: 4px; }
 .term-tab {
@@ -6733,14 +6708,14 @@ html[data-term-design="neon"] .term-pane.busy, .term-root[data-term-design="neon
   box-shadow: var(--shadow); padding: 4px;
   display: flex; flex-direction: column; gap: 1px;
 }
-.term-ctxmenu > button {
+.term-ctxmenu button {
   display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%;
   font-size: 12px; text-align: start;
   background: transparent; border: none; border-radius: 6px;
   padding: 6px 10px; color: var(--text); cursor: pointer;
 }
-.term-ctxmenu > button:hover:not(:disabled) { background: var(--panel2); }
-.term-ctxmenu > button:disabled { opacity: 0.45; cursor: default; }
+.term-ctxmenu button:hover:not(:disabled) { background: var(--panel2); }
+.term-ctxmenu button:disabled { opacity: 0.45; cursor: default; }
 /* ghost completion overlay (fish-style): transparent input over faint rest */
 .term-inputwrap { position: relative; flex: 1; min-width: 0; display: flex; }
 .term-inputwrap input { position: relative; z-index: 1; }
@@ -7414,8 +7389,12 @@ html[data-term-design="neon"] .term-pane.busy, .term-root[data-term-design="neon
 .lib-picker-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; }
 .lib-picker-head b { font-size: 12.5px; }
 .lib-picker-search { width: 100%; font-size: 12px !important; padding: 6px 9px !important; border-radius: 8px !important; }
-.lib-picker-list { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+.lib-picker-list { display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow-y: auto; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
 .libmgr-body .lib-picker-list { max-height: 230px; }
+.lib-pick-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lib-pick-cat { display: flex; align-items: center; gap: 6px; position: sticky; top: -4px; z-index: 1; padding: 4px 6px; background: var(--panel); color: var(--accent); font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+[dir="rtl"] .lib-pick-cat { letter-spacing: 0; }
+.lib-pick-cat-count { font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--faint); background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; padding: 0 5px; }
 .lib-pick-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 5px 7px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
 .lib-pick-row:hover { background: var(--panel2); }
 .lib-pick-row.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
@@ -7438,3 +7417,89 @@ html[data-term-design="neon"] .term-pane.busy, .term-root[data-term-design="neon
 .libmgr-report { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); font-size: 12px; }
 .libmgr-report details { margin-top: 4px; }
 .libmgr-report summary { cursor: pointer; color: var(--muted); font-size: 11.5px; }
+
+/* ---------- panel right-click menu extras (moved panel settings/actions) ---------- */
+.dock-menu .panel-menu-ic, .term-ctxmenu .panel-menu-ic {
+  flex: none; width: 18px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted);
+}
+.dock-menu .panel-menu-chev, .term-ctxmenu .panel-menu-chev { margin-inline-start: auto; color: var(--muted); transition: transform 0.12s ease; }
+.dock-menu button[aria-expanded="true"] .panel-menu-chev,
+.term-ctxmenu button[aria-expanded="true"] .panel-menu-chev { transform: rotate(90deg); }
+[dir="rtl"] .dock-menu .panel-menu-chev, [dir="rtl"] .term-ctxmenu .panel-menu-chev { transform: scaleX(-1); }
+[dir="rtl"] .dock-menu button[aria-expanded="true"] .panel-menu-chev,
+[dir="rtl"] .term-ctxmenu button[aria-expanded="true"] .panel-menu-chev { transform: scaleX(-1) rotate(90deg); }
+/* Nested flyout submenu — opens beside the parent menu, never inline. */
+.menu-flyout { z-index: 90; min-width: 210px; animation: pop-in 0.1s ease-out; }
+.dock-menu-subitems {
+  display: flex; flex-direction: column; gap: 1px;
+  margin: 2px 0 4px; padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--border);
+}
+.dock-menu-subitems > button { padding-block: 7px; font-size: 12.5px; }
+.dock-menu .menu-hint { flex: none; font-size: 11px; color: var(--faint); white-space: nowrap; }
+
+/* ---------- panels fill their dock 100% in horizontal and vertical views ---------- */
+.sidebody, .bottombody {
+  display: flex; flex-direction: column;
+  overflow: hidden; min-width: 0; min-height: 0;
+}
+.sidebody > *, .bottombody > * {
+  flex: 1 1 auto;
+  min-width: 0; min-height: 0;
+  max-width: 100%; max-height: 100%;
+  box-sizing: border-box;
+}
+.sidebody > .panel, .bottombody > .panel,
+.sidebody > .git-panel, .bottombody > .git-panel,
+.sidebody > .codeeditor-panel, .bottombody > .codeeditor-panel,
+.sidebody > .results-layout, .bottombody > .results-layout {
+  overflow-y: auto; overflow-x: hidden;
+}
+.sidebody > .panel.kv-panel, .bottombody > .panel.kv-panel { overflow: hidden; }
+.sidebody > .explorer-body, .bottombody > .explorer-body { overflow: hidden; }
+.sidebody > .term-root, .bottombody > .term-root {
+  width: 100%; max-width: 100%; overflow: hidden;
+}
+.dock-peek > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* Panels with an inner layout still stretch edge-to-edge in wide or tall docks. */
+.sidebody > .panel > *, .bottombody > .panel > * { max-width: 100%; min-width: 0; }
+
+/* ---------- Keywords/Vars header: tabs own the full row and keep a real
+   min width (never squeezed to "K." / "V."); the dock itself stops shrinking
+   at 360px so controls keep their normal size. ---------- */
+.explorer, .side { min-width: 360px; flex-shrink: 0; }
+.kv-head { padding: 8px; }
+.kv-head .kv-tabs { flex: 1 1 100%; width: 100%; }
+.kv-tabs { flex-wrap: wrap; }
+.kv-tabs button {
+  flex: 1 1 auto;
+  min-width: max-content;
+  gap: 4px;
+  padding: 4px 6px;
+}
+.kv-tabs button > span:first-of-type { overflow: visible; text-overflow: clip; }
+.kv-tabs .kv-count { padding: 0 5px; }
+.kv-search-row { flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.kv-search-row .kv-search { flex: 1 1 auto; min-width: 0; }
+.kv-search-row .kv-refresh { width: 32px; height: 32px; }
+
+/* Bottom dock keeps a usable minimum height (resizer stops here too). */
+.bottom { min-height: 200px; flex-shrink: 0; }
+
+/* Terminal fits any dock height: output shrinks/scolls internally and the
+   prompt stays pinned at the bottom (never pushed below the dock). */
+.term-root, .term-main { min-height: 0; }
+.term-panes { min-height: 0; }
+.term-pane { min-height: 0; }
+.term-pane-head { flex: none; }
+.term-out, .term-empty { min-height: 0; }
+.term-prompt { flex: none; }
+
+/* Flex-wrap row line height was driven by the <pre> content, pushing the
+   prompt below the visible pane. Bind each pane to the available height. */
+.term-panes { align-items: stretch; align-content: stretch; }
+.term-pane { height: 100%; max-height: 100%; }
+
+/* Terminal output context-menu separator (scroll actions group). */
+.term-ctxmenu .term-ctxsep { height: 1px; background: var(--border); margin: 3px 4px; border-radius: 1px; }

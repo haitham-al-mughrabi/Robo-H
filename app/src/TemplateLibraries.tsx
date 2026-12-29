@@ -4,9 +4,31 @@ import { api, type LibrarySyncReport, type TemplateLibraries, type TemplateLibra
 import { useT } from "./i18n";
 import { confirmNative } from "./dialog";
 
+const CATEGORY_TITLES: Record<string, string> = {
+  Core: "Core & Shared",
+  FoodAndBeverage: "Food & Beverage",
+  HealthAndBeauty: "Health & Beauty",
+  HomeServices: "Home Services",
+  ArtsAndMedia: "Arts & Media",
+  PublicServices: "Public Services",
+  Interaction: "Interaction",
+  Assertions: "Assertions",
+  Capture: "Capture & Inspect",
+  Navigation: "Navigation",
+  Components: "Components",
+  Browser: "Browser & Accessibility",
+  Diagnostics: "Diagnostics & Reporting",
+  General: "General",
+};
+
+function categoryTitle(cat: string) {
+  if (!cat) return CATEGORY_TITLES.General;
+  return CATEGORY_TITLES[cat] ?? cat.replace(/([a-z])([A-Z])/g, "$1 $2");
+}
+
 function matches(item: TemplateLibrary, q: string) {
   if (!q) return true;
-  return `${item.title}\n${item.name}\n${item.file}\n${item.description}`.toLowerCase().includes(q);
+  return `${item.title}\n${item.name}\n${item.file}\n${item.category}\n${item.description}`.toLowerCase().includes(q);
 }
 
 function LibraryChecklist({
@@ -30,6 +52,16 @@ function LibraryChecklist({
   const [search, setSearch] = useState("");
   const q = search.trim().toLowerCase();
   const filtered = useMemo(() => items.filter((it) => matches(it, q)), [items, q]);
+  const grouped = useMemo(() => {
+    const map = new Map<string, TemplateLibrary[]>();
+    for (const item of filtered) {
+      const key = item.category || "General";
+      const list = map.get(key);
+      if (list) list.push(item);
+      else map.set(key, [item]);
+    }
+    return [...map.entries()].sort(([a], [b]) => categoryTitle(a).localeCompare(categoryTitle(b)));
+  }, [filtered]);
   const selectedCount = useMemo(
     () => items.filter((it) => (showStatus && it.status === "current") || selected.has(it.file)).length,
     [items, selected, showStatus]
@@ -52,46 +84,54 @@ function LibraryChecklist({
         aria-label={title}
       />
       <div className="lib-picker-list" role="group" aria-label={title}>
-        {filtered.map((item) => {
-          const isCurrent = showStatus && item.status === "current";
-          const checked = showStatus ? isCurrent || selected.has(item.file) : selected.has(item.file);
-          const statusLabel =
-            item.status === "current"
-              ? t("libmgr.status.current")
-              : item.status === "outdated"
-                ? t("libmgr.status.outdated")
-                : t("libmgr.status.missing");
-          return (
-            <label
-              key={item.file}
-              className={`lib-pick-row${isCurrent ? " current" : ""}${checked ? " on" : ""}`}
-              title={item.description || item.file}
-            >
-              <input
-                type="checkbox"
-                checked={checked}
-                disabled={isCurrent}
-                onChange={() => onToggle(item.file)}
-              />
-              <span className="lib-pick-main">
-                <span className="lib-pick-title">
-                  <b>{item.title}</b>
-                  <span className="lib-pick-file" dir="ltr">{item.file}</span>
-                </span>
-                {item.description && <span className="lib-pick-desc">{item.description}</span>}
-              </span>
-              {showStatus && (
-                <span
-                  className={`pill lib-status ${item.status}`}
-                  title={item.status === "outdated" ? t("libmgr.status.outdatedHint") : undefined}
+        {grouped.map(([cat, list]) => (
+          <div key={cat} className="lib-pick-group">
+            <div className="lib-pick-cat">
+              <span>{categoryTitle(cat)}</span>
+              <span className="lib-pick-cat-count">{list.length}</span>
+            </div>
+            {list.map((item) => {
+              const isCurrent = showStatus && item.status === "current";
+              const checked = showStatus ? isCurrent || selected.has(item.file) : selected.has(item.file);
+              const statusLabel =
+                item.status === "current"
+                  ? t("libmgr.status.current")
+                  : item.status === "outdated"
+                    ? t("libmgr.status.outdated")
+                    : t("libmgr.status.missing");
+              return (
+                <label
+                  key={item.file}
+                  className={`lib-pick-row${isCurrent ? " current" : ""}${checked ? " on" : ""}`}
+                  title={item.description || item.file}
                 >
-                  {statusLabel}
-                </span>
-              )}
-              <span className="pill" title={t("libpicker.keywordsHint")}>{t("libpicker.keywords", { n: item.keywords })}</span>
-            </label>
-          );
-        })}
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={isCurrent}
+                    onChange={() => onToggle(item.file)}
+                  />
+                  <span className="lib-pick-main">
+                    <span className="lib-pick-title">
+                      <b>{item.title}</b>
+                      <span className="lib-pick-file" dir="ltr">{item.file}</span>
+                    </span>
+                    {item.description && <span className="lib-pick-desc">{item.description}</span>}
+                  </span>
+                  {showStatus && (
+                    <span
+                      className={`pill lib-status ${item.status}`}
+                      title={item.status === "outdated" ? t("libmgr.status.outdatedHint") : undefined}
+                    >
+                      {statusLabel}
+                    </span>
+                  )}
+                  <span className="pill" title={t("libpicker.keywordsHint")}>{t("libpicker.keywords", { n: item.keywords })}</span>
+                </label>
+              );
+            })}
+          </div>
+        ))}
         {!filtered.length && <div className="muted" style={{ padding: 8 }}>{t("libpicker.noMatch")}</div>}
       </div>
     </div>

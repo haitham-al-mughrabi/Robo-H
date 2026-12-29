@@ -1,6 +1,6 @@
 # Test Data Generator Libraries Reference
 
-Reference for the recently added Python test-data libraries under `Libraries/Utilities/`. Every library:
+Reference for the recently added Python test-data libraries under `Libraries/Utilities/DataGenerators/<Category>/`. Every library:
 
 - Uses only the Python standard library plus `robot.api.deco`.
 - Declares `ROBOT_LIBRARY_SCOPE = 'GLOBAL'` and `ROBOT_LIBRARY_VERSION = '1.0.0'`.
@@ -13,8 +13,8 @@ Import each library you need:
 
 ```robot
 *** Settings ***
-Library    Libraries/Utilities/FishingDataGenerator.py
-Library    Libraries/Utilities/CoworkingDataGenerator.py
+Library    Libraries/Utilities/DataGenerators/Agriculture/FishingDataGenerator.py
+Library    Libraries/Utilities/DataGenerators/Business/CoworkingDataGenerator.py
 ```
 
 All parameters are optional unless stated otherwise. When you omit a domain value, the generator picks a realistic random value; when you pass an existing record, related fields are reused.
@@ -23,7 +23,7 @@ All parameters are optional unless stated otherwise. When you omit a domain valu
 
 ```robot
 *** Settings ***
-Library    Libraries/Utilities/CoworkingDataGenerator.py
+Library    Libraries/Utilities/DataGenerators/Business/CoworkingDataGenerator.py
 
 *** Test Cases ***
 Create Booking From Generated Data
@@ -38,7 +38,7 @@ Another common pattern is chaining generator outputs:
 
 ```robot
 *** Settings ***
-Library    Libraries/Utilities/BloodBankDataGenerator.py
+Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/BloodBankDataGenerator.py
 
 *** Test Cases ***
 Chain Generated Records
@@ -48,13 +48,38 @@ Chain Generated Records
     Should Be Equal    ${unit}[donor_id]    ${donor}[donor_id]
 ```
 
+## Categories
+
+| Category | Folder | Libraries |
+| --- | --- | --- |
+| Agriculture & Fisheries | `Libraries/Utilities/DataGenerators/Agriculture/` | 7 |
+| Animals | `Libraries/Utilities/DataGenerators/Animals/` | 5 |
+| Arts & Media | `Libraries/Utilities/DataGenerators/ArtsAndMedia/` | 16 |
+| Business | `Libraries/Utilities/DataGenerators/Business/` | 23 |
+| Commerce | `Libraries/Utilities/DataGenerators/Commerce/` | 18 |
+| Core & Shared | `Libraries/Utilities/DataGenerators/Core/` | 26 |
+| Education | `Libraries/Utilities/DataGenerators/Education/` | 7 |
+| Environment | `Libraries/Utilities/DataGenerators/Environment/` | 6 |
+| Finance | `Libraries/Utilities/DataGenerators/Finance/` | 15 |
+| Food & Beverage | `Libraries/Utilities/DataGenerators/FoodAndBeverage/` | 12 |
+| Health & Beauty | `Libraries/Utilities/DataGenerators/HealthAndBeauty/` | 16 |
+| Home Services | `Libraries/Utilities/DataGenerators/HomeServices/` | 18 |
+| Industrial | `Libraries/Utilities/DataGenerators/Industrial/` | 7 |
+| Leisure | `Libraries/Utilities/DataGenerators/Leisure/` | 20 |
+| Public Services | `Libraries/Utilities/DataGenerators/PublicServices/` | 8 |
+| Science | `Libraries/Utilities/DataGenerators/Science/` | 10 |
+| Sports | `Libraries/Utilities/DataGenerators/Sports/` | 18 |
+| Technology | `Libraries/Utilities/DataGenerators/Technology/` | 14 |
+| Transport | `Libraries/Utilities/DataGenerators/Transport/` | 22 |
+| Travel | `Libraries/Utilities/DataGenerators/Travel/` | 8 |
+
 ## Libraries
 
 ### 1. Fishing & Fisheries — `FishingDataGenerator`
 
 Commercial and recreational fishing: vessels, licenses and quota tracking, trips, catches, landings and violations.
 
-**Import:** `Library    Libraries/Utilities/FishingDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Agriculture/FishingDataGenerator.py`
 
 **Example:**
 
@@ -80,7 +105,7 @@ Commercial and recreational fishing: vessels, licenses and quota tracking, trips
 
 Cinemas, screens, movies, showtimes, tickets, bookings, concession orders and reviews.
 
-**Import:** `Library    Libraries/Utilities/MovieTheaterDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/MovieTheaterDataGenerator.py`
 
 **Example:**
 
@@ -107,7 +132,7 @@ Cinemas, screens, movies, showtimes, tickets, bookings, concession orders and re
 
 Recycling centers, collection bins, pickup requests, material batches, contamination inspections, processing runs, commodity sales and reports.
 
-**Import:** `Library    Libraries/Utilities/RecyclingDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Environment/RecyclingDataGenerator.py`
 
 **Example:**
 
@@ -134,7 +159,7 @@ Recycling centers, collection bins, pickup requests, material batches, contamina
 
 Solar panels, inverters, installations, production readings, maintenance visits, permits and savings reports.
 
-**Import:** `Library    Libraries/Utilities/SolarPowerDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Environment/SolarPowerDataGenerator.py`
 
 **Example:**
 
@@ -160,7 +185,7 @@ Solar panels, inverters, installations, production readings, maintenance visits,
 
 Artists, designs, clients, consultations, appointments, consent forms, aftercare follow-ups and reviews.
 
-**Import:** `Library    Libraries/Utilities/TattooStudioDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/TattooStudioDataGenerator.py`
 
 **Example:**
 
@@ -187,7 +212,7 @@ Artists, designs, clients, consultations, appointments, consent forms, aftercare
 
 Coworking spaces, members and plans, desks, private offices, meeting room bookings, day passes, invoices and tour bookings.
 
-**Import:** `Library    Libraries/Utilities/CoworkingDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Business/CoworkingDataGenerator.py`
 
 **Example:**
 
@@ -214,7 +239,7 @@ Coworking spaces, members and plans, desks, private offices, meeting room bookin
 
 Instructors, training vehicles, learner drivers, lesson bookings, driving tests and invoices.
 
-**Import:** `Library    Libraries/Utilities/DrivingSchoolDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Education/DrivingSchoolDataGenerator.py`
 
 **Example:**
 
@@ -239,7 +264,7 @@ Instructors, training vehicles, learner drivers, lesson bookings, driving tests 
 
 Moving quotes, jobs, crews, packing inventories, moving storage units and damage claims.
 
-**Import:** `Library    Libraries/Utilities/MovingCompanyDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/MovingCompanyDataGenerator.py`
 
 **Example:**
 
@@ -264,7 +289,7 @@ Moving quotes, jobs, crews, packing inventories, moving storage units and damage
 
 Storage facilities, units, tenants, rentals, access logs, inventory records, invoices and lien/auction notices.
 
-**Import:** `Library    Libraries/Utilities/SelfStorageDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/SelfStorageDataGenerator.py`
 
 **Example:**
 
@@ -291,7 +316,7 @@ Storage facilities, units, tenants, rentals, access logs, inventory records, inv
 
 Pest profiles, technicians, clients, inspections, treatments, service plans, follow-ups and invoices.
 
-**Import:** `Library    Libraries/Utilities/PestControlDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/PestControlDataGenerator.py`
 
 **Example:**
 
@@ -318,7 +343,7 @@ Pest profiles, technicians, clients, inspections, treatments, service plans, fol
 
 Swimming pools, equipment, chemical readings, service visits, repair orders, service plans and water treatments.
 
-**Import:** `Library    Libraries/Utilities/PoolMaintenanceDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/PoolMaintenanceDataGenerator.py`
 
 **Example:**
 
@@ -344,7 +369,7 @@ Swimming pools, equipment, chemical readings, service visits, repair orders, ser
 
 Donors, donations, blood units, transfusion requests, inventory summaries, allocations, transfusion records and donation appointments.
 
-**Import:** `Library    Libraries/Utilities/BloodBankDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/BloodBankDataGenerator.py`
 
 **Example:**
 
@@ -371,7 +396,7 @@ Donors, donations, blood units, transfusion requests, inventory summaries, alloc
 
 Cloud kitchens, virtual brands, menu items, delivery zones, orders, payouts and inspections.
 
-**Import:** `Library    Libraries/Utilities/CloudKitchenDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/CloudKitchenDataGenerator.py`
 
 **Example:**
 
@@ -397,7 +422,7 @@ Cloud kitchens, virtual brands, menu items, delivery zones, orders, payouts and 
 
 Home inspectors, inspected properties, inspections, findings, reports, repair estimates and appointments.
 
-**Import:** `Library    Libraries/Utilities/HomeInspectionDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/HomeInspectionDataGenerator.py`
 
 **Example:**
 
@@ -423,7 +448,7 @@ Home inspectors, inspected properties, inspections, findings, reports, repair es
 
 Signage clients, projects, orders, fabrication jobs, installation jobs, permits, site surveys and invoices.
 
-**Import:** `Library    Libraries/Utilities/SignageDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Industrial/SignageDataGenerator.py`
 
 **Example:**
 
@@ -450,7 +475,7 @@ Signage clients, projects, orders, fabrication jobs, installation jobs, permits,
 
 Forensic labs, examiners, cases, evidence, test requests, results, chain-of-custody transfers and reports.
 
-**Import:** `Library    Libraries/Utilities/ForensicLabDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Science/ForensicLabDataGenerator.py`
 
 **Example:**
 
@@ -477,7 +502,7 @@ Forensic labs, examiners, cases, evidence, test requests, results, chain-of-cust
 
 Ferry operators, vessels, routes, schedules, crossings, tickets, bookings and boarding passes.
 
-**Import:** `Library    Libraries/Utilities/FerryDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/FerryDataGenerator.py`
 
 **Example:**
 
@@ -504,7 +529,7 @@ Ferry operators, vessels, routes, schedules, crossings, tickets, bookings and bo
 
 Ski resorts, slopes, lifts, lift tickets, equipment rentals, lessons, snow reports and incidents.
 
-**Import:** `Library    Libraries/Utilities/SkiResortDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Travel/SkiResortDataGenerator.py`
 
 **Example:**
 
@@ -531,7 +556,7 @@ Ski resorts, slopes, lifts, lift tickets, equipment rentals, lessons, snow repor
 
 Food trucks, menu items, serving locations, permits, shifts, orders and inspections.
 
-**Import:** `Library    Libraries/Utilities/FoodTruckDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/FoodTruckDataGenerator.py`
 
 **Example:**
 
@@ -557,7 +582,7 @@ Food trucks, menu items, serving locations, permits, shifts, orders and inspecti
 
 Stables, horses, riders, instructors, lessons, boarding contracts, veterinary records and competitions.
 
-**Import:** `Library    Libraries/Utilities/EquestrianDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/EquestrianDataGenerator.py`
 
 **Example:**
 
@@ -584,7 +609,7 @@ Stables, horses, riders, instructors, lessons, boarding contracts, veterinary re
 
 Breweries, beer recipes, batches, tanks, quality tests, kegs, distribution orders, taproom orders and tours.
 
-**Import:** `Library    Libraries/Utilities/BreweryDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/BreweryDataGenerator.py`
 
 **Example:**
 
@@ -612,7 +637,7 @@ Breweries, beer recipes, batches, tanks, quality tests, kegs, distribution order
 
 Parks, rides, maintenance, operation logs, tickets, bookings, food stalls and incidents.
 
-**Import:** `Library    Libraries/Utilities/AmusementParkDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/AmusementParkDataGenerator.py`
 
 **Example:**
 
@@ -639,7 +664,7 @@ Parks, rides, maintenance, operation logs, tickets, bookings, food stalls and in
 
 Venues, rooms, game masters, bookings, sessions, hint logs, reviews and maintenance.
 
-**Import:** `Library    Libraries/Utilities/EscapeRoomDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/EscapeRoomDataGenerator.py`
 
 **Example:**
 
@@ -666,7 +691,7 @@ Venues, rooms, game masters, bookings, sessions, hint logs, reviews and maintena
 
 Lenders, borrowers, properties, applications, rate locks, appraisals, underwriting conditions, closing disclosures and payments.
 
-**Import:** `Library    Libraries/Utilities/MortgageDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Finance/MortgageDataGenerator.py`
 
 **Example:**
 
@@ -694,7 +719,7 @@ Lenders, borrowers, properties, applications, rate locks, appraisals, underwriti
 
 Rental locations, vehicles, reservations, agreements, inspections, damage reports and invoices.
 
-**Import:** `Library    Libraries/Utilities/CarRentalDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/CarRentalDataGenerator.py`
 
 **Example:**
 
@@ -720,7 +745,7 @@ Rental locations, vehicles, reservations, agreements, inspections, damage report
 
 Shelters, animals, adoption applications, foster homes, veterinary exams, adoptions, donations and volunteer shifts.
 
-**Import:** `Library    Libraries/Utilities/AnimalShelterDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Animals/AnimalShelterDataGenerator.py`
 
 **Example:**
 
@@ -747,7 +772,7 @@ Shelters, animals, adoption applications, foster homes, veterinary exams, adopti
 
 Clinics, physiotherapists, patients, assessments, treatment plans, therapy sessions, home exercise programs and invoices.
 
-**Import:** `Library    Libraries/Utilities/PhysiotherapyDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/PhysiotherapyDataGenerator.py`
 
 **Example:**
 
@@ -774,7 +799,7 @@ Clinics, physiotherapists, patients, assessments, treatment plans, therapy sessi
 
 Repair shops, customers, serviced vehicles, estimates, work orders, technicians, part orders, inspections and invoices.
 
-**Import:** `Library    Libraries/Utilities/AutoRepairDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/AutoRepairDataGenerator.py`
 
 **Example:**
 
@@ -802,7 +827,7 @@ Repair shops, customers, serviced vehicles, estimates, work orders, technicians,
 
 Tea houses, menu items, brewing sessions, tasting flights, bookings, orders, workshops and subscriptions.
 
-**Import:** `Library    Libraries/Utilities/TeaHouseDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/TeaHouseDataGenerator.py`
 
 **Example:**
 
@@ -829,7 +854,7 @@ Tea houses, menu items, brewing sessions, tasting flights, bookings, orders, wor
 
 Swim schools, instructors, students, classes, lesson bookings, assessments, progress reports and certificates.
 
-**Import:** `Library    Libraries/Utilities/SwimSchoolDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Education/SwimSchoolDataGenerator.py`
 
 **Example:**
 
@@ -856,7 +881,7 @@ Swim schools, instructors, students, classes, lesson bookings, assessments, prog
 
 Pet boarding facilities, customers, pets, stays, vaccination checks, invoices and report cards.
 
-**Import:** `Library    Libraries/Utilities/PetBoardingDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Animals/PetBoardingDataGenerator.py`
 
 **Example:**
 
@@ -882,7 +907,7 @@ Pet boarding facilities, customers, pets, stays, vaccination checks, invoices an
 
 Chocolate shops, products, gift boxes, batches, orders, tastings, workshops and subscriptions.
 
-**Import:** `Library    Libraries/Utilities/ChocolateShopDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/ChocolateShopDataGenerator.py`
 
 **Example:**
 
@@ -909,7 +934,7 @@ Chocolate shops, products, gift boxes, batches, orders, tastings, workshops and 
 
 Tailoring shops, tailors, customers, measurements, garment orders, fittings, alteration jobs and invoices.
 
-**Import:** `Library    Libraries/Utilities/TailoringDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/TailoringDataGenerator.py`
 
 **Example:**
 
@@ -936,7 +961,7 @@ Tailoring shops, tailors, customers, measurements, garment orders, fittings, alt
 
 Locksmith companies, technicians, customers, service calls, key copies, installations, lockouts and invoices.
 
-**Import:** `Library    Libraries/Utilities/LocksmithDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/LocksmithDataGenerator.py`
 
 **Example:**
 
@@ -963,7 +988,7 @@ Locksmith companies, technicians, customers, service calls, key copies, installa
 
 Archery clubs, coaches, members, ranges, classes, equipment rentals, scorecards and tournaments.
 
-**Import:** `Library    Libraries/Utilities/ArcheryClubDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/ArcheryClubDataGenerator.py`
 
 **Example:**
 
@@ -990,7 +1015,7 @@ Archery clubs, coaches, members, ranges, classes, equipment rentals, scorecards 
 
 Food banks, donors, donations, inventory items, recipient households, distribution events, pickups and reports.
 
-**Import:** `Library    Libraries/Utilities/FoodBankDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/PublicServices/FoodBankDataGenerator.py`
 
 **Example:**
 
@@ -1017,7 +1042,7 @@ Food banks, donors, donations, inventory items, recipient households, distributi
 
 Title companies, escrow officers, title orders, search reports, liens, escrow accounts, closing settlements, policies and disbursements.
 
-**Import:** `Library    Libraries/Utilities/TitleEscrowDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/TitleEscrowDataGenerator.py`
 
 **Example:**
 
@@ -1045,7 +1070,7 @@ Title companies, escrow officers, title orders, search reports, liens, escrow ac
 
 Dairy farms, dairy cows, milking sessions, milk tank readings, feed rations, veterinary checks, pickups and invoices.
 
-**Import:** `Library    Libraries/Utilities/DairyFarmDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Agriculture/DairyFarmDataGenerator.py`
 
 **Example:**
 
@@ -1072,7 +1097,7 @@ Dairy farms, dairy cows, milking sessions, milk tank readings, feed rations, vet
 
 Garden centers, plant products, customers, orders, care guides, workshops, greenhouse batches and deliveries.
 
-**Import:** `Library    Libraries/Utilities/GardenCenterDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Commerce/GardenCenterDataGenerator.py`
 
 **Example:**
 
@@ -1099,7 +1124,7 @@ Garden centers, plant products, customers, orders, care guides, workshops, green
 
 VR arcades, stations, games, session bookings, session records, headset maintenance, memberships and tournaments.
 
-**Import:** `Library    Libraries/Utilities/VRArcadeDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/VRArcadeDataGenerator.py`
 
 **Example:**
 
@@ -1126,7 +1151,7 @@ VR arcades, stations, games, session bookings, session records, headset maintena
 
 Law firms, attorneys, clients, legal matters, court hearings, legal documents, billable time entries and invoices.
 
-**Import:** `Library    Libraries/Utilities/LawFirmDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Business/LawFirmDataGenerator.py`
 
 **Example:**
 
@@ -1153,7 +1178,7 @@ Law firms, attorneys, clients, legal matters, court hearings, legal documents, b
 
 Climbing gyms, walls, routes, members, day passes, classes, gear rentals and competitions.
 
-**Import:** `Library    Libraries/Utilities/ClimbingGymDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/ClimbingGymDataGenerator.py`
 
 **Example:**
 
@@ -1180,7 +1205,7 @@ Climbing gyms, walls, routes, members, day passes, classes, gear rentals and com
 
 Barbershops, barbers, chairs, customers, appointments, haircut records, memberships and product sales.
 
-**Import:** `Library    Libraries/Utilities/BarbershopDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/BarbershopDataGenerator.py`
 
 **Example:**
 
@@ -1207,7 +1232,7 @@ Barbershops, barbers, chairs, customers, appointments, haircut records, membersh
 
 Courier companies, couriers, parcels, bookings, pickups, tracking events, delivery attempts and invoices.
 
-**Import:** `Library    Libraries/Utilities/CourierDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/CourierDataGenerator.py`
 
 **Example:**
 
@@ -1234,7 +1259,7 @@ Courier companies, couriers, parcels, bookings, pickups, tracking events, delive
 
 Comedy clubs, comedians, shows, lineup slots, tables, ticket bookings, drink orders and reviews.
 
-**Import:** `Library    Libraries/Utilities/ComedyClubDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/ComedyClubDataGenerator.py`
 
 **Example:**
 
@@ -1261,7 +1286,7 @@ Comedy clubs, comedians, shows, lineup slots, tables, ticket bookings, drink ord
 
 Funeral homes, staff, deceased records, service packages, arrangements, visitations, obituaries, casket inventory and invoices.
 
-**Import:** `Library    Libraries/Utilities/FuneralHomeDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/FuneralHomeDataGenerator.py`
 
 **Example:**
 
@@ -1289,7 +1314,7 @@ Funeral homes, staff, deceased records, service packages, arrangements, visitati
 
 Pawn shops, customers, pawn items, loans, loan payments, renewals, buybacks, forfeited items and item sales.
 
-**Import:** `Library    Libraries/Utilities/PawnShopDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Commerce/PawnShopDataGenerator.py`
 
 **Example:**
 
@@ -1317,7 +1342,7 @@ Pawn shops, customers, pawn items, loans, loan payments, renewals, buybacks, for
 
 Truck stops, drivers, trucks, fuel transactions, parking reservations, showers, repair orders, inspections and fleet fuel invoices.
 
-**Import:** `Library    Libraries/Utilities/TruckStopDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/TruckStopDataGenerator.py`
 
 **Example:**
 
@@ -1345,7 +1370,7 @@ Truck stops, drivers, trucks, fuel transactions, parking reservations, showers, 
 
 Towing companies, tow trucks, drivers, towing requests, dispatches, roadside assistance calls, impound records and invoices.
 
-**Import:** `Library    Libraries/Utilities/TowingServiceDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/TowingServiceDataGenerator.py`
 
 **Example:**
 
@@ -1372,7 +1397,7 @@ Towing companies, tow trucks, drivers, towing requests, dispatches, roadside ass
 
 Nail salons, technicians, customers, appointments, nail art designs, service records, memberships and product sales.
 
-**Import:** `Library    Libraries/Utilities/NailSalonDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/NailSalonDataGenerator.py`
 
 **Example:**
 
@@ -1399,7 +1424,7 @@ Nail salons, technicians, customers, appointments, nail art designs, service rec
 
 Pet grooming salons, groomers, pets, packages, appointments, grooming records, memberships and product sales.
 
-**Import:** `Library    Libraries/Utilities/PetGroomingDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Animals/PetGroomingDataGenerator.py`
 
 **Example:**
 
@@ -1426,7 +1451,7 @@ Pet grooming salons, groomers, pets, packages, appointments, grooming records, m
 
 Tutoring centers, tutors, students, packages, sessions, progress reports, attendance records and invoices.
 
-**Import:** `Library    Libraries/Utilities/TutoringCenterDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Education/TutoringCenterDataGenerator.py`
 
 **Example:**
 
@@ -1453,7 +1478,7 @@ Tutoring centers, tutors, students, packages, sessions, progress reports, attend
 
 Elder care facilities, caregivers, residents, care plans, visits, medication administration records, activities and invoices.
 
-**Import:** `Library    Libraries/Utilities/ElderCareDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/ElderCareDataGenerator.py`
 
 **Example:**
 
@@ -1480,7 +1505,7 @@ Elder care facilities, caregivers, residents, care plans, visits, medication adm
 
 Car detailing studios, detailers, vehicles, packages, appointments, detailing records, memberships and invoices.
 
-**Import:** `Library    Libraries/Utilities/CarDetailingDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/CarDetailingDataGenerator.py`
 
 **Example:**
 
@@ -1507,7 +1532,7 @@ Car detailing studios, detailers, vehicles, packages, appointments, detailing re
 
 Bowling alleys, lanes, bowlers, reservations, games, leagues, shoe rentals and pro shop sales.
 
-**Import:** `Library    Libraries/Utilities/BowlingAlleyDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/BowlingAlleyDataGenerator.py`
 
 **Example:**
 
@@ -1534,7 +1559,7 @@ Bowling alleys, lanes, bowlers, reservations, games, leagues, shoe rentals and p
 
 Trampoline parks, zones, jumpers, session bookings, safety waivers, party bookings, memberships and incidents.
 
-**Import:** `Library    Libraries/Utilities/TrampolineParkDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/TrampolineParkDataGenerator.py`
 
 **Example:**
 
@@ -1561,7 +1586,7 @@ Trampoline parks, zones, jumpers, session bookings, safety waivers, party bookin
 
 Go-karting tracks, karts, drivers, session bookings, races, lap records, maintenance records and invoices.
 
-**Import:** `Library    Libraries/Utilities/GoKartingDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/GoKartingDataGenerator.py`
 
 **Example:**
 
@@ -1588,7 +1613,7 @@ Go-karting tracks, karts, drivers, session bookings, races, lap records, mainten
 
 Karaoke bars, rooms, customers, session bookings, song requests, drink orders, memberships and reviews.
 
-**Import:** `Library    Libraries/Utilities/KaraokeBarDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/KaraokeBarDataGenerator.py`
 
 **Example:**
 
@@ -1615,7 +1640,7 @@ Karaoke bars, rooms, customers, session bookings, song requests, drink orders, m
 
 Collection agencies, collectors, debtors, debt accounts, collection calls, promises to pay, payment plans, settlements and receipts.
 
-**Import:** `Library    Libraries/Utilities/DebtCollectionDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Finance/DebtCollectionDataGenerator.py`
 
 **Example:**
 
@@ -1643,7 +1668,7 @@ Collection agencies, collectors, debtors, debt accounts, collection calls, promi
 
 Staffing agencies, recruiters, candidates, job orders, placements, timesheets, contracts and invoices.
 
-**Import:** `Library    Libraries/Utilities/StaffingAgencyDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Business/StaffingAgencyDataGenerator.py`
 
 **Example:**
 
@@ -1670,7 +1695,7 @@ Staffing agencies, recruiters, candidates, job orders, placements, timesheets, c
 
 Piercing studios, piercers, clients, appointments, jewelry inventory, aftercare plans, memberships and jewelry sales.
 
-**Import:** `Library    Libraries/Utilities/PiercingStudioDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HealthAndBeauty/PiercingStudioDataGenerator.py`
 
 **Example:**
 
@@ -1697,7 +1722,7 @@ Piercing studios, piercers, clients, appointments, jewelry inventory, aftercare 
 
 Badminton clubs, courts, players, court bookings, coaching sessions, tournaments, equipment rentals and memberships.
 
-**Import:** `Library    Libraries/Utilities/BadmintonClubDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/BadmintonClubDataGenerator.py`
 
 **Example:**
 
@@ -1724,7 +1749,7 @@ Badminton clubs, courts, players, court bookings, coaching sessions, tournaments
 
 Bookstores, books, customers, orders, memberships, book signing events, reviews and invoices.
 
-**Import:** `Library    Libraries/Utilities/BookstoreDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Commerce/BookstoreDataGenerator.py`
 
 **Example:**
 
@@ -1751,7 +1776,7 @@ Bookstores, books, customers, orders, memberships, book signing events, reviews 
 
 Flight schools, instructors, students, aircraft, lesson bookings, flight log entries, exams and invoices.
 
-**Import:** `Library    Libraries/Utilities/FlightSchoolDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Education/FlightSchoolDataGenerator.py`
 
 **Example:**
 
@@ -1778,7 +1803,7 @@ Flight schools, instructors, students, aircraft, lesson bookings, flight log ent
 
 Cobbler shops, cobblers, customers, shoe repair orders, repair items, pickups, shoe-care product sales and invoices.
 
-**Import:** `Library    Libraries/Utilities/CobblerDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/HomeServices/CobblerDataGenerator.py`
 
 **Example:**
 
@@ -1805,7 +1830,7 @@ Cobbler shops, cobblers, customers, shoe repair orders, repair items, pickups, s
 
 Sailing clubs, boats, members, lesson bookings, charter bookings, boat maintenance records, memberships and invoices.
 
-**Import:** `Library    Libraries/Utilities/SailingClubDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/SailingClubDataGenerator.py`
 
 **Example:**
 
@@ -1832,7 +1857,7 @@ Sailing clubs, boats, members, lesson bookings, charter bookings, boat maintenan
 
 Laser tag arenas, teams, players, bookings, games, equipment inventory, memberships and tournaments.
 
-**Import:** `Library    Libraries/Utilities/LaserTagDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/LaserTagDataGenerator.py`
 
 **Example:**
 
@@ -1859,7 +1884,7 @@ Laser tag arenas, teams, players, bookings, games, equipment inventory, membersh
 
 Paintball fields, teams, players, bookings, matches, equipment rentals, tournaments and memberships.
 
-**Import:** `Library    Libraries/Utilities/PaintballDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/PaintballDataGenerator.py`
 
 **Example:**
 
@@ -1886,7 +1911,7 @@ Paintball fields, teams, players, bookings, matches, equipment rentals, tourname
 
 Roller rinks, skates, skaters, session bookings, skating lessons, skate rentals, memberships and party bookings.
 
-**Import:** `Library    Libraries/Utilities/RollerRinkDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/RollerRinkDataGenerator.py`
 
 **Example:**
 
@@ -1913,7 +1938,7 @@ Roller rinks, skates, skaters, session bookings, skating lessons, skate rentals,
 
 Ice rinks, skates, skaters, session bookings, skating lessons, skate rentals, memberships and invoices.
 
-**Import:** `Library    Libraries/Utilities/IceRinkDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/IceRinkDataGenerator.py`
 
 **Example:**
 
@@ -1940,7 +1965,7 @@ Ice rinks, skates, skaters, session bookings, skating lessons, skate rentals, me
 
 Cooking schools, chefs, students, classes, class bookings, recipes, memberships and invoices.
 
-**Import:** `Library    Libraries/Utilities/CookingSchoolDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Education/CookingSchoolDataGenerator.py`
 
 **Example:**
 
@@ -1967,7 +1992,7 @@ Cooking schools, chefs, students, classes, class bookings, recipes, memberships 
 
 Mini-golf courses, holes, players, bookings, games, equipment rentals, tournaments and memberships.
 
-**Import:** `Library    Libraries/Utilities/MiniGolfDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/MiniGolfDataGenerator.py`
 
 **Example:**
 
@@ -1994,7 +2019,7 @@ Mini-golf courses, holes, players, bookings, games, equipment rentals, tournamen
 
 Water parks, slides, visitors, ticket bookings, cabana bookings, locker rentals, memberships and party bookings.
 
-**Import:** `Library    Libraries/Utilities/WaterParkDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/WaterParkDataGenerator.py`
 
 **Example:**
 
@@ -2021,7 +2046,7 @@ Water parks, slides, visitors, ticket bookings, cabana bookings, locker rentals,
 
 Tennis clubs, courts, players, court bookings, coaching sessions, tournaments, equipment rentals and memberships.
 
-**Import:** `Library    Libraries/Utilities/TennisClubDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/TennisClubDataGenerator.py`
 
 **Example:**
 
@@ -2048,7 +2073,7 @@ Tennis clubs, courts, players, court bookings, coaching sessions, tournaments, e
 
 Cricket clubs, pitches, players, matches, practice sessions, equipment rentals, tournaments and memberships.
 
-**Import:** `Library    Libraries/Utilities/CricketClubDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/CricketClubDataGenerator.py`
 
 **Example:**
 
@@ -2075,7 +2100,7 @@ Cricket clubs, pitches, players, matches, practice sessions, equipment rentals, 
 
 Haunted houses, rooms, guests, ticket bookings, scare actors, event nights, group bookings and reviews.
 
-**Import:** `Library    Libraries/Utilities/HauntedHouseDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/HauntedHouseDataGenerator.py`
 
 **Example:**
 
@@ -2102,7 +2127,7 @@ Haunted houses, rooms, guests, ticket bookings, scare actors, event nights, grou
 
 Aquariums, exhibits, animals, visitors, ticket bookings, memberships, feeding sessions and event bookings.
 
-**Import:** `Library    Libraries/Utilities/AquariumDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Leisure/AquariumDataGenerator.py`
 
 **Example:**
 
@@ -2129,7 +2154,7 @@ Aquariums, exhibits, animals, visitors, ticket bookings, memberships, feeding se
 
 EV charging stations, chargers, customers, charging sessions, reservations, memberships, maintenance records and invoices.
 
-**Import:** `Library    Libraries/Utilities/EvChargingDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Transport/EvChargingDataGenerator.py`
 
 **Example:**
 
@@ -2156,7 +2181,7 @@ EV charging stations, chargers, customers, charging sessions, reservations, memb
 
 Wineries, wines, visitors, tasting bookings, tour bookings, wine club memberships, orders and invoices.
 
-**Import:** `Library    Libraries/Utilities/WineryDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/WineryDataGenerator.py`
 
 **Example:**
 
@@ -2183,7 +2208,7 @@ Wineries, wines, visitors, tasting bookings, tour bookings, wine club membership
 
 Distilleries, spirits, visitors, tasting bookings, tour bookings, barrel records, club memberships and orders.
 
-**Import:** `Library    Libraries/Utilities/DistilleryDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/FoodAndBeverage/DistilleryDataGenerator.py`
 
 **Example:**
 
@@ -2210,7 +2235,7 @@ Distilleries, spirits, visitors, tasting bookings, tour bookings, barrel records
 
 Boxing gyms, rings, boxers, coaches, class bookings, sparring sessions, fights and memberships.
 
-**Import:** `Library    Libraries/Utilities/BoxingGymDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/BoxingGymDataGenerator.py`
 
 **Example:**
 
@@ -2237,7 +2262,7 @@ Boxing gyms, rings, boxers, coaches, class bookings, sparring sessions, fights a
 
 Fencing clubs, pistes, fencers, lesson bookings, bouts, tournaments, equipment rentals and memberships.
 
-**Import:** `Library    Libraries/Utilities/FencingClubDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/FencingClubDataGenerator.py`
 
 **Example:**
 
@@ -2264,7 +2289,7 @@ Fencing clubs, pistes, fencers, lesson bookings, bouts, tournaments, equipment r
 
 Skydiving centers, instructors, skydivers, jump bookings, jump logs, equipment rigs, memberships and invoices.
 
-**Import:** `Library    Libraries/Utilities/SkydivingCenterDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Sports/SkydivingCenterDataGenerator.py`
 
 **Example:**
 
@@ -2291,7 +2316,7 @@ Skydiving centers, instructors, skydivers, jump bookings, jump logs, equipment r
 
 Hot air balloon operators, balloons, pilots, passengers, flight bookings, flight logs, maintenance records and memberships.
 
-**Import:** `Library    Libraries/Utilities/HotAirBalloonDataGenerator.py`
+**Import:** `Library    Libraries/Utilities/DataGenerators/Travel/HotAirBalloonDataGenerator.py`
 
 **Example:**
 

@@ -727,7 +727,7 @@ fn create_dir(path: String) -> Result<(), String> {
 fn file_stub(kind: &str, name: &str) -> String {
     match kind {
         "page" => format!(
-            "*** Settings ***\nLibrary     Libraries/Keywords/GenericClickables.py\nVariables   POM/Locators/Shared/Login.py\n\n\n*** Keywords ***\n{name}\n    [Documentation]    Name: {name}\n    ...    Type: [Single-Action-Keyword]\n    Generic Click Element\n    ...    element_locator=${{LOCATOR}}\n"
+            "*** Settings ***\nLibrary     Libraries/Keywords/Generic/Interaction/GenericClickables.py\nVariables   POM/Locators/Shared/Login.py\n\n\n*** Keywords ***\n{name}\n    [Documentation]    Name: {name}\n    ...    Type: [Single-Action-Keyword]\n    Generic Click Element\n    ...    element_locator=${{LOCATOR}}\n"
         ),
         "module" => format!(
             "*** Settings ***\nResource    POM/Keywords/UI/Pages/Shared/Login.resource\n\n\n*** Keywords ***\n{name}\n    [Documentation]\n    ...    Name: {name}\n    ...    Module: Module\n    ...    Type: [Module-Keyword]\n    # compose Page keywords here\n"
@@ -1869,21 +1869,63 @@ fn is_generator_library_file(name: &str) -> bool {
     name.ends_with("Generator.py")
 }
 
-fn list_selectable_libraries(template_dir: &Path, dir_rel: &str, pred: fn(&str) -> bool) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    if let Ok(rd) = std::fs::read_dir(template_dir.join(dir_rel)) {
-        for e in rd.flatten() {
-            if !e.path().is_file() {
-                continue;
-            }
-            if let Some(file) = e.file_name().to_str() {
-                if pred(file) {
-                    out.push((format!("{dir_rel}/{file}"), file.to_string()));
+fn library_category(template_dir: &Path, path: &Path, dir_rel: &str) -> String {
+    let root = template_dir.join(dir_rel);
+    if let Some(parent) = path.parent().and_then(|p| p.strip_prefix(&root).ok()) {
+        let mut parts: Vec<&str> = parent
+            .components()
+            .filter_map(|c| c.as_os_str().to_str())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if matches!(parts.first().copied(), Some("Generic") | Some("Generators") | Some("DataGenerators")) {
+            parts.remove(0);
+        }
+        if !parts.is_empty() {
+            return parts.join(" / ");
+        }
+    }
+    "General".to_string()
+}
+
+/// Recursively lists selectable library files under `dir_rel`, returning
+/// `(template-relative path, filename, category folder)`.
+fn list_selectable_libraries(
+    template_dir: &Path,
+    dir_rel: &str,
+    pred: fn(&str) -> bool,
+) -> Vec<(String, String, String)> {
+    fn walk(
+        template_dir: &Path,
+        dir: &Path,
+        dir_rel: &str,
+        out: &mut Vec<(String, String, String)>,
+        pred: fn(&str) -> bool,
+    ) {
+        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        let mut entries: Vec<_> = rd.flatten().collect();
+        entries.sort_by_key(|e| e.file_name());
+        for e in entries {
+            let p = e.path();
+            let Some(name) = p.file_name().and_then(|n| n.to_str()) else { continue };
+            if p.is_dir() {
+                if name == "__pycache__" {
+                    continue;
+                }
+                walk(template_dir, &p, dir_rel, out, pred);
+            } else if p.is_file() && pred(name) {
+                if let Ok(rel) = p.strip_prefix(template_dir) {
+                    out.push((
+                        rel.to_string_lossy().replace('\\', "/"),
+                        name.to_string(),
+                        library_category(template_dir, &p, dir_rel),
+                    ));
                 }
             }
         }
     }
-    out.sort_by(|a, b| a.1.cmp(&b.1));
+    let mut out = Vec::new();
+    walk(template_dir, &template_dir.join(dir_rel), dir_rel, &mut out, pred);
+    out.sort_by(|a, b| a.2.cmp(&b.2).then(a.1.cmp(&b.1)));
     out
 }
 
@@ -2057,11 +2099,82 @@ fn collect_library_closure(template_dir: &Path, initial: &[String]) -> std::coll
     out
 }
 
+/// Legacy flat path for a moved generator/Generic library (pre-categories).
+fn legacy_library_rel(rel: &str) -> Option<String> {
+    let file = Path::new(rel).file_name()?.to_str()?;
+    if !file.ends_with(".py") {
+        return None;
+    }
+    if rel.starts_with("Libraries/Utilities/DataGenerators/") {
+        Some(format!("Libraries/Utilities/{file}"))
+    } else if rel.starts_with("Libraries/Keywords/Generic/") {
+        Some(format!("Libraries/Keywords/{file}"))
+    } else {
+        None
+    }
+}
+
+fn migrate_project_library_references(
+    project_root: &Path,
+    migrations: &[(String, String)],
+) -> Result<(), String> {
+    if migrations.is_empty() {
+        return Ok(());
+    }
+    let mut replacements: Vec<(String, String)> = Vec::new();
+    for (old, new) in migrations {
+        replacements.push((old.clone(), new.clone()));
+        if old.ends_with(".py") && new.ends_with(".py") {
+            replacements.push((
+                old.trim_end_matches(".py").replace('/', "."),
+                new.trim_end_matches(".py").replace('/', "."),
+            ));
+        }
+    }
+    replacements.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+
+    fn walk(dir: &Path, reps: &[(String, String)]) -> Result<(), String> {
+        let Ok(rd) = std::fs::read_dir(dir) else { return Ok(()) };
+        for e in rd.flatten() {
+            let p = e.path();
+            let name = e.file_name();
+            let name_s = name.to_string_lossy();
+            if p.is_dir() {
+                if matches!(
+                    name_s.as_ref(),
+                    ".git" | ".venv" | "venv" | "node_modules" | "target" | "Results" | "__pycache__" | ".easyrf"
+                ) {
+                    continue;
+                }
+                walk(&p, reps)?;
+            } else if p.is_file() {
+                let ext = p.extension().and_then(|x| x.to_str()).unwrap_or("").to_lowercase();
+                if !matches!(ext.as_str(), "robot" | "resource" | "py" | "md" | "txt" | "toml" | "yaml" | "yml" | "json") {
+                    continue;
+                }
+                let Ok(mut text) = std::fs::read_to_string(&p) else { continue };
+                let orig = text.clone();
+                for (old, new) in reps {
+                    if text.contains(old.as_str()) {
+                        text = text.replace(old.as_str(), new.as_str());
+                    }
+                }
+                if text != orig {
+                    std::fs::write(&p, text).map_err(|e| e.to_string())?;
+                }
+            }
+        }
+        Ok(())
+    }
+    walk(project_root, &replacements)
+}
+
 #[derive(Debug, Clone, Serialize)]
 struct TemplateLibraryInfo {
     file: String,
     name: String,
     title: String,
+    category: String,
     description: String,
     keywords: usize,
     installed: bool,
@@ -2084,7 +2197,13 @@ struct SyncReport {
     unchanged: usize,
 }
 
-fn build_library_info(template_dir: &Path, project_root: Option<&Path>, rel: &str, file: &str) -> TemplateLibraryInfo {
+fn build_library_info(
+    template_dir: &Path,
+    project_root: Option<&Path>,
+    rel: &str,
+    file: &str,
+    category: &str,
+) -> TemplateLibraryInfo {
     let src = std::fs::read_to_string(template_dir.join(rel)).unwrap_or_default();
     let stem = file.trim_end_matches(".py");
     let keywords = src.match_indices("@keyword").count();
@@ -2099,12 +2218,18 @@ fn build_library_info(template_dir: &Path, project_root: Option<&Path>, rel: &st
                 _ => false,
             };
             status = if same { "current" } else { "outdated" };
+        } else if let Some(legacy) = legacy_library_rel(rel) {
+            if root.join(legacy).is_file() {
+                installed = true;
+                status = "outdated";
+            }
         }
     }
     TemplateLibraryInfo {
         file: file.to_string(),
         name: stem.to_string(),
         title: humanize_library_stem(stem),
+        category: category.to_string(),
         description: extract_class_doc(&src),
         keywords,
         installed,
@@ -2137,11 +2262,11 @@ fn template_libraries(template: Option<String>, project_root: Option<String>) ->
     }
     let generics = list_selectable_libraries(&template_dir, "Libraries/Keywords", is_generic_library_file)
         .into_iter()
-        .map(|(rel, file)| build_library_info(&template_dir, root.as_deref(), &rel, &file))
+        .map(|(rel, file, category)| build_library_info(&template_dir, root.as_deref(), &rel, &file, &category))
         .collect();
     let generators = list_selectable_libraries(&template_dir, "Libraries/Utilities", is_generator_library_file)
         .into_iter()
-        .map(|(rel, file)| build_library_info(&template_dir, root.as_deref(), &rel, &file))
+        .map(|(rel, file, category)| build_library_info(&template_dir, root.as_deref(), &rel, &file, &category))
         .collect();
     Ok(TemplateLibraries {
         template: requested,
@@ -2155,8 +2280,14 @@ fn copy_library_rels(template_dir: &Path, project_root: &Path, rels: &std::colle
     let mut copied = Vec::new();
     let mut updated = Vec::new();
     let mut unchanged = 0usize;
+    let mut migrations: Vec<(String, String)> = Vec::new();
     for rel in rels {
         let Ok(bytes) = std::fs::read(template_dir.join(rel)) else { continue };
+        if let Some(legacy) = legacy_library_rel(rel) {
+            if project_root.join(&legacy).is_file() {
+                migrations.push((legacy, rel.clone()));
+            }
+        }
         let dest = project_root.join(rel);
         if dest.is_file() {
             let same = std::fs::read(&dest).map(|b| b == bytes).unwrap_or(false);
@@ -2176,6 +2307,13 @@ fn copy_library_rels(template_dir: &Path, project_root: &Path, rels: &std::colle
             copied.push(rel.clone());
         }
     }
+    for (old, _) in &migrations {
+        let p = project_root.join(old);
+        if p.is_file() {
+            std::fs::remove_file(&p).map_err(|e| e.to_string())?;
+        }
+    }
+    migrate_project_library_references(project_root, &migrations)?;
     Ok(SyncReport { copied, updated, unchanged })
 }
 
@@ -2201,12 +2339,12 @@ fn sync_template_libraries(
     let wanted_generators: std::collections::HashSet<String> =
         generators.iter().filter_map(|s| clean_py_filename(s)).collect();
     let mut initial = Vec::new();
-    for (rel, file) in list_selectable_libraries(&template_dir, "Libraries/Keywords", is_generic_library_file) {
+    for (rel, file, _) in list_selectable_libraries(&template_dir, "Libraries/Keywords", is_generic_library_file) {
         if wanted_generics.contains(&file) {
             initial.push(rel);
         }
     }
-    for (rel, file) in list_selectable_libraries(&template_dir, "Libraries/Utilities", is_generator_library_file) {
+    for (rel, file, _) in list_selectable_libraries(&template_dir, "Libraries/Utilities", is_generator_library_file) {
         if wanted_generators.contains(&file) {
             initial.push(rel);
         }
@@ -2246,7 +2384,12 @@ fn update_template_libraries(project_root: String, template: Option<String>) -> 
     walk_template_py(&template_dir.join("Libraries"), &template_dir, &mut template_files);
     let initial: Vec<String> = template_files
         .into_iter()
-        .filter(|rel| root.join(rel).is_file())
+        .filter(|rel| {
+            root.join(rel).is_file()
+                || legacy_library_rel(rel)
+                    .map(|legacy| root.join(legacy).is_file())
+                    .unwrap_or(false)
+        })
         .collect();
     let closure = collect_library_closure(&template_dir, &initial);
     copy_library_rels(&template_dir, &root, &closure)
@@ -2269,11 +2412,11 @@ fn apply_scaffold_library_selection(
         let all = list_selectable_libraries(template_dir, dir_rel, pred);
         let initial: Vec<String> = all
             .iter()
-            .filter(|(_, file)| wanted.contains(file))
-            .map(|(rel, _)| rel.clone())
+            .filter(|(_, file, _)| wanted.contains(file))
+            .map(|(rel, _, _)| rel.clone())
             .collect();
         let closure = collect_library_closure(template_dir, &initial);
-        for (rel, _) in &all {
+        for (rel, _, _) in &all {
             if !closure.contains(rel) {
                 let p = dst.join(rel);
                 if p.exists() {
@@ -9005,7 +9148,7 @@ mod tests {
 
     #[test]
     fn file_stubs_use_root_imports_and_browser() {        let page = file_stub("page", "My Page");
-        assert!(page.contains("Library     Libraries/Keywords/GenericClickables.py"));
+        assert!(page.contains("Library     Libraries/Keywords/Generic/Interaction/GenericClickables.py"));
         assert!(page.contains("Single-Action-Keyword"));
         assert!(!page.contains("../"));
         let calls = file_stub("calls", "My Call");
@@ -9434,26 +9577,29 @@ mod tests {
             // Browser and Selenium templates ship the same implementation.
             assert!(!dir.join("POM").join("Keywords").join("UI").join("Generic").exists());
             assert!(!dir.join("Utilities").exists());
-            let generic_dir = dir.join("Libraries").join("Keywords");
+            let generic_dir = dir.join("Libraries").join("Keywords").join("Generic");
             for name in [
-                "GenericClickables.py",
-                "GenericFillers.py",
-                "GenericCaptures.py",
-                "GenericAssertors.py",
-                "GenericTogglers.py",
-                "GenericUploaders.py",
-                "GenericPickers.py",
-                "GenericGetters.py",
-                "GenericReporting.py",
-                "GenericAlertion.py",
+                "Interaction/GenericClickables.py",
+                "Interaction/GenericFillers.py",
+                "Capture/GenericCaptures.py",
+                "Assertions/GenericAssertors.py",
+                "Interaction/GenericTogglers.py",
+                "Interaction/GenericUploaders.py",
+                "Interaction/GenericPickers.py",
+                "Capture/GenericGetters.py",
+                "Diagnostics/GenericReporting.py",
+                "Diagnostics/GenericAlertion.py",
             ] {
                 assert!(generic_dir.join(name).exists(), "missing {}", name);
             }
-            let click = std::fs::read_to_string(generic_dir.join("GenericClickables.py")).unwrap();
+            let click = std::fs::read_to_string(generic_dir.join("Interaction/GenericClickables.py")).unwrap();
             assert!(click.contains("Generic Click Element"));
             assert!(click.contains("class GenericClickables"));
             assert!(!click.contains("import Browser") && !click.contains("Library      Browser"));
             assert!(dir.join("Libraries").join("Utilities").join("WebLibraryAdapter.py").exists());
+            let gen_dir = dir.join("Libraries").join("Utilities").join("DataGenerators");
+            assert!(gen_dir.join("HealthAndBeauty/ClinicDataGenerator.py").exists());
+            assert!(!dir.join("Libraries").join("Utilities").join("WineryDataGenerator.py").exists());
             // Config, deps and entry points exist per variant.
             let (cfg, _) = read_easyrf(&dir);
             // minimal is Browser-based; its easyrf says so.
@@ -9579,7 +9725,7 @@ mod tests {
         assert!(!dir.join("POM").join("Keywords").join("UI").join("Pages").join("Shared").join("Login.resource").exists());
         assert!(!dir.join("POM").join("Keywords").join("API").join("Calls").join("Shared").join("Health.resource").exists());
         assert!(!dir.join("POM").join("Keywords").join("API").join("Actions").join("Health.resource").exists());
-        assert!(dir.join("Libraries").join("Keywords").join("GenericClickables.py").exists());
+        assert!(dir.join("Libraries").join("Keywords").join("Generic").join("Interaction").join("GenericClickables.py").exists());
         // smoke swapped for a self-contained one since its imports vanished
         let smoke = std::fs::read_to_string(dir.join("Tests").join("Smoke.robot")).unwrap();
         assert!(smoke.contains("Template Is Alive"), "got:\n{smoke}");
@@ -9607,44 +9753,75 @@ mod tests {
         )
         .unwrap();
         let kw = dir.join("Libraries").join("Keywords");
+        let generic = kw.join("Generic");
         let util = dir.join("Libraries").join("Utilities");
-        assert!(kw.join("GenericReporting.py").exists());
-        assert!(!kw.join("GenericClickables.py").exists());
-        assert!(util.join("ClinicDataGenerator.py").exists());
+        let gens = util.join("DataGenerators");
+        assert!(generic.join("Diagnostics").join("GenericReporting.py").exists());
+        assert!(!generic.join("Interaction").join("GenericClickables.py").exists());
+        assert!(gens.join("HealthAndBeauty").join("ClinicDataGenerator.py").exists());
         // Dependencies of the selected generator survive even when not selected.
-        for dep in ["IdentityGenerator.py", "HealthDataGenerator.py", "AppointmentDataGenerator.py", "DateTimeGenerator.py"] {
-            assert!(util.join(dep).exists(), "missing dependency {dep}");
+        for dep in [
+            "Core/IdentityGenerator.py",
+            "HealthAndBeauty/HealthDataGenerator.py",
+            "Core/AppointmentDataGenerator.py",
+            "Core/DateTimeGenerator.py",
+        ] {
+            assert!(gens.join(dep).exists(), "missing dependency {dep}");
         }
         assert!(util.join("GenericSupport.py").exists());
-        assert!(!util.join("WineryDataGenerator.py").exists());
+        assert!(!gens.join("FoodAndBeverage").join("WineryDataGenerator.py").exists());
 
         let listed = template_libraries(Some("browser".into()), Some(dir.to_string_lossy().to_string())).unwrap();
         assert!(listed.available);
         let reporting = listed.generics.iter().find(|x| x.file == "GenericReporting.py").unwrap();
         assert_eq!(reporting.status, "current");
+        assert_eq!(reporting.category, "Diagnostics");
         assert!(reporting.keywords > 0);
         assert!(!reporting.title.is_empty());
         let clickables = listed.generics.iter().find(|x| x.file == "GenericClickables.py").unwrap();
         assert_eq!(clickables.status, "missing");
+        assert_eq!(clickables.category, "Interaction");
         let clinic = listed.generators.iter().find(|x| x.file == "ClinicDataGenerator.py").unwrap();
         assert_eq!(clinic.status, "current");
+        assert_eq!(clinic.category, "HealthAndBeauty");
         let winery = listed.generators.iter().find(|x| x.file == "WineryDataGenerator.py").unwrap();
         assert_eq!(winery.status, "missing");
+        assert_eq!(winery.category, "FoodAndBeverage");
 
         // Local edits are detected as outdated and restored by update.
-        std::fs::write(kw.join("GenericReporting.py"), "# stale local copy\n").unwrap();
+        let reporting_path = generic.join("Diagnostics").join("GenericReporting.py");
+        std::fs::write(&reporting_path, "# stale local copy\n").unwrap();
         let listed = template_libraries(Some("browser".into()), Some(dir.to_string_lossy().to_string())).unwrap();
         assert_eq!(listed.generics.iter().find(|x| x.file == "GenericReporting.py").unwrap().status, "outdated");
         let report = update_template_libraries(dir.to_string_lossy().to_string(), Some("browser".into())).unwrap();
-        assert!(report.updated.iter().any(|x| x == "Libraries/Keywords/GenericReporting.py"), "got {:?}", report.updated);
+        assert!(
+            report.updated.iter().any(|x| x == "Libraries/Keywords/Generic/Diagnostics/GenericReporting.py"),
+            "got {:?}",
+            report.updated
+        );
         let template_src = std::fs::read_to_string(
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../templates/new_project/Libraries/Keywords/GenericReporting.py"),
+                .join("../../templates/new_project/Libraries/Keywords/Generic/Diagnostics/GenericReporting.py"),
         )
         .unwrap();
-        assert_eq!(std::fs::read_to_string(kw.join("GenericReporting.py")).unwrap(), template_src);
+        assert_eq!(std::fs::read_to_string(&reporting_path).unwrap(), template_src);
         // Update only touches installed files; missing selections stay absent.
-        assert!(!kw.join("GenericClickables.py").exists());
+        assert!(!generic.join("Interaction").join("GenericClickables.py").exists());
+
+        // Legacy flat projects are migrated: old file removed, references rewritten.
+        std::fs::rename(&reporting_path, kw.join("GenericReporting.py")).unwrap();
+        let legacy_ref = dir.join("POM").join("Legacy.resource");
+        std::fs::write(&legacy_ref, "*** Settings ***\nLibrary    Libraries/Keywords/GenericReporting.py\n").unwrap();
+        let listed = template_libraries(Some("browser".into()), Some(dir.to_string_lossy().to_string())).unwrap();
+        assert_eq!(listed.generics.iter().find(|x| x.file == "GenericReporting.py").unwrap().status, "outdated");
+        update_template_libraries(dir.to_string_lossy().to_string(), Some("browser".into())).unwrap();
+        assert!(reporting_path.exists());
+        assert!(!kw.join("GenericReporting.py").exists());
+        let rewritten = std::fs::read_to_string(&legacy_ref).unwrap();
+        assert!(
+            rewritten.contains("Libraries/Keywords/Generic/Diagnostics/GenericReporting.py"),
+            "got: {rewritten}"
+        );
 
         // Adding a new generator copies it and reports the new file.
         let report = sync_template_libraries(
@@ -9654,9 +9831,13 @@ mod tests {
             vec!["WineryDataGenerator.py".into()],
         )
         .unwrap();
-        assert!(report.copied.iter().any(|x| x == "Libraries/Utilities/WineryDataGenerator.py"), "got {:?}", report.copied);
-        assert!(util.join("WineryDataGenerator.py").exists());
-        assert!(!kw.join("GenericClickables.py").exists());
+        assert!(
+            report.copied.iter().any(|x| x == "Libraries/Utilities/DataGenerators/FoodAndBeverage/WineryDataGenerator.py"),
+            "got {:?}",
+            report.copied
+        );
+        assert!(gens.join("FoodAndBeverage").join("WineryDataGenerator.py").exists());
+        assert!(!generic.join("Interaction").join("GenericClickables.py").exists());
 
         let api = template_libraries(Some("api".into()), None).unwrap();
         assert!(!api.available);

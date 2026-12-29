@@ -124,12 +124,12 @@ export function defaultImportsForTemplate(template: string): ImportItem[] {
   switch (template) {
     case "generic":
       return [
-        { path: "Libraries/Keywords/GenericClickables.py", kind: "Library" },
+        { path: "Libraries/Keywords/Generic/Interaction/GenericClickables.py", kind: "Library" },
         { path: "Libraries/Utilities/PageSupport.py", kind: "Library" },
       ];
     case "page":
       return [
-        { path: "Libraries/Keywords/GenericClickables.py", kind: "Library" },
+        { path: "Libraries/Keywords/Generic/Interaction/GenericClickables.py", kind: "Library" },
         { path: "POM/Locators/Shared/Login.py", kind: "Variables" },
       ];
     case "module":

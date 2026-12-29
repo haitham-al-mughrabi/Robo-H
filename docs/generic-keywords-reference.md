@@ -1,6 +1,6 @@
 # Generic UI Keywords Reference
 
-Reference for the recently added shared Generic UI keywords. Each library lives under `Libraries/Keywords/` and is available in both the Browser (`templates/new_project`) and Selenium (`templates/new_project_selenium`) templates with the same keyword names and behaviour.
+Reference for the recently added shared Generic UI keywords. Each library lives under `Libraries/Keywords/Generic/<Category>/` and is available in both the Browser (`templates/new_project`) and Selenium (`templates/new_project_selenium`) templates with the same keyword names and behaviour.
 
 ## Usage
 
@@ -8,9 +8,9 @@ Import only the libraries you need in the `*** Settings ***` section:
 
 ```robot
 *** Settings ***
-Library    Libraries/Keywords/GenericTabs.py
-Library    Libraries/Keywords/GenericTogglers.py
-Library    Libraries/Keywords/GenericTables.py
+Library    Libraries/Keywords/Generic/Navigation/GenericTabs.py
+Library    Libraries/Keywords/Generic/Interaction/GenericTogglers.py
+Library    Libraries/Keywords/Generic/Capture/GenericTables.py
 ```
 
 All assertion keywords return a boolean and raise an assertion failure when `fail_on_error=True` (the default). Pass `fail_on_error=False` to log and return `False` instead.
@@ -24,11 +24,23 @@ Common arguments:
 | `ignore_case` | Case-insensitive text/style comparison when `True`. |
 | `fail_on_error` | Fail immediately (`True`) or return `False` on assertion mismatch. |
 
+## Categories
+
+| Category | Folder | Libraries |
+| --- | --- | --- |
+| Assertions | `Libraries/Keywords/Generic/Assertions/` | `GenericAssertors`, `GenericWaiters` |
+| Browser & Accessibility | `Libraries/Keywords/Generic/Browser/` | `GenericAccessibility`, `GenericViewport` |
+| Capture & Inspect | `Libraries/Keywords/Generic/Capture/` | `GenericCaptures`, `GenericGetters`, `GenericStorage`, `GenericTables` |
+| Components | `Libraries/Keywords/Generic/Components/` | `GenericComponents`, `GenericShadowDom` |
+| Diagnostics & Reporting | `Libraries/Keywords/Generic/Diagnostics/` | `GenericAlertion`, `GenericReporting` |
+| Interaction | `Libraries/Keywords/Generic/Interaction/` | `GenericClickables`, `GenericFillers`, `GenericForms`, `GenericKeyboard`, `GenericPickers`, `GenericTogglers`, `GenericUploaders` |
+| Navigation | `Libraries/Keywords/Generic/Navigation/` | `GenericIframes`, `GenericNavigations`, `GenericScrollers`, `GenericTabs` |
+
 ## Keywords by library
 
 ### Tabs
 
-`Library    Libraries/Keywords/GenericTabs.py`
+`Library    Libraries/Keywords/Generic/Navigation/GenericTabs.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -60,7 +72,7 @@ Common arguments:
 
 ### Togglers
 
-`Library    Libraries/Keywords/GenericTogglers.py`
+`Library    Libraries/Keywords/Generic/Interaction/GenericTogglers.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -95,7 +107,7 @@ Common arguments:
 
 ### Getters / Locator creators
 
-`Library    Libraries/Keywords/GenericGetters.py`
+`Library    Libraries/Keywords/Generic/Capture/GenericGetters.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -130,7 +142,7 @@ Common arguments:
 
 ### Captures
 
-`Library    Libraries/Keywords/GenericCaptures.py`
+`Library    Libraries/Keywords/Generic/Capture/GenericCaptures.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -166,7 +178,7 @@ Common arguments:
 
 ### Assertors
 
-`Library    Libraries/Keywords/GenericAssertors.py`
+`Library    Libraries/Keywords/Generic/Assertions/GenericAssertors.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -203,7 +215,7 @@ Common arguments:
 
 ### Waiters
 
-`Library    Libraries/Keywords/GenericWaiters.py`
+`Library    Libraries/Keywords/Generic/Assertions/GenericWaiters.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -238,7 +250,7 @@ Common arguments:
 
 ### Storage
 
-`Library    Libraries/Keywords/GenericStorage.py`
+`Library    Libraries/Keywords/Generic/Capture/GenericStorage.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -273,7 +285,7 @@ Common arguments:
 
 ### Forms
 
-`Library    Libraries/Keywords/GenericForms.py`
+`Library    Libraries/Keywords/Generic/Interaction/GenericForms.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -307,7 +319,7 @@ Common arguments:
 
 ### Pickers
 
-`Library    Libraries/Keywords/GenericPickers.py`
+`Library    Libraries/Keywords/Generic/Interaction/GenericPickers.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -342,7 +354,7 @@ Common arguments:
 
 ### Components
 
-`Library    Libraries/Keywords/GenericComponents.py`
+`Library    Libraries/Keywords/Generic/Components/GenericComponents.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -370,7 +382,7 @@ Common arguments:
 
 ### Tables
 
-`Library    Libraries/Keywords/GenericTables.py`
+`Library    Libraries/Keywords/Generic/Capture/GenericTables.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -404,7 +416,7 @@ Common arguments:
 
 ### Scrollers
 
-`Library    Libraries/Keywords/GenericScrollers.py`
+`Library    Libraries/Keywords/Generic/Navigation/GenericScrollers.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -415,7 +427,7 @@ Common arguments:
 
 ### Iframes
 
-`Library    Libraries/Keywords/GenericIframes.py`
+`Library    Libraries/Keywords/Generic/Navigation/GenericIframes.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -449,7 +461,7 @@ Common arguments:
 
 ### Shadow DOM
 
-`Library    Libraries/Keywords/GenericShadowDom.py`
+`Library    Libraries/Keywords/Generic/Components/GenericShadowDom.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -482,7 +494,7 @@ Common arguments:
 
 ### Uploaders
 
-`Library    Libraries/Keywords/GenericUploaders.py`
+`Library    Libraries/Keywords/Generic/Interaction/GenericUploaders.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -513,7 +525,7 @@ Common arguments:
 
 ### Viewport
 
-`Library    Libraries/Keywords/GenericViewport.py`
+`Library    Libraries/Keywords/Generic/Browser/GenericViewport.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -539,7 +551,7 @@ Common arguments:
 
 ### Navigations
 
-`Library    Libraries/Keywords/GenericNavigations.py`
+`Library    Libraries/Keywords/Generic/Navigation/GenericNavigations.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -571,7 +583,7 @@ Common arguments:
 
 ### Reporting
 
-`Library    Libraries/Keywords/GenericReporting.py`
+`Library    Libraries/Keywords/Generic/Diagnostics/GenericReporting.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -595,7 +607,7 @@ Common arguments:
 
 ### Keyboard
 
-`Library    Libraries/Keywords/GenericKeyboard.py`
+`Library    Libraries/Keywords/Generic/Interaction/GenericKeyboard.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |
@@ -606,7 +618,7 @@ Common arguments:
 
 ### Accessibility
 
-`Library    Libraries/Keywords/GenericAccessibility.py`
+`Library    Libraries/Keywords/Generic/Browser/GenericAccessibility.py`
 
 | Keyword | Arguments | Description |
 | --- | --- | --- |

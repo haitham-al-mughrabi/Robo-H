@@ -1,6 +1,6 @@
 *** Settings ***
-Library      Libraries/Keywords/GenericClickables.py
-Library      Libraries/Keywords/GenericFillers.py
+Library      Libraries/Keywords/Generic/Interaction/GenericClickables.py
+Library      Libraries/Keywords/Generic/Interaction/GenericFillers.py
 Variables    POM/Locators/Shared/Login.py
 
 

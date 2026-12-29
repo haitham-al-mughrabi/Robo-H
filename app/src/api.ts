@@ -97,6 +97,7 @@ export type TemplateLibrary = {
   file: string;
   name: string;
   title: string;
+  category: string;
   description: string;
   keywords: number;
   installed: boolean;
