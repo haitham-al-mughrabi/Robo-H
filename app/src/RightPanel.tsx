@@ -210,18 +210,20 @@ export default function RightPanel({ projectRoot, index, importedSources, onRelo
             <Package size={13} aria-hidden /><span>{t("side.variables")}</span><span className="kv-count">{loaded ? vars.length : "…"}</span>
           </button>
         </div>
+      </div>
+      <div className="kv-search-row">
+        <div className="kv-search">
+          <Search size={14} aria-hidden />
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t("side.filter")} aria-label={t("side.filter")} />
+          {!!filter && (
+            <button className="kv-clear" onClick={() => setFilter("")} title={t("common.clear")} aria-label={t("common.clear")}>
+              <X size={13} aria-hidden />
+            </button>
+          )}
+        </div>
         <button className="kv-refresh" onClick={onReload} disabled={!projectRoot} title={t("common.refresh")} aria-label={t("common.refresh")}>
           <RotateCw size={14} aria-hidden />
         </button>
-      </div>
-      <div className="kv-search">
-        <Search size={14} aria-hidden />
-        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t("side.filter")} aria-label={t("side.filter")} />
-        {!!filter && (
-          <button className="kv-clear" onClick={() => setFilter("")} title={t("common.clear")} aria-label={t("common.clear")}>
-            <X size={13} aria-hidden />
-          </button>
-        )}
       </div>
       <div className="kv-hint">{t("side.hint")}</div>
       {!loaded && (

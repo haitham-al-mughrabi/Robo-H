@@ -7,6 +7,8 @@ import { generatePassword, generatePhone, generateUsername, generateUuid, genera
 import { loadNotes, storeNotes } from "./NotesPanel";
 import { useT } from "./i18n";
 import {
+  ArrowDownToLine,
+  ArrowUpToLine,
   Check,
   ChevronDown,
   ChevronUp,
@@ -26,6 +28,7 @@ import {
   Maximize2,
   Minimize2,
   Package,
+  Palette,
   Pencil,
   Play,
   Plus,
@@ -39,6 +42,8 @@ import {
   X,
 } from "lucide-react";
 import { MenuShell } from "./menu";
+import { usePanelMenu, type PanelMenuItem } from "./panelMenu";
+import { PanelMenuList } from "./PanelMenuExtras";
 import { copyFallback, confirmNative } from "./dialog";
 
 const HELP = [
@@ -2485,6 +2490,59 @@ async function fetchEnv(): Promise<string> {
   }
 }
 
+type TermScrollAction = "top" | "bottom" | "up" | "down" | "current" | "last" | "prev" | "next";
+
+/** DOM helpers for terminal scroll actions (used by both context menus). */
+function termPaneEl(paneId: string): HTMLElement | null {
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>(".term-pane[data-pane-id]"))) {
+    if (el.dataset.paneId === paneId) return el;
+  }
+  return null;
+}
+
+function termScroll(paneId: string, action: TermScrollAction) {
+  const paneEl = termPaneEl(paneId);
+  const out = paneEl?.querySelector<HTMLElement>(".term-out");
+  if (!paneEl || !out) return;
+  const panesEl = paneEl.closest<HTMLElement>(".term-panes");
+  const targets = [out, panesEl].filter((x): x is HTMLElement => !!x && x.scrollHeight > x.clientHeight + 1);
+  const setTargets = (fn: (el: HTMLElement) => void) => targets.forEach(fn);
+  if (action === "top") {
+    setTargets((el) => { el.scrollTop = 0; });
+    return;
+  }
+  if (action === "bottom") {
+    setTargets((el) => { el.scrollTop = el.scrollHeight; });
+    return;
+  }
+  if (action === "up" || action === "down") {
+    const delta = Math.max(120, Math.round(out.clientHeight * 0.8));
+    setTargets((el) => { el.scrollTop = Math.max(0, el.scrollTop + (action === "up" ? -delta : delta)); });
+    return;
+  }
+  const echoes = Array.from(out.querySelectorAll<HTMLElement>("[data-echo]"));
+  if (!echoes.length) return;
+  const outRect = out.getBoundingClientRect();
+  let cur = -1;
+  for (let i = 0; i < echoes.length; i++) {
+    if (echoes[i].getBoundingClientRect().top <= outRect.top + 10) cur = i;
+    else break;
+  }
+  let idx = echoes.length - 1;
+  if (action === "current") idx = cur >= 0 ? cur : 0;
+  else if (action === "prev") idx = cur > 0 ? cur - 1 : 0;
+  else if (action === "next") idx = cur >= 0 ? Math.min(echoes.length - 1, cur + 1) : 0;
+  else if (action === "last") idx = echoes.length - 1;
+  const target = echoes[idx];
+  const top = out.scrollTop + (target.getBoundingClientRect().top - outRect.top) - 6;
+  out.scrollTop = Math.max(0, top);
+  if (panesEl && panesEl.scrollHeight > panesEl.clientHeight + 1) {
+    const pr = panesEl.getBoundingClientRect();
+    const tr = target.getBoundingClientRect();
+    panesEl.scrollTop = Math.max(0, panesEl.scrollTop + (tr.top - pr.top) - 6);
+  }
+}
+
 function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDirty, gitAhead, gitBehind, exitCode, hist, tfeat, onOpenFile, onOpenUrl, onFind, lightBg, onToggleFold, onFontStep, onTabComplete, onCyclePane, onEof, zoomed, canZoom, onZoom, onFocusPane, onCmd, onSubmit, onSubmitRaw, onNav, onClear, onStop, canStop, onCopy, copied, onClose, canClose, placeholder }: {
   pane: PaneState;
   cwdLabel: string;
@@ -2847,6 +2905,31 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
     lastScrollerHeight.set(scroller, scroller.scrollHeight);
     if (gap <= grew + 48) scroller.scrollTop = scroller.scrollHeight;
   }, [pane.lines]);
+  // Auto-scroll to the latest output whenever a command is executed (even if
+  // the user was scrolled up in history). Only fires on a new echo/run start,
+  // so manual scrolling during a long run is not fought.
+  const lastEchoCount = useRef(pane.echoes?.length ?? 0);
+  const wasBusy = useRef(false);
+  useLayoutEffect(() => {
+    const echoCount = pane.echoes?.length ?? 0;
+    const started = pane.busy && !wasBusy.current;
+    const newEcho = echoCount > lastEchoCount.current;
+    lastEchoCount.current = echoCount;
+    wasBusy.current = pane.busy;
+    if (!started && !newEcho) return;
+    const toBottom = () => {
+      let el: HTMLElement | null = preRef.current;
+      while (el && el !== document.body) {
+        const oy = getComputedStyle(el).overflowY;
+        if (oy === "auto" || oy === "scroll") el.scrollTop = el.scrollHeight;
+        if (el.classList.contains("term-panes")) break;
+        el = el.parentElement;
+      }
+    };
+    toBottom();
+    const raf = requestAnimationFrame(toBottom);
+    return () => cancelAnimationFrame(raf);
+  }, [pane.busy, pane.echoes?.length]);
   // Slash menu: visible while the input starts with "/" and is focused.
   const slashQ = pane.cmd.startsWith("/") && !pane.busy ? pane.cmd.slice(1).split(" ")[0].toLowerCase() : null;
   const slashItems = useMemo(
@@ -2861,6 +2944,7 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
   };
   return (
     <div
+      data-pane-id={pane.id}
       className={`term-pane${pane.busy ? " busy" : ""}${flashOn ? (pane.flashFail ? " flash-fail" : " flash-done") : ""}${zoomed ? " zoomed-one" : ""}${tfeat.failBorder && !pane.busy && pane.lastCode != null && pane.lastCode !== 0 ? " failed" : ""}`}
       onMouseDown={(e) => {
         // Click-to-focus (opt-in): clicking output focuses the prompt.
@@ -2933,7 +3017,7 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
             const sel = window.getSelection()?.toString() ?? "";
             setCtxMenu({
               x: Math.min(e.clientX, window.innerWidth - 230),
-              y: Math.min(e.clientY, window.innerHeight - 170),
+              y: Math.min(e.clientY, Math.max(8, window.innerHeight - 430)),
               sel,
             });
           }}
@@ -2964,13 +3048,46 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
             onContextMenu={(e) => { e.preventDefault(); setCtxMenu(null); }}
           />
           <div className="term-ctxmenu" role="menu" style={{ left: ctxMenu.x, top: ctxMenu.y }}>
-            <button
-              disabled={!ctxMenu.sel.trim()}
-              onClick={() => { try { void navigator.clipboard.writeText(ctxMenu.sel); } catch { /* ignore */ } setCtxMenu(null); }}
-            ><Copy size={13} aria-hidden /> Copy selection</button>
-            <button onClick={() => { onCopy(); setCtxMenu(null); }}><Copy size={13} aria-hidden /> Copy all output</button>
-            <button onClick={() => { setCtxMenu(null); setFindOpen(true); setFindIdx(0); requestAnimationFrame(() => findInputRef.current?.focus()); }}><Search size={13} aria-hidden /> Find in output</button>
-            <button onClick={() => { setCtxMenu(null); onClear(); }}><Eraser size={13} aria-hidden /> Clear pane</button>
+            <PanelMenuList
+              onClose={() => setCtxMenu(null)}
+              items={[
+                {
+                  type: "item",
+                  label: "Copy selection",
+                  icon: <Copy size={13} aria-hidden />,
+                  disabled: !ctxMenu.sel.trim(),
+                  onClick: () => { try { void navigator.clipboard.writeText(ctxMenu.sel); } catch { /* ignore */ } },
+                },
+                { type: "item", label: "Copy all output", icon: <Copy size={13} aria-hidden />, onClick: onCopy },
+                { type: "item", label: "Find in output", icon: <Search size={13} aria-hidden />, onClick: () => { setFindOpen(true); setFindIdx(0); requestAnimationFrame(() => findInputRef.current?.focus()); } },
+                { type: "sep" },
+                {
+                  type: "item",
+                  label: "Scroll",
+                  icon: <ArrowUpToLine size={13} aria-hidden />,
+                  submenu: [
+                    { type: "item", label: "Scroll to top", icon: <ArrowUpToLine size={13} aria-hidden />, onClick: () => termScroll(pane.id, "top") },
+                    { type: "item", label: "Page up", icon: <ChevronUp size={13} aria-hidden />, onClick: () => termScroll(pane.id, "up") },
+                    { type: "item", label: "Page down", icon: <ChevronDown size={13} aria-hidden />, onClick: () => termScroll(pane.id, "down") },
+                    { type: "item", label: "Scroll to bottom", icon: <ArrowDownToLine size={13} aria-hidden />, onClick: () => termScroll(pane.id, "bottom") },
+                    { type: "sep" },
+                    {
+                      type: "item",
+                      label: "Commands",
+                      icon: <HistoryIcon size={13} aria-hidden />,
+                      submenu: [
+                        { type: "item", label: "Beginning of current command", icon: <List size={13} aria-hidden />, onClick: () => termScroll(pane.id, "current") },
+                        { type: "item", label: "Beginning of last command", icon: <HistoryIcon size={13} aria-hidden />, onClick: () => termScroll(pane.id, "last") },
+                        { type: "item", label: "Previous command", icon: <ChevronUp size={13} aria-hidden />, onClick: () => termScroll(pane.id, "prev") },
+                        { type: "item", label: "Next command", icon: <ChevronDown size={13} aria-hidden />, onClick: () => termScroll(pane.id, "next") },
+                      ],
+                    },
+                  ],
+                },
+                { type: "sep" },
+                { type: "item", label: "Clear pane", icon: <Eraser size={13} aria-hidden />, onClick: onClear },
+              ]}
+            />
           </div>
         </>
       )}
@@ -3298,7 +3415,7 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
 }
 
 export default function Terminal({ root, onChanged, onRequestNew, onOpenFile, onFixAll, onOpenBuilder, aiKey, appearance, onAppearanceChange, terminal, onTerminalChange }: { root: string; onChanged: () => void; onRequestNew?: (kind: "resource" | "robot" | "pylib" | "variables" | "folder") => void; onOpenFile?: (absPath: string, line?: number) => void; onFixAll?: () => void; onOpenBuilder?: (kind: "kw" | "test") => void; aiKey?: string; appearance?: { terminalTheme?: string; terminalDesign?: string; terminalFontSize?: number }; onAppearanceChange?: (patch: { terminalTheme?: string; terminalDesign?: string; terminalFontSize?: number }) => void; terminal?: TerminalSettings; onTerminalChange?: (patch: Partial<TerminalSettings>) => void }) {
-  const { t } = useT();
+  const { lang, t } = useT();
   const [terms, setTerms] = useState<TermState[]>([]);
   const [activeId, setActiveId] = useState<string>("");
   const [focusPaneId, setFocusPaneId] = useState<string>("");
@@ -19802,94 +19919,129 @@ export default function Terminal({ root, onChanged, onRequestNew, onOpenFile, on
     if (hits.length > 10) print(paneId, `… (${hits.length - 10} more)`);
   }
 
+  // Local side rail moved into the panel right-click menu (grouped submenus).
+  usePanelMenu("terminal", () => {
+    const ar = (en: string, arText: string) => (lang === "ar" ? arText : en);
+    const canRun = !!focusPane && !focusPane.busy;
+    const themeItems: PanelMenuItem[] = [
+      {
+        type: "item",
+        label: ar("Auto (UI theme)", "تلقائي (ثيم الواجهة)"),
+        checked: termTheme === TERMINAL_THEME_AUTO,
+        onClick: () => applyTermAppearance({ terminalTheme: TERMINAL_THEME_AUTO }),
+      },
+      ...TERMINAL_THEMES.map((th) => ({
+        type: "item" as const,
+        label: `${th.name} · ${th.mode}`,
+        checked: termTheme === th.id,
+        onClick: () => applyTermAppearance({ terminalTheme: th.id }),
+      })),
+    ];
+    const designItems: PanelMenuItem[] = TERMINAL_DESIGNS.map((d) => ({
+      type: "item" as const,
+      label: d.name,
+      checked: termDesign === d.id,
+      onClick: () => applyTermAppearance({ terminalDesign: d.id }),
+    }));
+    const fontItems: PanelMenuItem[] = [
+      {
+        type: "item",
+        label: ar(`Smaller (${Math.max(TERMINAL_FONT_MIN, termFontSize - 1)}px)`, `أصغر (${Math.max(TERMINAL_FONT_MIN, termFontSize - 1)}px)`),
+        disabled: termFontSize <= TERMINAL_FONT_MIN,
+        onClick: () => applyTermFontSize(termFontSize - 1),
+      },
+      {
+        type: "item",
+        label: ar(`Larger (${Math.min(TERMINAL_FONT_MAX, termFontSize + 1)}px)`, `أكبر (${Math.min(TERMINAL_FONT_MAX, termFontSize + 1)}px)`),
+        disabled: termFontSize >= TERMINAL_FONT_MAX,
+        onClick: () => applyTermFontSize(termFontSize + 1),
+      },
+      {
+        type: "item",
+        label: ar(`Reset (${TERMINAL_FONT_DEFAULT}px)`, `إعادة (${TERMINAL_FONT_DEFAULT}px)`),
+        onClick: () => applyTermFontSize(TERMINAL_FONT_DEFAULT),
+      },
+    ];
+    const quick = [
+      { label: "pwd", icon: <Folder size={14} aria-hidden />, cmd: "pwd" },
+      { label: "rn", icon: <Play size={14} aria-hidden />, cmd: "rn" },
+      { label: "rf", icon: <FlaskConical size={14} aria-hidden />, cmd: "rf" },
+      ...QUICK_FNS.map((q) => ({ label: q.label, icon: <q.Icon size={14} aria-hidden />, cmd: q.cmd })),
+    ];
+    const themeName = termTheme === TERMINAL_THEME_AUTO
+      ? ar("Auto", "تلقائي")
+      : (TERMINAL_THEMES.find((x) => x.id === termTheme)?.name ?? termTheme);
+    const designName = TERMINAL_DESIGNS.find((x) => x.id === termDesign)?.name ?? termDesign;
+    const runItems: PanelMenuItem[] = quick.map((q) => ({
+      type: "item",
+      label: q.label,
+      icon: q.icon,
+      disabled: !canRun,
+      onClick: () => { if (active && focusPane) run(active.id, focusPane.id, q.cmd); },
+    }));
+    const commandJumpItems: PanelMenuItem[] = [
+      { type: "item", label: ar("Beginning of current command", "بداية الأمر الحالي"), icon: <List size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) termScroll(focusPane.id, "current"); } },
+      { type: "item", label: ar("Beginning of last command", "بداية آخر أمر"), icon: <HistoryIcon size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) termScroll(focusPane.id, "last"); } },
+      { type: "item", label: ar("Previous command", "الأمر السابق"), icon: <ChevronUp size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) termScroll(focusPane.id, "prev"); } },
+      { type: "item", label: ar("Next command", "الأمر التالي"), icon: <ChevronDown size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) termScroll(focusPane.id, "next"); } },
+    ];
+    const scrollItems: PanelMenuItem[] = [
+      { type: "item", label: ar("Scroll to top", "التمرير إلى الأعلى"), icon: <ArrowUpToLine size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) termScroll(focusPane.id, "top"); } },
+      { type: "item", label: ar("Page up", "صفحة للأعلى"), icon: <ChevronUp size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) termScroll(focusPane.id, "up"); } },
+      { type: "item", label: ar("Page down", "صفحة للأسفل"), icon: <ChevronDown size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) termScroll(focusPane.id, "down"); } },
+      { type: "item", label: ar("Scroll to bottom", "التمرير إلى الأسفل"), icon: <ArrowDownToLine size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) termScroll(focusPane.id, "bottom"); } },
+      { type: "sep" },
+      { type: "item", label: ar("Commands", "الأوامر"), icon: <HistoryIcon size={14} aria-hidden />, disabled: !focusPane, submenu: commandJumpItems },
+    ];
+    const toolsItems: PanelMenuItem[] = [
+      {
+        type: "item",
+        label: t("terminal.historyBtn"),
+        icon: <HistoryIcon size={14} aria-hidden />,
+        checked: showHist,
+        hint: hist.length ? `(${hist.length})` : undefined,
+        onClick: () => setShowHist((v) => !v),
+      },
+      { type: "item", label: t("terminal.clear"), icon: <Eraser size={14} aria-hidden />, disabled: !focusPane, onClick: () => { if (focusPane) void requestClear(focusPane.id); } },
+      { type: "item", label: t("terminal.clearHist"), icon: <Trash2 size={14} aria-hidden />, disabled: !hist.length, onClick: () => { setHist([]); storeHist(root, []); histIdx.current = {}; } },
+    ];
+    const paneItems: PanelMenuItem[] = [
+      { type: "item", label: t("terminal.split"), icon: <Columns2 size={14} aria-hidden />, disabled: !active || active.panes.length >= MAX_PANES, onClick: splitActive },
+      ...(active && active.panes.length > 1
+        ? [{ type: "item" as const, label: t("terminal.unsplit"), icon: <Minimize2 size={14} aria-hidden />, onClick: unsplitActive }]
+        : []),
+    ];
+    return [
+      {
+        type: "item",
+        label: t("terminal.groupNew"),
+        icon: <FilePlus size={14} aria-hidden />,
+        submenu: [
+          { type: "item", label: t("terminal.file"), icon: <FilePlus size={14} aria-hidden />, disabled: !canRun, onClick: () => promptAdd("file") },
+          { type: "item", label: t("terminal.folder"), icon: <FolderPlus size={14} aria-hidden />, disabled: !canRun, onClick: () => promptAdd("folder") },
+        ],
+      },
+      {
+        type: "item",
+        label: t("terminal.groupDisplay"),
+        icon: <Palette size={14} aria-hidden />,
+        submenu: [
+          { type: "item", label: `${ar("Theme", "الثيم")} · ${themeName}`, icon: <Palette size={14} aria-hidden />, submenu: themeItems },
+          { type: "item", label: `${ar("Design", "التصميم")} · ${designName}`, icon: <SquareTerminal size={14} aria-hidden />, submenu: designItems },
+          { type: "item", label: `${ar("Font size", "حجم الخط")} · ${termFontSize}px`, icon: <List size={14} aria-hidden />, submenu: fontItems },
+        ],
+      },
+      { type: "item", label: t("terminal.groupRun"), icon: <Play size={14} aria-hidden />, submenu: runItems },
+      { type: "item", label: ar("Scroll", "التمرير"), icon: <ArrowUpToLine size={14} aria-hidden />, submenu: scrollItems },
+      { type: "item", label: t("terminal.groupTools"), icon: <HistoryIcon size={14} aria-hidden />, submenu: toolsItems },
+      { type: "item", label: t("terminal.groupPanes"), icon: <Columns2 size={14} aria-hidden />, submenu: paneItems },
+    ];
+  });
+
   if (!active) return <div className="muted">initializing terminal…</div>;
 
   return (
     <div className="term-root" data-term-theme={termTheme} data-term-design={termDesign}>
-      <div className="panel-card term-side" aria-label="Terminal actions">
-        <div className="term-side-group">
-          <span className="term-side-lb">{t("terminal.groupNew")}</span>
-          <button disabled={!focusPane || focusPane.busy} onClick={() => promptAdd("file")} title={t("tip.termAddFile")}>
-            <FilePlus size={14} aria-hidden /> {t("terminal.file")}
-          </button>
-          <button disabled={!focusPane || focusPane.busy} onClick={() => promptAdd("folder")} title={t("tip.termAddFolder")}>
-            <FolderPlus size={14} aria-hidden /> {t("terminal.folder")}
-          </button>
-        </div>
-        <div className="term-side-group">
-          <span className="term-side-lb">{t("terminal.groupDisplay")}</span>
-          <label className="term-pick" title="Terminal color theme (themes lists all, theme sets one)">
-            <span>Theme</span>
-            <select value={termTheme} onChange={(e) => applyTermAppearance({ terminalTheme: e.target.value })} aria-label="Terminal color theme">
-              <option value={TERMINAL_THEME_AUTO}>Auto (UI theme)</option>
-              <optgroup label="Dark">
-                {TERMINAL_THEMES.filter((th) => th.mode === "dark").map((th) => (
-                  <option key={th.id} value={th.id}>{th.name}</option>
-                ))}
-              </optgroup>
-              <optgroup label="Light">
-                {TERMINAL_THEMES.filter((th) => th.mode === "light").map((th) => (
-                  <option key={th.id} value={th.id}>{th.name}</option>
-                ))}
-              </optgroup>
-            </select>
-          </label>
-          <label className="term-pick" title="Terminal frame design (designs lists all, design sets one)">
-            <span>Design</span>
-            <select value={termDesign} onChange={(e) => applyTermAppearance({ terminalDesign: e.target.value })} aria-label="Terminal design">
-              {TERMINAL_DESIGNS.map((d) => (
-                <option key={d.id} value={d.id}>{d.name}</option>
-              ))}
-            </select>
-          </label>
-          <div className="term-fontstep" title="Terminal font size (fontsize command, Ctrl+= / Ctrl+-)">
-            <button onClick={() => applyTermFontSize(termFontSize - 1)} disabled={termFontSize <= TERMINAL_FONT_MIN} aria-label="Decrease terminal font size">−</button>
-            <span aria-live="polite">{termFontSize}px</span>
-            <button onClick={() => applyTermFontSize(termFontSize + 1)} disabled={termFontSize >= TERMINAL_FONT_MAX} aria-label="Increase terminal font size">+</button>
-          </div>
-        </div>
-        <div className="term-side-group">
-          <span className="term-side-lb">{t("terminal.groupRun")}</span>
-          <button disabled={!focusPane || focusPane.busy} onClick={() => focusPane && run(active.id, focusPane.id, "pwd")} title={t("tip.termPwd")}>
-            <Folder size={14} aria-hidden /> pwd
-          </button>
-          <button className="term-run" disabled={!focusPane || focusPane.busy} onClick={() => focusPane && run(active.id, focusPane.id, "rn")} title={t("tip.termRn")}>
-            <Play size={14} aria-hidden /> rn
-          </button>
-          <button disabled={!focusPane || focusPane.busy} onClick={() => focusPane && run(active.id, focusPane.id, "rf")} title={t("tip.termRf")}>
-            <FlaskConical size={14} aria-hidden /> rf
-          </button>
-          {QUICK_FNS.map((q) => (
-            <button key={q.label} disabled={!focusPane || focusPane.busy} onClick={() => focusPane && run(active.id, focusPane.id, q.cmd)} title={q.title}>
-              <q.Icon size={14} aria-hidden /> {q.label}
-            </button>
-          ))}
-        </div>
-        <div className="term-side-group">
-          <span className="term-side-lb">{t("terminal.groupTools")}</span>
-          <button className={showHist ? "active" : ""} onClick={() => setShowHist((v) => !v)} title="Browse, re-run or recall command history">
-            <HistoryIcon size={14} aria-hidden />{t("terminal.historyBtn")}{hist.length ? ` (${hist.length})` : ""}
-          </button>
-          <button disabled={!focusPane} onClick={() => focusPane && void requestClear(focusPane.id)} title={t("terminal.clear")}>
-            <Eraser size={14} aria-hidden /> {t("terminal.clear")}
-          </button>
-          <button disabled={!hist.length} onClick={() => { setHist([]); storeHist(root, []); histIdx.current = {}; }} title={t("terminal.clearHistHint")}>
-            <Trash2 size={14} aria-hidden /> {t("terminal.clearHist")}
-          </button>
-        </div>
-        <span className="term-spacer" style={{ flex: 1, minHeight: 4 }} />
-        <div className="term-side-group">
-          <span className="term-side-lb">{t("terminal.groupPanes")}</span>
-          <button onClick={splitActive} disabled={!active || active.panes.length >= MAX_PANES} title="Split active terminal (split)">
-            <Columns2 size={14} aria-hidden /> {t("terminal.split")}
-          </button>
-          {active && active.panes.length > 1 && (
-            <button onClick={unsplitActive} title="Collapse to one pane (unsplit)">
-              <Minimize2 size={14} aria-hidden /> {t("terminal.unsplit")}
-            </button>
-          )}
-        </div>
-      </div>
       <div className="term-main">
         <div className="panel-card term-tabsbar">
           <div className="term-tabs" role="tablist" aria-label="Terminals">

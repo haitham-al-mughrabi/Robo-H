@@ -242,8 +242,8 @@ export default function useDockLayout(opts: {
   const sizeRaf = useRef(0);
 
   function clampDockSize(zone: DockZone, v: number): number {
-    if (zone === "bottom") return Math.min(640, Math.max(120, Math.round(v)));
-    return Math.min(720, Math.max(180, Math.round(v)));
+    if (zone === "bottom") return Math.min(640, Math.max(200, Math.round(v)));
+    return Math.min(720, Math.max(360, Math.round(v)));
   }
 
   function onResizerDown(e: RPointerEvent, zone: DockZone) {

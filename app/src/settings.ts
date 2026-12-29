@@ -178,9 +178,9 @@ export function sanitizeDockLayout(raw: unknown): DockLayout {
     if (!zones[z].includes(active[z])) active[z] = zones[z][0] ?? DEFAULT_DOCK_LAYOUT.active[z];
   }
   const sizes = {
-    left: clampSize((r.sizes as any)?.left, 180, 720, DEFAULT_DOCK_LAYOUT.sizes.left),
-    right: clampSize((r.sizes as any)?.right, 180, 720, DEFAULT_DOCK_LAYOUT.sizes.right),
-    bottom: clampSize((r.sizes as any)?.bottom, 120, 640, DEFAULT_DOCK_LAYOUT.sizes.bottom),
+    left: clampSize((r.sizes as any)?.left, 360, 720, DEFAULT_DOCK_LAYOUT.sizes.left),
+    right: clampSize((r.sizes as any)?.right, 360, 720, DEFAULT_DOCK_LAYOUT.sizes.right),
+    bottom: clampSize((r.sizes as any)?.bottom, 200, 640, DEFAULT_DOCK_LAYOUT.sizes.bottom),
   };
   const hidden = {
     left: (r.hidden as any)?.left === true,

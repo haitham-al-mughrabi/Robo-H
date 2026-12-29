@@ -55,6 +55,8 @@ import TodosPanel from "./TodosPanel";
 import ClipboardPanel from "./ClipboardPanel";
 import { installClipboardCapture, startClipboardJanitor } from "./clipboardHistory";
 import PanelErrorBoundary from "./PanelError";
+import PanelMenuExtras, { PanelMenuList } from "./PanelMenuExtras";
+import type { PanelMenuItem } from "./panelMenu";
 import HoverPreview from "./HoverPreview";
 import UsagesModal from "./UsagesModal";
 import ProjectWizard, { type TemplateId } from "./ProjectWizard";
@@ -64,7 +66,6 @@ import AiPanel from "./AiPanel";
 import SettingsModal from "./SettingsModal";
 import AboutModal from "./AboutModal";
 import ProjectUnlockGate from "./ProjectUnlockGate";
-import DockPanelHeader from "./DockPanelHeader";
 import PanelEmpty from "./PanelEmpty";
 import FolderView from "./FolderView";
 import EditorPane from "./EditorPane";
@@ -5903,28 +5904,25 @@ export default function App() {
     setDockMenu(null);
   }
 
-  // Panel body with a visible header in every dock. The full-width bar
-  // (grip to drag the panel to another dock, title, move-to menu, hide)
-  // uses the bottom dock's width instead of leaving it blank.
+  // Panel bodies render directly in their dock (the tab strip already names
+  // the panel). Move / hide / panel settings live in the right-click menu.
   function renderDockBody(zone: DockZone, forcedId?: PanelId) {
     const id = forcedId ?? activeOf(zone);
     if (!id) return null;
-    return (
-      <>
-        <DockPanelHeader
-          id={id}
-          zone={zone}
-          label={panelTitle(id)}
-          packId={iconPack}
-          onMove={movePanel}
-          onHide={hidePanel}
-          draggingId={draggingId}
-          setDraggingId={setDraggingId}
-          setDragOverZone={setDragOverZone}
-        />
-        {safePanel(id)}
-      </>
-    );
+    return safePanel(id);
+  }
+
+  // Right-click anywhere in a panel body opens the same dock menu as its tab:
+  // move, hide, order, dock layout + that panel's own settings/actions.
+  function onPanelBodyContext(e: React.MouseEvent, id: PanelId | null | undefined) {
+    if (!id || e.defaultPrevented) return;
+    const target = e.target as HTMLElement | null;
+    if (target && typeof target.closest === "function"
+      && target.closest("input, textarea, select, [contenteditable='true'], .dock-menu, .ctx-menu")) {
+      return;
+    }
+    e.preventDefault();
+    openDockMenu(id, e.clientX, e.clientY);
   }
 
   function orientOf(zone: DockZone): "horizontal" | "vertical" {
@@ -6217,6 +6215,7 @@ export default function App() {
             key={peekId}
             className={`dock-peek dock-peek-${zone}`}
             style={bottom ? { height: size } : { width: size }}
+            onContextMenu={(e) => onPanelBodyContext(e, peekId)}
           >
             {renderDockBody(zone, peekId)}
           </div>
@@ -8296,7 +8295,7 @@ export default function App() {
             onMouseLeave={() => scheduleAutoCollapse("left")}
           >
             {renderDockTabs("left")}
-            <div className="sidebody">{renderDockBody("left")}</div>
+            <div className="sidebody" onContextMenu={(e) => onPanelBodyContext(e, activeOf("left"))}>{renderDockBody("left")}</div>
             <div className="dock-resizer-v end" title={t("dock.resize")} onPointerDown={(e) => onResizerDown(e, "left")} />
           </div>
         )}
@@ -8380,7 +8379,7 @@ export default function App() {
           >
             <div className="dock-resizer-h" title={t("dock.resize")} onPointerDown={(e) => onResizerDown(e, "bottom")} />
             {renderDockTabs("bottom")}
-            <div className="bottombody">
+            <div className="bottombody" onContextMenu={(e) => onPanelBodyContext(e, activeOf("bottom"))}>
               {renderDockBody("bottom")}
             </div>
           </div>
@@ -8401,7 +8400,7 @@ export default function App() {
         >
           {orientOf("right") === "vertical" ? (
             <>
-              <div className="sidebody">
+              <div className="sidebody" onContextMenu={(e) => onPanelBodyContext(e, activeOf("right"))}>
                 {renderDockBody("right")}
               </div>
               {renderDockTabs("right")}
@@ -8409,7 +8408,7 @@ export default function App() {
           ) : (
             <>
               {renderDockTabs("right")}
-              <div className="sidebody">
+              <div className="sidebody" onContextMenu={(e) => onPanelBodyContext(e, activeOf("right"))}>
                 {renderDockBody("right")}
               </div>
             </>
@@ -8688,77 +8687,85 @@ export default function App() {
                 <span className="menu-subject-sub">{zoneLabel(panelZone(dockMenu.id))} · {t("dock.panels")}</span>
               </span>
             </div>
-            <div className="dock-menu-head">{t("dock.moveTo")}</div>
-            {(["left", "right", "bottom"] as DockZone[]).filter((z) => z !== panelZone(dockMenu.id)).map((z) => (
-              <button key={z} onClick={() => movePanel(dockMenu.id, z)}>{zoneLabel(z)}</button>
-            ))}
             {(() => {
-              const z = panelZone(dockMenu.id);
+              const dockId = dockMenu.id;
+              const z = panelZone(dockId);
               const order = layout.zones[z];
-              const idx = order.indexOf(dockMenu.id);
+              const idx = order.indexOf(dockId);
               const prevLabel = lang === "ar" ? "السابق" : "Previous";
               const nextLabel = lang === "ar" ? "التالي" : "Next";
-              return (
-                <>
-                  <div className="dock-menu-head">{lang === "ar" ? "الترتيب" : "Order"}</div>
-                  <button disabled={idx <= 0} onClick={() => movePanelOrder(dockMenu.id, -1)} title={prevLabel} aria-label={prevLabel}>
-                    <span className="flip-rtl" aria-hidden="true"><ChevronLeft size={14} /></span>
-                    <span className="menu-label">{prevLabel}</span>
-                  </button>
-                  <button disabled={idx < 0 || idx >= order.length - 1} onClick={() => movePanelOrder(dockMenu.id, 1)} title={nextLabel} aria-label={nextLabel}>
-                    <span className="flip-rtl" aria-hidden="true"><ChevronRight size={14} /></span>
-                    <span className="menu-label">{nextLabel}</span>
-                  </button>
-                </>
-              );
+              const items: PanelMenuItem[] = [
+                {
+                  type: "item",
+                  label: t("dock.moveTo"),
+                  submenu: (["left", "right", "bottom"] as DockZone[])
+                    .filter((zz) => zz !== z)
+                    .map((zz) => ({
+                      type: "item" as const,
+                      label: zoneLabel(zz),
+                      onClick: () => movePanel(dockId, zz),
+                    })),
+                },
+                {
+                  type: "item",
+                  label: lang === "ar" ? "الترتيب" : "Order",
+                  submenu: [
+                    {
+                      type: "item",
+                      label: prevLabel,
+                      icon: <ChevronLeft size={14} aria-hidden />,
+                      disabled: idx <= 0,
+                      onClick: () => movePanelOrder(dockId, -1),
+                    },
+                    {
+                      type: "item",
+                      label: nextLabel,
+                      icon: <ChevronRight size={14} aria-hidden />,
+                      disabled: idx < 0 || idx >= order.length - 1,
+                      onClick: () => movePanelOrder(dockId, 1),
+                    },
+                  ],
+                },
+                {
+                  type: "item",
+                  label: t("dock.autoHide"),
+                  checked: layout.autoHide[z],
+                  onClick: () => setAutoHide(z, !layout.autoHide[z]),
+                },
+                {
+                  type: "item",
+                  label: t("dock.orientation"),
+                  submenu: [
+                    {
+                      type: "item",
+                      label: (t as any)("dock.horizontal"),
+                      icon: <PanelTop size={14} aria-hidden />,
+                      checked: orientOf(z) === "horizontal",
+                      onClick: () => setOrient(z, "horizontal"),
+                    },
+                    {
+                      type: "item",
+                      label: (t as any)("dock.vertical"),
+                      icon: <PanelLeft size={14} aria-hidden />,
+                      checked: orientOf(z) === "vertical",
+                      onClick: () => setOrient(z, "vertical"),
+                    },
+                  ],
+                },
+                ...(orientOf(z) === "horizontal"
+                  ? [{
+                      type: "item" as const,
+                      label: t("dock.iconsOnly"),
+                      checked: iconsOnlyOf(z),
+                      onClick: () => setIconsOnly(z, !iconsOnlyOf(z)),
+                    }]
+                  : []),
+                { type: "sep" },
+                { type: "item", label: t("dock.hidePanel"), danger: true, onClick: () => hidePanel(dockId) },
+              ];
+              return <PanelMenuList items={items} onClose={() => setDockMenu(null)} />;
             })()}
-            <button onClick={() => { hidePanel(dockMenu.id); setDockMenu(null); }}>{t("dock.hidePanel")}</button>
-            <button onClick={() => {
-              const z = panelZone(dockMenu.id);
-              setAutoHide(z, !layout.autoHide[z]);
-              setDockMenu(null);
-            }}>
-              <span className={`menu-check${layout.autoHide[panelZone(dockMenu.id)] ? "" : " off"}`} aria-hidden="true">
-                {layout.autoHide[panelZone(dockMenu.id)] ? <Check size={14} strokeWidth={2.5} /> : <Square size={13} />}
-              </span>
-              <span className="menu-label">{t("dock.autoHide")}</span>
-            </button>
-            <div className="dock-sep" />
-            <div className="dock-menu-head">{t("dock.orientation")} · {zoneLabel(panelZone(dockMenu.id))}</div>
-            <div style={{ padding: "2px 6px 6px" }}>
-              <div className="seg" role="radiogroup" aria-label={t("dock.orientation")}>
-                {([
-                  { o: "horizontal" as const, Icon: PanelTop, label: (t as any)("dock.horizontal") },
-                  { o: "vertical" as const, Icon: PanelLeft, label: (t as any)("dock.vertical") },
-                ]).map(({ o, Icon, label }) => {
-                  const z = panelZone(dockMenu.id);
-                  const on = orientOf(z) === o;
-                  return (
-                    <button
-                      key={o}
-                      role="radio"
-                      aria-checked={on}
-                      className={on ? "on" : ""}
-                      onClick={() => { setOrient(z, o); setDockMenu(null); }}
-                      title={label}
-                      style={{ flex: 1 }}
-                    ><Icon size={14} aria-hidden="true" />{label}</button>
-                  );
-                })}
-              </div>
-              {orientOf(panelZone(dockMenu.id)) === "horizontal" && (
-                <button
-                  onClick={() => { setIconsOnly(panelZone(dockMenu.id), !iconsOnlyOf(panelZone(dockMenu.id))); setDockMenu(null); }}
-                  title={t("dock.iconsOnly")}
-                  style={{ marginTop: 4 }}
-                >
-                  <span className={`menu-check${iconsOnlyOf(panelZone(dockMenu.id)) ? "" : " off"}`} aria-hidden="true">
-                    {iconsOnlyOf(panelZone(dockMenu.id)) ? <Check size={14} strokeWidth={2.5} /> : <Square size={13} />}
-                  </span>
-                  <span className="menu-label">{t("dock.iconsOnly")}</span>
-                </button>
-              )}
-            </div>
+            <PanelMenuExtras id={dockMenu.id} onClose={() => setDockMenu(null)} />
           </MenuShell>
         </>
       )}

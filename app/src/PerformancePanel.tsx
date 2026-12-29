@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type DiskUsage, type ProcessInfo, type RunRecord, type SystemStats } from "./api";
 import { useT } from "./i18n";
+import { usePanelMenu } from "./panelMenu";
 import type { Settings } from "./settings";
 
 export type EditorSnapshot = {
@@ -165,6 +166,40 @@ export default function PerformancePanel({ root, settings, onSettings, editor, r
   const { t } = useT();
   const perf = settings.performance;
   const includeProcs = (perf as any).includeProcesses !== false;
+  // Panel-local tuning toggles moved to the panel right-click menu.
+  usePanelMenu("performance", () => [
+    { type: "head", label: t("perf.tuningTitle" as any) },
+    {
+      type: "item",
+      label: t("perf.autoRefresh" as any),
+      checked: perf.autoRefresh,
+      onClick: () => onSettings({ ...settings, performance: { ...perf, autoRefresh: !perf.autoRefresh } }),
+    },
+    {
+      type: "item",
+      label: t("perf.includeProject" as any),
+      checked: perf.includeProjectSize,
+      onClick: () => onSettings({ ...settings, performance: { ...perf, includeProjectSize: !perf.includeProjectSize } }),
+    },
+    {
+      type: "item",
+      label: t("perf.includeProcs" as any),
+      checked: includeProcs,
+      onClick: () => onSettings({ ...settings, performance: { ...(perf as any), includeProcesses: !includeProcs } as any }),
+    },
+    {
+      type: "item",
+      label: t("perf.lowOverhead" as any),
+      checked: perf.lowOverhead,
+      onClick: () => onSettings({ ...settings, performance: { ...perf, lowOverhead: !perf.lowOverhead } }),
+    },
+    {
+      type: "item",
+      label: t("perf.showBar" as any),
+      checked: perf.showInStatusbar,
+      onClick: () => onSettings({ ...settings, performance: { ...perf, showInStatusbar: !perf.showInStatusbar } }),
+    },
+  ]);
   const [tab, setTab] = useState<PerfTab>(loadTab);
   const [heap, setHeap] = useState<{ used: number | null; total: number | null; limit: number | null }>({ used: null, total: null, limit: null });
   const [heapAvail, setHeapAvail] = useState(true);
@@ -825,14 +860,6 @@ export default function PerformancePanel({ root, settings, onSettings, editor, r
           <span className="perf-wrap">Platform: <b dir="ltr">{sys?.os ?? (navigator as any).platform ?? "—"}</b> · {navigator.onLine ? t("perf.online" as any) : t("perf.offline" as any)}</span>
           <span className="perf-src perf-wrap" dir="ltr">{sys?.osVersion ?? navigator.userAgent}</span>
           <span className="muted perf-wrap">{t("perf.sysHint" as any)}</span>
-        </div>
-        <div className="muted git-group-title" style={{ marginTop: 8 }}>{t("perf.tuningTitle" as any)}</div>
-        <div style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-          <label className="checkline"><input type="checkbox" checked={perf.autoRefresh} onChange={(e) => onSettings({ ...settings, performance: { ...perf, autoRefresh: e.target.checked } })} /> <span className="perf-wrap">{t("perf.autoRefresh" as any)}</span></label>
-          <label className="checkline"><input type="checkbox" checked={perf.includeProjectSize} onChange={(e) => onSettings({ ...settings, performance: { ...perf, includeProjectSize: e.target.checked } })} /> <span className="perf-wrap">{t("perf.includeProject" as any)}</span></label>
-          <label className="checkline"><input type="checkbox" checked={includeProcs} onChange={(e) => onSettings({ ...settings, performance: { ...(perf as any), includeProcesses: e.target.checked } as any })} /> <span className="perf-wrap">{t("perf.includeProcs" as any)}</span></label>
-          <label className="checkline"><input type="checkbox" checked={perf.lowOverhead} onChange={(e) => onSettings({ ...settings, performance: { ...perf, lowOverhead: e.target.checked } })} /> <span className="perf-wrap">{t("perf.lowOverhead" as any)}</span></label>
-          <label className="checkline"><input type="checkbox" checked={perf.showInStatusbar} onChange={(e) => onSettings({ ...settings, performance: { ...perf, showInStatusbar: e.target.checked } })} /> <span className="perf-wrap">{t("perf.showBar" as any)}</span></label>
         </div>
       </div>
     </div>
