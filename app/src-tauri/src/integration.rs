@@ -13,7 +13,9 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 
 const CLI_MARKER: &str = "Robo-H CLI launcher";
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
 const MENU_MARKER: &str = "Robo-H file manager integration";
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
 const DESKTOP_MARKER: &str = "X-RoboH-Integration=true";
 
 #[derive(Debug, Clone, Serialize)]
@@ -31,11 +33,13 @@ pub struct IntegrationStatus {
 }
 
 /// POSIX single-quote escaping for shell scripts.
+#[cfg(any(not(target_os = "windows"), test))]
 pub fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 
 /// Quote one argument for a freedesktop `.desktop` `Exec=` line.
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
 pub fn desktop_quote(s: &str) -> String {
     format!(
         "\"{}\"",
@@ -46,6 +50,7 @@ pub fn desktop_quote(s: &str) -> String {
     )
 }
 
+#[cfg(any(target_os = "macos", test))]
 pub fn macos_cli_script(exe: &Path) -> String {
     if let Some(app) = macos_bundle_path(exe) {
         let q = sh_quote(&app.to_string_lossy());
@@ -60,7 +65,7 @@ pub fn macos_cli_script(exe: &Path) -> String {
     }
 }
 
-#[cfg_attr(target_os = "macos", allow(dead_code))]
+#[cfg(all(unix, not(target_os = "macos")))]
 pub fn linux_cli_script(exe: &Path) -> String {
     format!(
         "#!/bin/sh\n# {CLI_MARKER}\nexec {} \"$@\"\n",
@@ -69,6 +74,7 @@ pub fn linux_cli_script(exe: &Path) -> String {
 }
 
 /// `Some(.app bundle)` when `exe` lives at `Foo.app/Contents/MacOS/Foo`.
+#[cfg(any(target_os = "macos", test))]
 pub fn macos_bundle_path(exe: &Path) -> Option<PathBuf> {
     let macos_dir = exe.parent()?;
     if macos_dir.file_name()? != "MacOS" {
@@ -113,6 +119,7 @@ pub fn refresh_bundle_registration(exe: &Path) {
 
 // ---- Windows registry entries (pure, testable on every platform) ----------
 
+#[cfg(any(target_os = "windows", test))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RegValue {
     pub key: String,
@@ -120,6 +127,7 @@ pub struct RegValue {
     pub value: String,
 }
 
+#[cfg(any(target_os = "windows", test))]
 pub fn windows_context_menu_values(exe: &str) -> Vec<RegValue> {
     let icon = format!("\"{exe}\",0");
     let mut out = Vec::new();
@@ -148,6 +156,7 @@ pub fn windows_context_menu_values(exe: &str) -> Vec<RegValue> {
     out
 }
 
+#[cfg(any(target_os = "windows", test))]
 pub fn windows_context_menu_keys() -> Vec<String> {
     windows_context_menu_values("x")
         .into_iter()
@@ -156,6 +165,7 @@ pub fn windows_context_menu_keys() -> Vec<String> {
         .collect()
 }
 
+#[cfg(any(target_os = "windows", test))]
 pub fn windows_reg_add_args(v: &RegValue) -> Vec<String> {
     let mut args = vec!["add".to_string(), v.key.clone()];
     match &v.name {
@@ -171,12 +181,14 @@ pub fn windows_reg_add_args(v: &RegValue) -> Vec<String> {
     args
 }
 
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
 pub fn linux_mime_xml() -> String {
     format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- {MENU_MARKER} -->\n<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n  <mime-type type=\"text/x-robotframework-suite\">\n    <comment>Robot Framework test suite</comment>\n    <glob pattern=\"*.robot\"/>\n    <sub-class-of type=\"text/plain\"/>\n  </mime-type>\n  <mime-type type=\"text/x-robotframework-resource\">\n    <comment>Robot Framework resource file</comment>\n    <glob pattern=\"*.resource\"/>\n    <sub-class-of type=\"text/plain\"/>\n  </mime-type>\n</mime-info>\n"
     )
 }
 
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
 pub fn linux_desktop_entry(exe: &Path) -> String {
     format!(
         "[Desktop Entry]\nType=Application\nName=Robo-H\nComment=Robot Framework workspace\nExec={} %F\nTerminal=false\nCategories=Development;IDE;\nMimeType=text/x-robotframework-suite;text/x-robotframework-resource;inode/directory;\nStartupNotify=true\n{DESKTOP_MARKER}\n",
@@ -184,6 +196,7 @@ pub fn linux_desktop_entry(exe: &Path) -> String {
     )
 }
 
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
 pub fn linux_nautilus_script(exe: &Path) -> String {
     format!(
         "#!/bin/sh\n# {MENU_MARKER}\n# Open the selected files/folders in Robo-H.\nif [ -n \"$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS\" ]; then\n  printf '%s\\n' \"$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS\" | while IFS= read -r p; do\n    [ -n \"$p\" ] && {} \"$p\" >/dev/null 2>&1\n  done\nfi\n",
@@ -191,6 +204,7 @@ pub fn linux_nautilus_script(exe: &Path) -> String {
     )
 }
 
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
 pub fn linux_kde_service_menu(exe: &Path) -> String {
     format!(
         "[Desktop Entry]\nType=Service\n{DESKTOP_MARKER}\nServiceTypes=KonqPopupMenu/Plugin\nMimeType=all/allfiles;inode/directory;\nActions=openInRoboH;\nX-KDE-Priority=TopLevel\n\n[Desktop Action openInRoboH]\nName=Open in Robo-H\nExec={} %F\n",
