@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { CODE_EDITOR_GROUPS } from "./codeEditorConfig";
+import { CODE_EDITOR_GROUPS, codeEditorValueControl } from "./codeEditorConfig";
 import type { EditorSettings } from "./settings";
 import { sectionDefaults } from "./settings";
 import { useT } from "./i18n";
@@ -11,6 +11,7 @@ import {
   groupCounts,
   matchGroups,
   missingRequires,
+  toggleKeyCount,
 } from "./codeEditorUI";
 
 // Dock panel for code-editor feature switches (same store as
@@ -36,13 +37,17 @@ export default function CodeEditorPanel({
 
   if (!group) return <div className="muted">No editor groups.</div>;
   const keys = group.items.map((i) => i.key as string);
+  const toggleCount = toggleKeyCount(keys);
   const on = counts[group.id]?.on ?? countOn(editor as any, keys);
-  const allOn = on === keys.length;
+  const allOn = toggleCount > 0 && on === toggleCount;
   const allOff = on === 0;
 
   const setGroupKeys = (g: typeof group, value: boolean) => {
     const next: any = {};
-    for (const it of g.items) next[it.key as string] = value;
+    for (const it of g.items) {
+      if (codeEditorValueControl(it.key)) continue;
+      next[it.key as string] = value;
+    }
     onEditorChange(next);
   };
 
@@ -129,7 +134,10 @@ export default function CodeEditorPanel({
                   className="btn-sm"
                   onClick={() => {
                     const next: any = {};
-                    for (const m of matches) for (const it of m.items) next[it.key as string] = true;
+                    for (const m of matches) for (const it of m.items) {
+                      if (codeEditorValueControl(it.key)) continue;
+                      next[it.key as string] = true;
+                    }
                     onEditorChange(next);
                   }}
                 >
@@ -139,7 +147,10 @@ export default function CodeEditorPanel({
                   className="btn-sm"
                   onClick={() => {
                     const next: any = {};
-                    for (const m of matches) for (const it of m.items) next[it.key as string] = false;
+                    for (const m of matches) for (const it of m.items) {
+                      if (codeEditorValueControl(it.key)) continue;
+                      next[it.key as string] = false;
+                    }
                     onEditorChange(next);
                   }}
                 >
@@ -155,6 +166,7 @@ export default function CodeEditorPanel({
           )}
           {matches.map(({ group: g, items }) => {
             const gkeys = g.items.map((i) => i.key as string);
+            const gtoggleCount = toggleKeyCount(gkeys);
             const gon = counts[g.id]?.on ?? countOn(editor as any, gkeys);
             return (
               <div key={g.id} className="ce-result">
@@ -163,7 +175,7 @@ export default function CodeEditorPanel({
                     {g.title}
                   </button>
                   <span className="pill">
-                    {items.length}/{g.items.length} · {gon}/{gkeys.length} {onText}
+                    {items.length}/{g.items.length} · {gon}/{gtoggleCount} {onText}
                   </span>
                   <span style={{ flex: 1 }} />
                   <button className="btn-sm" onClick={() => setGroupId(g.id)} title={g.blurb}>
@@ -178,11 +190,13 @@ export default function CodeEditorPanel({
                         key={it.key as string}
                         item={it}
                         checked={checked}
+                        value={(editor as any)[it.key]}
                         query={query}
                         onText={onText}
                         offText={offText}
                         blocked={missingRequires(it, editor as any).length > 0}
                         onToggle={(next) => onEditorChange({ [it.key]: next } as Partial<EditorSettings>)}
+                        onValueChange={(next) => onEditorChange({ [it.key]: next } as Partial<EditorSettings>)}
                       />
                     );
                   })}
@@ -197,11 +211,11 @@ export default function CodeEditorPanel({
             <div className="ce-meta-top">
               <span className="ce-meta-title">{group.title}</span>
               <span className="pill">
-                {on}/{keys.length} {onText}
+                {on}/{toggleCount} {onText}
               </span>
             </div>
             <div className="ce-prog" aria-hidden>
-              <i style={{ width: `${keys.length ? Math.round((on / keys.length) * 100) : 0}%` }} />
+              <i style={{ width: `${toggleCount ? Math.round((on / toggleCount) * 100) : 0}%` }} />
             </div>
             <div className="muted ce-blurb">{group.blurb}</div>
           </div>
@@ -213,11 +227,13 @@ export default function CodeEditorPanel({
                   key={it.key as string}
                   item={it}
                   checked={checked}
+                  value={(editor as any)[it.key]}
                   query=""
                   onText={onText}
                   offText={offText}
                   blocked={missingRequires(it, editor as any).length > 0}
                   onToggle={(next) => onEditorChange({ [it.key]: next } as Partial<EditorSettings>)}
+                  onValueChange={(next) => onEditorChange({ [it.key]: next } as Partial<EditorSettings>)}
                 />
               );
             })}

@@ -4834,6 +4834,15 @@ body.docking-h, body.docking-h * { cursor: row-resize !important; user-select: n
 }
 .ce-toggle input:checked + .ce-track .ce-knob { transform: translateX(16px); }
 [dir="rtl"] .ce-toggle input:checked + .ce-track .ce-knob { transform: translateX(-16px); }
+.ce-value-control { flex: none; width: 118px; max-width: 40%; display: flex; align-items: center; margin-top: 1px; }
+.ce-value-input {
+  width: 100%; min-width: 0; box-sizing: border-box;
+  font-family: var(--mono); font-size: 11px; padding: 4px 6px;
+  border-radius: 7px; border: 1px solid var(--border-strong);
+  background: var(--bg); color: var(--text);
+}
+.ce-value-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ce-card.has-value { cursor: default; }
 .ce-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .ce-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
 .ce-title { font-weight: 700; font-size: 13px; color: var(--text); min-width: 0; overflow-wrap: anywhere; flex: 1 1 auto; }

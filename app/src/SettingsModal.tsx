@@ -52,7 +52,7 @@ import {
   Terminal,
   Upload,
 } from "lucide-react";
-import { CODE_EDITOR_GROUPS } from "./codeEditorConfig";
+import { CODE_EDITOR_GROUPS, codeEditorValueControl } from "./codeEditorConfig";
 import { CodeEditorPreview } from "./codeEditorPreview";
 import {
   CodeCategorySelect,
@@ -60,6 +60,7 @@ import {
   countOn,
   groupCounts,
   missingRequires,
+  toggleKeyCount,
 } from "./codeEditorUI";
 import { APP_THEMES, ACCENT_PRESETS, CUSTOM_COLOR_FIELDS, buildCustomVars, customDefaultsFor, editorThemeOptions, isCustomThemeId, monacoThemeId, normalizeAppThemeId, normalizeAccent, sanitizeCustomColors } from "./themes";
 import { ICON_PACKS, normalizeIconPack, packPreview } from "./icons";
@@ -453,9 +454,10 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
               <div className="ce-page">
                 {(() => {
                   const allKeys = CODE_EDITOR_GROUPS.flatMap((g) => g.items.map((i) => i.key as string));
-                  const allOn = allKeys.filter((k) => (settings.editor as any)[k] !== false).length;
+                  const allToggleKeys = allKeys.filter((k) => !codeEditorValueControl(k as any));
+                  const allOn = allToggleKeys.filter((k) => (settings.editor as any)[k] !== false).length;
                   return (
-                    <SHead icon={Braces} title={lang === "ar" ? "محرر الأكواد" : "Code editor"} sub={lang === "ar" ? "كل ميزة لها مفتاح تشغيل/إيقاف. عطّل ما لا تريده لتسريع المحرر وتبسيط الواجهة." : "Every feature has its own on/off switch. Turn off what you don't use to speed up the editor."} count={`${allOn}/${allKeys.length}`} onReset={() => {
+                    <SHead icon={Braces} title={lang === "ar" ? "محرر الأكواد" : "Code editor"} sub={lang === "ar" ? "كل ميزة لها مفتاح تشغيل/إيقاف. عطّل ما لا تريده لتسريع المحرر وتبسيط الواجهة." : "Every feature has its own on/off switch. Turn off what you don't use to speed up the editor."} count={`${allOn}/${allToggleKeys.length}`} onReset={() => {
                       const ak = CODE_EDITOR_GROUPS.flatMap((gg) => gg.items.map((i) => `${i.label} (${i.key as string})`));
                       openSectionReset("Code editor", ak, () => {
                         const defEd = sectionDefaults("editor") as any;
@@ -475,7 +477,10 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
                   const disableLabel = lang === "ar" ? "تعطيل" : "Disable";
                   const setGroupKeys = (gg: NonNullable<typeof g>, value: boolean) => {
                     const next: any = { ...settings.editor };
-                    for (const it of gg.items) next[it.key as string] = value;
+                    for (const it of gg.items) {
+                      if (codeEditorValueControl(it.key)) continue;
+                      next[it.key as string] = value;
+                    }
                     onChange({ ...settings, editor: next });
                   };
                   const openGroupReset = (gg: NonNullable<typeof g>) => {
@@ -489,8 +494,9 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
                     });
                   };
                   const gkeys = g ? g.items.map((i) => i.key as string) : [];
+                  const gToggleCount = toggleKeyCount(gkeys);
                   const gon = g ? (counts[g.id]?.on ?? countOn(settings.editor as any, gkeys)) : 0;
-                  const gAllOn = gkeys.length > 0 && gon === gkeys.length;
+                  const gAllOn = gToggleCount > 0 && gon === gToggleCount;
                   const gAllOff = gon === 0;
                   return (
                     <>
@@ -507,13 +513,16 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
                               />
                             </span>
                           )}
-                          <span className="ce-stat">{gon}/{gkeys.length} {onText}</span>
+                          <span className="ce-stat">{gon}/{gToggleCount} {onText}</span>
                           <div className="ce-global-row" role="toolbar" aria-label={lang === "ar" ? "إجراءات عامة" : "Global actions"}>
                             <button
                               className="btn-sm"
                               onClick={() => {
                                 const next: any = { ...settings.editor };
-                                for (const gg of CODE_EDITOR_GROUPS) for (const it of gg.items) next[it.key as string] = true;
+                                for (const gg of CODE_EDITOR_GROUPS) for (const it of gg.items) {
+                                  if (codeEditorValueControl(it.key)) continue;
+                                  next[it.key as string] = true;
+                                }
                                 onChange({ ...settings, editor: next });
                               }}
                               title={lang === "ar" ? "تفعيل كل الميزات" : "Enable all features"}
@@ -525,7 +534,10 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
                               className="btn-sm"
                               onClick={() => {
                                 const next: any = { ...settings.editor };
-                                for (const gg of CODE_EDITOR_GROUPS) for (const it of gg.items) next[it.key as string] = false;
+                                for (const gg of CODE_EDITOR_GROUPS) for (const it of gg.items) {
+                                  if (codeEditorValueControl(it.key)) continue;
+                                  next[it.key as string] = false;
+                                }
                                 onChange({ ...settings, editor: next });
                               }}
                               title={lang === "ar" ? "تعطيل كل الميزات" : "Disable all features"}
@@ -557,7 +569,7 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
                           <div className="ce-meta">
                             <div className="ce-meta-top">
                               <div className="ce-prog" aria-hidden>
-                                <i style={{ width: `${gkeys.length ? Math.round((gon / gkeys.length) * 100) : 0}%` }} />
+                                <i style={{ width: `${gToggleCount ? Math.round((gon / gToggleCount) * 100) : 0}%` }} />
                               </div>
                               <div className="ce-actions ce-meta-actions" role="toolbar" aria-label={lang === "ar" ? "إجراءات الفئة" : "Category actions"}>
                                 <button
@@ -599,11 +611,13 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
                                     key={it.key as string}
                                     item={it}
                                     checked={checked}
+                                    value={(settings.editor as any)[it.key]}
                                     query=""
                                     onText={onText}
                                     offText="OFF"
                                     blocked={missingRequires(it, settings.editor as any).length > 0}
                                     onToggle={(next) => onChange({ ...settings, editor: { ...settings.editor, [it.key]: next } as any })}
+                                    onValueChange={(next) => onChange({ ...settings, editor: { ...settings.editor, [it.key]: next } as any })}
                                   />
                                 );
                               })}

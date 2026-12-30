@@ -16,6 +16,59 @@ export type CodeEditorGroup = {
   items: CodeEditorItem[];
 };
 
+export type CodeEditorValueControl =
+  | { kind: "number"; min: number; max: number; step?: number }
+  | { kind: "select"; options: Array<{ value: string; label?: string }> }
+  | { kind: "text"; maxLength?: number; placeholder?: string };
+
+/**
+ * Feature keys whose value is not a boolean switch (numbers, enums, strings).
+ * The Settings UI renders a matching input/select for these instead of a
+ * checkbox, and bulk Enable/Disable actions never overwrite them.
+ */
+export const CODE_EDITOR_VALUE_CONTROLS: Partial<Record<keyof EditorSettings, CodeEditorValueControl>> = {
+  minimapScale: { kind: "number", min: 1, max: 3 },
+  minimapSide: { kind: "select", options: [{ value: "right", label: "Right" }, { value: "left", label: "Left" }] },
+  minimapMaxColumn: { kind: "number", min: 50, max: 300 },
+  minimapSlider: { kind: "select", options: [{ value: "mouseover", label: "On hover" }, { value: "always", label: "Always" }] },
+  minimapSize: { kind: "select", options: [{ value: "proportional", label: "Proportional" }, { value: "fill", label: "Fill" }, { value: "fit", label: "Fit" }] },
+  minimapAutohide: { kind: "select", options: [{ value: "none", label: "Never" }, { value: "mouseover", label: "On hover" }, { value: "scroll", label: "While scrolling" }] },
+  overviewRulerLanes: { kind: "number", min: 0, max: 7 },
+  letterSpacing: { kind: "number", min: 0, max: 10 },
+  fontWeight: { kind: "select", options: [{ value: "normal", label: "Normal" }, { value: "bold", label: "Bold" }] },
+  cursorWidth: { kind: "number", min: 0, max: 5 },
+  lineDecorationsWidth: { kind: "number", min: 0, max: 30 },
+  codeLensFontSize: { kind: "number", min: 0, max: 24 },
+  colorPickerActivation: { kind: "select", options: [{ value: "clickAndHover", label: "Click + hover" }, { value: "click", label: "Click only" }, { value: "hover", label: "Hover only" }] },
+  unicodeAllowedChars: { kind: "text", maxLength: 200 },
+  hoverDelay: { kind: "number", min: 0, max: 2000, step: 50 },
+  inlayMaxLength: { kind: "number", min: 10, max: 200 },
+  cursorSurroundLines: { kind: "number", min: 0, max: 10 },
+  stickyScrollModel: { kind: "select", options: [{ value: "outlineModel", label: "Outline" }, { value: "foldingProviderModel", label: "Folding ranges" }, { value: "indentationModel", label: "Indentation" }] },
+  foldingStrategy: { kind: "select", options: [{ value: "auto", label: "Auto (structured)" }, { value: "indentation", label: "Indentation" }] },
+  stickyMaxLines: { kind: "number", min: 1, max: 10 },
+  wordWrapColumn: { kind: "number", min: 0, max: 300 },
+  wrappingIndent: { kind: "select", options: [{ value: "none", label: "None" }, { value: "same", label: "Same" }, { value: "indent", label: "Indent" }, { value: "deepIndent", label: "Deep indent" }] },
+  scrollbarSize: { kind: "number", min: 8, max: 20 },
+  scrollbarVisibility: { kind: "select", options: [{ value: "auto", label: "Auto" }, { value: "visible", label: "Always" }, { value: "hidden", label: "Hidden" }] },
+  autoClosingDelete: { kind: "select", options: [{ value: "auto", label: "Auto" }, { value: "always", label: "Always" }, { value: "never", label: "Never" }] },
+  autoClosingOvertype: { kind: "select", options: [{ value: "auto", label: "Auto" }, { value: "always", label: "Always" }, { value: "never", label: "Never" }] },
+  wordSeparators: { kind: "text", maxLength: 200 },
+  acceptSuggestionOnEnter: { kind: "select", options: [{ value: "on", label: "Always" }, { value: "smart", label: "Smart" }, { value: "off", label: "Never" }] },
+  suggestSelection: { kind: "select", options: [{ value: "first", label: "First" }, { value: "recentlyUsed", label: "Recently used" }, { value: "recentlyUsedByPrefix", label: "Recently used by prefix" }] },
+  snippetSuggestions: { kind: "select", options: [{ value: "top", label: "Top" }, { value: "inline", label: "Inline" }, { value: "bottom", label: "Bottom" }, { value: "none", label: "Hidden" }] },
+  quickSuggestionsDelay: { kind: "number", min: 0, max: 2000, step: 10 },
+  multiCursorPaste: { kind: "select", options: [{ value: "spread", label: "Spread lines" }, { value: "full", label: "Full text at each" }] },
+  findAutoFindInSelection: { kind: "select", options: [{ value: "never", label: "Never" }, { value: "multiline", label: "Multi-line selection" }, { value: "always", label: "Any selection" }] },
+  foldingShowControls: { kind: "select", options: [{ value: "always", label: "Always" }, { value: "mouseover", label: "On hover" }] },
+  lineEndingNormalize: { kind: "select", options: [{ value: "off", label: "Off" }, { value: "LF", label: "LF" }, { value: "CRLF", label: "CRLF" }] },
+  convertIndentationOnSave: { kind: "select", options: [{ value: "off", label: "Off" }, { value: "tabs", label: "Tabs" }, { value: "spaces", label: "Spaces" }] },
+};
+
+export function codeEditorValueControl(key: keyof EditorSettings): CodeEditorValueControl | undefined {
+  return CODE_EDITOR_VALUE_CONTROLS[key];
+}
+
 export const CODE_EDITOR_GROUPS: CodeEditorGroup[] = [
   {
     id: "completions",
@@ -210,7 +263,7 @@ export const CODE_EDITOR_GROUPS: CodeEditorGroup[] = [
     { key: "selectLine", label: "Select line (Ctrl+L)", doc: "Selects the full lines of the cursor or selection, dropping a trailing partial line. When OFF, the shortcut does nothing." },
       { key: "multiCursorPower", label: "Multi-cursor power", doc: "Ctrl+D next occurrence, Ctrl+Shift+L select all, Alt+Shift+Up/Down add cursors. When OFF, these shortcuts are disabled entirely." },
       { key: "multiCursorLineEnds", label: "Cursors to line ends", doc: "Palette/menu action placing one cursor at the end of each selected line. Needs a non-empty selection. When OFF, the action is blocked." },
-      { key: "autoSelectWordForTransform", label: "Transforms pick word", doc: "Case/wrap transforms act on the word under the cursor when nothing is selected (default off = they ask for a selection). Applies to textTransforms actions." },
+      { key: "autoSelectWordForTransform", label: "Transforms pick word", doc: "Case/wrap transforms act on the word under the cursor when nothing is selected. When OFF, they require a selection. Applies to textTransforms actions." },
       { key: "showCursorPosition", label: "Cursor in status bar", doc: "Ln/Col readout in the status bar (click prompts go-to-line). When OFF, hidden." },
       { key: "showWordCount", label: "Word count in status bar", doc: "Selection words/chars (or whole-file totals) in the status bar; click copies the readout. When OFF, hidden." },
     ],
@@ -258,7 +311,7 @@ export const CODE_EDITOR_GROUPS: CodeEditorGroup[] = [
       { key: "alignLive", label: "Live cell align + Align Now", doc: "Auto-aligns the current test/keyword block after cursor moves (only safe whitespace-only, ≤3 lines) + Align RF Cells Now action. Align on save stays separate. When OFF, no auto-align." },
       { key: "sortSections", label: "Sort sections", doc: "Reorders *** Settings/Variables/Test Cases|Tasks/Keywords/Comments *** to canonical order via palette or right-click > Cells. Unknown sections stay in place. When OFF, the action is blocked." },
       { key: "sortImports", label: "Sort imports A-Z", doc: "Alphabetizes Resource/Library/Variables import lines via palette or right-click > Cells. When OFF, the action is blocked." },
-    { key: "sortNatural", label: "Natural sort order", doc: "Sort-lines actions order Test2 before Test10 (numeric-aware). Off by default (plain locale order). Applies to ascending and descending sort." },
+    { key: "sortNatural", label: "Natural sort order", doc: "Sort-lines actions order Test2 before Test10 (numeric-aware). ON by default; turn OFF for plain locale order. Applies to ascending and descending sort." },
       { key: "sortTagsInLine", label: "Sort tags A-Z", doc: "Sorts [Tags] / Test Tags / Task Tags / Force Tags / Default Tags rows alphabetically, preserving pipe-or-space formatting. When OFF, the action is blocked." },
       { key: "clearBreakpoints", label: "Clear breakpoints", doc: "Palette/menu action removing every breakpoint in the open file, with a removed-count toast. When OFF, the action is blocked." },
     ],

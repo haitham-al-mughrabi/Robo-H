@@ -49,6 +49,73 @@ store.clear();
 eq(loadSettings().editor.fontSize, DEFAULT_SETTINGS.editor.fontSize, "empty storage returns defaults");
 eq(loadSettings().updates.autoCheck, true, "updates.autoCheck defaults on");
 
+// --- useful editor features default ON ---
+for (const k of [
+  "inlayHints", "inlayVariables", "inlayArgs", "inlineCompletions",
+  "docPreview", "tagLens", "locatorLens", "keywordTiming", "flakyLens",
+  "colorPreview", "colorPreviewExtended", "colorDecorators",
+  "completionBrowserApi", "completionJs", "quickfixNaming",
+  "stickyScroll", "bracketColorization", "bracketPairGuides",
+  "bracketPairsHorizontal", "activeIndentHighlight", "selectionHighlight",
+  "foldingHighlight", "editorLinks", "currentBlockHighlight", "todoHighlight",
+  "signatureStatus", "showWordCount", "sortNatural",
+  "autoSelectWordForTransform", "unfoldOnClickAfterEndOfLine",
+  "copyWithSyntaxHighlighting", "fontLigatures", "cursorSmoothCaret",
+]) {
+  eq(DEFAULT_SETTINGS.editor[k], true, `useful default ON: ${k}`);
+}
+// Opt-in/destructive features stay OFF by default.
+for (const k of [
+  "formatOnSave", "alignOnSave", "alignLive", "vimMode", "columnSelection",
+  "blameLens", "coverageLens", "layerValidation", "typewriterMode",
+  "organizeImportsOnSave", "normalizeSmartQuotes", "unicodeNormalizeOnSave",
+]) {
+  eq(DEFAULT_SETTINGS.editor[k], false, `risky/opt-in default OFF: ${k}`);
+}
+
+// --- rev 1 profile gets the rev 2 useful defaults once ---
+store.clear();
+const rev1 = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+rev1.schemaRev = 1;
+rev1.editor.inlayHints = false;
+rev1.editor.docPreview = false;
+rev1.editor.completionJs = false;
+saveSettings(rev1);
+const migrated = loadSettings();
+eq(migrated.schemaRev, 2, "schemaRev bumps to 2");
+eq(migrated.editor.inlayHints, true, "rev1 migration enables inlayHints");
+eq(migrated.editor.docPreview, true, "rev1 migration enables docPreview");
+eq(migrated.editor.completionJs, true, "rev1 migration enables completionJs");
+// Rev 0 profile keeps the old columnSelection repair.
+store.clear();
+const rev0 = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+delete rev0.schemaRev;
+rev0.editor.columnSelection = true;
+saveSettings(rev0);
+eq(loadSettings().editor.columnSelection, false, "rev0 columnSelection reset still applies");
+// After rev 2, an explicit OFF choice is preserved.
+const rev2 = JSON.parse(JSON.stringify(migrated));
+rev2.editor.inlayHints = false;
+saveSettings(rev2);
+eq(loadSettings().editor.inlayHints, false, "rev2 explicit OFF is preserved");
+
+// --- non-boolean settings reject booleans (old Enable-all corruption) ---
+const corrupt = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+corrupt.editor.minimapScale = true;
+corrupt.editor.letterSpacing = true;
+corrupt.editor.cursorWidth = true;
+corrupt.editor.wordSeparators = true;
+corrupt.editor.acceptSuggestionOnEnter = true;
+corrupt.editor.colorPickerActivation = true;
+saveSettings(corrupt);
+const fixed = loadSettings();
+eq(fixed.editor.minimapScale, DEFAULT_SETTINGS.editor.minimapScale, "minimapScale boolean repaired");
+eq(fixed.editor.letterSpacing, DEFAULT_SETTINGS.editor.letterSpacing, "letterSpacing boolean repaired");
+eq(fixed.editor.cursorWidth, DEFAULT_SETTINGS.editor.cursorWidth, "cursorWidth boolean repaired");
+eq(fixed.editor.wordSeparators, DEFAULT_SETTINGS.editor.wordSeparators, "wordSeparators boolean repaired");
+eq(fixed.editor.acceptSuggestionOnEnter, DEFAULT_SETTINGS.editor.acceptSuggestionOnEnter, "acceptSuggestionOnEnter boolean repaired");
+eq(fixed.editor.colorPickerActivation, DEFAULT_SETTINGS.editor.colorPickerActivation, "colorPickerActivation boolean repaired");
+
 // --- save -> load round-trip preserves typed values ---
 const custom = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 custom.editor.fontFamily = "JetBrains Mono";

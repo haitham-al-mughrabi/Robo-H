@@ -1,13 +1,21 @@
 import type { ReactNode } from "react";
-import { CODE_EDITOR_GROUPS } from "./codeEditorConfig";
+import { CODE_EDITOR_GROUPS, codeEditorValueControl } from "./codeEditorConfig";
 import type { CodeEditorGroup, CodeEditorItem } from "./codeEditorConfig";
 
 export function isMasterItem(it: CodeEditorItem): boolean {
   return /master/i.test(it.label) || /^master\b/i.test(it.doc);
 }
 
+export function isToggleEditorKey(key: string): boolean {
+  return !codeEditorValueControl(key as any);
+}
+
+export function toggleKeyCount(keys: string[]): number {
+  return keys.filter(isToggleEditorKey).length;
+}
+
 export function countOn(editor: Record<string, unknown>, keys: string[]): number {
-  return keys.filter((k) => (editor as any)[k] !== false).length;
+  return keys.filter((k) => isToggleEditorKey(k) && (editor as any)[k] !== false).length;
 }
 
 /** Keys declared in `requiresKeys` that are currently switched OFF. */
@@ -19,7 +27,7 @@ export function groupCounts(editor: Record<string, unknown>): Record<string, { o
   const out: Record<string, { on: number; total: number }> = {};
   for (const g of CODE_EDITOR_GROUPS) {
     const keys = g.items.map((i) => i.key as string);
-    out[g.id] = { on: countOn(editor, keys), total: keys.length };
+    out[g.id] = { on: countOn(editor, keys), total: toggleKeyCount(keys) };
   }
   return out;
 }
@@ -114,6 +122,8 @@ export function CodeFeatureCard({
   checked,
   query,
   onToggle,
+  value,
+  onValueChange,
   onText,
   offText,
   blocked = false,
@@ -122,34 +132,90 @@ export function CodeFeatureCard({
   checked: boolean;
   query: string;
   onToggle: (next: boolean) => void;
+  /** Current value for non-boolean settings (numbers / enums / text). */
+  value?: unknown;
+  onValueChange?: (next: string | number) => void;
   onText: string;
   offText: string;
   /** True when a required switch (see `requiresKeys`) is OFF. */
   blocked?: boolean;
 }) {
   const master = isMasterItem(item);
-  return (
-    <label
-      className={`ce-card${checked ? " on" : " off"}${master ? " master" : ""}${blocked ? " blocked" : ""}`}
-    >
-      <span className="ce-toggle">
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={(e) => onToggle(e.target.checked)}
-          aria-label={item.label}
-        />
-        <span className="ce-track" aria-hidden>
-          <span className="ce-knob" />
+  const control = codeEditorValueControl(item.key);
+  const body = (
+    <>
+      {control ? (
+        <span className="ce-value-control" onClick={(e) => e.stopPropagation()}>
+          {control.kind === "number" && (
+            <input
+              type="number"
+              className="ce-value-input ce-value-number"
+              min={control.min}
+              max={control.max}
+              step={control.step ?? 1}
+              value={Number.isFinite(Number(value)) ? Number(value) : ""}
+              aria-label={item.label}
+              onChange={(e) => {
+                const n = e.target.value === "" ? NaN : Number(e.target.value);
+                if (Number.isFinite(n)) onValueChange?.(n);
+              }}
+              onBlur={(e) => {
+                const n = Number(e.target.value);
+                const clamped = Number.isFinite(n)
+                  ? Math.min(control.max, Math.max(control.min, Math.round(n)))
+                  : undefined;
+                if (clamped !== undefined) onValueChange?.(clamped);
+              }}
+            />
+          )}
+          {control.kind === "select" && (
+            <select
+              className="ce-value-input ce-value-select"
+              value={typeof value === "string" ? value : ""}
+              aria-label={item.label}
+              onChange={(e) => onValueChange?.(e.target.value)}
+            >
+              {control.options.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label ?? opt.value}
+                </option>
+              ))}
+            </select>
+          )}
+          {control.kind === "text" && (
+            <input
+              type="text"
+              className="ce-value-input ce-value-text"
+              value={typeof value === "string" ? value : ""}
+              maxLength={control.maxLength}
+              placeholder={control.placeholder}
+              aria-label={item.label}
+              onChange={(e) => onValueChange?.(e.target.value)}
+            />
+          )}
         </span>
-      </span>
+      ) : (
+        <span className="ce-toggle">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={(e) => onToggle(e.target.checked)}
+            aria-label={item.label}
+          />
+          <span className="ce-track" aria-hidden>
+            <span className="ce-knob" />
+          </span>
+        </span>
+      )}
       <span className="ce-body">
         <span className="ce-title-row">
           <span className="ce-title">
             <Hi text={item.label} query={query} />
           </span>
           {master && <span className="ce-badge">MASTER</span>}
-          <span className={`ce-state${checked ? " on" : " off"}`}>{checked ? onText : offText}</span>
+          {!control && (
+            <span className={`ce-state${checked ? " on" : " off"}`}>{checked ? onText : offText}</span>
+          )}
         </span>
         <span className="ce-doc">
           <Hi text={item.doc} query={query} />
@@ -163,9 +229,15 @@ export function CodeFeatureCard({
           <code className="ce-key">
             <Hi text={String(item.key)} query={query} />
           </code>
-          {!checked && <span className="ce-offhint">{offText}</span>}
+          {!control && !checked && <span className="ce-offhint">{offText}</span>}
         </span>
       </span>
-    </label>
+    </>
+  );
+  const cls = `ce-card${control ? " on has-value" : checked ? " on" : " off"}${master ? " master" : ""}${blocked ? " blocked" : ""}`;
+  return control ? (
+    <div className={cls}>{body}</div>
+  ) : (
+    <label className={cls}>{body}</label>
   );
 }
