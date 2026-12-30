@@ -105,11 +105,12 @@ export function incrementNumberPure(line: string, col1Based: number, delta: 1 | 
     const val = parseInt(raw, 10);
     if (!Number.isFinite(val)) return null;
     const next = val + delta;
+    const hadLeadZero = width > 1 && digits[0] === "0";
     let out: string;
     if (next < 0) {
-      out = String(next);
+      const abs = String(Math.abs(next));
+      out = `-${hadLeadZero && abs.length <= width ? abs.padStart(width, "0") : abs}`;
     } else {
-      const hadLeadZero = width > 1 && digits[0] === "0";
       out = hadLeadZero && String(next).length <= width ? String(next).padStart(width, "0") : String(next);
     }
     if (out === raw) return null;

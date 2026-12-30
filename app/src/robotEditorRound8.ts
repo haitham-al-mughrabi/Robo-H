@@ -69,9 +69,14 @@ export function reverseLinesPure(text: string, s: number, e: number): { text: st
 /** Collapse runs of 3+ newlines to exactly one blank line. Pure. */
 export function collapseBlankRunsPure(text: string): { text: string; runs: number } | null {
   try {
-    if (typeof text !== "string" || !text || !text.includes("\n\n\n")) return null;
+    if (typeof text !== "string" || !text) return null;
+    if (!text.includes("\n\n\n") && !text.includes("\r\n\r\n\r\n")) return null;
     let runs = 0;
-    const next = text.replace(/\n{3,}/g, () => { runs++; return "\n\n"; });
+    // Handle LF and CRLF runs without normalizing the rest of the file.
+    const next = text.replace(/(?:\r\n){3,}|\n{3,}/g, (m) => {
+      runs++;
+      return m.startsWith("\r\n") ? "\r\n\r\n" : "\n\n";
+    });
     return runs === 0 || next === text ? null : { text: next, runs };
   } catch { return null; }
 }
@@ -264,7 +269,9 @@ export function registerRound8Actions(ed: any, mon: any, ctx: Round8Ctx) {
           const line: string = model.getLineContent(pos.lineNumber) ?? "";
           const found = findVariableAtCol(line, pos.column);
           const idx = ctx.lookupRef?.current?.index;
-          const hit = found && idx ? idx.variables.find((v) => v.name === found.name) : undefined;
+          const hit = found && idx
+            ? (idx.variables.find((v) => v.name === found.name) ?? idx.variables.find((v) => String(v.name).toLowerCase() === found.name.toLowerCase()))
+            : undefined;
           if (hit) {
             show(`${hit.name} value`, hit.value ?? "");
             return;

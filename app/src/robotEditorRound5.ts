@@ -256,23 +256,31 @@ export function parseCssColorPure(fn: string): CssColor | null {
     const parts = m[2].split(",").map((s) => s.trim());
     if ((kind === "rgb" || kind === "hsl") && parts.length !== 3) return null;
     if ((kind === "rgba" || kind === "hsla") && parts.length !== 4) return null;
+    const alphaOf = (raw: string | undefined): number | null => {
+      if (raw == null) return 1;
+      const t = raw.trim();
+      const n = t.endsWith("%") ? parseFloat(t) / 100 : parseFloat(t);
+      return Number.isFinite(n) ? clamp01(n) : null;
+    };
     if (kind === "rgb" || kind === "rgba") {
-      const comp = (v: string) => {
+      const comp = (v: string): number => {
         const t = v.trim();
-        if (t.endsWith("%")) return clamp01(parseFloat(t) / 100);
-        return clamp01(parseFloat(t) / 255);
+        const n = t.endsWith("%") ? parseFloat(t) / 100 : parseFloat(t) / 255;
+        return Number.isFinite(n) ? clamp01(n) : NaN;
       };
       const r = comp(parts[0]), g = comp(parts[1]), b = comp(parts[2]);
-      if (![r, g, b].every(Number.isFinite)) return null;
-      return { r, g, b, a: 1 };
+      const a = alphaOf(parts[3]);
+      if (![r, g, b].every(Number.isFinite) || a == null) return null;
+      return { r, g, b, a };
     }
     // hsl/hsla: h deg, s%, l%
     const h = parseFloat(parts[0]);
     const s = parts[1].endsWith("%") ? parseFloat(parts[1]) / 100 : parseFloat(parts[1]);
     const l = parts[2].endsWith("%") ? parseFloat(parts[2]) / 100 : parseFloat(parts[2]);
-    if (![h, s, l].every(Number.isFinite)) return null;
+    const a = alphaOf(parts[3]);
+    if (![h, s, l].every(Number.isFinite) || a == null) return null;
     const [r, g, b] = hslToRgb(h, s, l);
-    return { r: clamp01(r), g: clamp01(g), b: clamp01(b), a: 1 };
+    return { r: clamp01(r), g: clamp01(g), b: clamp01(b), a };
   } catch { return null; }
 }
 
@@ -300,7 +308,7 @@ export function registerExtendedColorProvider(mon: any, ctx: Round5Ctx) {
                   const c = parseCssColorPure(m[0]);
                   if (!c) continue;
                   out.push({
-                    color: { red: c.r, green: c.g, blue: c.b, alpha: 1 },
+                    color: { red: c.r, green: c.g, blue: c.b, alpha: c.a },
                     range: new mon.Range(ln, m.index + 1, ln, m.index + 1 + m[0].length),
                   });
                   if (out.length >= 100) return out;
@@ -312,8 +320,12 @@ export function registerExtendedColorProvider(mon: any, ctx: Round5Ctx) {
           provideColorPresentations: (model: any, info: any) => {
             try {
               const { red, green, blue } = info.color;
-              const hex = `#${[red, green, blue].map((v: number) => Math.round(v * 255).toString(16).padStart(2, "0")).join("")}`;
-              return [{ label: hex, textEdit: { range: info.range, text: hex } }];
+              const rawA = Number(info.color?.alpha);
+              const a = Number.isFinite(rawA) ? Math.min(1, Math.max(0, rawA)) : 1;
+              const rgb = [red, green, blue].map((v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255));
+              const hex = `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+              const text = a < 0.999 ? `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${Number(a.toFixed(3))})` : hex;
+              return [{ label: text, textEdit: { range: info.range, text } }];
             } catch { return []; }
           },
         });

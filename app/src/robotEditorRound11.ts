@@ -38,7 +38,7 @@ function fileForEditor(ed: any, ctx: Round11Ctx): string {
 // ---------------------------------------------------------------------------
 
 /** Lines with code + trailing `#` comment (comment-only lines skipped). */
-const TRAILING_COMMENT_RE = /^(\s*\S.*?\S)\s+(#.*)$/;
+const TRAILING_COMMENT_RE = /^(\s*\S.*?)\s+(#.*)$/;
 
 /**
  * Pad trailing `#` comments in [s, e] (1-based) to one column.
@@ -166,7 +166,7 @@ export function registerRound11Actions(ed: any, mon: any, ctx: Round11Ctx) {
         if (!w || w.word.length < 2) { toast(ctx, "No word under cursor", "info"); return; }
         needle = w.word;
       }
-      const matches: any[] = model.findMatches?.(needle, false, false, true, null, false, 200) ?? [];
+      const matches: any[] = model.findMatches?.(needle, false, false, false, null, false, 200) ?? [];
       const lanes = [...new Set(matches.map((m: any) => m?.range?.startLineNumber).filter((n: any) => Number.isFinite(n)) as number[])];
       if (lanes.length < 2) { toast(ctx, `Only one occurrence of ${needle}`, "info"); return; }
       const target = nextMatchPure(lanes, pos.lineNumber, dir);

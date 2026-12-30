@@ -31,9 +31,10 @@ export function extractVariableEdit(
       if (sn != null && /variable/i.test(sn)) { header = i; break; }
     }
     const next = [...lines];
-    // Replace first occurrence on this line with the variable.
-    const idx = raw.indexOf(value);
-    if (idx < 0) return null;
+    // Replace the occurrence under the cursor (not merely the first match on
+    // the line, which could be a different identical token earlier).
+    const idx = col - 1 - left.length;
+    if (idx < 0 || raw.slice(idx, idx + value.length) !== value) return null;
     next[lineNo - 1] = `${raw.slice(0, idx)}${decl}${raw.slice(idx + value.length)}`;
     const varRow = `${decl}    ${value}`;
     if (header >= 0) {

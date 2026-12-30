@@ -330,6 +330,10 @@ export function sortSectionsPure(text: string): string | null {
   try {
     if (typeof text !== "string" || !text.includes("***")) return null;
     const lines = text.split("\n");
+    // Keep EOF blank lines (including the final newline) at the end instead of
+    // letting them ride along with whichever section happened to be last.
+    const trailing: string[] = [];
+    while (lines.length > 1 && (lines[lines.length - 1] ?? "") === "") trailing.push(lines.pop()!);
     type Chunk = { key: string; order: number; idx: number; lines: string[]; headerLine: number };
     let prelude: string[] = [];
     const chunks: Chunk[] = [];
@@ -353,7 +357,7 @@ export function sortSectionsPure(text: string): string | null {
     if (chunks.length < 2) return null;
     const sorted = [...chunks].sort((a, b) => (a.order - b.order) || (a.idx - b.idx));
     if (sorted.every((c, i) => c === chunks[i])) return null;
-    return [...prelude, ...sorted.flatMap((c) => c.lines)].join("\n");
+    return [...prelude, ...sorted.flatMap((c) => c.lines), ...trailing].join("\n");
   } catch { return null; }
 }
 
@@ -411,27 +415,27 @@ export function qualifiedNamePure(absFile: string, blockName: string | null): st
 export const RF_SKELETONS = {
   for: {
     label: "FOR loop skeleton",
-    snippet: "FOR    ${1:item}    IN    ${2:items}\n    ${3:Log    ${1:item}}\nEND",
-    plain: "FOR    item    IN    items\n    Log    item\nEND",
+    snippet: "FOR    \\${${1:item}}    IN    @{${2:items}}\n    Log    \\${${1:item}}\nEND",
+    plain: "FOR    ${item}    IN    @{items}\n    Log    ${item}\nEND",
   },
   if: {
     label: "IF block skeleton",
-    snippet: "IF    ${1:condition}\n    ${2:Log    hello}\nEND",
-    plain: "IF    condition\n    Log    hello\nEND",
+    snippet: "IF    \\${${1:condition}}\n    Log    hello\nEND",
+    plain: "IF    ${condition}\n    Log    hello\nEND",
   },
   try: {
     label: "TRY / EXCEPT / FINALLY skeleton",
-    snippet: "TRY\n    ${1:Log    hello}\nEXCEPT    ${2:Error}\n    ${3:Log    ${2:Error}}\nFINALLY\n    ${4:Log    done}\nEND",
-    plain: "TRY\n    Log    hello\nEXCEPT    Error\n    Log    Error\nFINALLY\n    Log    done\nEND",
+    snippet: "TRY\n    Log    hello\nEXCEPT    AS    \\${${2:error}}\n    Log    \\${${2:error}}\nFINALLY\n    Log    done\nEND",
+    plain: "TRY\n    Log    hello\nEXCEPT    AS    ${error}\n    Log    ${error}\nFINALLY\n    Log    done\nEND",
   },
   while: {
     label: "WHILE loop skeleton",
-    snippet: "WHILE    ${1:condition}\n    ${2:Log    hello}\nEND",
-    plain: "WHILE    condition\n    Log    hello\nEND",
+    snippet: "WHILE    \\${${1:condition}}\n    Log    hello\nEND",
+    plain: "WHILE    ${condition}\n    Log    hello\nEND",
   },
   group: {
     label: "GROUP block skeleton",
-    snippet: "GROUP    ${1:name}\n    ${2:Log    hello}\nEND",
+    snippet: "GROUP    ${1:name}\n    Log    hello\nEND",
     plain: "GROUP    name\n    Log    hello\nEND",
   },
 } as const;
@@ -442,20 +446,29 @@ function insertSkeleton(ed: any, kind: SkeletonKind) {
   try {
     const s = RF_SKELETONS[kind];
     if (!s) return;
-    // Prefer real snippet expansion (Tab stops); fall back to plain text.
+    // Prefer real snippet expansion (Tab stops); fall back to plain text when
+    // the snippet command is unavailable (old Monaco / trigger missing).
+    let triggerOk = false;
     try {
-      ed.trigger?.("easyrf.skeleton", "editor.action.insertSnippet", { snippet: s.snippet });
-      return;
+      if (typeof ed?.trigger === "function") {
+        ed.trigger("easyrf.skeleton", "editor.action.insertSnippet", { snippet: s.snippet });
+        triggerOk = true;
+      }
     } catch { /* fall through to plain insert */ }
+    if (triggerOk) return;
     const pos = ed?.getPosition?.();
     const model = curModel(ed);
     if (!model || !pos) return;
-    const { Range } = (window as any)?.monaco ?? {};
-    void Range;
     const mon = (window as any)?.monaco;
     if (mon?.Range) {
       ed.executeEdits?.(`easyrf.skel.${kind}`, [{
         range: new mon.Range(pos.lineNumber, pos.column, pos.lineNumber, pos.column),
+        text: s.plain,
+      }]);
+      ed.setPosition?.({ lineNumber: pos.lineNumber + s.plain.split("\n").length - 1, column: 1 });
+    } else if (typeof ed?.executeEdits === "function") {
+      ed.executeEdits(`easyrf.skel.${kind}`, [{
+        range: { startLineNumber: pos.lineNumber, startColumn: pos.column, endLineNumber: pos.lineNumber, endColumn: pos.column },
         text: s.plain,
       }]);
     }

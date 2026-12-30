@@ -390,7 +390,9 @@ export function registerRobotProFeatures(mon: any, lookupRef: ProLookupRef, ctx:
             const last = model.getLineCount();
             const range = hunk.end < last
               ? { startLineNumber: hunk.start, startColumn: 1, endLineNumber: hunk.end + 1, endColumn: 1 }
-              : { startLineNumber: Math.max(1, hunk.start - 1), startColumn: model.getLineMaxColumn?.(Math.max(1, hunk.start - 1)) ?? 1, endLineNumber: hunk.end, endColumn: model.getLineMaxColumn?.(hunk.end) ?? 1 };
+              : hunk.start > 1
+                ? { startLineNumber: hunk.start - 1, startColumn: model.getLineMaxColumn?.(hunk.start - 1) ?? 1, endLineNumber: hunk.end, endColumn: model.getLineMaxColumn?.(hunk.end) ?? 1 }
+                : { startLineNumber: 1, startColumn: 1, endLineNumber: hunk.end, endColumn: model.getLineMaxColumn?.(hunk.end) ?? 1 };
             const mkEdit = (t: string) => ({
               resource: model.uri,
               versionId: model.getVersionId(),
@@ -449,15 +451,23 @@ export type PrevCellMove = { kind: "move"; column: number } | { kind: "outdent" 
  *  start, or a real outdent when already in the first cell. */
 export function prevCellMove(line: string, col0: number): PrevCellMove {
   const seps: number[] = [];
+  const firstNonSpace = line.search(/\S/);
+  const indentStart = firstNonSpace < 0 ? line.length : firstNonSpace;
   const re = / {2,}|\t/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(line))) seps.push(m.index);
+  while ((m = re.exec(line))) {
+    // Leading indentation is not a cell separator.
+    if (m.index < indentStart) continue;
+    seps.push(m.index);
+  }
   const prev = [...seps].reverse().find((s) => s < col0 - 1);
   if (prev === undefined) return { kind: "outdent" };
   let s = prev - 1;
   while (s >= 0 && line[s] !== " " && line[s] !== "\t") s--;
-  if (s + 2 <= 1) return { kind: "outdent" };
-  return { kind: "move", column: s + 2 };
+  // Unindented multi-cell rows (e.g. Settings `Library    Browser`) have no
+  // leading whitespace before the first cell; s becomes -1 and the first
+  // cell starts at column 1 (previously treated as outdent/no-op).
+  return { kind: "move", column: Math.max(1, s + 2) };
 }
 
 /** Spaces for one Tab press: always a full separator (tabSize spaces),
@@ -710,13 +720,17 @@ export function attachProEditorHandlers(ed: any, mon: any, ctx: ProCtx) {
             const file = fileForModel(ctx, model);
             if (file && !isRobotFile(file)) return;
             // Only auto-convert multi-cell TSV (avoid hijacking normal pastes).
-            const rows = txt.replace(/\r\n/g, "\n").split("\n").filter((l) => l.includes("\t")).slice(0, 50);
+            const allLines = txt.replace(/\r\n/g, "\n").split("\n").slice(0, 50);
+            const rows = allLines.filter((l) => l.includes("\t"));
             if (!rows.length) return;
             ev.preventDefault?.();
             ev.stopPropagation?.();
             const pos = ed.getPosition?.();
             if (!pos) return;
-            const converted = rows.map((r) => `    ${r.split("\t").map((c) => c.trim()).join("    ")}`).join("\n");
+            // Preserve blank/non-tab rows in the clipboard instead of dropping them.
+            const converted = allLines
+              .map((r) => (r.includes("\t") ? `    ${r.split("\t").map((c) => c.trim()).join("    ")}` : r))
+              .join("\n");
             // Use executeEdits at cursor (paste already prevented).
             try {
               const { Range } = (window as any).monaco?.Range ?? {};
@@ -857,8 +871,15 @@ export function findUnusedVariables(content: string): { line: number; name: stri
     if (!defs.length) return out;
     const corpus = lines.filter((_, i) => !defs.some((d) => d.line === i + 1)).join("\n");
     for (const d of defs) {
-      if (d.name.includes("$")) continue; // dynamic — can't judge
-      if (!corpus.includes(d.name)) out.push(d);
+      // Skip only dynamic definitions (nested variable in the name, e.g.
+      // `${${x}}`). A normal scalar `${NAME}` contains `$` too — the old
+      // `includes("$")` check silently skipped every scalar variable.
+      const inner = d.name.slice(2, -1);
+      if (inner.includes("{") || /[$@&%]\{/.test(inner)) continue;
+      // Exact `${NAME}` or extended-variable access `${NAME.attr}`/`${NAME}[0]`.
+      const base = d.name.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const used = new RegExp(`${base}(?=\\}|\\.|\\[)`, "i").test(corpus);
+      if (!used) out.push(d);
       if (out.length >= 50) break;
     }
   } catch { /* ignore */ }

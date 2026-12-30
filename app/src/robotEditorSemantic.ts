@@ -1,6 +1,6 @@
 // Semantic tokens + call hierarchy + unicode + doc/tag/locator helpers.
 // All defensive: any failure is a no-op.
-import { parseRobotBlocks, splitRfCells } from "./robotEditorFeatures";
+import { parseRobotBlocks, splitRfCells, keywordCellIndex, isPipeDefinitionRow } from "./robotEditorFeatures";
 import { isRobotFile, matchSectionHeader } from "./robotLanguage";
 import { LIMITS } from "./limits";
 
@@ -35,18 +35,15 @@ export function registerSemanticTokens(mon: any, ctx: SemCtx) {
           const text: string = model.getValue?.() ?? "";
           if (!text || text.length > LIMITS.featureChars) return null;
           const lines = text.split("\n");
-          // Encode as delta line/start/len/type/mod — monaco accepts `data: Uint32Array`.
-          const data: number[] = [];
-          let prevLine = 0;
-          let prevStart = 0;
+          // Collect first, then sort by (line, start) before encoding: providers
+          // emit variables before tags/controls/settings, so raw push order can
+          // go backwards on the same line and produce a negative deltaStart
+          // (which Monaco rejects / renders as garbage).
+          const tokens: { line: number; start: number; len: number; type: string; mod: number }[] = [];
           const push = (line: number, start: number, len: number, type: string, mod = 0) => {
             if (len <= 0) return;
-            if (data.length > 20000) return;
-            const dl = line - prevLine;
-            const ds = dl === 0 ? start - prevStart : start;
-            data.push(dl, ds, len, tokenType(type), mod);
-            prevLine = line;
-            prevStart = start;
+            if (tokens.length >= 20000) return;
+            tokens.push({ line, start, len, type, mod });
           };
           let section = "";
           for (let li = 0; li < lines.length; li++) {
@@ -67,7 +64,7 @@ export function registerSemanticTokens(mon: any, ctx: SemCtx) {
             let m: RegExpExecArray | null;
             while ((m = varRe.exec(raw))) {
               push(li, m.index, m[0].length, "variable", 0);
-              if (data.length > 20000) break;
+              if (tokens.length >= 20000) break;
             }
             // [Tags] / [Documentation] etc.
             const tagRe = /\[(Documentation|Tags|Setup|Teardown|Template|Timeout|Arguments|Return)\]/gi;
@@ -149,7 +146,22 @@ export function registerSemanticTokens(mon: any, ctx: SemCtx) {
                 }
               } catch { /* ignore */ }
             }
-            if (data.length > 20000) break;
+            if (tokens.length >= 20000) break;
+          }
+          // Encode as sorted delta line/start/len/type/mod — what Monaco expects.
+          const sorted = tokens.sort((a, b) => a.line - b.line || a.start - b.start || b.len - a.len);
+          const data: number[] = [];
+          let prevLine = 0;
+          let prevStart = 0;
+          let prevEnd = -1;
+          for (const tk of sorted) {
+            if (tk.line === prevLine && tk.start < prevEnd) continue; // skip overlapping token
+            const dl = tk.line - prevLine;
+            const ds = dl === 0 ? tk.start - prevStart : tk.start;
+            data.push(dl, ds, tk.len, tokenType(tk.type), tk.mod);
+            prevLine = tk.line;
+            prevStart = tk.start;
+            prevEnd = tk.start + tk.len;
           }
           return { data: new Uint32Array(data), resultId: undefined } as any;
         } catch {
@@ -248,6 +260,9 @@ export function findIncomingCalls(content: string, name: string): { line: number
       }
       if (section !== "tests" && section !== "tasks" && section !== "keywords") continue;
       if (/^[^\s#*|]/.test(raw)) continue; // definition line, not a call
+      if (isPipeDefinitionRow(raw)) continue; // pipe definition, not a call
+      if (/^\s*\[/.test(raw)) continue; // bracket setting row
+      if (raw.trim().startsWith("...")) continue;
       if (re.test(raw)) {
         out.push({ line: i + 1, preview: raw.trim().slice(0, 120) });
         if (out.length >= 100) break;
@@ -270,8 +285,8 @@ export function findOutgoingCalls(content: string, defLine: number): { line: num
       if (!raw.trim() || /^\s*#/.test(raw) || /^\s*\.\.\./.test(raw)) continue;
       if (!/^\s/.test(raw)) continue;
       const cells = splitRfCells(raw);
-      const first = cells.find((c) => c.text && !c.text.startsWith("#") && c.text !== "...");
-      if (!first || /^\[.*\]$/.test(first.text)) continue;
+      const first = cells[keywordCellIndex(cells)];
+      if (!first || !first.text || /^\[.*\]$/.test(first.text)) continue;
       if (/^(FOR|WHILE|IF|ELSE|ELSE IF|TRY|EXCEPT|FINALLY|END|GROUP|BREAK|CONTINUE|RETURN|VAR|SKIP|AS|IN)\b/i.test(first.text)) continue;
       out.push({ line: ln, name: first.text.slice(0, 80) });
       if (out.length >= 100) break;

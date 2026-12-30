@@ -1240,37 +1240,37 @@ export const ROBOT_SNIPPETS: RobotSnippet[] = [
   },
   {
     label: "FOR loop",
-    insertText: "FOR    ${${1:item}}    IN    @{${2:ITEMS}}\n    ${3:Log    ${${1:item}}}\nEND",
+    insertText: "FOR    ${${1:item}}    IN    @{${2:ITEMS}}\n    Log    ${${1:item}}\nEND",
     doc: "Loop over a list: FOR … IN … END",
   },
   {
     label: "FOR IN RANGE",
-    insertText: "FOR    ${${1:i}}    IN RANGE    ${2:10}\n    ${3:Log    ${${1:i}}}\nEND",
+    insertText: "FOR    ${${1:i}}    IN RANGE    ${2:10}\n    Log    ${${1:i}}\nEND",
     doc: "Loop N times: FOR … IN RANGE … END",
   },
   {
     label: "FOR IN ENUMERATE",
-    insertText: "FOR    ${${1:index}}    ${${2:item}}    IN ENUMERATE    @{${3:ITEMS}}\n    ${4:Log    ${${1:index}}: ${${2:item}}}\nEND",
+    insertText: "FOR    ${${1:index}}    ${${2:item}}    IN ENUMERATE    @{${3:ITEMS}}\n    Log    ${${1:index}}: ${${2:item}}\nEND",
     doc: "Loop with index: FOR … IN ENUMERATE … END",
   },
   {
     label: "FOR IN ZIP",
-    insertText: "FOR    ${${1:a}}    ${${2:b}}    IN ZIP    @{${3:LIST1}}    @{${4:LIST2}}\n    ${5:Log    ${${1:a}} ${${2:b}}}\nEND",
+    insertText: "FOR    ${${1:a}}    ${${2:b}}    IN ZIP    @{${3:LIST1}}    @{${4:LIST2}}\n    Log    ${${1:a}} ${${2:b}}\nEND",
     doc: "Loop two lists in parallel: FOR … IN ZIP … END",
   },
   {
     label: "WHILE loop",
-    insertText: "WHILE    ${${1:condition}}\n    ${2:Log    tick}\nEND",
+    insertText: "WHILE    ${${1:condition}}\n    Log    tick\nEND",
     doc: "Repeat while true: WHILE … END (RF 7+)",
   },
   {
     label: "IF / ELSE IF / ELSE",
-    insertText: "IF    ${${1:condition}}\n    ${2:Log    yes}\nELSE IF    ${3:other}}\n    ${4:Log    other}\nELSE\n    ${5:Log    no}\nEND",
+    insertText: "IF    ${${1:condition}}\n    Log    yes\nELSE IF    ${${3:other}}\n    Log    other\nELSE\n    Log    no\nEND",
     doc: "Branch: IF / ELSE IF / ELSE / END",
   },
   {
     label: "IF / ELSE",
-    insertText: "IF    ${${1:condition}}\n    ${2:Log    yes}\nELSE\n    ${3:Log    no}\nEND",
+    insertText: "IF    ${${1:condition}}\n    Log    yes\nELSE\n    Log    no\nEND",
     doc: "Branch: IF / ELSE / END",
   },
   {
@@ -1315,7 +1315,7 @@ export const ROBOT_SNIPPETS: RobotSnippet[] = [
   },
   {
     label: "API: GET + check",
-    insertText: "Create Session    api    ${1:https://example.com}\n${2:resp}=    GET On Session    api    ${3:/path}\nShould Be Equal As Integers    ${2:resp.status_code}    200",
+    insertText: "Create Session    api    ${1:https://example.com}\n\\${${2:resp}}=    GET On Session    api    ${3:/path}\nShould Be Equal As Integers    \\${${2:resp}.status_code}    200",
     doc: "HTTP GET via a session, then assert the status code.",
   },
   {

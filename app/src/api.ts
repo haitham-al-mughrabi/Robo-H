@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { AiProvider } from "./settings";
 
-export type TreeNode = { path: string; name: string; is_dir: boolean; children?: TreeNode[] };
+export type TreeNode = { path: string; name: string; is_dir: boolean; size?: number; children?: TreeNode[] };
 export type ImportKind = "Resource" | "Library" | "Variables";
 export type Diag = { message: string; line: number; fix?: string };
 export type KwDef = { name: string; source: string; docType?: string; line: number; args: string[]; doc?: string };
@@ -19,7 +19,8 @@ export type GitFileCommit = {
   renamed_from?: string | null;
 };
 
-export type ReportTest = { name: string; status: string; elapsed_ms: number; message: string; tags: string[]; doc: string };
+export type ReportKeyword = { name: string; elapsed_ms: number };
+export type ReportTest = { name: string; status: string; elapsed_ms: number; message: string; tags: string[]; doc: string; keywords?: ReportKeyword[] };
 export type ReportSuite = { name: string; tests: ReportTest[]; suites: ReportSuite[] };
 export type ReportTree = { root: ReportSuite; total_tests: number; truncated: boolean };
 export type RunRecord = { ts: number; suites: string[]; vars: string[]; log_level: string; passed: number; failed: number; skipped: number; elapsed_secs: number; output_xml: string; code: number };

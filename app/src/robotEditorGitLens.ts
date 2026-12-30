@@ -46,11 +46,18 @@ export async function syncBlameLens(mon: any, editors: { ed: any; file: string }
     }
     for (const { ed, file } of editors) {
       try {
-        if (!ed || !file || !isRobotFile(file)) continue;
+        const clearBlame = () => {
+          try {
+            const prev: string[] = (ed as any).__blameIds ?? [];
+            if (prev.length) ed.deltaDecorations?.(prev, []);
+            (ed as any).__blameIds = [];
+          } catch { /* ignore */ }
+        };
+        if (!ed || !file || !isRobotFile(file)) { clearBlame(); continue; }
         const model = ed.getModel?.();
         if (!model) continue;
         const blame = await gitBlameLines(root, file);
-        if (!Object.keys(blame).length) continue;
+        if (!Object.keys(blame).length) { clearBlame(); continue; }
         const prev: string[] = (ed as any).__blameIds ?? [];
         try { if (prev.length) ed.deltaDecorations?.(prev, []); } catch { /* ignore */ }
         const decos = Object.entries(blame).slice(0, 300).map(([lnStr, b]) => {
@@ -94,7 +101,12 @@ export async function syncCoverageLens(mon: any, editors: { ed: any; file: strin
         let unused: { name: string; line: number }[] = [];
         try {
           const res = await api.findUnused(root);
-          unused = (res ?? []).filter((u: any) => u.source && file.endsWith(u.source)).map((u: any) => ({ name: u.name, line: u.line }));
+          const relFile = stripRootPrefix(root, file).replace(/\\/g, "/");
+          unused = (res ?? []).filter((u: any) => {
+            if (!u.source) return false;
+            const src = String(u.source).replace(/\\/g, "/").replace(/^\.\//, "");
+            return relFile === src || relFile.endsWith(`/${src}`);
+          }).map((u: any) => ({ name: u.name, line: u.line }));
         } catch { /* ignore */ }
         if (!unused.length) continue;
         const decos = unused.slice(0, 100).map((u) => ({

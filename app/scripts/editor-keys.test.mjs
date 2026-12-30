@@ -25,6 +25,10 @@ r = prevCellMove("    Log", 7);
 ok(r.kind === "outdent", "first cell Shift+Tab outdents instead of parking at col 1");
 r = prevCellMove("NoIndent", 3);
 ok(r.kind === "outdent", "no separator -> outdent");
+r = prevCellMove("Library    Browser", 13);
+ok(r.kind === "move" && r.column === 1, "unindented multi-cell row -> first cell, got " + JSON.stringify(r));
+r = prevCellMove("    A    B    C", 15);
+ok(r.kind === "move" && r.column === 10, "third cell -> previous cell start, got " + JSON.stringify(r));
 
 // Spaces to next tab stop (1-based columns), tabSize 4.
 ok(tabInsertText(1, 4, true) === "    ", "col 1 -> 4 spaces");

@@ -1,43 +1,38 @@
 import { useMemo, useState } from "react";
 import { FlaskConical, ListTree, Package, Play, Search, Wrench } from "lucide-react";
+import { parseRobotBlocks, splitRfCells } from "./robotEditorFeatures";
 
 type Sym = { kind: "section" | "test" | "keyword" | "var"; name: string; line: number; tags?: string[] };
 
 function parseOutline(text: string): Sym[] {
   const out: Sym[] = [];
   const lines = text.split("\n");
-  let section = "";
-  for (let i = 0; i < lines.length; i++) {
-    const raw = lines[i] ?? "";
-    const sec = raw.match(/^\s*\*\*\*\s*(.+?)\s*\*{0,3}\s*$/);
-    if (sec) {
-      const n = (sec[1] ?? "").trim();
-      section = n.toLowerCase();
-      out.push({ kind: "section", name: n || "Section", line: i + 1 });
+  let blocks: ReturnType<typeof parseRobotBlocks> = [];
+  try { blocks = parseRobotBlocks(text ?? ""); } catch { return out; }
+  for (const b of blocks) {
+    if (b.kind === "section") {
+      out.push({ kind: "section", name: b.name || "Section", line: b.line });
       continue;
     }
-    if (/^\s*(#|$)/.test(raw)) continue;
-    // Top-level cells (no leading whitespace) start a test / keyword / variable.
-    if (/^\S/.test(raw)) {
-      const name = raw.split(/\s{2,}|\t|\|/)[0]?.trim() ?? "";
-      if (!name) continue;
-      const ln = i + 1;
-      if (section.includes("test") || section.includes("task")) {
-        // Collect [Tags] from the following indented block (cap 30 lines).
-        const tags: string[] = [];
-        for (let j = i + 1; j < Math.min(lines.length, i + 30); j++) {
-          const l = lines[j] ?? "";
-          if (/^\S/.test(l) && l.trim()) break;
-          const m = l.match(/^\s*\[Tags\]\s*(.+)$/i);
+    if (b.kind === "test") {
+      const tags: string[] = [];
+      for (let ln = b.line + 1; ln <= Math.min(b.endLine, b.line + 30); ln++) {
+        const raw = lines[ln - 1] ?? "";
+        if (raw.trim().startsWith("|")) {
+          const cells = splitRfCells(raw).map((c) => c.text);
+          const ti = cells.findIndex((c) => /^\[tags\]$/i.test(c));
+          if (ti >= 0) tags.push(...cells.slice(ti + 1).filter((c) => c && !c.startsWith("#")));
+        } else {
+          const m = raw.match(/^\s*\[Tags\]\s*(.+)$/i);
           if (m) tags.push(...m[1].split(/\s{2,}|\t|\s+/).map((s) => s.trim()).filter(Boolean));
         }
-        out.push({ kind: "test", name, line: ln, tags });
-      } else if (section.includes("keyword")) {
-        out.push({ kind: "keyword", name, line: ln });
-      } else if (section.includes("variable")) {
-        const v = name.match(/^([$@&%]\{[^}]+\})/)?.[1] ?? name;
-        out.push({ kind: "var", name: v, line: ln });
       }
+      out.push({ kind: "test", name: b.name, line: b.line, tags });
+    } else if (b.kind === "keyword") {
+      out.push({ kind: "keyword", name: b.name, line: b.line });
+    } else if (b.kind === "variable") {
+      const v = b.name.match(/^([$@&%]\{[^}]+\})/)?.[1] ?? b.name;
+      out.push({ kind: "var", name: v, line: b.line });
     }
   }
   return out;

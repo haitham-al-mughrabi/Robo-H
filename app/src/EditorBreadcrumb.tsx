@@ -22,7 +22,13 @@ function BreadcrumbComp({ content, line, onJump }: Props) {
       const lines = (content ?? "").split("\n");
       for (let i = 0; i < lines.length; i++) {
         const raw = lines[i] ?? "";
-        if (/^[^\s#*|]/.test(raw) && raw.trim() === crumb.testOrKeyword) { target = i + 1; break; }
+        let nm = "";
+        if (/^[^\s#*|]/.test(raw)) nm = raw.trim();
+        else if (/^\s*\|/.test(raw)) {
+          const cells = raw.split("|").map((c) => c.trim()).filter(Boolean);
+          if (cells.length === 1) nm = cells[0];
+        }
+        if (nm && nm === crumb.testOrKeyword) { target = i + 1; break; }
       }
     } catch { /* ignore */ }
     parts.push({ label: crumb.testOrKeyword, target });

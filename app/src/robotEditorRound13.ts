@@ -144,23 +144,29 @@ export function sortTagsInLinePure(text: string, s: number, e: number): { text: 
         const parts = raw.split("|");
         // Canonical pipe row: empty first/last cells around content cells.
         if (parts.length < 4) continue;
-        const cells = parts.slice(1, -1).map((c) => c.trim());
+        const cells = parts.slice(1, -1).map((c) => c.trim()).filter(Boolean);
         if (!cells.length || !TAG_ROW_STATEMENTS.has(cells[0].toLowerCase())) continue;
-        const tags = cells.slice(1).filter(Boolean);
+        const rest = cells.slice(1);
+        const commentAt = rest.findIndex((c) => c.startsWith("#"));
+        const tags = (commentAt >= 0 ? rest.slice(0, commentAt) : rest).filter(Boolean);
+        const tail = commentAt >= 0 ? rest.slice(commentAt) : [];
         if (tags.length < 2) continue;
         const sorted = [...tags].sort((x, y) => x.toLowerCase().localeCompare(y.toLowerCase()));
         if (sorted.every((t, k) => t === tags[k])) continue;
-        next[i] = `| ${[cells[0], ...sorted].join(" | ")} |`;
+        next[i] = `| ${[cells[0], ...sorted, ...tail].join(" | ")} |`;
         count++;
       } else {
         const indent = (raw.match(/^\s*/) ?? [""])[0];
         const cells = raw.trim().split(/(?: {2,}|\t)/).map((c) => c.trim()).filter(Boolean);
         if (!cells.length || !TAG_ROW_STATEMENTS.has(cells[0].toLowerCase())) continue;
-        const tags = cells.slice(1);
+        const rest = cells.slice(1);
+        const commentAt = rest.findIndex((c) => c.startsWith("#"));
+        const tags = commentAt >= 0 ? rest.slice(0, commentAt) : rest;
+        const tail = commentAt >= 0 ? rest.slice(commentAt) : [];
         if (tags.length < 2) continue;
         const sorted = [...tags].sort((x, y) => x.toLowerCase().localeCompare(y.toLowerCase()));
         if (sorted.every((t, k) => t === tags[k])) continue;
-        next[i] = `${indent}${[cells[0], ...sorted].join("    ")}`;
+        next[i] = `${indent}${[cells[0], ...sorted, ...tail].join("    ")}`;
         count++;
       }
     }

@@ -13,6 +13,8 @@ struct TreeNode {
     path: String,
     name: String,
     is_dir: bool,
+    #[serde(default)]
+    size: u64,
     children: Option<Vec<TreeNode>>,
 }
 
@@ -22,26 +24,34 @@ fn build_tree(path: &Path, depth: usize) -> TreeNode {
     // project layouts — the old `depth < 6` cap made level 7+ appear empty.
     let is_symlink = std::fs::symlink_metadata(path).map(|m| m.file_type().is_symlink()).unwrap_or(false);
     let is_dir = !is_symlink && path.is_dir();
-    let children = if is_dir && depth < 20 {
-        let mut v = Vec::new();
+    let mut size = if is_dir { 0 } else { std::fs::metadata(path).map(|m| m.len()).unwrap_or(0) };
+    let mut children = None;
+    if is_dir && depth < 20 {
+        let mut entries: Vec<(bool, String, PathBuf)> = Vec::new();
         if let Ok(rd) = std::fs::read_dir(path) {
-            let mut entries: Vec<_> = rd.filter_map(|e| e.ok()).collect();
-            entries.sort_by_key(|e| e.file_name());
-            for e in entries {
+            for e in rd.filter_map(|e| e.ok()) {
                 let p = e.path();
-                if let Some(n) = p.file_name().and_then(|s| s.to_str()) {
-                    if n == "__pycache__" || n == ".git" || n == ".easyrf" || n == "node_modules" || n == "target" || n == ".DS_Store" {
-                        continue;
-                    }
+                let n = p.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
+                if n == "__pycache__" || n == ".git" || n == ".easyrf" || n == "node_modules" || n == "target" || n == ".DS_Store" {
+                    continue;
                 }
-                v.push(build_tree(&p, depth + 1));
+                let child_dir = p.is_dir();
+                entries.push((child_dir, n, p));
             }
         }
-        Some(v)
-    } else {
-        None
-    };
-    TreeNode { path: path.to_string_lossy().to_string(), name, is_dir, children }
+        // Folders first, then files — each group alphabetically (case-insensitive).
+        entries.sort_by(|a, b| b.0.cmp(&a.0)
+            .then_with(|| a.1.to_lowercase().cmp(&b.1.to_lowercase()))
+            .then_with(|| a.1.cmp(&b.1)));
+        let mut v = Vec::new();
+        for (_, _, p) in entries {
+            let child = build_tree(&p, depth + 1);
+            size = size.saturating_add(child.size);
+            v.push(child);
+        }
+        children = Some(v);
+    }
+    TreeNode { path: path.to_string_lossy().to_string(), name, is_dir, size, children }
 }
 
 #[tauri::command]
@@ -6996,6 +7006,12 @@ async fn robotidy_format(content: String, python: Option<String>) -> Result<Stri
 }
 
 #[derive(Debug, Serialize, Clone)]
+struct ReportKeyword {
+    name: String,
+    elapsed_ms: i64,
+}
+
+#[derive(Debug, Serialize, Clone)]
 struct ReportTest {
     name: String,
     status: String,
@@ -7003,6 +7019,7 @@ struct ReportTest {
     message: String,
     tags: Vec<String>,
     doc: String,
+    keywords: Vec<ReportKeyword>,
 }
 
 #[derive(Debug, Serialize, Clone, Default)]
@@ -7079,6 +7096,31 @@ struct TestFrame {
     /// Direct elapsed (RF 7 `elapsed` attr, seconds) when no end timestamp exists.
     elapsed_ms: Option<i64>,
     message: String,
+    keywords: Vec<ReportKeyword>,
+}
+
+#[derive(Default)]
+struct KwFrame {
+    name: String,
+    start: String,
+    end: String,
+    elapsed_ms: Option<i64>,
+}
+
+fn capture_kw_status(k: &mut KwFrame, e: &quick_xml::events::BytesStart) {
+    let mut start = attr(e, "start");
+    if start.is_empty() {
+        start = attr(e, "starttime");
+    }
+    k.start = start;
+    let end = attr(e, "endtime");
+    if !end.is_empty() {
+        k.end = end;
+        k.elapsed_ms = None;
+    } else {
+        let el = attr(e, "elapsed");
+        k.elapsed_ms = el.parse::<f64>().ok().map(|s| (s * 1000.0).round() as i64);
+    }
 }
 
 /// Fill a test frame from a `<status>` element, supporting both the legacy
@@ -7117,6 +7159,7 @@ fn report_tree(output_xml: String, cap: Option<usize>) -> Result<ReportTree, Str
     let mut stack: Vec<SuiteFrame> = Vec::new();
     let mut root: Option<ReportSuite> = None;
     let mut cur: Option<TestFrame> = None;
+    let mut kw_stack: Vec<KwFrame> = Vec::new();
     // Element nesting inside the current test, excluding metadata elements.
     // A <status> only belongs to the test itself when this is 0.
     let mut inner_depth: usize = 0;
@@ -7154,7 +7197,9 @@ fn report_tree(output_xml: String, cap: Option<usize>) -> Result<ReportTree, Str
                     }
                 }
                 "status" => {
-                    if cur.is_some() && inner_depth == 0 {
+                    if let Some(k) = kw_stack.last_mut() {
+                        capture_kw_status(k, e);
+                    } else if cur.is_some() && inner_depth == 0 {
                         if let Some(t) = cur.as_mut() {
                             capture_status(t, e);
                         }
@@ -7179,11 +7224,21 @@ fn report_tree(output_xml: String, cap: Option<usize>) -> Result<ReportTree, Str
                         end: String::new(),
                         elapsed_ms: None,
                         message: String::new(),
+                        keywords: Vec::new(),
                     });
                     inner_depth = 0;
+                    kw_stack.clear();
+                }
+                "kw" => {
+                    if cur.is_some() {
+                        inner_depth += 1;
+                        kw_stack.push(KwFrame { name: attr(e, "name"), ..Default::default() });
+                    }
                 }
                 "status" => {
-                    if cur.is_some() && inner_depth == 0 {
+                    if let Some(k) = kw_stack.last_mut() {
+                        capture_kw_status(k, e);
+                    } else if cur.is_some() && inner_depth == 0 {
                         if let Some(t) = cur.as_mut() {
                             capture_status(t, e);
                         }
@@ -7255,6 +7310,7 @@ fn report_tree(output_xml: String, cap: Option<usize>) -> Result<ReportTree, Str
                                 message: t.message.trim().to_string(),
                                 tags: t.tags,
                                 doc: t.doc.trim().to_string(),
+                                keywords: t.keywords,
                             };
                             if let Some(top) = stack.last_mut() {
                                 top.tests.push(node);
@@ -7264,9 +7320,30 @@ fn report_tree(output_xml: String, cap: Option<usize>) -> Result<ReportTree, Str
                         }
                     }
                     inner_depth = 0;
+                    kw_stack.clear();
                     in_test_status = false;
                     in_doc = false;
                     in_tag = false;
+                }
+                "kw" => {
+                    if let Some(k) = kw_stack.pop() {
+                        if cur.is_some() && !k.name.is_empty() {
+                            let elapsed = k.elapsed_ms.unwrap_or_else(|| {
+                                match (rf_time_ms(&k.start), rf_time_ms(&k.end)) {
+                                    (Some(a), Some(b)) => (b - a).max(0),
+                                    _ => -1,
+                                }
+                            });
+                            if let Some(t) = cur.as_mut() {
+                                if t.keywords.len() < 500 {
+                                    t.keywords.push(ReportKeyword { name: k.name, elapsed_ms: elapsed });
+                                }
+                            }
+                        }
+                    }
+                    if cur.is_some() && inner_depth > 0 {
+                        inner_depth -= 1;
+                    }
                 }
                 "status" => {
                     in_test_status = false;
@@ -9203,6 +9280,9 @@ mod tests {
         assert_eq!(bad.status, "FAIL");
         assert_eq!(bad.message, "boom");
         assert_eq!(bad.elapsed_ms, 250);
+        assert_eq!(bad.keywords.len(), 1);
+        assert_eq!(bad.keywords[0].name, "Fail Hard");
+        assert_eq!(bad.keywords[0].elapsed_ms, 250);
         let quick = login.tests.iter().find(|t| t.name == "Quick check").unwrap();
         assert_eq!(quick.status, "PASS");
         assert_eq!(quick.elapsed_ms, 250);

@@ -5,7 +5,7 @@
 // All functions are defensive: any failure is a silent no-op.
 
 import { isRobotFile, matchSectionHeader } from "./robotLanguage";
-import { parseRobotBlocks, alignRobotLines } from "./robotEditorFeatures";
+import { parseRobotBlocks, alignRobotLines, splitRfCells, isPipeDefinitionRow } from "./robotEditorFeatures";
 import { wordAtColPure } from "./robotEditorRound11";
 
 export type PowerCtx = {
@@ -70,8 +70,12 @@ export function computeBreadcrumb(content: string, lineNo: number): Crumb {
           continue;
         }
         if (section !== "test cases" && section !== "tasks" && section !== "keywords") continue;
-        if (!/^\s/.test(raw)) { stack.length = 0; continue; }
-        const cells = raw.trim().split(/\s{2,}|\t|\|/).map((c) => c.trim()).filter(Boolean);
+        const isPipe = /^\s*\|/.test(raw);
+        if (!isPipe && !/^\s/.test(raw)) { stack.length = 0; continue; }
+        if (isPipe && isPipeDefinitionRow(raw)) { stack.length = 0; continue; }
+        const cells = isPipe
+          ? splitRfCells(raw).map((c) => c.text).filter(Boolean)
+          : raw.trim().split(/\s{2,}|\t/).map((c) => c.trim()).filter(Boolean);
         const head = (cells[0] ?? "").toUpperCase();
         if (["FOR", "WHILE", "IF", "TRY", "GROUP"].includes(head)) stack.push(cells[0]);
         else if (head === "END") stack.pop();
@@ -221,8 +225,12 @@ export function findMatchingControl(content: string, lineNo: number): number | n
     const lines = content.split("\n");
     if (lineNo < 1 || lineNo > lines.length) return null;
     const headOf = (raw: string): string | null => {
-      if (!raw.trim() || /^\s*#/.test(raw) || !/^\s/.test(raw)) return null;
-      const first = raw.trim().split(/\s{2,}|\t/)[0]?.split("|")[0]?.trim().toUpperCase() ?? "";
+      if (!raw.trim() || /^\s*#/.test(raw)) return null;
+      const isPipe = /^\s*\|/.test(raw);
+      if (!isPipe && !/^\s/.test(raw)) return null; // space-format definitions at col 0
+      const first = isPipe
+        ? (splitRfCells(raw)[0]?.text ?? "").toUpperCase()
+        : (raw.trim().split(/\s{2,}|\t/)[0]?.trim().toUpperCase() ?? "");
       if (["FOR", "WHILE", "IF", "TRY", "GROUP"].includes(first)) return first;
       if (first === "END") return "END";
       return null;
@@ -413,7 +421,7 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     run: () => {
       if (!gate("lineOperations")) return;
       try {
-        const natural = edOn(ctx, "sortNatural", false);
+        const natural = edOn(ctx, "sortNatural", true);
         const { s, e } = selRange(ed, mon);
         const next = sortLinesPure(wholeText(ed), s, e, false, natural);
         if (next) replaceWhole(ed, mon, next, "easyrf.sort");
@@ -425,7 +433,7 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     run: () => {
       if (!gate("lineOperations")) return;
       try {
-        const natural = edOn(ctx, "sortNatural", false);
+        const natural = edOn(ctx, "sortNatural", true);
         const { s, e } = selRange(ed, mon);
         const next = sortLinesPure(wholeText(ed), s, e, true, natural);
         if (next) replaceWhole(ed, mon, next, "easyrf.sortDesc");
@@ -596,10 +604,15 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
         return;
       }
       if (!blocks.length) { toast(ctx, `No ${kind}s to fold`, "info"); return; }
-      try { ed.trigger?.("easyrf.fold", "editor.foldAll", {}); } catch { /* ignore */ }
-      // Fold-all then unfold everything except targets: folding API has no
-      // per-range fold, so collapse-all is the honest approximation.
-      void blocks;
+      // Unfold first, then fold only the target block definitions. Monaco's
+      // `editor.fold` accepts `selectionLines` (0-based); fold the region that
+      // starts at each block line instead of collapsing the whole file.
+      try { ed.trigger?.("easyrf.unfold", "editor.unfoldAll", {}); } catch { /* ignore */ }
+      try {
+        ed.trigger?.("easyrf.fold", "editor.fold", {
+          selectionLines: blocks.slice(0, 200).map((b) => Math.max(0, b.line - 1)),
+        });
+      } catch { /* ignore */ }
     } catch { /* ignore */ }
   };
   add({ id: "easyrf.foldAllTests", label: "Fold All Tests / Tasks", order: 81, run: foldKind("test") });

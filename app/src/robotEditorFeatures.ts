@@ -33,6 +33,28 @@ function sectionKey(name: string): string {
 }
 
 /** Parse sections + test/keyword definition blocks (space format; pipe lines still fold by section). */
+const PIPE_CONTROL_WORDS = new Set([
+  "FOR", "WHILE", "IF", "ELSE", "ELSE IF", "TRY", "EXCEPT", "FINALLY", "END",
+  "GROUP", "BREAK", "CONTINUE", "RETURN", "VAR", "SKIP", "AS", "IN", "FAIL",
+]);
+
+/** True for Robot control/flow cells (`END`, `ELSE`, …) that are never block names. */
+export function isPipeControlWord(text: string): boolean {
+  return PIPE_CONTROL_WORDS.has(String(text ?? "").trim().toUpperCase());
+}
+
+/** Pipe-format definition row: `| Name |` at column 0 with one cell that is
+ *  not a continuation, setting tag/comment, or control word. */
+export function isPipeDefinitionRow(raw: string): boolean {
+  if (!/^\|/.test(raw)) return false;
+  const cells = splitRfCells(raw).map((c) => c.text).filter(Boolean);
+  if (cells.length !== 1) return false;
+  const t = cells[0];
+  if (!t || /^\.\.\.$/.test(t) || /^\[/.test(t) || t.startsWith("#")) return false;
+  if (isPipeControlWord(t)) return false;
+  return true;
+}
+
 export function parseRobotBlocks(content: string): RobotBlock[] {
   const lines = content.split("\n");
   const blocks: RobotBlock[] = [];
@@ -69,12 +91,14 @@ export function parseRobotBlocks(content: string): RobotBlock[] {
     // Definition = starts at column 0 (no indent), not a pipe/comment/marker line.
     // Pipe form: `| Name |` at column 0 with exactly one non-empty cell.
     if (/^\|/.test(raw)) {
-      const cells = splitRfCells(raw).map((c) => c.text).filter(Boolean);
-      if (cells.length === 1 && !/^\.\.\.$/.test(cells[0]) && !/^\[/.test(cells[0])) {
-        if (current === "test cases" || current === "tasks") {
-          defs.push({ kind: "test", name: cells[0], line: lineNo });
-        } else if (current === "keywords") {
-          defs.push({ kind: "keyword", name: cells[0], line: lineNo });
+      if (isPipeDefinitionRow(raw)) {
+        const nm = splitRfCells(raw)[0]?.text ?? "";
+        if (nm) {
+          if (current === "test cases" || current === "tasks") {
+            defs.push({ kind: "test", name: nm, line: lineNo });
+          } else if (current === "keywords") {
+            defs.push({ kind: "keyword", name: nm, line: lineNo });
+          }
         }
       }
     } else if (/^[^\s#*|.…]/.test(raw)) {
@@ -150,7 +174,9 @@ const CTRL_SECTIONS = new Set(["test cases", "tasks", "keywords"]);
 
 function controlCellOf(raw: string): { text: string; startCol: number } | null {
   if (!raw.trim() || /^\s*#/.test(raw) || isSectionHeader(raw)) return null;
-  if (!/^\s/.test(raw)) return null; // definitions live at column 0
+  const isPipe = /^\s*\|/.test(raw);
+  if (!isPipe && !/^\s/.test(raw)) return null; // space-format definitions live at column 0
+  if (isPipe && isPipeDefinitionRow(raw)) return null;
   const cells = splitRfCells(raw);
   let i = 0;
   while (i < cells.length && (cells[i].text === "..." || cells[i].text === "")) i++;
@@ -184,6 +210,7 @@ export function scanControl(content: string): { pairs: ControlPair[]; mids: (Con
       continue;
     }
     if (!CTRL_SECTIONS.has(section)) continue;
+    if (isRfDefinitionLine(raw)) { stack.length = 0; continue; }
     const cell = controlCellOf(raw);
     if (!cell) continue;
     const up = cell.text.toUpperCase();
@@ -328,9 +355,13 @@ export function formatRobotText(original: string): string | null {
     comment: "Comments",
   };
   const lines = original.split("\n");
+  const defaultEol = original.includes("\r\n") ? "\r\n" : "\n";
   let changed = false;
   const next = lines.map((raw) => {
-    let line = raw.replace(/\t/g, "    ");
+    // Preserve a per-line CRLF suffix while trimming/normalizing the content.
+    const cr = raw.endsWith("\r") ? "\r" : "";
+    const body = cr ? raw.slice(0, -1) : raw;
+    let line = body.replace(/\t/g, "    ");
     line = line.replace(/[ \t]+$/g, "");
     const secTitle = matchSectionHeader(line);
     if (secTitle != null) {
@@ -340,9 +371,10 @@ export function formatRobotText(original: string): string | null {
         const norm = piped ? `| *** ${title} *** |` : `*** ${title} ***`;
         if (line.trim() !== norm) {
           changed = true;
-          return norm;
+          return norm + cr;
         }
-        return line;
+        if (line !== body) changed = true;
+        return line + cr;
       }
     }
     const m = line.match(/^\s*\*{1,}\s*(.+?)\s*\*{1,}\s*$/);
@@ -353,16 +385,16 @@ export function formatRobotText(original: string): string | null {
         const norm = `*** ${title} ***`;
         if (line.trim() !== norm) {
           changed = true;
-          return norm;
+          return norm + cr;
         }
       }
     }
-    if (line !== raw) changed = true;
-    return line;
+    if (line !== body) changed = true;
+    return line + cr;
   });
   let text = next.join("\n");
   if (!text.endsWith("\n")) {
-    text += "\n";
+    text += defaultEol;
     changed = true;
   }
   if (!changed || text === original) return null;
@@ -374,7 +406,10 @@ export function trimTrailingWhitespace(original: string): string | null {
   if (!original || original.length > LIMITS.persistCleanupChars) return null;
   let changed = false;
   const next = original.split("\n").map((raw) => {
-    const line = raw.replace(/[ \t]+$/g, "");
+    const cr = raw.endsWith("\r") ? "\r" : "";
+    const body = cr ? raw.slice(0, -1) : raw;
+    const trimmed = body.replace(/[ \t]+$/g, "");
+    const line = trimmed + cr;
     if (line !== raw) changed = true;
     return line;
   });
@@ -399,9 +434,8 @@ export function getTestAtLine(content: string, lineNo: number): string | null {
     const tr = raw.trim();
     if (!tr || tr.startsWith("#") || /^\s*\.\.\./.test(raw)) continue;
     if (tr.startsWith("|")) {
-      // Pipe row: a single non-empty cell is a definition (`| My Test |`).
-      const cells = splitRfCells(tr).map((c) => c.text).filter(Boolean);
-      if (cells.length === 1 && !/^\[/.test(cells[0])) cur = cells[0];
+      // Pipe row: a single non-control cell is a definition (`| My Test |`).
+      if (isPipeDefinitionRow(raw)) cur = splitRfCells(raw)[0]?.text ?? cur;
     } else if (/^[^\s#*|]/.test(raw)) {
       cur = tr;
     }
@@ -425,8 +459,7 @@ export function getKeywordAtLine(content: string, lineNo: number): string | null
     const tr = raw.trim();
     if (!tr || tr.startsWith("#") || /^\s*\.\.\./.test(raw) || /^\[/.test(tr)) continue;
     if (tr.startsWith("|")) {
-      const cells = splitRfCells(tr).map((c) => c.text).filter(Boolean);
-      if (cells.length === 1 && !/^\.\.\.$/.test(cells[0])) cur = cells[0];
+      if (isPipeDefinitionRow(raw)) cur = splitRfCells(raw)[0]?.text ?? cur;
     } else if (/^[^\s#*|]/.test(raw)) {
       cur = tr;
     }
@@ -567,6 +600,18 @@ export function buildImportAction(
   } catch {
     return null;
   }
+}
+
+/** Monaco range that deletes whole lines `start..end` (1-based) and their line
+ *  break, handling first/last single-line files correctly. */
+function removeLineRange(mon: any, model: any, start: number, end: number = start) {
+  const last = model.getLineCount();
+  if (end < last) return new mon.Range(start, 1, end + 1, 1);
+  if (start > 1) {
+    const prev = start - 1;
+    return new mon.Range(prev, model.getLineMaxColumn(prev), end, model.getLineMaxColumn(end));
+  }
+  return new mon.Range(1, 1, end, model.getLineMaxColumn(end));
 }
 
 export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef, ctx?: RobotFeatureCtx) {
@@ -733,7 +778,9 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
           const end = Math.min(range.endLineNumber, range.startLineNumber + 2000);
           for (let ln = range.startLineNumber; ln <= end; ln++) {
             const raw: string = model.getLineContent(ln) ?? "";
-            const line = raw.replace(/\t/g, "    ").replace(/[ \t]+$/g, "");
+            const cr = raw.endsWith("\r") ? "\r" : "";
+            const body = cr ? raw.slice(0, -1) : raw;
+            const line = body.replace(/\t/g, "    ").replace(/[ \t]+$/g, "") + cr;
             if (line !== raw) {
               out.push({ range: new mon.Range(ln, 1, ln, model.getLineMaxColumn(ln)), text: line });
             }
@@ -1099,7 +1146,8 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
             // 2) variable under cursor (shared helper)
             const foundVar = findVariableAtCol(line, col);
             if (foundVar) {
-              const v = index.variables.find((x) => x.name === foundVar.name);
+              const v = index.variables.find((x) => x.name === foundVar.name)
+                ?? index.variables.find((x) => String(x.name).toLowerCase() === foundVar.name.toLowerCase());
               if (!v) return [];
               const abs = `${root}/${v.source}`.replace(/\/\//g, "/");
               if (curFile && abs === curFile) {
@@ -1142,7 +1190,8 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
             const varAt = findVariableAtCol(line, range.startColumn);
             const varName: string | null = varAt?.name ?? null;
             if (varName) {
-              const v = index.variables.find((x) => x.name === varName);
+              const v = index.variables.find((x) => x.name === varName)
+                ?? index.variables.find((x) => String(x.name).toLowerCase() === varName.toLowerCase());
               if (v && v.source) {
                 const normSlashes = (p: string) => p.replace(/\\/g, "/");
                 const src = normSlashes(v.source);
@@ -1208,6 +1257,13 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
               const missing = args.slice(got, need).map((a) => String(a).split("=")[0].trim()).filter(Boolean);
               if (!missing.length) continue;
               const insert = missing.map((a) => `    ${a}`).join("");
+              // Insert before a trailing `# comment` cell, never after it.
+              let insertCol = model.getLineMaxColumn(marker.startLineNumber);
+              const commentCell = splitRfCells(line).find((c) => c.text.startsWith("#"));
+              if (commentCell) {
+                const before = line.slice(0, commentCell.startCol - 1).replace(/\s+$/, "");
+                insertCol = before.length + 1;
+              }
               actions.push({
                 title: `Add missing argument${missing.length > 1 ? "s" : ""}: ${missing.join("  ")}`,
                 kind: "quickfix",
@@ -1219,9 +1275,9 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
                       textEdit: {
                         range: {
                           startLineNumber: marker.startLineNumber,
-                          startColumn: model.getLineMaxColumn(marker.startLineNumber),
+                          startColumn: insertCol,
                           endLineNumber: marker.startLineNumber,
-                          endColumn: model.getLineMaxColumn(marker.startLineNumber),
+                          endColumn: insertCol,
                         },
                         text: insert,
                       },
@@ -1250,7 +1306,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
             for (const marker of context?.markers ?? []) {
               if ((marker as any).source !== "rf" && (marker as any).owner !== "rf") continue;
               const msg: string = (marker as any).message ?? "";
-              const m = /^Unknown keyword "(.+?)"(?: — did you mean ".+?")?\./.exec(msg);
+              const m = /^Unknown keyword "(.+?)"/.exec(msg);
               if (!m) continue;
               const name = (m[1] ?? "").replace(/^(given|when|then|and|but)\s+/i, "").trim();
               if (!name || name.length < 2) continue;
@@ -1311,11 +1367,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
               const ln = marker.startLineNumber;
               const line = model.getLineContent(ln) ?? "";
               if (!/^\s*(Resource|\|\s*Resource)\b/i.test(line)) continue; // stale marker
-              const last = model.getLineCount();
-              const range =
-                ln < last
-                  ? { startLineNumber: ln, startColumn: 1, endLineNumber: ln + 1, endColumn: 1 }
-                  : { startLineNumber: Math.max(1, ln - 1), startColumn: model.getLineMaxColumn(Math.max(1, ln - 1)), endLineNumber: ln, endColumn: model.getLineMaxColumn(ln) };
+              const range = removeLineRange(mon, model, ln, ln);
               actions.push({
                 title: "Remove unused import",
                 kind: "quickfix",
@@ -1509,11 +1561,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
               const blocks = parseRobotBlocks(model.getValue() ?? "");
               const b = blocks.find((x) => x.kind === "keyword" && x.line === ln);
               if (!b) continue; // stale marker
-              const last = model.getLineCount();
-              const range =
-                b.endLine < last
-                  ? { startLineNumber: b.line, startColumn: 1, endLineNumber: b.endLine + 1, endColumn: 1 }
-                  : { startLineNumber: Math.max(1, b.line - 1), startColumn: model.getLineMaxColumn(Math.max(1, b.line - 1)), endLineNumber: b.endLine, endColumn: model.getLineMaxColumn(b.endLine) };
+              const range = removeLineRange(mon, model, b.line, b.endLine);
               actions.push({
                 title: `Remove unused keyword "${m[1]}"`,
                 kind: "quickfix",
@@ -1654,7 +1702,7 @@ export function splitDataLine(line: string): { indent: string; cells: string[] }
 
 /** Align space-separated cells into columns (4-space separator). */
 export function alignRobotLines(lines: string[]): { changed: boolean; lines: string[] } {
-  const parsed = lines.map(splitDataLine);
+  const parsed = lines.map((raw) => splitDataLine(raw.endsWith("\r") ? raw.slice(0, -1) : raw));
   const widths: number[] = [];
   parsed.forEach((p) => {
     if (!p) return;
@@ -1666,9 +1714,10 @@ export function alignRobotLines(lines: string[]): { changed: boolean; lines: str
   const out = lines.map((raw, li) => {
     const p = parsed[li];
     if (!p) return raw;
+    const cr = raw.endsWith("\r") ? "\r" : "";
     const built =
       p.indent +
-      p.cells.map((c, i) => (i < p.cells.length - 1 ? c.padEnd(widths[i]) : c)).join("    ");
+      p.cells.map((c, i) => (i < p.cells.length - 1 ? c.padEnd(widths[i]) : c)).join("    ") + cr;
     if (built !== raw) changed = true;
     return built;
   });
@@ -1711,13 +1760,14 @@ export function toSpaceLines(lines: string[]): { changed: boolean; lines: string
       .map((c) => c.trim())
       .filter((c) => c);
     if (!cells.length) return raw;
-    // Single cell (`| Name |`) is a definition header — bare word at col 0.
+    const bodySection = section === "test cases" || section === "tasks" || section === "keywords";
+    // Single cell: control rows in a body section stay indented; otherwise it
+    // is a definition header (bare word at column 0).
     if (cells.length === 1) {
-      const built = cells[0];
+      const built = bodySection && isPipeControlWord(cells[0]) ? `    ${cells[0]}` : cells[0];
       if (built !== raw) changed = true;
       return built;
     }
-    const bodySection = section === "test cases" || section === "tasks" || section === "keywords";
     const built = bodySection ? `    ${cells.join("    ")}` : cells.join("    ");
     if (built !== raw) changed = true;
     return built;
@@ -1851,8 +1901,7 @@ export function findUnusedKeywords(content: string): UnusedKeyword[] {
     if (/^\[/.test(trimmed)) continue;
     let nm: string | null = null;
     if (/^\|/.test(raw)) {
-      const cells = splitRfCells(raw).map((c) => c.text).filter(Boolean);
-      if (cells.length === 1 && !/^\.\.\.$/.test(cells[0])) nm = cells[0];
+      if (isPipeDefinitionRow(raw)) nm = splitRfCells(raw)[0]?.text ?? null;
     } else if (/^[^\s#*|]/.test(raw)) {
       nm = trimmed;
     }
@@ -1908,8 +1957,7 @@ export function countSectionBlocks(lines: string[], headerLine: number): { name:
     const tr = t.trim();
     if (!tr || tr.startsWith("#") || /^\s*\.\.\./.test(t) || /^\[/.test(tr)) continue;
     if (/^\|/.test(t)) {
-      const pcs = t.split("|").map((s) => s.trim()).filter(Boolean);
-      if (pcs.length === 1 && !/^\.\.\.$/.test(pcs[0])) n++;
+      if (isPipeDefinitionRow(t)) n++;
     } else if (/^[^\s#*|]/.test(t)) {
       if (kind.includes("variable")) {
         if (/^[$@&%]\{/.test(tr)) n++;
@@ -1949,7 +1997,7 @@ export function collectFileTags(content: string): string[] {
     }
     const cells = splitRfCells(raw);
     if (!cells.length) continue;
-    if (section === "settings" && /^(test|force|default) tags$/i.test(cells[0].text)) {
+    if (section === "settings" && /^(test|task|force|default) tags$/i.test(cells[0].text)) {
       pushCells(cells, 1);
     } else if ((section === "test cases" || section === "tasks" || section === "keywords") && /^\[tags\]$/i.test(cells[keywordCellIndex(cells)]?.text ?? "")) {
       const ki = keywordCellIndex(cells);
@@ -2028,7 +2076,8 @@ export function moveBlock(ed: any, mon: any, dir: -1 | 1): void {
       { range: new mon.Range(other.line, 1, other.endLine, model.getLineMaxColumn(other.endLine)), text: aLines.join("\n") },
     ]);
     // Place the cursor on the moved definition line (top of wherever it landed).
-    const movedTop = other.line;
+    // Moving down past a differently sized block shifts the line by the size delta.
+    const movedTop = dir < 0 ? other.line : other.line + (bLines.length - aLines.length);
     ed.setPosition({ lineNumber: movedTop, column: 1 });
     ed.revealLineInCenter(movedTop);
   } catch { /* ignore */ }
@@ -2345,7 +2394,7 @@ export function registerRobotEditorActions(
           ed.executeEdits("easyrf.docstub", [
             { range: new mon.Range(owner.line + 1, 1, owner.line + 1, 1), text: "    [Documentation]    \n" },
           ]);
-          ed.setPosition({ lineNumber: owner.line + 1, column: 22 });
+          ed.setPosition({ lineNumber: owner.line + 1, column: 24 });
           ed.focus();
         } catch { /* ignore */ }
       },
@@ -2447,7 +2496,7 @@ export function registerRobotEditorActions(
                 text: `${base}Log    ${found.name}\n`,
               },
             ]);
-            ed.setPosition({ lineNumber: pos.lineNumber + 1, column: base.length + 8 + found.name.length + 1 });
+            ed.setPosition({ lineNumber: pos.lineNumber + 1, column: base.length + 8 + found.name.length });
             ed.focus();
           }
         } catch { /* ignore */ }
@@ -2569,17 +2618,11 @@ export function registerRobotEditorActions(
           if (!model || !index) return;
           const unused = findUnusedImports(model.getValue() ?? "", index);
           if (!unused.length) return;
-          const last = model.getLineCount();
-          const edits = [...unused]
-            .sort((a, b) => b.line - a.line)
-            .map((u) => ({
-              range:
-                u.line < last
-                  ? new mon.Range(u.line, 1, u.line + 1, 1)
-                  : new mon.Range(Math.max(1, u.line - 1), model.getLineMaxColumn(Math.max(1, u.line - 1)), u.line, model.getLineMaxColumn(u.line)),
-              text: "",
-            }));
-          ed.executeEdits("easyrf.unusedimports", edits);
+          // Delete highest line first so earlier line numbers stay valid and
+          // adjacent removals never produce overlapping ranges.
+          for (const u of [...unused].sort((a, b) => b.line - a.line)) {
+            ed.executeEdits("easyrf.unusedimports", [{ range: removeLineRange(mon, model, u.line, u.line), text: "" }]);
+          }
         } catch { /* ignore */ }
       },
     },
@@ -2642,17 +2685,11 @@ export function registerRobotEditorActions(
             if (b) ranges.push({ start: b.line, end: b.endLine });
           }
           if (!ranges.length) return;
-          const last = model.getLineCount();
-          const edits = [...ranges]
-            .sort((a, b) => b.start - a.start)
-            .map((r) => ({
-              range:
-                r.end < last
-                  ? new mon.Range(r.start, 1, r.end + 1, 1)
-                  : new mon.Range(Math.max(1, r.start - 1), model.getLineMaxColumn(Math.max(1, r.start - 1)), r.end, model.getLineMaxColumn(r.end)),
-              text: "",
-            }));
-          ed.executeEdits("easyrf.unusedkeywords", edits);
+          // Delete blocks from bottom to top; recompute each range on the
+          // freshly-updated model so adjacent blocks never overlap.
+          for (const r of [...ranges].sort((a, b) => b.start - a.start)) {
+            ed.executeEdits("easyrf.unusedkeywords", [{ range: removeLineRange(mon, model, r.start, r.end), text: "" }]);
+          }
         } catch { /* ignore */ }
       },
     },
@@ -2771,9 +2808,8 @@ export function findUnusedImports(content: string, index: RfIndex): UnusedImport
     if (section !== "test cases" && section !== "tasks" && section !== "keywords") continue;
     if (/^[^\s#*|]/.test(raw) && !/^\.\.\./.test(raw) && !/^\[/.test(raw)) continue; // definition line
     if (/^\|/.test(raw)) {
-      // Pipe definition (single cell) — never a call.
-      const cells = splitRfCells(raw).map((c) => c.text).filter(Boolean);
-      if (cells.length === 1 && !/^\.\.\.$/.test(cells[0]) && !/^\[/.test(cells[0])) continue;
+      // Pipe definition (single non-control cell) — never a call.
+      if (isPipeDefinitionRow(raw)) continue;
     }
     // Dynamic dispatch (`${kw}` call or `Run Keyword  ${x}`) — usage can't be judged.
     const cells = splitRfCells(raw);
@@ -2809,7 +2845,7 @@ export function findUnusedImports(content: string, index: RfIndex): UnusedImport
     }
     if (!used) {
       for (const v of vars) {
-        if (v.name && corpus.includes(v.name)) {
+        if (v.name && new RegExp(v.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(corpus)) {
           used = true;
           break;
         }
@@ -2854,10 +2890,7 @@ export function isContinuationRow(line: string): boolean {
 /** A test/keyword definition row (space- or pipe-separated, at column 0). */
 export function isRfDefinitionLine(line: string): boolean {
   if (!line.trim() || /^\s/.test(line)) return false;
-  if (/^\|/.test(line)) {
-    const cells = splitRfCells(line).map((c) => c.text).filter(Boolean);
-    return cells.length === 1 && !/^\.\.\.$/.test(cells[0]) && !/^\[/.test(cells[0]);
-  }
+  if (/^\|/.test(line)) return isPipeDefinitionRow(line);
   return /^[^\s#*|]/.test(line);
 }
 
@@ -3035,10 +3068,7 @@ export function findControlBlockEnd(lines: string[], openLine: number): number {
     const t = lines[j - 1] ?? "";
     if (isSectionHeader(t)) { end = j - 1; break; }
     let isDef = /^[^\s#*|]/.test(t);
-    if (!isDef && /^\|/.test(t)) {
-      const parts = t.split("|").map((s) => s.trim()).filter(Boolean);
-      isDef = parts.length === 1 && !/^\.\.\.$/.test(parts[0]) && !/^\[/.test(parts[0]);
-    }
+    if (!isDef && /^\|/.test(t)) isDef = isPipeDefinitionRow(t);
     if (isDef) { end = j - 1; break; }
   }
   while (end > openLine && !(lines[end - 1] ?? "").trim()) end--;
@@ -3130,6 +3160,18 @@ export function modernizeRfLines(lines: string[]): { changed: boolean; lines: st
         changed = true;
         return `${m[1]}${m[2].toLowerCase() === "exit" ? "BREAK" : "CONTINUE"}${m[3] ?? ""}`;
       }
+      if (/^\s*\|/.test(raw)) {
+        const cells = splitRfCells(raw);
+        const kw = cells[keywordCellIndex(cells)];
+        if (kw && /^(Exit|Continue) For Loop$/i.test(kw.text)) {
+          const rest = cells.slice(keywordCellIndex(cells) + 1).filter((c) => c.text && !c.text.startsWith("#"));
+          if (!rest.length) {
+            const rep = kw.text.toLowerCase().startsWith("exit") ? "BREAK" : "CONTINUE";
+            changed = true;
+            return raw.slice(0, kw.startCol - 1) + rep + raw.slice(kw.startCol - 1 + kw.text.length);
+          }
+        }
+      }
     }
     return raw;
   });
@@ -3143,7 +3185,7 @@ export function splitRfCells(line: string): { text: string; startCol: number }[]
     let col = 1;
     for (const part of line.split("|")) {
       const s = part.search(/\S/);
-      if (s >= 0 && part.trim()) cells.push({ text: part.trim(), startCol: col + s + 1 });
+      if (s >= 0 && part.trim()) cells.push({ text: part.trim(), startCol: col + s });
       col += part.length + 1;
     }
     return cells;
@@ -3397,8 +3439,10 @@ export function collectBlockNames(lines: string[]): Set<string> {
     const trimmed = r.trim();
     if (!trimmed || trimmed.startsWith("#") || /^\.\.\./.test(r) || /^\[/.test(trimmed)) continue;
     if (/^\|/.test(r)) {
-      const cells = splitRfCells(r).map((c) => c.text).filter(Boolean);
-      if (cells.length === 1 && !/^\.\.\.$/.test(cells[0])) names.add(cells[0].toLowerCase());
+      if (isPipeDefinitionRow(r)) {
+        const nm = splitRfCells(r)[0]?.text;
+        if (nm) names.add(nm.toLowerCase());
+      }
     } else if (/^[^\s#*|]/.test(r)) {
       names.add(trimmed.toLowerCase());
     }
@@ -3545,10 +3589,12 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
   for (const b of [...BUILTIN_KEYWORDS, ...BROWSER_KEYWORDS, ...API_KEYWORDS]) {
     if (b?.name) allNames.add(b.name.toLowerCase());
   }
+  let bufferKws: Set<string> = new Set();
   const checkKnownKw = (lineNo: number, value: { text: string; startCol: number } | undefined, kind: string) => {
     if (!value || !value.text || value.text.toUpperCase() === "NONE") return;
     if (value.text.includes("$")) return; // variable — resolved at runtime
-    if (!allNames.has(value.text.toLowerCase())) {
+    const lcKw = value.text.toLowerCase();
+    if (!allNames.has(lcKw) && !bufferKws.has(lcKw)) {
       out.push({
         line: lineNo,
         startCol: value.startCol,
@@ -3577,7 +3623,7 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
   // Buffer-local keyword names (a file may call keywords defined later in itself).
   // Pre-pass: collect every keyword definition so forward calls resolve.
   // Handles space- and pipe-separated rows (pipe rows look like `| Name |`).
-  const bufferKws = new Set<string>();
+  bufferKws = new Set<string>();
   {
     let sec = "";
     for (const r of lines) {
@@ -3591,9 +3637,7 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
       if (!trimmed || trimmed.startsWith("#") || /^\.\.\./.test(r) || /^\[/.test(trimmed)) continue;
       let nm: string | null = null;
       if (/^\|/.test(r)) {
-        // Pipe definition at column 0 with exactly one non-empty cell.
-        const cells = splitRfCells(trimmed).map((c) => c.text).filter(Boolean);
-        if (cells.length === 1 && !/^\.\.\.$/.test(cells[0])) nm = cells[0];
+        if (isPipeDefinitionRow(r)) nm = splitRfCells(r)[0]?.text ?? null;
       } else if (/^[^\s#*|]/.test(r)) {
         nm = trimmed;
       }
@@ -3633,10 +3677,9 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
       let isDef = false;
       let nm: string | null = null;
       if (/^\|/.test(r)) {
-        const cells = splitRfCells(r).map((c) => c.text).filter(Boolean);
-        if (cells.length === 1 && !/^\.\.\.$/.test(cells[0]) && !/^\[/.test(cells[0])) {
+        if (isPipeDefinitionRow(r)) {
           isDef = true;
-          nm = cells[0];
+          nm = splitRfCells(r)[0]?.text ?? null;
         }
       } else if (/^[^\s#*|]/.test(r)) {
         isDef = true;
@@ -3924,7 +3967,7 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
           if (out.length > beforeLen && out.length >= 200) return out;
         }
         // Suite-level tag settings take the same reserved `robot:` tags as [Tags].
-        if (/^(test|force|default) tags$/i.test(cell.text)) {
+        if (/^(test|task|force|default) tags$/i.test(cell.text)) {
           const cells = splitRfCells(raw);
           const ki = cells.findIndex((c) => c.startCol === cell.startCol);
           if (ki >= 0) {
@@ -4066,7 +4109,7 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
             });
             if (out.length >= 200) return out;
           }
-          const prev = seenVars.get(vm[1]);
+          const prev = seenVars.get(vm[1].toLowerCase());
           if (prev !== undefined) {
             out.push({
               line: lineNo,
@@ -4077,7 +4120,7 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
             });
             if (out.length >= 200) return out;
           } else {
-            seenVars.set(vm[1], lineNo);
+            seenVars.set(vm[1].toLowerCase(), lineNo);
           }
         }
       }
@@ -4117,10 +4160,10 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
       continue; // definition line — never a call or control word
     }
     if (/^\|/.test(raw)) {
-      // Pipe-separated definition at column 0 with exactly one non-empty
-      // cell (`| Greeter |`); anything else is a call row handled below.
+      // Pipe-separated definition at column 0 with one non-control cell
+      // (`| Greeter |`); anything else is a call/control row handled below.
       const cells = splitRfCells(raw).map((c) => c.text).filter(Boolean);
-      if (cells.length === 1 && !/^\.\.\.$/.test(cells[0]) && !/^\[/.test(cells[0])) {
+      if (isPipeDefinitionRow(raw)) {
         const seen = section === "keywords" ? seenKws : seenTests;
         const prev = seen.get(cells[0].toLowerCase());
         if (prev !== undefined) {
@@ -4284,7 +4327,7 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
           for (const c of cells.slice(ki + 1)) {
             if (!c.text || c.text.startsWith("#")) break;
             // Positional (`${a}`) vs named-with-default (`${a}=x`) forms.
-            const key = c.text.split("=")[0].trim();
+            const key = c.text.split("=")[0].trim().toLowerCase();
             if (!key) continue;
             if (seenArgs.has(key)) {
               out.push({
@@ -4494,6 +4537,7 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
       for (let lj = li + 1; lj < lines.length; lj++) {
         const nr = lines[lj] ?? "";
         if (!nr.trim() || /^\s*#/.test(nr)) continue;
+        if (isContinuationRow(nr)) continue; // continuation of the RETURN/call itself
         if (isSectionHeader(nr)) break; // next section — block ended
         if (!/^\s/.test(nr)) break; // next definition — block ended
         const nc = splitRfCells(nr);
@@ -4603,6 +4647,12 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
           effLow = rest;
         }
       }
+      // Library-qualified calls (`BuiltIn.Log`, `Browser.Click`) are valid RF
+      // syntax; validate the keyword part instead of flagging the dotted cell.
+      if (effLow === checkLow && dotM && dotM[2] && !/[$@&%]/.test(dotM[2])) {
+        const rest = dotM[2].toLowerCase();
+        if (byName.has(rest) || allNames.has(rest) || bufferKws.has(rest)) effLow = rest;
+      }
     }
     if (checkName.length >= 2 && effLow === checkLow && !byName.has(checkLow) && !allNames.has(checkLow)) {
       const embedded = embeddedPatterns.some((p) => p.re.test(checkName));
@@ -4702,24 +4752,23 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
       if (!trimmed || trimmed.startsWith("#") || /^\.\.\./.test(raw) || /^\[/.test(trimmed)) continue;
       let nm: string | null = null;
       if (/^\|/.test(raw)) {
-        const cells = splitRfCells(raw).map((c) => c.text).filter(Boolean);
-        if (cells.length === 1 && !/^\.\.\.$/.test(cells[0])) nm = cells[0];
+        if (isPipeDefinitionRow(raw)) nm = splitRfCells(raw)[0]?.text ?? null;
       } else if (/^[^\s#*|]/.test(raw)) {
         nm = trimmed;
       }
       if (nm) defs.push({ kind: sec2 === "keywords" ? "keyword" : "test", name: nm, line: li + 1, end: lines.length });
     }
     const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const usesInner = (text: string, inner: string) => new RegExp(`[$@&%]\\{${escRe(inner)}\\}`).test(text);
+    const usesInner = (text: string, inner: string) => new RegExp(`[$@&%]\\{${escRe(inner)}(?=\\}|\\.|\\[)`, "i").test(text);
     // File-level globals (Variables section + workspace index) are defined
     // everywhere — never flag them as used-before-assigned.
     const fileGlobals = new Set<string>();
     for (const b of collectBufferVariables(content)) {
-      if (b.kind === "variables") fileGlobals.add(b.name.slice(2, -1));
+      if (b.kind === "variables") fileGlobals.add(b.name.slice(2, -1).toLowerCase());
     }
     for (const v of index.variables ?? []) {
       const gm = /^[$@&%]\{([^}]+)\}$/.exec(v.name ?? "");
-      if (gm) fileGlobals.add(gm[1]);
+      if (gm) fileGlobals.add(gm[1].toLowerCase());
     }
     for (let di = 0; di < defs.length; di++) {
       const d = defs[di];
@@ -4939,9 +4988,9 @@ export function computeRfDiagnostics(content: string, index: RfIndex): RfDiag[] 
             const inner = um[1];
             if (!inner || seenHere.has(inner)) continue;
             seenHere.add(inner);
-            if (fileGlobals.has(inner)) continue;
+            if (fileGlobals.has(inner.toLowerCase())) continue;
             if (RESERVED_AUTO_VARS.has(inner)) continue;
-            const firstDef = defs.find((x) => x.inner === inner);
+            const firstDef = defs.find((x) => x.inner.toLowerCase() === inner.toLowerCase());
             if (firstDef && firstDef.line > r.no) {
               out.push({
                 line: r.no,
@@ -5116,7 +5165,13 @@ export function syncLayerMarkers(
     if (!mon) return;
     for (const { ed, file: f } of editors) {
       const model = ed?.getModel?.();
-      if (!model || f !== file || !f) continue;
+      if (!model) continue;
+      if (f !== file || !f) {
+        // Diagnostics are only computed for the focused file; clear stale
+        // layer squiggles from the other split panes.
+        try { mon.editor.setModelMarkers(model, "layer", []); } catch { /* ignore */ }
+        continue;
+      }
       const lineCount: number = model.getLineCount?.() ?? 1;
       const markers = (diagnostics ?? [])
         .filter((d) => d && Number.isFinite(d.line) && d.line >= 1 && d.line <= lineCount)

@@ -110,8 +110,24 @@ export function computeDryRunDiagnostics(content: string): { line: number; start
   try {
     if (!content || content.length > LIMITS.featureChars) return out;
     const blocks = parseRobotBlocks(content);
+    const lines = content.split("\n");
     for (const b of blocks) {
-      if (b.kind === "test" && b.endLine <= b.line) {
+      if (b.kind !== "test") continue;
+      // A test with only [Documentation]/[Tags]/[Timeout] rows is still empty
+      // for --dryrun; count real step rows instead of just endLine > line.
+      let hasStep = false;
+      for (let ln = b.line + 1; ln <= b.endLine; ln++) {
+        const raw = lines[ln - 1] ?? "";
+        const tr = raw.trim();
+        if (!tr || tr.startsWith("#") || tr.startsWith("...")) continue;
+        if (tr.startsWith("[")) {
+          if (/^\[(setup|teardown|template)\]/i.test(tr)) { hasStep = true; break; }
+          continue;
+        }
+        hasStep = true;
+        break;
+      }
+      if (!hasStep) {
         out.push({ line: b.line, startCol: 1, endCol: Math.max(2, b.name.length + 1), message: `Test "${b.name}" has no steps — dry-run would report an empty test.` });
       }
       if (out.length >= 50) break;

@@ -373,7 +373,11 @@ function EditorPaneComp({ file, content, theme, settings, editorConfigText, proj
           colorDecorators: effColorDecorators,
           colorDecoratorsActivatedOn: effColorPickerOn as any,
           definitionLinkOpensInPeek: effDefLinkPeek,
-          hover: { delay: effHoverDelay, sticky: effHoverSticky },
+          hover: {
+            enabled: settings?.hover !== false ? "on" as const : "off" as const,
+            delay: effHoverDelay,
+            sticky: effHoverSticky,
+          },
           inlayHints: { enabled: effInlay && !tooLarge ? "on" : "off" },
           // Pro editing defaults.
           tabSize: effTabSize,

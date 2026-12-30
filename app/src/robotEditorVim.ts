@@ -87,7 +87,15 @@ export function attachVimHandler(ed: any, mon: any, settingsRef: any) {
     (ed as any).__vimAttached = true;
     ed.onKeyDown?.((e: any) => {
       try {
-        if (!isVimEnabled(settingsRef?.current)) return;
+        if (!isVimEnabled(settingsRef?.current)) {
+          // Leaving Vim mode: restore insert mode + normal cursor style.
+          if ((ed as any).__vimMode && (ed as any).__vimMode !== "insert") {
+            stFor(ed).mode = "insert";
+            (ed as any).__vimMode = "insert";
+            updateCursor(ed, "insert");
+          }
+          return;
+        }
         const s = stFor(ed);
         // Esc always → normal, but only swallow it on transition.
         // In normal mode let Monaco close suggest/hover widgets.
@@ -119,6 +127,7 @@ export function attachVimHandler(ed: any, mon: any, settingsRef: any) {
         };
         if (/[0-9]/.test(key) && (s.count || key !== "0")) {
           s.count += key;
+          s.lastKey = "";
           e.preventDefault?.();
           e.stopPropagation?.();
           return;
@@ -149,7 +158,9 @@ export function attachVimHandler(ed: any, mon: any, settingsRef: any) {
           }
           case "o": {
             s.mode = "insert"; updateCursor(ed, "insert");
-            ed.trigger?.("vim", "type", { text: "\n" });
+            const endCol = model.getLineMaxColumn?.(pos.lineNumber) ?? 1;
+            ed.executeEdits?.("vim.o", [{ range: new mon.Range(pos.lineNumber, endCol, pos.lineNumber, endCol), text: "\n" }]);
+            ed.setPosition?.({ lineNumber: pos.lineNumber + 1, column: 1 });
             break;
           }
           case "x": {
@@ -161,8 +172,20 @@ export function attachVimHandler(ed: any, mon: any, settingsRef: any) {
           }
           case "d": {
             if (s.lastKey === "d") {
-              ed.executeEdits?.("vim.dd", [{ range: new mon.Range(pos.lineNumber, 1, pos.lineNumber + 1, 1), text: "" }]);
-              try { (ed as any).__vimYank = model.getLineContent?.(pos.lineNumber) ?? ""; } catch { /* ignore */ }
+              const lineText = model.getLineContent?.(pos.lineNumber) ?? "";
+              try { (ed as any).__vimYank = lineText; } catch { /* ignore */ }
+              const lastLine = model.getLineCount?.() ?? 1;
+              if (pos.lineNumber < lastLine) {
+                ed.executeEdits?.("vim.dd", [{ range: new mon.Range(pos.lineNumber, 1, pos.lineNumber + 1, 1), text: "" }]);
+              } else if (pos.lineNumber > 1) {
+                const prevMax = model.getLineMaxColumn?.(pos.lineNumber - 1) ?? 1;
+                const curMax = model.getLineMaxColumn?.(pos.lineNumber) ?? 1;
+                ed.executeEdits?.("vim.dd", [{ range: new mon.Range(pos.lineNumber - 1, prevMax, pos.lineNumber, curMax), text: "" }]);
+                ed.setPosition?.({ lineNumber: pos.lineNumber - 1, column: prevMax });
+              } else {
+                const curMax = model.getLineMaxColumn?.(1) ?? 1;
+                ed.executeEdits?.("vim.dd", [{ range: new mon.Range(1, 1, 1, curMax), text: "" }]);
+              }
               s.lastKey = "";
             } else s.lastKey = "d";
             break;
@@ -176,7 +199,16 @@ export function attachVimHandler(ed: any, mon: any, settingsRef: any) {
           }
           case "p": {
             const yank = (ed as any).__vimYank ?? "";
-            if (yank) ed.executeEdits?.("vim.p", [{ range: new mon.Range(pos.lineNumber + 1, 1, pos.lineNumber + 1, 1), text: `${yank}\n` }]);
+            if (yank) {
+              const lastLine = model.getLineCount?.() ?? 1;
+              if (pos.lineNumber < lastLine) {
+                ed.executeEdits?.("vim.p", [{ range: new mon.Range(pos.lineNumber + 1, 1, pos.lineNumber + 1, 1), text: `${yank}\n` }]);
+              } else {
+                const endCol = model.getLineMaxColumn?.(pos.lineNumber) ?? 1;
+                ed.executeEdits?.("vim.p", [{ range: new mon.Range(pos.lineNumber, endCol, pos.lineNumber, endCol), text: `\n${yank}` }]);
+              }
+              ed.setPosition?.({ lineNumber: pos.lineNumber + 1, column: 1 });
+            }
             break;
           }
           case "u": ed.trigger?.("vim", "undo", null); break;
@@ -196,10 +228,10 @@ export function attachVimHandler(ed: any, mon: any, settingsRef: any) {
           }
           default: s.lastKey = key; return; // not handled — don't swallow
         }
-        if (key !== "d" && key !== "y" && key !== "g") {
-          // keep lastKey for doubles only briefly
-          if (!["d", "y", "g"].includes(key)) s.lastKey = key === s.lastKey ? "" : s.lastKey;
-        }
+        // `lastKey` is only for dd / yy / gg; any other handled key cancels it
+        // (otherwise a single `d` followed by anything turns the next `d` into dd).
+        if (key !== "d" && key !== "y" && key !== "g") s.lastKey = "";
+        if (["i", "a", "o"].includes(key)) s.count = "";
         e.preventDefault?.();
         e.stopPropagation?.();
       } catch { /* ignore */ }

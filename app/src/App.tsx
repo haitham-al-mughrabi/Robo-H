@@ -731,7 +731,7 @@ export default function App() {
   const [showNotebook, setShowNotebook] = useState(false);
   const [showTodo, setShowTodo] = useState(false);
   const [flakyMap, setFlakyMap] = useState<Record<string, { runs: number; fails: number; rate: number }>>({});
-  const [kwTiming, setKwTiming] = useState<Record<string, number>>({});
+  const kwTimingRef = useRef<Record<string, { ms: number; test: string }>>({});
   const [builderLocatorFile, setBuilderLocatorFile] = useState("");
   const [builderTestFile, setBuilderTestFile] = useState("");
   const providersRef = useRef(false);
@@ -1302,13 +1302,19 @@ export default function App() {
       toggleBreakpoint(f, pos.lineNumber);
       const mon = monacoRef.current;
       if (mon) {
-        syncBreakpointGutter(mon, panes.map((s) => ({ ed: editorsRef.current[s.id], file: s.file })));
+        const edSet: any = (settingsRef.current as any)?.editor ?? {};
+        syncBreakpointGutter(
+          mon,
+          panes.map((s) => ({ ed: editorsRef.current[s.id], file: s.file })),
+          edSet.breakpointGutter !== false && edSet.glyphMargin !== false,
+        );
       }
     } catch { /* ignore */ }
   };
   const pasteTsvHere = () => {
     void (async () => {
       try {
+        if (settingsRef.current.editor?.dropPaste === false) { showToast("Drop/paste helper is disabled in Settings", "info"); return; }
         const f = paneOf(focusedPane).file;
         if (!f || !isRobotFile(f)) { showToast("Paste TSV as RF cells works in .robot/.resource files", "info"); return; }
         const clip = await navigator.clipboard.readText().catch(() => "");
@@ -1318,9 +1324,12 @@ export default function App() {
         const pos = ed?.getPosition?.();
         const mon = monacoRef.current;
         if (!ed || !model || !pos || !mon) return;
-        const rows = clip.replace(/\r\n/g, "\n").split("\n").filter((l) => l.includes("\t")).slice(0, 100);
+        const allLines = clip.replace(/\r\n/g, "\n").split("\n").slice(0, 100);
+        const rows = allLines.filter((l) => l.includes("\t"));
         if (!rows.length) return;
-        const converted = rows.map((r) => `    ${r.split("\t").map((c) => c.trim()).join("    ")}`).join("\n");
+        const converted = allLines
+          .map((r) => (r.includes("\t") ? `    ${r.split("\t").map((c) => c.trim()).join("    ")}` : r))
+          .join("\n");
         ed.executeEdits("easyrf.pasteTsv", [{ range: new mon.Range(pos.lineNumber, pos.column, pos.lineNumber, pos.column), text: converted }]);
       } catch (e: any) { showToast(String(e?.message ?? e), "error"); }
     })();
@@ -1443,7 +1452,7 @@ export default function App() {
       const eds = panes.map((s) => ({ id: s.id, ed: editorsRef.current[s.id], f: s.file, c: s.content }));
       for (const p of eds) {
         const model = p.ed?.getModel?.();
-        if (!model || !p.f || !(p.f.endsWith(".robot") || p.f.endsWith(".resource"))) {
+        if (!model || !p.f) {
           try {
             if (p.ed) gutterDecosRef.current[p.id] = p.ed.deltaDecorations(gutterDecosRef.current[p.id] ?? [], []);
           } catch { /* ignore */ }
@@ -1679,44 +1688,32 @@ export default function App() {
           // heavy effect below (file/root/run changes), not on each keystroke.
           // Per-keyword timing: show elapsed of owning test after keyword def.
           try {
-            if (settings.editor.keywordTiming !== false) {
+            if (settings.editor.keywordTiming !== false || settings.editor.flakyLens !== false) {
               const status = testStatusRef.current ?? {};
-              const statusNames = Object.keys(status);
-              for (const { ed } of eds) {
+              const timingMap = kwTimingRef.current ?? {};
+              for (const ed of eds) {
+                const edObj = ed.ed;
                 try {
-                  const model = ed?.getModel?.();
+                  const model = edObj?.getModel?.();
                   if (!model) continue;
-                  const prev: string[] = (ed as any).__kwTimeIds ?? [];
-                  try { if (prev.length) ed.deltaDecorations?.(prev, []); } catch { /* ignore */ }
-                  if (!statusNames.length) { (ed as any).__kwTimeIds = []; continue; }
+                  const prev: string[] = (edObj as any).__kwTimeIds ?? [];
+                  try { if (prev.length) edObj.deltaDecorations?.(prev, []); } catch { /* ignore */ }
+                  const hasStatus = Object.keys(status).length > 0;
+                  if (!hasStatus && settings.editor.keywordTiming !== false) { (edObj as any).__kwTimeIds = []; continue; }
                   const text: string = model.getValue?.() ?? "";
-                  if (!text || text.length > LIMITS.featureChars) { (ed as any).__kwTimeIds = []; continue; }
+                  if (!text || text.length > LIMITS.featureChars) { (edObj as any).__kwTimeIds = []; continue; }
                   const blocks = parseRobotBlocks(text).filter((b) => b.kind === "keyword");
-                  if (!blocks.length) { (ed as any).__kwTimeIds = []; continue; }
-                  // One lowercase pass; cap work per sync.
-                  const lowText = text.toLowerCase();
-                  const firstStatus = status[statusNames[0]] as any;
-                  const firstElapsed = firstStatus?.elapsed ?? null;
-                  const firstName = statusNames[0];
-                  // Map test -> elapsed for tests that use each keyword (cheap substring).
                   const decos: any[] = [];
-                  for (const b of blocks.slice(0, 20)) {
-                    const lowName = b.name.toLowerCase();
-                    if (!lowName || !lowText.includes(lowName)) continue;
-                    if (firstElapsed != null) {
+                  if (settings.editor.keywordTiming !== false) {
+                    for (const b of blocks.slice(0, 50)) {
+                      const timing = timingMap[b.name.toLowerCase()];
+                      if (!timing || !Number.isFinite(timing.ms)) continue;
                       let maxCol = 1;
                       try { maxCol = model.getLineMaxColumn?.(b.line) ?? 1; } catch { /* ignore */ }
-                      decos.push({ range: new m.Range(b.line, maxCol, b.line, maxCol), options: { after: { content: `  ~${Math.round(firstElapsed)}ms in "${String(firstName).slice(0, 30)}"`, inlineClassName: "easyrf-kw-time" } } });
-                    }
-                    // Flaky badge from flakyMap.
-                    const fl = (flakyMap as any)[b.name];
-                    if (fl && settings.editor.flakyLens !== false) {
-                      let maxCol2 = 1;
-                      try { maxCol2 = model.getLineMaxColumn?.(b.line) ?? 1; } catch { /* ignore */ }
-                      decos.push({ range: new m.Range(b.line, maxCol2, b.line, maxCol2), options: { after: { content: `  ↻ flaky ${fl.fails}/${fl.runs}`, inlineClassName: "easyrf-flaky" } } });
+                      decos.push({ range: new m.Range(b.line, maxCol, b.line, maxCol), options: { after: { content: `  ~${formatElapsed(timing.ms)} in "${String(timing.test).slice(0, 30)}"`, inlineClassName: "easyrf-kw-time" } } });
                     }
                   }
-                  // Test-level flaky badges.
+                  // Flaky badges on keyword + test definitions from last-5-runs cache.
                   if (settings.editor.flakyLens !== false) {
                     const tblocks = parseRobotBlocks(text).filter((x) => x.kind === "test").slice(0, 100);
                     for (const tb of tblocks) {
@@ -1726,8 +1723,15 @@ export default function App() {
                       try { maxCol = model.getLineMaxColumn?.(tb.line) ?? 1; } catch { /* ignore */ }
                       decos.push({ range: new m.Range(tb.line, maxCol, tb.line, maxCol), options: { after: { content: `  ↻ flaky ${fl.fails}/${fl.runs}`, inlineClassName: "easyrf-flaky" } } });
                     }
+                    for (const b of blocks.slice(0, 100)) {
+                      const fl = (flakyMap as any)[b.name];
+                      if (!fl) continue;
+                      let maxCol2 = 1;
+                      try { maxCol2 = model.getLineMaxColumn?.(b.line) ?? 1; } catch { /* ignore */ }
+                      decos.push({ range: new m.Range(b.line, maxCol2, b.line, maxCol2), options: { after: { content: `  ↻ flaky ${fl.fails}/${fl.runs}`, inlineClassName: "easyrf-flaky" } } });
+                    }
                   }
-                  (ed as any).__kwTimeIds = decos.length ? ed.deltaDecorations?.([], decos) ?? [] : [];
+                  (edObj as any).__kwTimeIds = decos.length ? edObj.deltaDecorations?.([], decos) ?? [] : [];
                 } catch { /* ignore */ }
               }
             }
@@ -1737,7 +1741,7 @@ export default function App() {
         const order = panes.map((s) => s.file);
         const fi = order.indexOf(slot.file);
         setRfCount(fi >= 0 ? (counts[fi] ?? 0) : 0);
-        if (slot.file && isRobotFile(slot.file) && slot.content && slot.content.length <= LIMITS.featureChars) {
+        if (settings.editor.diagnostics !== false && slot.file && isRobotFile(slot.file) && slot.content && slot.content.length <= LIMITS.featureChars) {
           setRfDiags(
             computeRfDiagnostics(slot.content, index)
               .filter((d) => d.severity === "warning")
@@ -1764,6 +1768,7 @@ export default function App() {
           if (!root) {
             if (!cancelled) {
               testStatusRef.current = {};
+              kwTimingRef.current = {};
               setRunStatusNonce((n) => n + 1);
             }
             return;
@@ -1771,12 +1776,24 @@ export default function App() {
           const runs = await api.listRuns(root).catch(() => []);
           const latest = runs?.[0];
           const map: Record<string, { status: string; elapsed: number }> = {};
+          const kwAcc: Record<string, { sum: number; count: number; test: string }> = {};
           if (latest?.output_xml) {
             try {
               const tree = await api.reportTree(latest.output_xml);
               const walk = (s: any) => {
                 for (const tst of s?.tests ?? []) {
                   if (tst?.name) map[tst.name] = { status: String(tst.status ?? ""), elapsed: Number(tst.elapsed_ms ?? 0) };
+                  for (const kw of tst?.keywords ?? []) {
+                    const nm = String(kw?.name ?? "").trim();
+                    const ms = Number(kw?.elapsed_ms);
+                    if (!nm || !Number.isFinite(ms) || ms < 0) continue;
+                    const key = nm.toLowerCase();
+                    const cur = kwAcc[key] ?? { sum: 0, count: 0, test: "" };
+                    cur.sum += ms;
+                    cur.count++;
+                    cur.test = String(tst?.name ?? "");
+                    kwAcc[key] = cur;
+                  }
                 }
                 for (const c of s?.suites ?? []) walk(c);
               };
@@ -1785,6 +1802,11 @@ export default function App() {
           }
           if (cancelled) return;
           testStatusRef.current = map;
+          const kwTiming: Record<string, { ms: number; test: string }> = {};
+          for (const [k, v] of Object.entries(kwAcc)) {
+            kwTiming[k] = { ms: Math.round(v.sum / Math.max(1, v.count)), test: v.test };
+          }
+          kwTimingRef.current = kwTiming;
           setRunStatusNonce((n) => n + 1);
           try {
             const flaky = await computeFlaky(root, 5);
@@ -1793,29 +1815,7 @@ export default function App() {
               try { localStorage.setItem("easyrf.flaky.v1", JSON.stringify(flaky)); } catch { /* ignore */ }
             }
           } catch { /* ignore */ }
-          try {
-            // Per-keyword timing: avg elapsed of tests that mention the keyword.
-            const kwMap: Record<string, number> = {};
-            const idx = lookupRef.current?.index;
-            if (idx && Object.keys(map).length) {
-              for (const k of idx.keywords ?? []) {
-                if (!k.name) continue;
-                let total = 0;
-                let n = 0;
-                for (const [tname, st] of Object.entries(map)) {
-                  // Cheap heuristic: test file content contains keyword (we check current open files).
-                  void tname;
-                  total += (st as any).elapsed ?? 0;
-                  n++;
-                  if (n >= 1) break;
-                }
-                if (n) kwMap[k.name] = total / n;
-                if (Object.keys(kwMap).length >= 500) break;
-              }
-            }
-            if (!cancelled) setKwTiming(kwMap);
-            void kwTiming;
-          } catch { /* ignore */ }
+
         } catch { /* ignore */ }
       })();
     }, 800);
@@ -1837,7 +1837,7 @@ export default function App() {
           if (!m || !root || cancelled) return;
           const eds = panes.map((s) => ({ ed: editorsRef.current[s.id], file: s.file }));
           const wantBlame = settings.editor.blameLens === true;
-          const wantCov = settings.editor.coverageLens !== false;
+          const wantCov = settings.editor.coverageLens === true;
           if (wantBlame) await syncBlameLens(m, eds, root, true);
           if (cancelled) return;
           // Setting flipped while blame was in flight → clear, don't keep stale.
@@ -1853,7 +1853,7 @@ export default function App() {
           if (cancelled) return;
           if (wantCov) await syncCoverageLens(m, eds, root, true);
           if (cancelled) return;
-          if (!wantCov || settingsRef.current?.editor?.coverageLens === false) {
+          if (!wantCov || settingsRef.current?.editor?.coverageLens !== true) {
             for (const { ed } of eds) {
               try {
                 const prev: string[] = (ed as any).__covIds ?? [];
@@ -4597,6 +4597,7 @@ export default function App() {
       { id: "todo-list", title: "TODO: List All in Project…", hint: "scanTodos", run: () => setShowTodo(true) },
       { id: "outgoing", title: "Call Hierarchy: Outgoing Calls From Block…", hint: "what does this call", run: () => {
         try {
+          if (!editorOn("callHierarchy")) return;
           const ed = editorsRef.current[focusedPane];
           const model = ed?.getModel?.();
           const pos = ed?.getPosition?.();
@@ -4610,6 +4611,7 @@ export default function App() {
       } },
       { id: "incoming", title: "Call Hierarchy: Incoming Calls Here…", hint: "who calls this", run: () => {
         try {
+          if (!editorOn("callHierarchy")) return;
           const ed = editorsRef.current[focusedPane];
           const model = ed?.getModel?.();
           const pos = ed?.getPosition?.();
@@ -4653,11 +4655,19 @@ export default function App() {
       } },
       { id: "bp-clear", title: "Debug: Clear Breakpoints in File", hint: "breakpoints", run: () => {
         try {
+          if (!editorOn("clearBreakpoints")) return;
           const f = paneOf(focusedPane).file;
           if (!f) return;
           clearBreakpoints(f);
           const mon = monacoRef.current;
-          if (mon) syncBreakpointGutter(mon, panes.map((s) => ({ ed: editorsRef.current[s.id], file: s.file })));
+          if (mon) {
+            const edSet: any = (settingsRef.current as any)?.editor ?? {};
+            syncBreakpointGutter(
+              mon,
+              panes.map((s) => ({ ed: editorsRef.current[s.id], file: s.file })),
+              edSet.breakpointGutter !== false && edSet.glyphMargin !== false,
+            );
+          }
           showToast("Cleared breakpoints in file", "success");
         } catch { /* ignore */ }
       } },
@@ -4666,6 +4676,7 @@ export default function App() {
           try {
             if (!editorOn("rfActions")) return;
             if (settingsRef.current.editor?.dropPaste === false) { showToast("Drop/paste helper is disabled in Settings", "info"); return; }
+            if (!isRobotFile(paneOf(focusedPane).file)) { showToast("Paste TSV works in .robot/.resource files", "info"); return; }
             const clip = await navigator.clipboard.readText().catch(() => "");
             if (!clip || !clip.includes("\t")) { showToast("Clipboard has no TSV (copy from Excel/Sheets first)", "info"); return; }
             const ed = editorsRef.current[focusedPane];
@@ -4998,8 +5009,8 @@ export default function App() {
         if (hit("newLocator")) { e.preventDefault(); if (root) openLocatorBuilder(); return; }
         if (hit("gotoTest")) { e.preventDefault(); if (editorOn("testJump")) actionsRef.current?.gotoTestInFile?.(); return; }
         if (hit("gotoSymbol")) { e.preventDefault(); if (editorOn("documentSymbols")) actionsRef.current?.gotoSymbolInFile?.(); return; }
-        if (hit("incoming")) { e.preventDefault(); try { const ed = editorsRef.current[focusedPane]; const model = ed?.getModel?.(); const pos = ed?.getPosition?.(); const f = paneOf(focusedPane).file; if (!ed || !model || !pos || !f) return; const text: string = model.getValue?.() ?? ""; const line: string = model.getLineContent(pos.lineNumber) ?? ""; const word = model.getWordAtPosition?.(pos)?.word ?? ""; const name = word && word.length > 1 ? word : line.trim().slice(0, 60); if (!name) return; const hits = findIncomingCallsFn(text, name); if (!hits.length) { if (name.trim()) showUsages(name.trim()); return; } setUsages({ name: `Incoming "${name}" (${hits.length})`, hits: hits.map((h) => ({ file: f, line: h.line, preview: h.preview })) }); } catch { /* ignore */ } return; }
-        if (hit("outgoing")) { e.preventDefault(); try { const ed = editorsRef.current[focusedPane]; const model = ed?.getModel?.(); const pos = ed?.getPosition?.(); const f = paneOf(focusedPane).file; if (ed && model && pos && f) { const text: string = model.getValue?.() ?? ""; const outs = findOutgoingCalls(text, pos.lineNumber); if (!outs.length) { showToast("No outgoing calls in this block", "info"); return; } setUsages({ name: `Outgoing (${outs.length})`, hits: outs.map((o) => ({ file: f, line: o.line, preview: o.name })) }); } } catch { /* ignore */ } return; }
+        if (hit("incoming")) { e.preventDefault(); if (!editorOn("callHierarchy")) return; try { const ed = editorsRef.current[focusedPane]; const model = ed?.getModel?.(); const pos = ed?.getPosition?.(); const f = paneOf(focusedPane).file; if (!ed || !model || !pos || !f) return; const text: string = model.getValue?.() ?? ""; const line: string = model.getLineContent(pos.lineNumber) ?? ""; const word = model.getWordAtPosition?.(pos)?.word ?? ""; const name = word && word.length > 1 ? word : line.trim().slice(0, 60); if (!name) return; const hits = findIncomingCallsFn(text, name); if (!hits.length) { if (name.trim()) showUsages(name.trim()); return; } setUsages({ name: `Incoming "${name}" (${hits.length})`, hits: hits.map((h) => ({ file: f, line: h.line, preview: h.preview })) }); } catch { /* ignore */ } return; }
+        if (hit("outgoing")) { e.preventDefault(); if (!editorOn("callHierarchy")) return; try { const ed = editorsRef.current[focusedPane]; const model = ed?.getModel?.(); const pos = ed?.getPosition?.(); const f = paneOf(focusedPane).file; if (ed && model && pos && f) { const text: string = model.getValue?.() ?? ""; const outs = findOutgoingCalls(text, pos.lineNumber); if (!outs.length) { showToast("No outgoing calls in this block", "info"); return; } setUsages({ name: `Outgoing (${outs.length})`, hits: outs.map((o) => ({ file: f, line: o.line, preview: o.name })) }); } } catch { /* ignore */ } return; }
         if (hit("todoList")) { e.preventDefault(); setShowTodo(true); return; }
         if (hit("mergeView")) { e.preventDefault(); void (async () => { try { if (!file || !root) return; const disk = await api.readFile(file).catch(() => content); setShowMerge({ base: disk ?? content, theirs: disk ?? content }); } catch { setShowMerge({ base: content, theirs: content }); } })(); return; }
         if (hit("notebook")) { e.preventDefault(); setShowNotebook(true); return; }
@@ -5529,7 +5540,7 @@ export default function App() {
             <div style={{ color: "var(--muted)", padding: 8 }}>{t("explorer.openHint")}</div>
           )}
         </div>
-        {outline.length > 0 && (
+        {(settings.editor as any)?.documentSymbols !== false && outline.length > 0 && (
           <ExplorerOutline
             outline={outline}
             isRobot={file.endsWith(".robot")}
@@ -5846,7 +5857,9 @@ export default function App() {
           onJump={(p, line) => openAt(p, line)}
         />
       );
-      case "outline": return <OutlinePanel file={file} content={content} onJump={(line) => reveal(line)} onRunTest={(name) => runSingleTest(name)} onUsages={showUsages} />;
+      case "outline": return (settings.editor as any)?.documentSymbols === false
+        ? <div className="muted" style={{ padding: 10 }}>Document symbols are off — enable Settings → Code editor → Document symbols (Outline).</div>
+        : <OutlinePanel file={file} content={content} onJump={(line) => reveal(line)} onRunTest={(name) => runSingleTest(name)} onUsages={showUsages} />;
       case "suites": return <SuitesPanel root={root} onJump={openAt} onRun={(sel) => {
         if (!root || (!sel.suites.length && !sel.tests.length)) return;
         setRunRequest({ suites: sel.suites.length ? sel.suites : ["Tests"], tests: sel.tests, vars: [], nonce: Date.now() });
@@ -7064,7 +7077,14 @@ export default function App() {
           // 0) import path under cursor — show where it resolves (shared helper).
           try {
             const { root: r } = lookupRef.current;
-            const cur = paneOfRef(paneId).file;
+            let cur = "";
+            try {
+              for (const [id, ed] of Object.entries(editorsRef.current ?? {})) {
+                try {
+                  if (ed && (ed as any)?.getModel?.() === model) { cur = paneFilesRef.current?.[id] ?? ""; break; }
+                } catch { /* ignore */ }
+              }
+            } catch { /* ignore */ }
             const foundImp = findImportAtLine(line);
             const stmt = foundImp?.stmt ?? null;
             const target = foundImp?.target ?? "";
@@ -7106,7 +7126,8 @@ export default function App() {
           const foundVar = findVariableAtCol(line, col);
           if (foundVar) {
             {
-              const v = idx.variables.find((x) => x.name === foundVar.name);
+              const v = idx.variables.find((x) => x.name === foundVar.name)
+                ?? idx.variables.find((x) => String(x.name).toLowerCase() === foundVar.name.toLowerCase());
               if (!v) {
                 // Automatic (reserved) variables come from the runner, not files.
                 const doc = (AUTO_VAR_DOCS as Record<string, string>)[foundVar.name] ?? (AUTO_VAR_DOCS as Record<string, string>)[foundVar.name.toUpperCase()];
@@ -7778,7 +7799,7 @@ export default function App() {
       />
     );
     if (!isHtmlFile(slot.file) && !hasPreviewToggle(slot.file)) {
-      const showCrumb = (settings.editor as any)?.breadcrumbBar !== false && isRobotFile(slot.file);
+      const showCrumb = (settings.editor as any)?.documentSymbols !== false && (settings.editor as any)?.breadcrumbBar !== false && isRobotFile(slot.file);
       return (
         <div style={{ display: "contents" }} onWheel={() => { if (focusedPane !== pane) activatePane(pane); }}>
           {showCrumb && (
