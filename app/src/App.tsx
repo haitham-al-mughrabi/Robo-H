@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
-import { AlertTriangle, AppWindow, Archive, Bell, BellOff, Box, Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Columns2, Copy, Crosshair, Diamond, Download, Eye, FileCode, FileCode2, FilePlus2, FileText, FlaskConical, Folder, FolderOpen, FolderPlus, GitBranch, History, Info, LayoutGrid, Lock, LockOpen, MapPin, Moon, Package, Palette, PanelBottom, PanelBottomClose, PanelBottomOpen, PanelLeft, PanelLeftClose, PanelLeftOpen, PanelRight, PanelRightClose, PanelRightOpen, PanelTop, Pencil, Pin, Play, Puzzle, Redo2, Rows2, Search, Settings as SettingsIcon, Sparkles, Square, SquareTerminal, Sun, Trash2, Undo2, UserRound, Variable, Wrench, X } from "lucide-react";
+import { AlertTriangle, AppWindow, Archive, Bell, BellOff, Box, Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Columns2, Copy, Crosshair, Diamond, Download, Ellipsis, Eye, FileCode, FileCode2, FilePlus2, FileText, FlaskConical, Folder, FolderOpen, FolderPlus, GitBranch, History, Info, LayoutGrid, Lock, LockOpen, MapPin, Moon, Package, Palette, PanelBottom, PanelBottomClose, PanelBottomOpen, PanelLeft, PanelLeftClose, PanelLeftOpen, PanelRight, PanelRightClose, PanelRightOpen, PanelTop, Pencil, Pin, Play, Puzzle, Redo2, Rows2, Search, Settings as SettingsIcon, Sparkles, Square, SquareTerminal, Sun, Trash2, Undo2, UserRound, Variable, Wrench, X } from "lucide-react";
 import type { LocalUser, OpenTarget, ProjectLock, TreeNode } from "./api";
 import { api } from "./api";
 import { open as pickDialog } from "@tauri-apps/plugin-dialog";
@@ -5917,12 +5917,34 @@ export default function App() {
     setDockMenu(null);
   }
 
-  // Panel bodies render directly in their dock (the tab strip already names
-  // the panel). Move / hide / panel settings live in the right-click menu.
+  // Every panel gets the same clean header row as Explorer (title + actions
+  // menu); Explorer renders its own richer header with search.
   function renderDockBody(zone: DockZone, forcedId?: PanelId) {
     const id = forcedId ?? activeOf(zone);
     if (!id) return null;
-    return safePanel(id);
+    if (id === "explorer") return safePanel(id);
+    return (
+      <div className="panel-shell">
+        <div className="panel-shell-head">
+          <span className="panel-shell-title">{panelTitle(id)}</span>
+          <span style={{ flex: 1 }} />
+          <button
+            type="button"
+            className="exp-head-btn"
+            title={lang === "ar" ? "المزيد" : "More actions"}
+            aria-label={lang === "ar" ? "المزيد" : "More actions"}
+            aria-haspopup="menu"
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+              openDockMenu(id, Math.max(8, Math.min(window.innerWidth - 260, r.right - 230)), r.bottom + 4);
+            }}
+          >
+            <Ellipsis size={16} aria-hidden />
+          </button>
+        </div>
+        <div className="panel-shell-body">{safePanel(id)}</div>
+      </div>
+    );
   }
 
   // Right-click anywhere in a panel body opens the same dock menu as its tab:

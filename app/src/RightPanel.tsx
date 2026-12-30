@@ -53,8 +53,8 @@ function dropText(kind: "kw" | "var", label: string, args?: string[]) {
   return kind === "kw" && args?.length ? `${label}    ${args.join("    ")}` : label;
 }
 
-function Row({ label, sub, line, kind, args, doc, value, imported, selected, src, onSelect, onInsert, onGoto, onUsages, onRename }: {
-  label: string; sub?: string; line: number; kind: "kw" | "var"; args?: string[]; doc?: string; value?: string; imported?: boolean; selected?: boolean; src?: string;
+function Row({ label, sub, line, kind, args, doc, value, imported, selected, src, depth = 0, onSelect, onInsert, onGoto, onUsages, onRename }: {
+  label: string; sub?: string; line: number; kind: "kw" | "var"; args?: string[]; doc?: string; value?: string; imported?: boolean; selected?: boolean; src?: string; depth?: number;
   onSelect: () => void; onInsert: (text: string) => void; onGoto: () => void; onUsages?: () => void; onRename?: () => void;
 }) {
   const { t } = useT();
@@ -83,7 +83,7 @@ function Row({ label, sub, line, kind, args, doc, value, imported, selected, src
         endPanelDrag();
       }}
       title={sub ? `${sub} (line ${line}) — ${t("tip.rowInsert")}` : `line ${line} — ${t("tip.rowInsert")}`}
-      style={{ cursor: "pointer" }}>
+      style={{ cursor: "pointer", paddingInlineStart: 7 + depth * 12 }}>
       <span className="kv-ic" aria-hidden>{kind === "kw" ? <Wrench size={12} /> : <Package size={12} />}</span>
       <span className="kv-label">
         <b dir="auto">{label}</b>
@@ -122,8 +122,8 @@ function FileTree({ node, depth, kind, importedSources, selected, onSelect, onIn
   return (
     <div className="kv-tree">
       {node.dirs.map((d) => (
-        <details key={d.path} className="kv-dir" style={{ marginInlineStart: depth === 0 ? 0 : 10 }}>
-          <summary className="tnode kv-sum" title={d.path}>
+        <details key={d.path} className="kv-dir">
+          <summary className="tnode kv-sum" style={{ paddingInlineStart: 6 + depth * 12 }} title={d.path}>
             <Folder size={13} aria-hidden /> <span className="kv-sum-name">{d.name}</span> <span className="kv-count">{countItems(d)}</span>
           </summary>
           <div className="kv-kids">
@@ -132,13 +132,13 @@ function FileTree({ node, depth, kind, importedSources, selected, onSelect, onIn
         </details>
       ))}
       {node.files.map((f) => (
-        <details key={f.path} className="kv-dir" style={{ marginInlineStart: depth === 0 ? 0 : 10 }}>
-          <summary className="tnode kv-sum" title={f.path}>
+        <details key={f.path} className="kv-dir">
+          <summary className="tnode kv-sum" style={{ paddingInlineStart: 6 + depth * 12 }} title={f.path}>
             <FileText size={13} aria-hidden /> <span className="kv-sum-name">{f.name}</span> <span className="kv-count">{f.items.length}</span>
           </summary>
           <div className="kv-items">
             {f.items.map((it, i) => (
-              <Row key={`${it.label}${i}`} label={it.label} sub={it.sub} line={it.line} kind={kind} args={it.args} doc={it.doc} value={it.value}
+              <Row key={`${it.label}${i}`} label={it.label} sub={it.sub} line={it.line} kind={kind} args={it.args} doc={it.doc} value={it.value} depth={depth + 1}
                 imported={importedSources.has(f.path)}
                 selected={!!selected && selected.label === it.label && selected.line === it.line && selected.source === f.path}
                 onSelect={() => onSelect({ kind, label: it.label, sub: it.sub, line: it.line, args: it.args, doc: it.doc, value: it.value, source: f.path })}

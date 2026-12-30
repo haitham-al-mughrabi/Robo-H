@@ -115,21 +115,21 @@ function SuiteNode({ suite, depth, filter, search, failedOnly, showSkipped, tag,
   if (counts.skip) parts.push(`○${counts.skip}`);
   const countStr = parts.join(" ");
   return (
-    <details open={depth === 0 || hasFail} style={{ marginInlineStart: depth ? 10 : 0 }}>
-      <summary className="tnode" title={suite.name}>
+    <details open={depth === 0 || hasFail}>
+      <summary className="tnode" style={{ paddingInlineStart: 6 + depth * 12 }} title={suite.name}>
         <FileText size={13} style={{ verticalAlign: "-2px" }} /> {suite.name || "(root)"} <span style={{ color: "var(--muted)" }}>({suite.tests.length}{countStr ? ` · ${countStr}` : ""})</span>
         {!!suite.name && (
           <span style={{ marginInlineStart: 6, opacity: 0.7, cursor: "pointer", display: "inline-flex", verticalAlign: "-2px" }} title={t("tip.rerunSuite", { n: suite.name })}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRerunSuite(suite.name); }}><RotateCw size={12} /></span>
         )}
       </summary>
-      <div style={{ borderInlineStart: "1px solid var(--border)", paddingInlineStart: 4 }}>
+      <div>
         {tests.map((t) => {
           // Index within the full suite (not the filtered view) so keys are
           // stable and match findKey.
           const key = `${suite.name}\n${t.name}\n${suite.tests.indexOf(t)}`;
           return (
-            <div key={key} className={`kwrow${picked === key ? " picked" : ""}`} onClick={() => onPick(t, suite.name, key)} title={`${t.status} · ${fmtMs(t.elapsed_ms)} — click for details`}>
+            <div key={key} className={`kwrow${picked === key ? " picked" : ""}`} style={{ paddingInlineStart: 8 + (depth + 1) * 12 }} onClick={() => onPick(t, suite.name, key)} title={`${t.status} · ${fmtMs(t.elapsed_ms)} — click for details`}>
               <span className={dotClass(t)} />
               {" "}{t.name}
               <div className="src">{fmtMs(t.elapsed_ms)}{t.tags.length ? ` · ${t.tags.join(", ")}` : ""}</div>

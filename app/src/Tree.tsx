@@ -3,13 +3,16 @@ import { api, type TreeNode } from "./api";
 import { useT } from "./i18n";
 import {
   ChevronRight,
+  ChevronsDownUp,
   Columns2,
   Copy,
   Crosshair,
   Expand,
   ExternalLink,
+  Ellipsis,
   Eye,
   FilePlus,
+  FilePlus2,
   Files,
   FileText,
   FlaskConical,
@@ -26,6 +29,8 @@ import {
   Pencil,
   Plus,
   Puzzle,
+  RefreshCw,
+  Search,
   Shrink,
   Sparkles,
   Trash2,
@@ -40,6 +45,18 @@ import { stripRootPrefix } from "./paths";
 import { MenuShell } from "./menu";
 import { LIMITS } from "./limits";
 import type { SplitSide } from "./splitLayout";
+
+/** Compact explorer size label: 3K, 1.2M, 800B … */
+function fmtTreeSize(n?: number): string {
+  if (n == null || !Number.isFinite(n) || n <= 0) return "";
+  if (n < 1024) return `${n}B`;
+  const units = ["K", "M", "G", "T"];
+  let v = n / 1024;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+  const rounded = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+  return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}${units[i]}`;
+}
 
 function badge(path: string): { label: string; cls: string } | null {
   const p = path.replace(/\\/g, "/");
@@ -109,6 +126,8 @@ export function TreeView({
   hoverPreviewDelayMs?: number;
 }) {
   const [filter, setFilter] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
+  const [headMenu, setHeadMenu] = useState<{ x: number; y: number } | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
   const [sub, setSub] = useState<string | null>(null);
   const [subAnchor, setSubAnchor] = useState<{ top: number; left: number; right: number; bottom: number; width: number; height: number } | null>(null);
@@ -191,16 +210,10 @@ export function TreeView({
     return s.startsWith(b) ? s.slice(b.length).replace(/^[/]/, "") : s;
   };
 
-  // Default: expand the first two levels whenever a new tree loads.
+  // Default: expand only the root so top-level folders start collapsed.
   useEffect(() => {
     const init = new Set<string>();
-    const walk = (n: TreeNode, depth: number) => {
-      if (n.is_dir && depth <= 1) {
-        init.add(n.path);
-        (n.children ?? []).forEach((c) => walk(c, depth + 1));
-      }
-    };
-    walk(tree, 0);
+    if (tree.is_dir) init.add(tree.path);
     setExpanded(init);
   }, [tree]);
 
@@ -398,28 +411,30 @@ export function TreeView({
     const capped = !f && !uncapped.has(n.path) && rawKids.length > DIR_KID_CAP;
     const shownKids = capped ? rawKids.slice(0, DIR_KID_CAP) : rawKids;
     const kids = shownKids.map((c) => renderNode(c, depth + 1)).filter(Boolean);
+    const isRoot = depth === 0;
     if (n.is_dir) {
       if (f && !n.path.toLowerCase().includes(f) && kids.every((k) => k == null)) return null;
       const open = !!f || expanded.has(n.path);
-      // NOTE: indentation comes from nesting alone (fixed ~15px per level via
-      // the child wrapper below). Do NOT add `depth * N` padding here — combined
-      // with nesting it grows quadratically and pushes deep levels off-screen
-      // (names collapse to just "…").
+      // Indentation comes from nesting alone (fixed per-level via .tree-children).
+      const rel = relOf(n.path);
+      const allStaged = gitState.stagedDirs.has(rel) && !gitState.dirtyDirs.has(rel);
+      const dirty = gitState.stagedDirs.has(rel) || gitState.dirtyDirs.has(rel);
       return (
         <div key={n.path}>
           <div
-            className="tnode"
-            style={{ paddingInlineStart: 6 }}
-            draggable
-            onDragStart={(e) => e.dataTransfer.setData("text/easyrf-move", n.path)}
-            onDragOver={(e) => e.preventDefault()}
+            className={`tnode folder${open ? " open" : ""}${isRoot ? " root" : ""}`}
+            style={{ paddingInlineStart: 6 + depth * 12 }}
+            draggable={!isRoot}
+            onDragStart={(e) => { if (!isRoot) e.dataTransfer.setData("text/easyrf-move", n.path); }}
+            onDragOver={(e) => { if (!isRoot) e.preventDefault(); }}
             onDrop={(e) => {
+              if (isRoot) return;
               e.preventDefault();
               const src = e.dataTransfer.getData("text/easyrf-move");
               if (src && src !== n.path) void moveWithImports(src, n.path);
             }}
             onClick={() => { clearHover(); toggle(n.path); }}
-            onDoubleClick={() => { clearHover(); onOpenFolder?.(n.path); }}
+            onDoubleClick={() => { clearHover(); if (!isRoot) onOpenFolder?.(n.path); }}
             onMouseEnter={(e) => scheduleHover(n.path, true, (e.currentTarget as HTMLElement).getBoundingClientRect())}
             onMouseLeave={clearHover}
             onContextMenu={(e) => {
@@ -428,24 +443,59 @@ export function TreeView({
               setMenu({ x: e.clientX, y: e.clientY, path: n.path, isDir: true });
             }}
           >
-            <span style={{ color: open ? "var(--accent)" : "var(--faint)", display: "inline-block", width: 14 }}>
-              {open ? "▾" : "▸"}
-            </span>{" "}
+            <span className={`tree-chev${open ? " open" : ""}`} aria-hidden="true">
+              <ChevronRight size={14} />
+            </span>
             <FolderIcon packId={iconPack} path={n.path} open={open} />
-            {n.name}
-            {(() => {
-              const rel = relOf(n.path);
-              const allStaged = gitState.stagedDirs.has(rel) && !gitState.dirtyDirs.has(rel);
-              if (allStaged) return <span className="git-dot staged" title={t("git.treeStaged")} />;
-              if (gitState.stagedDirs.has(rel) || gitState.dirtyDirs.has(rel)) return <span className="git-dot unstaged" title={t("git.treeDirty")} />;
-              return null;
-            })()}
+            <span className="tree-name" dir="auto">{n.name}</span>
+            {allStaged
+              ? <span className="git-dot staged" title={t("git.treeStaged")} />
+              : dirty
+                ? <span className="git-dot unstaged" title={t("git.treeDirty")} />
+                : null}
+            {!isRoot && <span className="tree-size">{fmtTreeSize(n.size)}</span>}
+            {isRoot && (
+              <span className="tree-root-actions" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  title={t("tree.newFileRoot")}
+                  aria-label={t("tree.newFileRoot")}
+                  onClick={() => newFile(n.path).catch((e) => onNotify(String(e), "error"))}
+                >
+                  <FilePlus2 size={15} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  title={t("tree.newFolderRoot")}
+                  aria-label={t("tree.newFolderRoot")}
+                  onClick={() => newFolder(n.path).catch((e) => onNotify(String(e), "error"))}
+                >
+                  <FolderPlus size={15} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  title={t("tree.refresh")}
+                  aria-label={t("tree.refresh")}
+                  onClick={() => refresh()}
+                >
+                  <RefreshCw size={14} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  title={expanded.size > 1 ? t("tree.collapse") : t("tree.expand")}
+                  aria-label={expanded.size > 1 ? t("tree.collapse") : t("tree.expand")}
+                  onClick={() => (expanded.size > 1 ? collapseAll() : expandAll())}
+                >
+                  <ChevronsDownUp size={15} aria-hidden />
+                </button>
+              </span>
+            )}
           </div>
           {open && <div className="tree-children">{kids}
             {capped && (
               <button
-                className="tnode file"
-                style={{ paddingInlineStart: 20, color: "var(--accent)", cursor: "pointer" }}
+                className="tnode file tree-more"
+                style={{ paddingInlineStart: 6 + (depth + 1) * 12 }}
                 onClick={(e) => { e.stopPropagation(); setUncapped((s) => new Set(s).add(n.path)); }}
                 title={`Show all ${rawKids.length} items (rendering ${DIR_KID_CAP} for speed)`}
               >
@@ -460,7 +510,8 @@ export function TreeView({
     const b = badge(n.path);
     if (renaming === n.path) {
       return (
-        <div key={n.path} style={{ paddingInlineStart: 20 }}>
+        <div key={n.path} className="tree-rename-row" style={{ paddingInlineStart: 6 + depth * 12 }}>
+          <span className="tree-chev-spacer" aria-hidden="true" />
           <input
             autoFocus
             value={renameVal}
@@ -470,16 +521,24 @@ export function TreeView({
               if (e.key === "Escape") setRenaming(null);
             }}
             onBlur={() => setRenaming(null)}
-            style={{ width: "90%", fontFamily: "var(--mono)", fontSize: 12 }}
+            style={{ flex: 1, minWidth: 0, fontFamily: "var(--mono)", fontSize: 12 }}
           />
         </div>
       );
     }
+    const fileRel = relOf(n.path);
+    const fileGit = gitState.staged.has(fileRel)
+      ? { cls: "staged", title: t("git.treeStagedFile") }
+      : gitState.unstaged.has(fileRel)
+        ? { cls: "unstaged", title: t("git.treeUnstagedFile") }
+        : gitState.untracked.has(fileRel)
+          ? { cls: "untracked", title: t("git.treeUntrackedFile") }
+          : null;
     return (
       <div
         key={n.path}
         className={`tnode file${activeFile === n.path ? " active" : ""}`}
-        style={{ paddingInlineStart: 20 }}
+        style={{ paddingInlineStart: 6 + depth * 12 }}
         onClick={() => { clearHover(); onOpen(n.path); }}
         onMouseEnter={(e) => scheduleHover(n.path, false, (e.currentTarget as HTMLElement).getBoundingClientRect())}
         onMouseLeave={clearHover}
@@ -491,71 +550,117 @@ export function TreeView({
           setMenu({ x: e.clientX, y: e.clientY, path: n.path, isDir: false });
         }}
       >
+        <span className="tree-chev-spacer" aria-hidden="true" />
         <FileIcon packId={iconPack} path={n.path} />
-        {n.name}{b && <span className={`badge ${b.cls}`}>{b.label}</span>}
-        {(() => {
-          const rel = relOf(n.path);
-          if (gitState.staged.has(rel)) return <span className="git-dot staged" title={t("git.treeStagedFile")} />;
-          if (gitState.unstaged.has(rel)) return <span className="git-dot unstaged" title={t("git.treeUnstagedFile")} />;
-          if (gitState.untracked.has(rel)) return <span className="git-dot untracked" title={t("git.treeUntrackedFile")} />;
-          return null;
-        })()}
+        <span className="tree-name" dir="auto">{n.name}</span>
+        {b && <span className={`badge ${b.cls}`}>{b.label}</span>}
+        {fileGit && <span className={`git-dot ${fileGit.cls}`} title={fileGit.title} />}
+        <span className="tree-size">{fmtTreeSize(n.size)}</span>
       </div>
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <div className="explorer-tools">
-        <div className="explorer-search-wrap">
-          <input
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder={t("tree.filter")}
-            aria-label={t("tree.filter")}
-          />
-          {!!filter && (
-            <button
-              className="explorer-search-clear"
-              onClick={() => setFilter("")}
-              title={t("common.clear")}
-              aria-label={t("common.clear")}
-            >
-              <span aria-hidden><X size={12} /></span>
-            </button>
-          )}
-        </div>
-        <div className="explorer-create-row">
-          <button
-            className="explorer-create-btn"
-            title={t("tree.newFileRoot")}
-            onClick={() => newFile(root).catch((e) => onNotify(String(e), "error"))}
-          >
-            <span aria-hidden className="explorer-plus">+</span><span>{t("tree.newFileShort")}</span>
-          </button>
-          <button
-            className="explorer-create-btn"
-            title={t("tree.newFolderRoot")}
-            onClick={() => newFolder(root).catch((e) => onNotify(String(e), "error"))}
-          >
-            <span aria-hidden className="explorer-plus">+</span><span>{t("tree.newFolderShort")}</span>
-          </button>
-        </div>
-        <div className="explorer-view-row" role="toolbar" aria-label={t("tree.filter")}>
-          <button className="explorer-view-btn" title={t("tree.expand")} onClick={expandAll}>
-            {t("tree.expandShort")}
-          </button>
-          <button className="explorer-view-btn" title={t("tree.collapse")} onClick={collapseAll}>
-            {t("tree.collapseShort")}
-          </button>
-          <button className="explorer-view-btn explorer-refresh" title={t("tree.refresh")} aria-label={t("tree.refresh")} onClick={() => refresh()}>
-            <span aria-hidden className="explorer-refresh-ic">↻</span><span>{t("tree.refreshShort")}</span>
-          </button>
-        </div>
+    <div className="exp-tree" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <div className="exp-head">
+        <span className="exp-head-title">{t("dock.explorer")}</span>
+        <span style={{ flex: 1 }} />
+        <button
+          type="button"
+          className="exp-head-btn"
+          title={t("tree.filter")}
+          aria-label={t("tree.filter")}
+          aria-expanded={showSearch || !!filter}
+          onClick={() => setShowSearch((v) => !v)}
+        >
+          <Search size={15} aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="exp-head-btn"
+          title={lang === "ar" ? "المزيد" : "More actions"}
+          aria-label={lang === "ar" ? "المزيد" : "More actions"}
+          aria-haspopup="menu"
+          aria-expanded={!!headMenu}
+          onClick={(e) => {
+            const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+            setHeadMenu({
+              x: Math.max(8, Math.min(window.innerWidth - 250, r.right - 220)),
+              y: r.bottom + 4,
+            });
+          }}
+        >
+          <Ellipsis size={16} aria-hidden />
+        </button>
       </div>
-      <div className="tree" ref={treeRef} onClick={() => { setMenu(null); setSub(null); }} onScrollCapture={clearHover}>
+      {(showSearch || !!filter) && (
+        <div className="exp-search-row">
+          <div className="explorer-search-wrap">
+            <input
+              autoFocus
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder={t("tree.filter")}
+              aria-label={t("tree.filter")}
+            />
+            {!!filter && (
+              <button
+                type="button"
+                className="explorer-search-clear"
+                onClick={() => setFilter("")}
+                title={t("common.clear")}
+                aria-label={t("common.clear")}
+              >
+                <span aria-hidden><X size={12} /></span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="tree exp-tree-list" ref={treeRef} onClick={() => { setMenu(null); setSub(null); setHeadMenu(null); }} onScrollCapture={clearHover}>
         {renderNode(tree)}
       </div>
+      {headMenu && (
+        <>
+          <div
+            className="ctx-veil"
+            onClick={() => setHeadMenu(null)}
+            onContextMenu={(e) => { e.preventDefault(); setHeadMenu(null); }}
+          />
+          <MenuShell
+            className="ctx-menu exp-more-menu"
+            style={{ left: headMenu.x, top: headMenu.y }}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <button className="ctx-item" onClick={() => { setHeadMenu(null); void newFile(root).catch((e) => onNotify(String(e), "error")); }}>
+              <span className="ctx-ic"><FilePlus2 size={14} /></span>
+              <span className="ctx-label">{t("tree.newFile")}</span>
+            </button>
+            <button className="ctx-item" onClick={() => { setHeadMenu(null); void newFolder(root).catch((e) => onNotify(String(e), "error")); }}>
+              <span className="ctx-ic"><FolderPlus size={14} /></span>
+              <span className="ctx-label">{t("tree.newFolder")}</span>
+            </button>
+            <div className="ctx-sep" />
+            <button className="ctx-item" onClick={() => { setHeadMenu(null); expandAll(); }}>
+              <span className="ctx-ic"><Expand size={14} /></span>
+              <span className="ctx-label">{t("tree.expand")}</span>
+            </button>
+            <button className="ctx-item" onClick={() => { setHeadMenu(null); collapseAll(); }}>
+              <span className="ctx-ic"><Shrink size={14} /></span>
+              <span className="ctx-label">{t("tree.collapse")}</span>
+            </button>
+            <button className="ctx-item" onClick={() => { setHeadMenu(null); void refresh(); }}>
+              <span className="ctx-ic"><RefreshCw size={14} /></span>
+              <span className="ctx-label">{t("tree.refresh")}</span>
+            </button>
+            <div className="ctx-sep" />
+            <button className="ctx-item" onClick={() => { setHeadMenu(null); setShowSearch(true); }}>
+              <span className="ctx-ic"><Search size={14} /></span>
+              <span className="ctx-label">{t("tree.filter")}</span>
+            </button>
+          </MenuShell>
+        </>
+      )}
       {menu && (() => {
         const m = menu;
         const node = findNode(tree, m.path);

@@ -7514,3 +7514,217 @@ html[data-term-design="neon"] .term-pane.busy, .term-root[data-term-design="neon
 
 /* Terminal output context-menu separator (scroll actions group). */
 .term-ctxmenu .term-ctxsep { height: 1px; background: var(--border); margin: 3px 4px; border-radius: 1px; }
+
+/* ---------- Explorer (VS Code-style tree redesign) ---------- */
+.exp-tree { min-width: 0; }
+.exp-head {
+  display: flex; align-items: center; gap: 4px;
+  padding: 9px 10px 5px; min-width: 0; flex: none;
+}
+.exp-head-title {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.1px; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.exp-head-btn {
+  flex: none; width: 28px; height: 28px; padding: 0; min-width: 0; min-height: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.exp-head-btn:hover { background: var(--panel2); color: var(--text); border-color: var(--border); }
+.exp-search-row { padding: 0 10px 7px; flex: none; min-width: 0; }
+.exp-search-row .explorer-search-wrap input { height: 31px; font-size: 12px; }
+.exp-tree-list.tree { padding: 2px 0 18px; }
+.exp-tree .tnode {
+  display: flex; align-items: center; gap: 7px;
+  min-height: 29px; padding: 4px 10px;
+  border: 0; border-radius: 0;
+  font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.4;
+  color: var(--text); letter-spacing: 0; cursor: pointer;
+  white-space: nowrap; overflow: visible; text-overflow: clip;
+  user-select: none; -webkit-user-select: none;
+}
+.exp-tree .tnode:hover { background: color-mix(in srgb, var(--panel2) 78%, transparent); }
+.exp-tree .tnode.folder { font-weight: 500; }
+.exp-tree .tnode.folder.root {
+  min-height: 35px; padding-top: 6px; padding-bottom: 6px;
+  font-weight: 700; font-size: 13.5px; gap: 6px;
+}
+.exp-tree .tnode.folder.root:hover { background: transparent; }
+.exp-tree .tnode.file.active {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text); font-weight: 600;
+  border-inline-start: 0; border-left: 0;
+  box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+}
+.exp-tree .tnode .tree-name {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.exp-tree .tnode .badge { display: none; }
+.exp-tree .tree-chev, .exp-tree .tree-chev-spacer {
+  flex: none; width: 14px; height: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--faint); transition: transform 0.12s ease; visibility: hidden;
+}
+.exp-tree .tree-chev { visibility: visible; }
+.exp-tree .tree-chev.open { transform: rotate(90deg); color: var(--muted); }
+[dir="rtl"] .exp-tree .tree-chev { transform: scaleX(-1); }
+[dir="rtl"] .exp-tree .tree-chev.open { transform: scaleX(-1) rotate(90deg); }
+.exp-tree .tree-ico {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 17px; margin-inline-end: 0; vertical-align: 0;
+}
+.exp-tree .tree-ico svg { width: 15px; height: 15px; display: block; }
+.exp-tree .tree-size {
+  flex: none; margin-inline-start: 4px; min-width: 30px;
+  text-align: end; font-family: var(--mono); font-size: 10.5px;
+  font-weight: 600; color: var(--faint); letter-spacing: 0;
+  font-variant-numeric: tabular-nums; opacity: 0.9;
+}
+.exp-tree .tnode.root .tree-size { display: none; }
+.exp-tree .tree-root-actions {
+  flex: none; margin-inline-start: auto;
+  display: inline-flex; align-items: center; gap: 2px;
+}
+.exp-tree .tree-root-actions button {
+  width: 27px; height: 27px; min-width: 0; min-height: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.exp-tree .tree-root-actions button:hover { background: var(--panel2); color: var(--text); }
+.exp-tree .tree-children {
+  margin-inline-start: 0;
+  border-inline-start: 0; border-left: 0;
+  padding-inline-start: 0;
+  min-width: 0;
+}
+.exp-tree .tree-rename-row { display: flex; align-items: center; gap: 7px; padding: 3px 10px; min-height: 29px; }
+.exp-tree .tree-more {
+  width: 100%; justify-content: flex-start; padding-inline-start: 31px;
+  color: var(--accent); background: transparent; border: 0; text-align: start;
+  font-family: inherit; font-size: 12px; cursor: pointer;
+}
+.exp-tree .tree-more:hover { background: var(--panel2); }
+.exp-tree .git-dot { flex: none; width: 7px; height: 7px; margin-inline-end: 2px; }
+
+/* ---------- tighter dock panel spacing (less wasted outer margin) ---------- */
+.sidebody, .bottombody, .dockbody { padding: 4px 6px 6px; }
+.dock-peek { padding: 4px 6px 6px; }
+.panel { padding: 0; gap: 8px; }
+.panel-card { padding: 8px 10px; }
+/* Explorer: trim outer + row padding so the tree uses the dock width. */
+.exp-head { padding: 5px 6px 3px; }
+.exp-search-row { padding: 0 6px 5px; }
+.exp-tree .tnode { padding-inline: 6px; }
+.exp-tree .tree-children { margin-inline-start: 0; }
+.exp-tree .tree-root-actions button { width: 25px; height: 25px; }
+
+/* Same full-width flattened indentation as Explorer for nested panel trees. */
+.kv-tree .kv-dir { margin-inline-start: 0 !important; }
+.kv-tree .kv-kids,
+.kv-tree .kv-items {
+  margin-inline-start: 0; border-inline-start: 0; padding-inline-start: 0;
+}
+.kv-tree .kv-items { margin: 2px 0 6px; gap: 1px; }
+.kv-tree .kv-sum { padding-block: 5px; border-radius: 8px; }
+.kv-tree .kv-sum:hover { background: var(--panel2); }
+.kv-tree .kvrow { width: 100%; }
+/* Results report tree: rows span the full pane too. */
+.results-main details > summary { border-radius: 8px; }
+.results-main details > summary:hover { background: var(--panel2); }
+.results-main details > details { margin-inline-start: 0; }
+.results-main .kwrow { border-radius: 8px; }
+
+/* ---------- unified panel shell + flat VS Code-style content for all panels ---------- */
+.panel-shell {
+  display: flex; flex-direction: column;
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  max-width: 100%; max-height: 100%; overflow: hidden;
+}
+.panel-shell-head {
+  flex: none; display: flex; align-items: center; gap: 4px;
+  padding: 5px 6px 3px; min-width: 0;
+}
+.panel-shell-title {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.1px; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.panel-shell-body {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.panel-shell-body > * {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  max-width: 100%; max-height: 100%; box-sizing: border-box;
+}
+.panel-shell-body > .panel,
+.panel-shell-body > .git-panel,
+.panel-shell-body > .codeeditor-panel,
+.panel-shell-body > .results-layout {
+  overflow-y: auto; overflow-x: hidden;
+}
+.panel-shell-body > .panel.kv-panel { overflow: hidden; }
+.panel-shell-body > .term-root { width: 100%; max-width: 100%; overflow: hidden; }
+.panel-shell-body > .explorer-body { overflow: hidden; }
+
+/* Flat, full-width panel rows (Explorer-like structure) */
+.panel-shell-body .panel { padding: 0; gap: 4px; font-size: 12.5px; }
+.panel-shell-body .panel > .panel-card {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 7px 4px;
+  margin: 0 !important;
+}
+.panel-shell-body .panel > .panel-card:hover { background: color-mix(in srgb, var(--panel2) 55%, transparent); }
+.panel-shell-body .panel-card.panel-toolbar,
+.panel-shell-body .panel > .panel-toolbar {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  padding: 5px 4px !important;
+  margin: 0 !important;
+  gap: 5px;
+}
+.panel-shell-body .panel-card.panel-toolbar input,
+.panel-shell-body .panel-card.panel-toolbar select,
+.panel-shell-body .panel-card.panel-toolbar button {
+  min-height: 30px !important;
+  height: 30px;
+  font-size: 12px !important;
+}
+.panel-shell-body .kwrow,
+.panel-shell-body .git-row {
+  border-radius: 0;
+  padding-block: 5px;
+}
+.panel-shell-body .kwrow:hover,
+.panel-shell-body .git-row:hover {
+  background: color-mix(in srgb, var(--panel2) 70%, transparent);
+}
+.panel-shell-body .kwrow.picked {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+}
+
+/* Built-in docs (Generics / Generators) inside the Libraries panel. */
+.libs-builtin-info { display: flex; flex-direction: column; gap: 6px; }
+.libs-lib-info { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.55; min-width: 0; }
+.libs-lib-info > b { font-size: 12.5px; }
+.libs-lib-info > code, .libs-kw-doc > code {
+  font-family: var(--mono); font-size: 11px; color: var(--accent);
+  overflow-wrap: anywhere; display: block;
+}
+.libs-example {
+  margin: 4px 0 0; padding: 7px 9px; border-radius: 8px;
+  background: var(--log-bg); color: var(--log-fg);
+  font-family: var(--mono); font-size: 11px; line-height: 1.55;
+  white-space: pre-wrap; overflow: auto; max-height: 200px;
+}
+.libs-kw-doc { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; min-width: 0; }
+.libs-lib-pill { max-width: 190px; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
