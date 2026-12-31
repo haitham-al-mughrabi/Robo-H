@@ -48,7 +48,9 @@ function parseTestBlock(block: string): {
 }
 
 function localPreview(name: string, doc: string, tags: string, timeout: string, setupKw: string, setupArgs: string, rows: string[], teardownKw: string, teardownArgs: string): string {
-  let out = `${name || "<Name>"}\n    [Documentation]    ${doc.trim() || name || "<Name>"}\n`;
+  const docLines = (doc.trim() || name || "<Name>").split("\n").map((l) => l.trim());
+  let out = `${name || "<Name>"}\n    [Documentation]    ${docLines[0] ?? ""}\n`;
+  for (const extra of docLines.slice(1)) out += `    ...    ${extra}\n`;
   if (tags.trim()) out += `    [Tags]    ${tags.trim()}\n`;
   if (timeout.trim()) out += `    [Timeout]    ${timeout.trim()}\n`;
   if (setupKw.trim()) out += `    [Setup]    ${setupKw.trim()}${setupArgs.trim() ? `    ${setupArgs.trim()}` : ""}\n`;
@@ -77,7 +79,7 @@ export default function TestBuilder({ root, defaultFile, index, onReloadIndex, o
   const [name, setName] = useState("");
   const [doc, setDoc] = useState("");
   const [tags, setTags] = useState("");
-  const [timeout, setTimeout] = useState("");
+  const [timeout, setTimeoutVal] = useState("");
   const [setupKw, setSetupKw] = useState("");
   const [setupArgs, setSetupArgs] = useState("");
   const [teardownKw, setTeardownKw] = useState("");
@@ -110,26 +112,28 @@ export default function TestBuilder({ root, defaultFile, index, onReloadIndex, o
   }, [targetFile, newFileMode]);
 
   useEffect(() => {
-    if (!editName || newFileMode) return;
+    if (!editName || newFileMode || !targetFile) return;
+    let alive = true;
     api.getTestBlock(targetFile, editName).then((b) => {
-      if (!b) return;
+      if (!alive || !b) return;
       const f = parseTestBlock(b);
       setName(f.name);
       setDoc(f.doc);
       setTags(f.tags);
-      setTimeout(f.timeout);
+      setTimeoutVal(f.timeout);
       setSetupKw(f.setupKw);
       setSetupArgs(f.setupArgs);
       setTeardownKw(f.teardownKw);
       setTeardownArgs(f.teardownArgs);
       setRows(f.rows);
-    }).catch((e) => setError(String(e)));
+    }).catch((e) => { if (alive) setError(String(e)); });
+    return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editName]);
+  }, [editName, targetFile, newFileMode]);
 
   function startNew() {
     setEditName("");
-    setName(""); setDoc(""); setTags(""); setTimeout("");
+    setName(""); setDoc(""); setTags(""); setTimeoutVal("");
     setSetupKw(""); setSetupArgs(""); setTeardownKw(""); setTeardownArgs("");
     setRows([]); setError("");
   }
@@ -279,14 +283,14 @@ export default function TestBuilder({ root, defaultFile, index, onReloadIndex, o
         <div className="builder-grid">
           <div>
             <div className="row" style={{ marginTop: 8 }}>
-              <label style={{ fontSize: 12 }}><input type="checkbox" checked={newFileMode} onChange={(e) => setNewFileMode(e.target.checked)} /> {t("test.newFile")}</label>
+              <label style={{ fontSize: 12 }}><input type="checkbox" checked={newFileMode} onChange={(e) => { setNewFileMode(e.target.checked); if (e.target.checked) setEditName(""); }} /> {t("test.newFile")}</label>
             </div>
             {newFileMode ? (
               <input value={newPath} onChange={(e) => setNewPath(e.target.value)} placeholder="Tests/New_Suite.robot"
                 style={{ width: "100%", fontFamily: "var(--mono)", fontSize: 12 }} />
             ) : (
               <div className="row">
-                <input value={targetFile} onChange={(e) => setTargetFile(e.target.value)} title="Target .robot suite"
+                <input value={targetFile} onChange={(e) => { const v = e.target.value; setTargetFile(v); if (editName) startNew(); }} title="Target .robot suite"
                   style={{ flex: 1, fontFamily: "var(--mono)", fontSize: 12 }} />
                 <select value={editName} onChange={(e) => { e.target.value ? setEditName(e.target.value) : startNew(); }} title={t("common.editExisting")}>
                   <option value="">{t("test.newTest")}</option>
@@ -306,7 +310,7 @@ export default function TestBuilder({ root, defaultFile, index, onReloadIndex, o
               </div>
               <div style={{ width: 130 }}>
                 <label style={{ fontSize: 12 }}>{t("test.timeout")}</label>
-                <input value={timeout} onChange={(e) => setTimeout(e.target.value)} placeholder="5m" style={{ width: "100%", fontFamily: "var(--mono)", fontSize: 12 }} />
+                <input value={timeout} onChange={(e) => setTimeoutVal(e.target.value)} placeholder="5m" style={{ width: "100%", fontFamily: "var(--mono)", fontSize: 12 }} />
               </div>
             </div>
 

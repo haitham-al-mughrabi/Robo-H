@@ -40,6 +40,7 @@ function cmdGroupOf(id: string): CmdGroup {
     case "newWindow":
     case "new-proj":
     case "close":
+    case "manage-libraries":
       return "project";
     case "git":
     case "toggle-git-badges":
@@ -152,6 +153,7 @@ function cmdGroupOf(id: string): CmdGroup {
     id === "evidence" ||
     id === "todos" ||
     id === "stats" ||
+    id === "filehistory" ||
     id === "reset-layout" ||
     id === "toggle-left" ||
     id === "toggle-right" ||
@@ -180,6 +182,10 @@ function cmdGroupOf(id: string): CmdGroup {
     id === "lang" ||
     id === "settings" ||
     id === "shortcuts" ||
+    id === "users" ||
+    id === "about" ||
+    id === "project-lock" ||
+    id === "lock-now" ||
     id === "python-detect" ||
     id === "python-list" ||
     id === "robot-version" ||
@@ -217,11 +223,6 @@ function scoreHay(hay: string, needle: string): number {
   if (first) return 2;
   if (h.includes(n)) return 3;
   return fuzzy(h, n) ? 4 : -1;
-}
-
-function matchesCmd(title: string, hint: string | undefined, shortcut: string | undefined, q: string): boolean {
-  if (!q.trim()) return true;
-  return scoreHay(`${title} ${hint ?? ""} ${shortcut ?? ""}`, q) >= 0;
 }
 
 type Row = {

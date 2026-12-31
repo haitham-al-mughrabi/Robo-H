@@ -135,9 +135,9 @@ export default function ImportsPanel({ root, onJump, onChanged }: {
                 )}
                 <button onClick={() => {
                   try {
-                    void navigator.clipboard.writeText(im.path);
+                    void navigator.clipboard.writeText(im.path).catch(() => { void copyFallback(im.path); });
                   } catch {
-                    copyFallback(im.path);
+                    void copyFallback(im.path);
                   }
                 }} title={t("imports.copyHint")}>⧉</button>
               </div>

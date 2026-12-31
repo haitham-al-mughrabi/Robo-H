@@ -6,6 +6,7 @@ import BrowserLink from "./BrowserLink";
 import type { Settings } from "./settings";
 import { AlertTriangle, Check, Copy, FileText, Pencil, Trash2, X } from "lucide-react";
 import { joinRoot, stripRootPrefix } from "./paths";
+import { copyFallback } from "./dialog";
 import {
   composeSelector,
   decomposeSelector,
@@ -257,12 +258,14 @@ export default function LocatorBuilder({ root, defaultFile, initialSelector, ind
     for (const v of vars) {
       if (v.source.endsWith(".py")) seen.add(v.source);
     }
-    const all = [...seen].sort();
+    const all = [...seen];
+    if (defaultFile && defaultFile.toLowerCase().endsWith(".py") && !seen.has(defaultFile)) all.push(defaultFile);
+    all.sort();
     // Prefer POM/Locators/** files at the top, keep the rest as fallback.
     const loc = all.filter((s) => s.toLowerCase().includes("locator"));
     const rest = all.filter((s) => !s.toLowerCase().includes("locator"));
     return [...loc, ...rest];
-  }, [vars]);
+  }, [vars, defaultFile]);
 
   const [targetFile, setTargetFile] = useState(defaultFile ?? "");
   const [newFileMode, setNewFileMode] = useState(false);
@@ -589,9 +592,9 @@ export default function LocatorBuilder({ root, defaultFile, initialSelector, ind
       setTimeout(() => setCopied(""), 1200);
     };
     try {
-      void navigator.clipboard.writeText(text).then(done).catch(() => done());
+      void navigator.clipboard.writeText(text).then(done, () => { void copyFallback(text).then(done, done); });
     } catch {
-      done();
+      void copyFallback(text).then(done, done);
     }
   }
 
@@ -696,7 +699,7 @@ export default function LocatorBuilder({ root, defaultFile, initialSelector, ind
             <div className="kwbuilder-section">
               <h4>{t("loc.details")}<span className="spacer" />
                 <label style={{ fontSize: 11, fontWeight: 400 }}>
-                  <input type="checkbox" checked={newFileMode} onChange={(e) => setNewFileMode(e.target.checked)} /> {t("loc.newFile")}
+                  <input type="checkbox" checked={newFileMode} onChange={(e) => { const on = e.target.checked; setNewFileMode(on); if (on) startNew(); }} /> {t("loc.newFile")}
                 </label>
               </h4>
               {newFileMode ? (
@@ -710,7 +713,7 @@ export default function LocatorBuilder({ root, defaultFile, initialSelector, ind
               ) : (
                 <>
                 <label style={{ fontSize: 12, display: "block" }}>{t("loc.target")}
-                  <select value={targetFile} onChange={(e) => { setTargetFile(e.target.value); setEditName(""); }}
+                  <select value={targetFile} onChange={(e) => { setTargetFile(e.target.value); startNew(); }}
                     dir="ltr" style={{ width: "100%", fontFamily: "var(--mono)", fontSize: 12, marginTop: 4 }}>
                     {!targetFile && <option value="">—</option>}
                     {locatorFiles.map((f) => <option key={f} value={f}>{f}</option>)}

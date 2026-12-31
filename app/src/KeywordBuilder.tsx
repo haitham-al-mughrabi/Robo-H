@@ -138,9 +138,9 @@ function retsToString(list: RetItem[]): string {
   return list.map(formatRet).filter(Boolean).join("    ");
 }
 
-function parseBlock(block: string): { name: string; doc: string; args: ArgItem[]; returns: RetItem[]; rows: string[] } {
+function parseBlock(block: string): { name: string; doc: string; args: ArgItem[]; returns: RetItem[]; rows: string[]; settings: string[] } {
   const lines = block.split("\n");
-  const out = { name: "", doc: "", args: [] as ArgItem[], returns: [] as RetItem[], rows: [] as string[] };
+  const out = { name: "", doc: "", args: [] as ArgItem[], returns: [] as RetItem[], rows: [] as string[], settings: [] as string[] };
   if (!lines.length) return out;
   out.name = lines[0].trim();
   const docParts: string[] = [];
@@ -184,8 +184,17 @@ function parseBlock(block: string): { name: string; doc: string; args: ArgItem[]
       }
       continue;
     }
-    // Other [Settings] (e.g. [Tags]) are not steps.
-    if (t.startsWith("[") && t.endsWith("]")) continue;
+    // Other keyword settings (e.g. [Tags], [Timeout], [Teardown]) are not
+    // steps, but must be preserved on save — keep them plus `...` continuations.
+    if (t.startsWith("[")) {
+      let setting = t;
+      while (i + 1 < lines.length && lines[i + 1].trim().startsWith("...")) {
+        i++;
+        setting += `\n${lines[i].trim()}`;
+      }
+      out.settings.push(setting);
+      continue;
+    }
     if (t.startsWith("...")) {
       // Continuation of the previous step (named args split over lines).
       const c = t.slice(3).trim();
@@ -201,7 +210,7 @@ function parseBlock(block: string): { name: string; doc: string; args: ArgItem[]
   return out;
 }
 
-function localPreview(layer: string, name: string, doc: string, args: ArgItem[], rows: string[], returns: RetItem[]): string {
+function localPreview(layer: string, name: string, doc: string, args: ArgItem[], rows: string[], returns: RetItem[], settings: string[] = []): string {
   const tag = layer === "UI/Generic" || layer === "UI/Pages" ? "Single-Action-Keyword"
     : layer === "UI/Modules" ? "Module-Keyword"
     : layer === "API/Calls" ? "Single-Action Keyword"
@@ -214,6 +223,7 @@ function localPreview(layer: string, name: string, doc: string, args: ArgItem[],
   let out = `${title}\n    [Documentation]    ${docLines[0] ?? ""}\n`;
   for (const d of docLines.slice(1)) out += `    ...    ${d}\n`;
   if (!doc) out = `${title}\n    [Documentation]    Name: ${title}\n    ...    Type: [${tag}]\n`;
+  for (const st of settings) for (const ln of st.split("\n")) if (ln.trim()) out += `    ${ln.trim()}\n`;
   const argStr = argsToString(args);
   if (argStr) out += `    [Arguments]    ${argStr}\n`;
   if (!rows.length) out += "    No Operation\n";
@@ -540,6 +550,7 @@ export default function KeywordBuilder({ root, file, index, onReloadIndex, onClo
   const [args, setArgs] = useState<ArgItem[]>([]);
   const [returns, setReturns] = useState<RetItem[]>([]);
   const [rows, setRows] = useState<string[]>([]);
+  const [settingsRows, setSettingsRows] = useState<string[]>([]);
   const [selRow, setSelRow] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -752,7 +763,7 @@ export default function KeywordBuilder({ root, file, index, onReloadIndex, onClo
   useEffect(() => {
     if (effImpl === "python" && !pyCodeTouched) setPyCode(scaffoldPyCode());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effImpl, pyFile, pyNewName, pyStyle, pyReturn, pyTags, pyAsync, pyScope, pyTypes]);
+  }, [effImpl, pyFile, pyNewName, pyStyle, pyReturn, pyTags, pyAsync, pyScope, pyTypes, name, doc, args, returns, pyFunc]);
 
   const scaffoldJsCode = (): string =>
     `(elements, arg) => {\n    return document.documentElement.scrollHeight > document.documentElement.clientHeight;\n}`;
@@ -1647,6 +1658,7 @@ export default function KeywordBuilder({ root, file, index, onReloadIndex, onClo
       setArgs(f.args);
       setReturns(f.returns);
       setRows(f.rows);
+      setSettingsRows(f.settings);
       setSelRow(f.rows.length - 1);
       clearStepCreator();
     }).catch((e) => setError(String(e))).finally(() => setOriginalLoading(false));
@@ -1660,6 +1672,7 @@ export default function KeywordBuilder({ root, file, index, onReloadIndex, onClo
     setArgs([]);
     setReturns([]);
     setRows([]);
+    setSettingsRows([]);
     setSelRow(-1);
     setError("");
     setOriginalBlock("");
@@ -2027,7 +2040,7 @@ export default function KeywordBuilder({ root, file, index, onReloadIndex, onClo
   const argStr = useMemo(() => argsToString(args), [args]);
   const retStr = useMemo(() => retsToString(returns), [returns]);
   const displayName = name.trim() || editName.trim();
-  const preview = useMemo(() => localPreview(layer, displayName, doc, args, rows, returns), [layer, displayName, doc, args, rows, returns]);
+  const preview = useMemo(() => localPreview(layer, displayName, doc, args, rows, returns, settingsRows), [layer, displayName, doc, args, rows, returns, settingsRows]);
   const depths = useMemo(() => blockDepths(rows), [rows]);
   const blockIssues = useMemo(() => validateBlocks(rows), [rows]);
   const issueByRow = useMemo(() => {
@@ -2294,7 +2307,7 @@ export default function KeywordBuilder({ root, file, index, onReloadIndex, onClo
       }
       const target = await resolveTarget();
       const steps = rows.map((r) => ({ keyword: r, args: "" }));
-      const block = await api.keywordBlock(layerOf(target), name.trim(), doc, argStr, steps, retStr);
+      const block = await api.keywordBlock(layerOf(target), name.trim(), doc, argStr, steps, retStr, settingsRows);
       await api.upsertKeywordInFile(target, editName || null, block);
       const stmts = await api.importsForBody(root, target, `${block}\n${argStr}`);
       let applied: string[] = [];

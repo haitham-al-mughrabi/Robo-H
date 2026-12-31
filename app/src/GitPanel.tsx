@@ -134,7 +134,7 @@ export default function GitPanel({ root, onChanged, ai, fileFilter, onClearFileF
       const name = headArrow ? r.slice("HEAD -> ".length) : r;
       if (headArrow) out.push({ label: "HEAD", kind: "head" });
       if (name.startsWith("tag: ")) out.push({ label: name.slice(5), kind: "tag" });
-      else if (name.includes("/")) out.push({ label: name, kind: "rem" });
+      else if (name.startsWith("origin/") || name.startsWith("upstream/") || name.includes("remotes/")) out.push({ label: name, kind: "rem" });
       else if (name) out.push({ label: name, kind: "br" });
     }
     return out;
@@ -326,7 +326,7 @@ export default function GitPanel({ root, onChanged, ai, fileFilter, onClearFileF
         <button onClick={() => run(() => api.gitPull(root), { worktree: true })} disabled={busy} title={t("git.pullHint")}>⤓ {t("git.pull")}</button>
         <button onClick={() => run(() => api.gitPush(root))} disabled={busy} title={t("git.pushHint")}>⤒ {t("git.push")}</button>
         <button onClick={() => run(() => api.gitPushUpstream(root))} disabled={busy} title={t("git.pushUpstreamHint")}>⤒⇧</button>
-        <button onClick={() => { void confirmNative(t("git.confirmPushTags")).then((ok) => { if (ok) run(() => api.gitPushTags(root)); }); }} disabled={busy} title={t("git.pushTagsHint")}><Tag size={12} style={{ verticalAlign: "-2px" }} /> {t("git.push")}</button>
+        <button onClick={() => { void confirmNative(t("git.confirmPushTags")).then((ok) => { if (ok) run(() => api.gitPushTags(root)); }); }} disabled={busy} title={t("git.pushTagsHint")}><Tag size={12} style={{ verticalAlign: "-2px" }} /> {t("git.pushTags")}</button>
       </div>
       {err && <div className="git-card" style={{ color: "var(--red)", fontSize: 12 }}>{err}</div>}
 
@@ -503,7 +503,7 @@ export default function GitPanel({ root, onChanged, ai, fileFilter, onClearFileF
             <div key={s.index} className="git-row">
               <span className="git-hash">@{s.index}</span>
               <span className="git-path" style={{ cursor: "default" }} title={s.message}>{s.message || t("git.stashDefault")}</span>
-              <button onClick={() => run(() => api.gitStashPop(root), { worktree: true })} disabled={busy} title={t("git.stashPopHint")}><span className="flip-rtl">↩</span></button>
+              <button onClick={() => run(() => api.gitStashPop(root, s.index), { worktree: true })} disabled={busy} title={t("git.stashPopHint")}><span className="flip-rtl">↩</span></button>
               <button onClick={() => run(() => api.gitStashApply(root, s.index), { worktree: true })} disabled={busy} title={t("git.stashApplyHint")}>⤓</button>
               <button onClick={() => { confirmDestructive(t("git.confirmDropStash"), () => { run(() => api.gitStashDrop(root, s.index)); }); }} disabled={busy} title={t("git.stashDropHint")}>✕</button>
             </div>

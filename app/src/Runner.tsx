@@ -362,11 +362,13 @@ export default function Runner({ root, settings, config, onManage, runRequest, o
       setSuites(runRequest.suites);
       setPickedTests([...runRequest.tests]);
       setTestMode(runRequest.tests.length ? "include" : "all");
-      if (runRequest.vars.length) setAdhoc(runRequest.vars.join("\n"));
-      if (runRequest.tagsInclude?.length) setIncTags([...runRequest.tagsInclude]);
-      if (runRequest.tagsExclude?.length) setExcTags([...runRequest.tagsExclude]);
+      setAdhoc(runRequest.vars.join("\n"));
+      const inc = runRequest.tagsInclude ?? [];
+      const exc = runRequest.tagsExclude ?? [];
+      setIncTags([...inc]);
+      setExcTags([...exc]);
       onConsumedRun();
-      void run(false, runRequest.suites, runRequest.tests, runRequest.vars, runRequest.tagsInclude, runRequest.tagsExclude, runRequest.nonce);
+      void run(false, runRequest.suites, runRequest.tests, runRequest.vars, inc, exc, runRequest.nonce);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runRequest?.nonce, root]);
@@ -498,28 +500,30 @@ export default function Runner({ root, settings, config, onManage, runRequest, o
   function buildCiYaml(): string {
     const py = (pyNow() || "python3").replace(/"/g, "");
     const vars = varsNow();
-    const varLines = vars.map((v) => {
+    const flags = resolveTestFlags(suiteTests, pickedTests, testMode);
+    const runSuites = runSuitesFor(suiteTests, pickedTests, testMode);
+    const varFlags = vars.map((v) => {
       const m = v.match(/^([^:=]+)([:=])(.*)$/);
-      if (!m) return '          --variable "' + v.replace(/"/g, '\\"') + '" \\';
-      const n = m[1], sep = m[2];
       if (isSecretVar(v)) {
+        const n = m ? m[1] : v.split("=")[0];
+        const sep = m ? m[2] : "=";
         const key = n.trim().toUpperCase().replace(/[^A-Z0-9_]/g, "_");
-        return '          --variable "' + n + sep + '$' + '{{ secrets.' + key + ' }}" \\';
+        return `--variable "${n}${sep}\${{ secrets.${key} }}"`;
       }
-      return '          --variable "' + v.replace(/"/g, '\\"') + '" \\';
+      return `--variable ${quote(v)}`;
     });
     const cmdParts = [
-      `${py} -m ${parallel > 1 ? `pabot --processes ${parallel}` : "robot"}`,
-      " --pythonpath .",
-      ` --loglevel ${logLevel}`,
-      " --outputdir Results/Reports",
-      ...pickedTests.map((tst) => ` --test "${tst.replace(/"/g, '\\"')}"`),
-      ...incTags.map((tg) => ` --include "${tg}"`),
-      ...excTags.map((tg) => ` --exclude "${tg}"`),
-      ...varLines.map((l) => `\n${l.slice(0, -2)}`).join(""),
-      ...suites.map((s) => ` "${s}"`),
+      `${quote(py)} -m ${parallel > 1 ? `pabot --processes ${parallel}` : "robot"}`,
+      "--pythonpath .",
+      `--loglevel ${logLevel}`,
+      `--outputdir ${quote(outputDir)}`,
+      ...varFlags,
+      ...flags.map((tst) => `--test ${quote(tst)}`),
+      ...incTags.map((tg) => `--include ${quote(tg)}`),
+      ...excTags.map((tg) => `--exclude ${quote(tg)}`),
+      ...runSuites.map((s) => quote(s)),
     ];
-    const runCmd = cmdParts.join("").replace(/\n\s*\n/g, "\n");
+    const runCmd = cmdParts.join(" ");
     return [
       "name: Robo-H Robot Tests",
       "",
@@ -549,7 +553,7 @@ export default function Runner({ root, settings, config, onManage, runRequest, o
       "        if: always()",
       "        with:",
       "          name: robot-reports",
-      "          path: Results/Reports",
+      `          path: ${outputDir}`,
       "",
     ].join("\n");
   }
@@ -808,7 +812,7 @@ export default function Runner({ root, settings, config, onManage, runRequest, o
         <button onClick={copyCi} title="Copy GitHub Actions workflow for this run config">Copy CI</button>
         <button onClick={downloadCi} title="Download easyrf-tests.yml workflow">.yml</button>
         <button onClick={() => run(true)} disabled={!root || !suites.length || busy} title={t("tip.runnerValidate")}>{t("runner.validate")}</button>
-        <button onClick={() => { setTraceOnce(true); void run(false); }} disabled={!root || !suites.length || busy} title="Run once with --loglevel TRACE for deep debugging (report + log show keywords)">TRACE</button>
+        <button onClick={() => { setTraceOnce(true); void run(false, undefined, undefined, undefined, undefined, undefined, undefined, "TRACE"); }} disabled={!root || !suites.length || busy} title="Run once with --loglevel TRACE for deep debugging (report + log show keywords)">TRACE</button>
         <button className="primary" onClick={() => run(false)} disabled={!root || !suites.length || busy}>{busy ? (<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{motionPack ? <MotionLoaderCircle ref={loaderRef} size={13} title={t("runner.running")} /> : <LineMdLoadingLoop size={13} title={t("runner.running")} />}{t("runner.running")}</span>) : t("runner.run")}</button>
         {busy && <button onClick={stop} title={t("tip.runnerStop")}>{t("runner.stop")}</button>}
         {busy && startedAt != null && (

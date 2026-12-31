@@ -2579,6 +2579,7 @@ fn keyword_block(
     args: String,
     steps: Vec<BuilderStep>,
     returns: String,
+    settings: Option<Vec<String>>,
 ) -> Result<String, String> {
     if name.trim().is_empty() {
         return Err("keyword name is empty".into());
@@ -2597,6 +2598,16 @@ fn keyword_block(
         s
     };
     let mut out = format!("{name}\n{doc_line}\n");
+    if let Some(rows) = settings {
+        for row in rows {
+            for line in row.lines() {
+                let t = line.trim();
+                if !t.is_empty() {
+                    out.push_str(&format!("    {t}\n"));
+                }
+            }
+        }
+    }
     if !args.trim().is_empty() {
         out.push_str(&format!("    [Arguments]    {}\n", args.trim()));
     }
@@ -4937,8 +4948,11 @@ async fn git_stash_push(project_root: String, message: Option<String>) -> Result
 }
 
 #[tauri::command]
-async fn git_stash_pop(project_root: String) -> Result<String, String> {
-    run_git(&project_root, &["stash", "pop"]).await
+async fn git_stash_pop(project_root: String, index: Option<usize>) -> Result<String, String> {
+    match index {
+        Some(i) => run_git(&project_root, &["stash", "pop", &format!("stash@{{{i}}}")]).await,
+        None => run_git(&project_root, &["stash", "pop"]).await,
+    }
 }
 
 #[tauri::command]
@@ -7389,7 +7403,16 @@ fn test_block(
     }
     let mut out = format!("{}\n", name.trim());
     let doc = doc.trim();
-    out.push_str(&format!("    [Documentation]    {}\n", if doc.is_empty() { name.trim() } else { doc }));
+    let doc_text = if doc.is_empty() { name.trim() } else { doc };
+    let mut doc_lines = doc_text.split('\n');
+    let first_doc = doc_lines.next().unwrap_or("").trim();
+    out.push_str(&format!("    [Documentation]    {}\n", first_doc));
+    for rest in doc_lines {
+        let r = rest.trim();
+        if !r.is_empty() {
+            out.push_str(&format!("    ...    {}\n", r));
+        }
+    }
     let tags: Vec<String> = tags.into_iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
     if !tags.is_empty() {
         out.push_str(&format!("    [Tags]    {}\n", tags.join("    ")));
@@ -10105,7 +10128,7 @@ mod tests {
         let stashes = git_stash_list(root.clone()).await.unwrap();
         assert_eq!(stashes.len(), 1);
         assert!(stashes[0].message.contains("wip"), "got: {:?}", stashes[0].message);
-        git_stash_pop(root.clone()).await.unwrap();
+        git_stash_pop(root.clone(), None).await.unwrap();
         assert_eq!(std::fs::read_to_string(dir.join("f.txt")).unwrap(), "changed\n");
         assert!(git_stash_list(root.clone()).await.unwrap().is_empty());
         // Apply keeps the stash around.
@@ -10408,6 +10431,29 @@ mod tests {
         assert!(b.contains("[Setup]    Open App"));
         assert!(b.contains("Login As User    user=bob"));
         assert!(b.contains("[Teardown]    Close App"));
+        let multi = test_block(
+            "Doc Test".into(),
+            "line one\nline two".into(),
+            vec![],
+            "".into(),
+            "".into(),
+            vec![TestStep { keyword: "Log".into(), args: "hi".into() }],
+            "".into(),
+        )
+        .unwrap();
+        assert!(multi.contains("    [Documentation]    line one\n    ...    line two\n"), "got: {multi}");
+        let kw = keyword_block(
+            "UI/Pages".into(),
+            "Keep Settings".into(),
+            "doc".into(),
+            "${arg}".into(),
+            vec![BuilderStep { keyword: "Log".into(), args: "${arg}".into() }],
+            "".into(),
+            Some(vec!["[Tags]    smoke    fast".into(), "[Timeout]    5s".into()]),
+        )
+        .unwrap();
+        assert!(kw.contains("    [Tags]    smoke    fast\n"), "got: {kw}");
+        assert!(kw.contains("    [Timeout]    5s\n"), "got: {kw}");
         let f = parser::upsert_test("*** Settings ***\n", None, &b);
         assert!(f.contains("*** Test Cases ***"));
         assert_eq!(parser::parse_tests(&f).len(), 1);

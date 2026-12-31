@@ -275,8 +275,8 @@ export default function TerminalSettingsTab({
                   <button type="button" onClick={() => setSb(clampSb(sb - 100))} disabled={sb <= 100} aria-label={lang === "ar" ? "تقليل" : "Decrease"}>−</button>
                   <code className="mono-break">{sb}</code>
                   <button type="button" onClick={() => setSb(clampSb(sb + 100))} disabled={sb >= 2000} aria-label={lang === "ar" ? "زيادة" : "Increase"}>+</button>
-                  {sb !== 500 && (
-                    <button type="button" onClick={() => setSb(500)}>{lang === "ar" ? "إعادة" : "Reset"}</button>
+                  {sb !== 1000 && (
+                    <button type="button" onClick={() => setSb(1000)}>{lang === "ar" ? "إعادة" : "Reset"}</button>
                   )}
                   <span className="muted" style={{ fontSize: 11 }}>100–2000 lines</span>
                 </div>
@@ -344,15 +344,15 @@ export default function TerminalSettingsTab({
                 { key: "dedupLines", cat: "output", label: "Collapse repeats", labelAr: "طي الأسطر المكررة", hint: "3+ identical lines become one marker" },
                 { key: "foldOld", cat: "output", label: "Fold old commands", labelAr: "طي الأوامر القديمة", hint: "collapse older blocks, keep latest open" },
                 { key: "stickEcho", cat: "output", label: "Sticky command header", labelAr: "ترويسة ملتصقة", hint: "shows the command you're scrolled into" },
-                { key: "echoStatus", cat: "output", label: "Echo status marks", labelAr: "علامات الحالة", hint: "✓/✗ + time on the echo line" },
+                { key: "echoStatus", cat: "output", label: "Echo status marks", labelAr: "علامات الحالة", hint: "✓/✗ on echo line (+ time when Command timing is on)" },
                 { key: "filterOutput", cat: "output", label: "Filter to matches", labelAr: "تصفية حسب التطابق", hint: "funnel button in the find bar" },
                 { key: "runningCmd", cat: "output", label: "Show running command", labelAr: "إظهار الأمر الجاري", hint: "headers + tab tooltips" },
                 { key: "failBorder", cat: "output", label: "Failed-pane border", labelAr: "إطار اللوحة الفاشلة", hint: "red border when last command failed" },
-                { key: "flashDone", cat: "output", label: "Slow-command flash", labelAr: "وميض الأوامر البطيئة", hint: "glow when a >10s command ends" },
+                { key: "flashDone", cat: "output", label: "Slow-command flash", labelAr: "وميض الأوامر البطيئة", hint: "glow when a slow command ends (threshold above)" },
                 { key: "flashError", cat: "output", label: "Flash on failure", labelAr: "وميض عند الفشل", hint: "red flash for any failed command" },
-                { key: "bellDone", cat: "output", label: "Beep on slow finish", labelAr: "صوت عند الانتهاء البطيء", hint: "sound when a >10s command ends" },
+                { key: "bellDone", cat: "output", label: "Beep on slow finish", labelAr: "صوت عند الانتهاء البطيء", hint: "sound when a slow command ends (threshold above)" },
                 { key: "clearBeforeRun", cat: "output", label: "Clear before robot runs", labelAr: "مسح قبل تشغيل الروبوت", hint: "rn/test/rerun start clean" },
-                { key: "expandErrors", cat: "output", label: "Keep failures open", labelAr: "إبقاء الإخفاقات مفتوحة", hint: "failed blocks never auto-fold" },
+                { key: "expandErrors", cat: "output", label: "Keep failures open", labelAr: "إبقاء الإخفاقات مفتوحة", hint: "failed blocks never auto-fold (needs Fold old commands)" },
                 { key: "findBar", cat: "nav", label: "Find in output", labelAr: "بحث في المخرجات", hint: "Ctrl+F per pane" },
                 { key: "findRegex", cat: "nav", label: "Regex find", labelAr: "بحث بتعابير نمطية", hint: "`re:` prefix in find" },
                 { key: "jumpEcho", cat: "nav", label: "Jump between commands", labelAr: "التنقل بين الأوامر", hint: "Alt+PgUp / Alt+PgDn" },

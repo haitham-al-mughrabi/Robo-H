@@ -20,6 +20,7 @@ export default function SearchPanel({ root, onJump, onChanged }: {
   const [caseSensitive, setCaseSensitive] = useState(true);
   const [wholeWord, setWholeWord] = useState(true);
   const [preview, setPreview] = useState<ReplaceHit[] | null>(null);
+  const [previewSnap, setPreviewSnap] = useState<{ q: string; repl: string; caseSensitive: boolean; wholeWord: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
@@ -27,8 +28,12 @@ export default function SearchPanel({ root, onJump, onChanged }: {
     const queryText = query ?? q;
     if (!root || !queryText.trim()) return;
     setBusy(true);
+    setNote("");
     try {
       setHits(await api.searchText(root, queryText.trim()));
+    } catch (e: any) {
+      setNote(String(e));
+      setHits([]);
     } finally {
       setBusy(false);
     }
@@ -38,8 +43,12 @@ export default function SearchPanel({ root, onJump, onChanged }: {
     if (!root || !q.trim()) return;
     setBusy(true);
     setNote("");
+    setPreview(null);
+    setPreviewSnap(null);
     try {
-      setPreview(await api.searchReplace(root, q, repl, caseSensitive, wholeWord, true));
+      const snap = { q, repl, caseSensitive, wholeWord };
+      setPreview(await api.searchReplace(root, snap.q, snap.repl, snap.caseSensitive, snap.wholeWord, true));
+      setPreviewSnap(snap);
     } catch (e: any) {
       setNote(String(e));
     } finally {
@@ -48,13 +57,15 @@ export default function SearchPanel({ root, onJump, onChanged }: {
   }
 
   async function applyReplace() {
-    if (!root || !q.trim() || !preview?.length) return;
+    if (!root || !previewSnap || !previewSnap.q.trim() || !preview?.length) return;
     if (!(await confirmNative(t("dlg.replacePlaces", { n: preview.length })))) return;
     setBusy(true);
     try {
-      const done = await api.searchReplace(root, q, repl, caseSensitive, wholeWord, false);
+      const snap = previewSnap;
+      const done = await api.searchReplace(root, snap.q, snap.repl, snap.caseSensitive, snap.wholeWord, false);
       setNote(t("note.replaced", { n: done.length }));
       setPreview(null);
+      setPreviewSnap(null);
       onChanged?.();
     } catch (e: any) {
       setNote(String(e));
@@ -72,7 +83,7 @@ export default function SearchPanel({ root, onJump, onChanged }: {
       </div>
       <div className="row wrap" style={{ marginTop: 8 }}>
         <input
-          value={q} onChange={(e) => setQ(e.target.value)}
+          value={q} onChange={(e) => { setQ(e.target.value); setPreview(null); setPreviewSnap(null); }}
           onKeyDown={(e) => { if (e.key === "Enter") mode === "find" ? run() : previewReplace(); }}
           placeholder={mode === "find" ? t("search.findPh") : t("search.replacePh")}
           style={{ flex: "1 1 160px", minWidth: 0, fontFamily: "var(--mono)", fontSize: 12 }}
@@ -86,14 +97,14 @@ export default function SearchPanel({ root, onJump, onChanged }: {
       {mode === "replace" && (
         <>
           <div className="row wrap" style={{ marginTop: 8 }}>
-            <input value={repl} onChange={(e) => setRepl(e.target.value)}
+            <input value={repl} onChange={(e) => { setRepl(e.target.value); setPreview(null); setPreviewSnap(null); }}
               onKeyDown={(e) => { if (e.key === "Enter") previewReplace(); }}
               placeholder={t("search.replPh")} style={{ flex: "1 1 140px", minWidth: 0, maxWidth: "100%", fontFamily: "var(--mono)", fontSize: 12 }} />
             <label style={{ fontSize: 12, display: "flex", gap: 4, alignItems: "center", flex: "none", whiteSpace: "nowrap" }}>
-              <input type="checkbox" checked={caseSensitive} onChange={(e) => setCaseSensitive(e.target.checked)} /> {t("search.case")}
+              <input type="checkbox" checked={caseSensitive} onChange={(e) => { setCaseSensitive(e.target.checked); setPreview(null); setPreviewSnap(null); }} /> {t("search.case")}
             </label>
             <label style={{ fontSize: 12, display: "flex", gap: 4, alignItems: "center", flex: "none", whiteSpace: "nowrap" }}>
-              <input type="checkbox" checked={wholeWord} onChange={(e) => setWholeWord(e.target.checked)} /> {t("search.whole")}
+              <input type="checkbox" checked={wholeWord} onChange={(e) => { setWholeWord(e.target.checked); setPreview(null); setPreviewSnap(null); }} /> {t("search.whole")}
             </label>
           </div>
           {note && <div style={{ fontSize: 12, color: "var(--green)", marginTop: 6 }}>{note}</div>}
@@ -120,6 +131,7 @@ export default function SearchPanel({ root, onJump, onChanged }: {
       {mode === "find" && (
         <div className="panel-card" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden" }}>
           <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 6, flex: "none" }}>{hits.length ? `${hits.length} ${t("search.hits")}` : null}</div>
+          {note && <div style={{ fontSize: 12, color: "var(--red)", marginBottom: 6, flex: "none" }}>{note}</div>}
           {!hits.length && <PanelEmpty id="search" title={t("search.enterHint")} />}
           <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
           {hits.map((h, i) => (

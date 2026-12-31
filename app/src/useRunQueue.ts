@@ -183,7 +183,7 @@ export default function useRunQueue(opts: {
   async function rerunFailedInFile() {
     if (!root) return;
     if (!file.endsWith(".robot")) {
-      showToast(t("runner.initial"), "warning", { source: "run" });
+      showToast("Rerun failed in file works only for .robot files", "warning", { source: "run" });
       return;
     }
     const rel = stripRootPrefix(root, file);

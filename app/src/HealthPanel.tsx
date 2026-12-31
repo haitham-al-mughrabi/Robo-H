@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { useT } from "./i18n";
 import type { LucideIcon } from "lucide-react";
@@ -20,8 +20,9 @@ type Row = {
 // broken imports, layer violations and unused code. Each row links to the
 // panel that can fix it. All five checks run in parallel; a single slow
 // or failed check never blocks the others.
-export default function HealthPanel({ root, onFocus, refreshKey }: {
+export default function HealthPanel({ root, python, onFocus, refreshKey }: {
   root: string;
+  python?: string;
   onFocus: (id: PanelId) => void;
   refreshKey?: number;
 }) {
@@ -32,6 +33,7 @@ export default function HealthPanel({ root, onFocus, refreshKey }: {
   const [copied, setCopied] = useState(false);
   const [tools, setTools] = useState<{ robot: string | null; robocop: string | null; robotidy: string | null; pabot: string | null } | null>(null);
   const [lint, setLint] = useState<{ count: number; sample: string } | null>(null);
+  const rootRef = useRef(root);
 
   function copySummary() {
     if (!rows.length) return;
@@ -55,10 +57,14 @@ export default function HealthPanel({ root, onFocus, refreshKey }: {
       setRows([]);
       return;
     }
+    if (rootRef.current !== root) {
+      rootRef.current = root;
+      setRows([]);
+    }
     setLoading(true);
-    try { api.toolVersions(undefined).then(setTools).catch(() => setTools(null)); } catch { }
+    try { api.toolVersions(python).then(setTools).catch(() => setTools(null)); } catch { }
     try {
-      api.robocopLint(root, undefined, undefined).then((out) => {
+      api.robocopLint(root, undefined, python).then((out) => {
         if (out.includes("clean")) { setLint({ count: 0, sample: "clean" }); return; }
         if (out.includes("not installed")) { setLint(null); return; }
         const lines = out.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 200);
@@ -106,7 +112,7 @@ export default function HealthPanel({ root, onFocus, refreshKey }: {
         const v = stats.value.violation_total;
         const first = stats.value.violations[0];
         next.push({
-          id: "problems", icon: TriangleAlert, titleKey: "health.layers", descKey: "health.layersHint",
+          id: "coverage", icon: TriangleAlert, titleKey: "health.layers", descKey: "health.layersHint",
           count: v,
           detail: v && first ? `${first.file}:${first.line}` : t("health.clean"),
           healthy: v === 0,
@@ -115,7 +121,7 @@ export default function HealthPanel({ root, onFocus, refreshKey }: {
       if (unused.status === "fulfilled") {
         const u = unused.value;
         next.push({
-          id: "stats", icon: Eraser, titleKey: "health.unused", descKey: "health.unusedHint",
+          id: "coverage", icon: Eraser, titleKey: "health.unused", descKey: "health.unusedHint",
           count: u.length,
           detail: u.length ? u[0].name : t("health.clean"),
           healthy: u.length === 0,
@@ -125,7 +131,7 @@ export default function HealthPanel({ root, onFocus, refreshKey }: {
       setLoading(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [root, nonce, refreshKey]);
+  }, [root, python, nonce, refreshKey]);
 
   if (!root) return <div className="muted">{t("health.openProject")}</div>;
 
@@ -140,7 +146,7 @@ export default function HealthPanel({ root, onFocus, refreshKey }: {
           {t("health.issues")}
         </div>
         <div className="card">
-          <b style={{ color: worst ? "var(--red)" : "var(--green)" }}>{worst}/5</b>
+          <b style={{ color: worst ? "var(--red)" : "var(--green)" }}>{worst}/{rows.length || 5}</b>
           {t("health.areas")}
         </div>
         <div className="card" style={{ cursor: "pointer" }} onClick={() => setNonce((n) => n + 1)} title={t("common.refresh")}>
@@ -162,7 +168,7 @@ export default function HealthPanel({ root, onFocus, refreshKey }: {
       {!!rows.length && (
       <div className="panel-card">
       {rows.map((r) => (
-        <div key={r.id} className="git-row">
+        <div key={r.titleKey} className="git-row">
           <span style={{ fontSize: 15, display: "inline-flex" }}>{(() => { const RI = r.icon; return <RI size={15} />; })()}</span>
           <span style={{ color: r.healthy ? "var(--green)" : "var(--red)", fontWeight: 700 }} dir="ltr">
             {r.count ?? "…"}

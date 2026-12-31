@@ -781,7 +781,7 @@ export default function Results({ root, refreshKey, onRerun, onRerunFailed, onRe
                       <Download size={13} /> JUnit
                     </button>
                     {root && (
-                      <button onClick={() => { api.openPath(`${root}/Results/Reports`).catch((e: any) => onError?.(String(e?.message ?? e))); }} title="Open Results/Reports in file manager">
+                      <button onClick={() => { const reportsDir = xml ? xml.replace(/[\\/]output\.xml$/i, "") : `${root}/Results/Reports`; api.openPath(reportsDir).catch((e: any) => onError?.(String(e?.message ?? e))); }} title={`Open ${xml ? xml.replace(/[\\/]output\.xml$/i, "") : "Results/Reports"} in file manager`}>
                         <ExternalLink size={13} /> Reports
                       </button>
                     )}

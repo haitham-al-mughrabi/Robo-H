@@ -24,8 +24,14 @@ export default function SuitesPanel({ root, onJump, onRun }: {
   const [err, setErr] = useState("");
 
   useEffect(() => {
-    if (!root) return;
+    setSuites([]);
+    setTruncated(false);
+    setSelSuites([]);
+    setTests([]);
+    setSelTests([]);
+    setFilter("");
     setErr("");
+    if (!root) return;
     api.listRobotSuites(root)
       .then((r) => { setSuites(r.files); setTruncated(r.truncated); })
       .catch((e) => setErr(String(e)));
@@ -74,9 +80,10 @@ export default function SuitesPanel({ root, onJump, onRun }: {
         <span style={{ flex: 1 }} />
         <button className="primary" disabled={!selSuites.length && !selTests.length}
           onClick={() => onRun({ suites: selSuites.length ? selSuites : ["Tests"], tests: selTests })}
-          title="Run the selected suites / tests">▶ Run ({selTests.length || selSuites.length || 0})</button>
+          title="Run the selected suites / tests">▶ Run ({selTests.length ? `${selTests.length} tests` : `${selSuites.length} suites`})</button>
       </div>
       {loading && <div className="muted">Loading tests…</div>}
+      {selSuites.length > 50 && <div className="muted" style={{ fontSize: 11 }}>Test lists load for the first 50 selected suites; suites beyond that still run.</div>}
       <div className="cols-2" style={{ overflow: "auto" }}>
         <div className="panel-card">
           <b style={{ fontSize: 12 }}>Suites</b>

@@ -69,8 +69,14 @@ export default function VariablePicker({ vars, onInsert, onSetDefault, targets, 
       setNewNote(t("err.varNameRequired"));
       return;
     }
-    if (!/^[$@&%]/.test(nm)) nm = `\${${nm}}`;
-    if (!/^.+\}$/.test(nm)) nm = `${nm}}`;
+    const sigil = /^[$@&%]/.test(nm) ? nm[0] : "$";
+    let body = /^[$@&%]/.test(nm) ? nm.slice(1).trim() : nm;
+    if (body.startsWith("{") && body.endsWith("}")) body = body.slice(1, -1).trim();
+    if (!body) {
+      setNewNote(t("err.varNameRequired"));
+      return;
+    }
+    nm = `${sigil}{${body}}`;
     const tgt = newTarget || defaultTarget || (targets ?? [])[0] || "";
     if (!tgt) {
       setNewNote(t("err.varTargetRequired"));

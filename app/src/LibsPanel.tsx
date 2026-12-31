@@ -76,6 +76,8 @@ export default function LibsPanel({ root, python, onInsert, onManageLibraries }:
       setLib(target);
       setOpen(null);
     } catch (e: any) {
+      setSpec(null);
+      setBuiltinId(null);
       setErr(String(e));
     } finally {
       setBusy(false);
@@ -98,7 +100,7 @@ export default function LibsPanel({ root, python, onInsert, onManageLibraries }:
     if (!builtinDocs || scope === "all") return null;
     return builtinDocs.libraries.find((l) => l.name === scope) ?? null;
   }, [builtinDocs, scope]);
-  const shown = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!spec) return [];
     const f = filter.trim().toLowerCase();
     let list = spec.keywords;
@@ -110,8 +112,9 @@ export default function LibsPanel({ root, python, onInsert, onManageLibraries }:
           .includes(f)
       );
     }
-    return list.slice(0, builtinId ? 500 : 300);
+    return list;
   }, [spec, filter, builtinId, scope]);
+  const shown = useMemo(() => filtered.slice(0, builtinId ? 500 : 300), [filtered, builtinId]);
   const kwKey = (k: LibKeyword) => `${k.library ?? ""}::${k.name}`;
 
   async function copy(text: string, key: string) {
@@ -159,7 +162,7 @@ export default function LibsPanel({ root, python, onInsert, onManageLibraries }:
       {err && <div style={{ color: "var(--red)", marginBottom: 6 }} dir="auto">{err}</div>}
       {spec && spec.doc && (
         <div className="muted" dir="auto" style={{ fontSize: 11, marginBottom: 8, maxWidth: 900 }}>
-          <b dir="ltr">{spec.name}</b>{spec.version && <span className="pill" dir="ltr" style={{ marginInlineStart: 6 }}>v{spec.version}</span>} — {spec.doc.slice(0, 300)}{spec.doc.length > 300 ? "…" : ""}
+          <b dir="ltr">{spec.name}</b>{spec.version && <span className="pill" dir="ltr" style={{ marginInlineStart: 6 }}>{builtinId ? spec.version : `v${spec.version}`}</span>} — {spec.doc.slice(0, 300)}{spec.doc.length > 300 ? "…" : ""}
         </div>
       )}
       {builtinDocs && (
@@ -232,8 +235,8 @@ export default function LibsPanel({ root, python, onInsert, onManageLibraries }:
         </div>
         );
       })}
-      {spec && spec.keywords.length > shown.length && (
-        <div className="muted">{t("libs.andMore", { n: spec.keywords.length - shown.length })}</div>
+      {spec && filtered.length > shown.length && (
+        <div className="muted">{t("libs.andMore", { n: filtered.length - shown.length })}</div>
       )}
     </div>
   );

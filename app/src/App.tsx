@@ -934,6 +934,14 @@ export default function App() {
     if (runRequest && root) setShowRun(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runRequest?.nonce]);
+  async function defaultRunSuites(): Promise<string[]> {
+    if (!root) return ["Tests"];
+    try {
+      const r = await api.listRobotSuites(root);
+      if (r.files?.length) return r.files;
+    } catch { /* fallback below */ }
+    return ["Tests"];
+  }
   const [recents, setRecents] = useState<RecentProject[]>(loadRecents);
   const [projectConfig, setProjectConfig] = useState<ProjectConfig | null>(null);
   const [opening, setOpening] = useState<{
@@ -4133,16 +4141,20 @@ export default function App() {
       } },
       { id: "run-all", title: t("cmd.runAll"), hint: "suites", run: () => {
         if (!root) return;
-        setRunRequest({ suites: ["Tests"], tests: [], vars: [], nonce: Date.now() });
-        openRun();
+        void defaultRunSuites().then((suites) => {
+          setRunRequest({ suites, tests: [], vars: [], nonce: Date.now() });
+          openRun();
+        });
       } },
       { id: "run-tag", title: t("cmd.runTag"), hint: "tags", run: () => {
         if (!root) return;
         askPrompt(t("cmd.runTag"), "", (v) => {
           const tags = v.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
           if (!tags.length) return;
-          setRunRequest({ suites: ["Tests"], tests: [], vars: [], tagsInclude: tags, nonce: Date.now() });
-          openRun();
+          void defaultRunSuites().then((suites) => {
+            setRunRequest({ suites, tests: [], vars: [], tagsInclude: tags, nonce: Date.now() });
+            openRun();
+          });
         });
       } },
       { id: "run-exclude-tag", title: t("cmd.runExcludeTag"), hint: "tags", run: () => {
@@ -4150,8 +4162,10 @@ export default function App() {
         askPrompt(t("cmd.runExcludeTag"), "", (v) => {
           const tags = v.split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
           if (!tags.length) return;
-          setRunRequest({ suites: ["Tests"], tests: [], vars: [], tagsExclude: tags, nonce: Date.now() });
-          openRun();
+          void defaultRunSuites().then((suites) => {
+            setRunRequest({ suites, tests: [], vars: [], tagsExclude: tags, nonce: Date.now() });
+            openRun();
+          });
         });
       } },
       { id: "copy-last-summary", title: t("cmd.copyLastSummary"), hint: "clipboard", run: () => {
@@ -4514,62 +4528,58 @@ export default function App() {
       { id: "mark-all-read", title: t("cmd.markAllRead" as any), hint: "notifications", run: () => {
         markAllRead();
       } },
-      { id: "power-comment", title: "Power: Toggle Line Comment (Ctrl+/)", hint: "comment", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleComment") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "power-jump-control", title: "Power: Jump to Matching FOR/IF…END (Ctrl+M)", hint: "jump", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.jumpMatchingControl") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "power-next-problem", title: "Power: Next Problem (F8)", hint: "problem", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextProblem") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "power-prev-problem", title: "Power: Previous Problem (Shift+F8)", hint: "problem", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevProblem") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "power-zoom-in", title: "Power: Zoom In (Editor Font +)", hint: "zoom", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.zoomIn") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "power-zoom-out", title: "Power: Zoom Out (Editor Font −)", hint: "zoom", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.zoomOut") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "power-zoom-reset", title: "Power: Reset Zoom (13px)", hint: "zoom", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.zoomReset") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-next-bookmark", title: "Round-4: Next Bookmark (Alt+N)", hint: "bookmark", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextBookmark") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-prev-bookmark", title: "Round-4: Previous Bookmark (Alt+P)", hint: "bookmark", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevBookmark") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-sort-sections", title: "Round-4: Sort Sections (Canonical Order)", hint: "sections", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.sortSections") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-copy-qualified", title: "Round-4: Copy Qualified Name (File.Block)", hint: "copy", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.copyQualifiedName") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-select-block", title: "Round-4: Select Enclosing Block (Ctrl+Shift+A)", hint: "select", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.selectBlock") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-skel-for", title: "Round-4: Insert FOR Loop Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonFor") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-skel-if", title: "Round-4: Insert IF Block Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonIf") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-skel-try", title: "Round-4: Insert TRY Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonTry") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-skel-while", title: "Round-4: Insert WHILE Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonWhile") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-skel-group", title: "Round-4: Insert GROUP Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonGroup") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r4-typewriter", title: "Round-4: Toggle Typewriter Mode", hint: "view", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleTypewriter") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r5-go-back", title: "Round-5: Go Back (Cursor History Alt+Left)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.goBack") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r5-go-forward", title: "Round-5: Go Forward (Cursor History Alt+Right)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.goForward") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r5-sort-imports", title: "Round-5: Sort Imports A-Z", hint: "imports", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.sortImports") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r6-next-section", title: "Round-6: Next Section Header (Alt+PgDn)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextSection") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r6-prev-section", title: "Round-6: Previous Section Header (Alt+PgUp)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevSection") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r6-cursors-line-ends", title: "Round-6: Add Cursors to Line Ends", hint: "multicursor", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.cursorsToLineEnds") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r6-convert-spaces", title: "Round-6: Convert Indentation to Spaces", hint: "indent", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.convertToSpaces") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r6-convert-tabs", title: "Round-6: Convert Indentation to Tabs", hint: "indent", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.convertToTabs") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r6-focus-dim", title: "Round-6: Toggle Focus Block Dim", hint: "view", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleFocusDim") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r7-dedupe", title: "Round-7: Remove Duplicate Lines", hint: "dedupe", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.dedupeLines") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r7-inc", title: "Round-7: Increment Number Under Cursor", hint: "number", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.incrementNumber") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r7-dec", title: "Round-7: Decrement Number Under Cursor", hint: "number", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.decrementNumber") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r7-next-test", title: "Round-7: Next Test / Keyword (F7)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextTest") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r7-prev-test", title: "Round-7: Previous Test / Keyword (Shift+F7)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevTest") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r7-to-lf", title: "Round-7: Convert Line Endings to LF", hint: "eol", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.convertToLF") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r7-to-crlf", title: "Round-7: Convert Line Endings to CRLF", hint: "eol", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.convertToCRLF") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r8-reverse", title: "Round-8: Reverse Lines", hint: "lines", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.reverseLines") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r8-collapse", title: "Round-8: Collapse Blank Lines", hint: "lines", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.collapseBlankLines") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r8-bookmark-toggle", title: "Round-8: Toggle Bookmark on Current Line", hint: "bookmark", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleBookmark") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r8-count", title: "Round-8: Count Characters", hint: "count", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.countCharacters") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r9-transpose", title: "Round-9: Transpose Characters", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.transposeCharacters") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r9-clear-bp", title: "Round-9: Clear Breakpoints in File", hint: "debug", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.clearBreakpointsInFile") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r10-trim", title: "Round-10: Trim Trailing Whitespace Now", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.trimTrailingWhitespaceNow") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r10-strip", title: "Round-10: Strip Blank Lines", hint: "lines", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.stripBlankLines") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r10-surround", title: "Round-10: Surround With Character…", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.surroundWithChar") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r10-copydiag", title: "Round-10: Copy Problems for Current Line", hint: "problems", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.copyDiagnostics") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r11-align-comments", title: "Round-11: Align Trailing Comments", hint: "align", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.alignTrailingComments") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r11-next-ref", title: "Round-11: Next Occurrence Under Cursor (Alt+F7)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextReference") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r11-prev-ref", title: "Round-11: Previous Occurrence Under Cursor (Shift+Alt+F7)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevReference") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r12-select-line", title: "Round-12: Select Line(s) (Ctrl+L)", hint: "select", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.selectLine") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r12-copy-block", title: "Round-12: Copy Enclosing Test/Keyword Block", hint: "copy", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.copyEnclosingBlock") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r12-toggle-spell", title: "Round-12: Toggle Spellcheck", hint: "spell", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleSpellcheck") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r12-toggle-sticky", title: "Round-12: Toggle Sticky Scroll", hint: "view", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleStickyScroll") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r12-toggle-unicode", title: "Round-12: Toggle Unicode Highlight", hint: "unicode", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleUnicodeHighlight") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r13-transpose", title: "Round-13: Transpose Words (Alt+T)", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.transposeWords") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r13-swapcase", title: "Round-13: Swap Case (UPPER <-> lower)", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.swapCase") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r13-sort-tags", title: "Round-13: Sort Tags A-Z", hint: "tags", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.sortTagsInLine") as any)?.run?.(); } catch { /* ignore */ } } },
-      { id: "r13-last-edit", title: "Round-13: Jump to Last Edit", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.jumpToLastEdit") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "power-comment", title: "Toggle Line Comment (Ctrl+/)", hint: "comment", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleComment") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "power-jump-control", title: "Jump to Matching FOR/IF…END (Ctrl+M)", hint: "jump", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.jumpMatchingControl") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "power-next-problem", title: "Next Problem (F8)", hint: "problem", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextProblem") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "power-prev-problem", title: "Previous Problem (Shift+F8)", hint: "problem", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevProblem") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "power-zoom-in", title: "Zoom In (Editor Font +)", hint: "zoom", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.zoomIn") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "power-zoom-out", title: "Zoom Out (Editor Font −)", hint: "zoom", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.zoomOut") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "power-zoom-reset", title: "Reset Zoom (13px)", hint: "zoom", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.zoomReset") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-next-bookmark", title: "Next Bookmark (Alt+N)", hint: "bookmark", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextBookmark") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-prev-bookmark", title: "Previous Bookmark (Alt+P)", hint: "bookmark", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevBookmark") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-sort-sections", title: "Sort Sections (Canonical Order)", hint: "sections", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.sortSections") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-copy-qualified", title: "Copy Qualified Name (File.Block)", hint: "copy", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.copyQualifiedName") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-select-block", title: "Select Enclosing Block (Ctrl+Shift+A)", hint: "select", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.selectBlock") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-skel-for", title: "Insert FOR Loop Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonFor") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-skel-if", title: "Insert IF Block Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonIf") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-skel-try", title: "Insert TRY Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonTry") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-skel-while", title: "Insert WHILE Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonWhile") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-skel-group", title: "Insert GROUP Skeleton", hint: "skeleton", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.skeletonGroup") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r4-typewriter", title: "Toggle Typewriter Mode", hint: "view", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleTypewriter") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r5-go-back", title: "Go Back (Cursor History Alt+Left)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.goBack") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r5-go-forward", title: "Go Forward (Cursor History Alt+Right)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.goForward") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r5-sort-imports", title: "Sort Imports A-Z", hint: "imports", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.sortImports") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r6-next-section", title: "Next Section Header (Alt+PgDn)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextSection") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r6-prev-section", title: "Previous Section Header (Alt+PgUp)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevSection") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r6-cursors-line-ends", title: "Add Cursors to Line Ends", hint: "multicursor", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.cursorsToLineEnds") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r6-convert-spaces", title: "Convert Indentation to Spaces", hint: "indent", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.convertToSpaces") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r6-convert-tabs", title: "Convert Indentation to Tabs", hint: "indent", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.convertToTabs") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r6-focus-dim", title: "Toggle Focus Block Dim", hint: "view", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleFocusDim") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r7-inc", title: "Increment Number Under Cursor", hint: "number", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.incrementNumber") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r7-dec", title: "Decrement Number Under Cursor", hint: "number", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.decrementNumber") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r7-next-test", title: "Next Test / Keyword (F7)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextTest") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r7-prev-test", title: "Previous Test / Keyword (Shift+F7)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevTest") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r7-to-lf", title: "Convert Line Endings to LF", hint: "eol", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.convertToLF") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r7-to-crlf", title: "Convert Line Endings to CRLF", hint: "eol", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.convertToCRLF") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r8-reverse", title: "Reverse Lines", hint: "lines", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.reverseLines") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r8-collapse", title: "Collapse Blank Lines", hint: "lines", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.collapseBlankLines") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r8-bookmark-toggle", title: "Toggle Bookmark on Current Line", hint: "bookmark", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleBookmark") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r8-count", title: "Count Characters", hint: "count", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.countCharacters") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r9-transpose", title: "Transpose Characters", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.transposeCharacters") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r10-trim", title: "Trim Trailing Whitespace Now", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.trimTrailingWhitespaceNow") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r10-strip", title: "Strip Blank Lines", hint: "lines", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.stripBlankLines") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r10-surround", title: "Surround With Character…", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.surroundWithChar") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r10-copydiag", title: "Copy Problems for Current Line", hint: "problems", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.copyDiagnostics") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r11-align-comments", title: "Align Trailing Comments", hint: "align", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.alignTrailingComments") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r11-next-ref", title: "Next Occurrence Under Cursor (Alt+F7)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.nextReference") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r11-prev-ref", title: "Previous Occurrence Under Cursor (Shift+Alt+F7)", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.prevReference") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r12-select-line", title: "Select Line(s) (Ctrl+L)", hint: "select", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.selectLine") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r12-copy-block", title: "Copy Enclosing Test/Keyword Block", hint: "copy", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.copyEnclosingBlock") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r12-toggle-unicode", title: "Toggle Unicode Highlight", hint: "unicode", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.toggleUnicodeHighlight") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r13-transpose", title: "Transpose Words (Alt+T)", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.transposeWords") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r13-swapcase", title: "Swap Case (UPPER <-> lower)", hint: "edit", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.swapCase") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r13-sort-tags", title: "Sort Tags A-Z", hint: "tags", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.sortTagsInLine") as any)?.run?.(); } catch { /* ignore */ } } },
+      { id: "r13-last-edit", title: "Jump to Last Edit", hint: "navigate", run: () => { try { (editorsRef.current[focusedPane]?.getAction?.("easyrf.jumpToLastEdit") as any)?.run?.(); } catch { /* ignore */ } } },
       { id: "toggle-codelens", title: "Toggle CodeLens", hint: "pro", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, codeLens: !s.editor.codeLens } }); } },
       { id: "toggle-errorlens", title: "Toggle Inline Errors (ErrorLens)", hint: "pro", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, errorLens: !s.editor.errorLens } }); } },
       { id: "toggle-glyph", title: "Toggle Gutter Icons", hint: "pro", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, glyphMargin: !s.editor.glyphMargin } }); } },
@@ -4582,7 +4592,6 @@ export default function App() {
       { id: "move-kw", title: "Refactor: Move Keyword to .resource…", hint: "refactor", run: () => { if (editorOn("rfActions")) actionsRef.current?.moveKeywordHere?.(); } },
       { id: "change-sig", title: "Refactor: Change Keyword Signature…", hint: "refactor", run: () => { if (editorOn("rfActions")) actionsRef.current?.changeSignatureHere?.(); } },
       { id: "toggle-bp", title: "Debug: Toggle Breakpoint Here", hint: "Alt+click gutter too", run: () => actionsRef.current?.toggleBreakpointHere?.() },
-      { id: "run-to-cursor", title: "Debug: Run Test Under Cursor (Run-to-Cursor)", hint: "breakpoints", run: () => { if (cursorTest) runSingleTest(cursorTest); else showToast("No test under cursor", "info"); } },
       { id: "todo-kanban", title: "TODO: Create Kanban Task From Line", hint: "todo", run: () => {
         try {
           const ed = editorsRef.current[focusedPane];
@@ -5783,19 +5792,23 @@ export default function App() {
       case "search": return <SearchPanel root={root} onJump={openAt} onChanged={async () => { await refreshTree(); if (file) { try { const opened = await api.openFileFull(file, root || undefined); applyFreshText(file, opened.content); setDiagnostics(opened.diagnostics); } catch { /* ignore */ } } }} />;
       case "notes": return <NotesPanel root={root} onJump={openAt} />;
       case "kanban": return <KanbanPanel root={root} hidden={settings.kanban.hidden} onHiddenChange={(hidden) => updateSettings({ ...settings, kanban: { hidden } })} />;
-      case "terminal": return <Terminal root={root} aiKey={aiKey} appearance={{ terminalTheme: termThemeId, terminalDesign: termDesignId, terminalFontSize: termFontSize }} onAppearanceChange={(patch) => updateSettings({ ...settings, appearance: { ...settings.appearance, ...(patch.terminalTheme !== undefined ? { terminalTheme: patch.terminalTheme } : {}), ...(patch.terminalDesign !== undefined ? { terminalDesign: patch.terminalDesign } : {}), ...(patch.terminalFontSize !== undefined ? { terminalFontSize: patch.terminalFontSize } : {}) } })} terminal={settings.terminal} onTerminalChange={(patch) => updateSettings({ ...settings, terminal: { ...settings.terminal, ...patch } })} onOpenFile={(p, line) => void openAt(p, line ?? 1)} onFixAll={() => actionsRef.current?.fixMissingImports?.()} onOpenBuilder={(k) => { if (k === "kw") openBuilder(); else openTestBuilder(); }} onChanged={async () => { await refreshTree(); if (file) { try { const opened = await api.openFileFull(file, root || undefined); applyFreshText(file, opened.content); setDiagnostics(opened.diagnostics); } catch { /* ignore */ } } }} onRequestNew={(kind) => { if (root) setNewDlg({ kind, dir: root }); }} />;
+      case "terminal": return <Terminal root={root} aiKey={aiKey} appearance={{ terminalTheme: termThemeId, terminalDesign: termDesignId, terminalFontSize: termFontSize }} onAppearanceChange={(patch) => updateSettings({ ...settings, appearance: { ...settings.appearance, ...(patch.terminalTheme !== undefined ? { terminalTheme: patch.terminalTheme } : {}), ...(patch.terminalDesign !== undefined ? { terminalDesign: patch.terminalDesign } : {}), ...(patch.terminalFontSize !== undefined ? { terminalFontSize: patch.terminalFontSize } : {}) } })} terminal={settings.terminal} onOpenFile={(p, line) => void openAt(p, line ?? 1)} onFixAll={() => actionsRef.current?.fixMissingImports?.()} onOpenBuilder={(k) => { if (k === "kw") openBuilder(); else openTestBuilder(); }} onChanged={async () => { await refreshTree(); if (file) { try { const opened = await api.openFileFull(file, root || undefined); applyFreshText(file, opened.content); setDiagnostics(opened.diagnostics); } catch { /* ignore */ } } }} onRequestNew={(kind) => { if (root) setNewDlg({ kind, dir: root }); }} />;
       case "git": return <GitPanel root={root} fileFilter={gitFile} onClearFileFilter={() => setGitFile(null)} onOpenTimeline={(rel) => openFileHistory(joinRoot(root, rel))} git={settings.git} ai={{ provider: settings.ai.provider, endpoint: settings.ai.endpoint, model: settings.ai.model, key: aiKey }} onChanged={async (opts?: { worktree?: boolean }) => { await refreshTree(); void refreshGitBadges(); if (file) { try { const opened = await api.openFileFull(file, root || undefined); applyFreshText(file, opened.content, opts?.worktree === true); setDiagnostics(opened.diagnostics); } catch { /* ignore */ } } }} />;
       case "filehistory": return renderFileHistoryPanel();
       case "stats": return <StatsPanel key={`stats-${statsNonce}`} root={root} onJump={openAt} onRemove={(kind, name, rel) => removeUnused(kind, name, rel)} />;
       case "problems": return renderProblems();
       case "tags": return <TagsPanel root={root} onJump={openAt} filterSignal={tagFilter} onRunTags={(tags) => {
         if (!root || !tags.length) return;
-        setRunRequest({ suites: ["Tests"], tests: [], vars: [], tagsInclude: tags, nonce: Date.now() });
-        openRun();
+        void defaultRunSuites().then((suites) => {
+          setRunRequest({ suites, tests: [], vars: [], tagsInclude: tags, nonce: Date.now() });
+          openRun();
+        });
       }} onRunTagsExclude={(tags) => {
         if (!root || !tags.length) return;
-        setRunRequest({ suites: ["Tests"], tests: [], vars: [], tagsExclude: tags, nonce: Date.now() });
-        openRun();
+        void defaultRunSuites().then((suites) => {
+          setRunRequest({ suites, tests: [], vars: [], tagsExclude: tags, nonce: Date.now() });
+          openRun();
+        });
       }} />;
       case "bookmarks": return <BookmarksPanel root={root} currentFile={file} onJump={openAt} />;
       case "snippets": return <SnippetsPanel onInsert={(text, source) => void onInsert(text, source)} />;
@@ -5808,7 +5821,7 @@ export default function App() {
       case "vars": return <VarsPanel root={root} onJump={openAt} onUsages={showUsages} />;
       case "docs": return <DocsPanel root={root} onJump={openAt} />;
       case "dupes": return <DupesPanel root={root} onJump={openAt} />;
-      case "health": return <HealthPanel root={root} onFocus={focusPanel} refreshKey={saveSeq} />;
+      case "health": return <HealthPanel root={root} python={settings.robot.python} onFocus={focusPanel} refreshKey={saveSeq} />;
       case "libs": return <LibsPanel root={root} python={settings.robot.python} onInsert={(text) => void onInsert(text)} onManageLibraries={() => setShowTemplateLibraries(true)} />;
       case "widgets": return <WidgetsPanel root={root} settings={settings} onSettings={(s) => updateSettings(s)} onFocus={focusPanel} onOpenEnv={() => setShowEnv(true)} onOpenRun={openRun} refreshKey={saveSeq} onJump={(f, line) => openAt(f, line)} problems={{ fileCount: diagnostics.length + rfDiags.length, projectCount: problemsCount, fileName: file ?? "" }} />;
       case "datagen": return <DataGenPanel onInsert={(text) => void onInsert(text)} />;

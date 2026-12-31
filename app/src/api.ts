@@ -229,7 +229,7 @@ export const api = {
   gitStashPush: (projectRoot: string, message?: string) => invoke<string>("git_stash_push", { projectRoot, message: message ?? null }),
   gitStashApply: (projectRoot: string, index?: number) => invoke<string>("git_stash_apply", { projectRoot, index: index ?? null }),
   gitPushTags: (projectRoot: string) => invoke<string>("git_push_tags", { projectRoot }),
-  gitStashPop: (projectRoot: string) => invoke<string>("git_stash_pop", { projectRoot }),
+  gitStashPop: (projectRoot: string, index?: number) => invoke<string>("git_stash_pop", { projectRoot, index: index ?? null }),
   gitStashDrop: (projectRoot: string, index?: number) => invoke<string>("git_stash_drop", { projectRoot, index: index ?? null }),
   gitAmend: (projectRoot: string, message?: string) => invoke<string>("git_amend", { projectRoot, message: message ?? null }),
   gitUncommit: (projectRoot: string) => invoke<string>("git_uncommit", { projectRoot }),
@@ -393,8 +393,8 @@ export const api = {
   makeExecutable: (path: string) => invoke<string>("make_executable", { path }),
   downloadAudio: (url: string) => invoke<string>("download_audio", { url }),
   revealInManager: (path: string) => invoke<string>("reveal_in_manager", { path }),
-  keywordBlock: (layer: string, name: string, doc: string, args: string, steps: { keyword: string; args: string }[], returns: string) =>
-    invoke<string>("keyword_block", { layer, name, doc, args, steps, returns }),
+  keywordBlock: (layer: string, name: string, doc: string, args: string, steps: { keyword: string; args: string }[], returns: string, settings: string[] = []) =>
+    invoke<string>("keyword_block", { layer, name, doc, args, steps, returns, settings }),
   getKeywordBlock: (path: string, name: string) => invoke<string | null>("get_keyword_block", { path, name }),
   upsertKeywordInFile: (path: string, target: string | null, block: string) =>
     invoke<void>("upsert_keyword_in_file", { path, target, block }),
