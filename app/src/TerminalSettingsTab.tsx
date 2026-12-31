@@ -271,14 +271,14 @@ export default function TerminalSettingsTab({
                   <span className="muted" style={{ fontSize: 11 }}>10–20px · Ctrl+= / Ctrl+-</span>
                 </div>
                 <div className="row" style={{ marginTop: 6, alignItems: "center" }}>
-                  <span style={{ fontSize: 12, fontWeight: 700 }}>{lang === "ar" ? "أسطر السجل" : "Scrollback"}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>{lang === "ar" ? "أسطر السجل المعروضة" : "Rendered scrollback"}</span>
                   <button type="button" onClick={() => setSb(clampSb(sb - 100))} disabled={sb <= 100} aria-label={lang === "ar" ? "تقليل" : "Decrease"}>−</button>
                   <code className="mono-break">{sb}</code>
                   <button type="button" onClick={() => setSb(clampSb(sb + 100))} disabled={sb >= 2000} aria-label={lang === "ar" ? "زيادة" : "Increase"}>+</button>
                   {sb !== 1000 && (
                     <button type="button" onClick={() => setSb(1000)}>{lang === "ar" ? "إعادة" : "Reset"}</button>
                   )}
-                  <span className="muted" style={{ fontSize: 11 }}>100–2000 lines</span>
+                  <span className="muted" style={{ fontSize: 11 }}>100–2000 lines · display/copy window (transcript stays in memory)</span>
                 </div>
                 <div className="row" style={{ marginTop: 6, alignItems: "center" }}>
                   <span style={{ fontSize: 12, fontWeight: 700 }}>{lang === "ar" ? "عتبة البطء" : "Slow threshold"}</span>
@@ -317,7 +317,7 @@ export default function TerminalSettingsTab({
                 { id: "links", label: "Links", labelAr: "الروابط" },
                 { id: "safety", label: "Confirmations", labelAr: "التأكيدات" },
               ];
-              const items: { key: keyof TerminalSettings; cat: FeatureCat; label: string; labelAr: string; hint: string }[] = [
+              const items: { key: keyof TerminalSettings; cat: FeatureCat; label: string; labelAr: string; hint: string; needs?: keyof TerminalSettings }[] = [
                 { key: "richPrompt", cat: "input", label: "Rich prompt", labelAr: "موجه غني", hint: "branch · dirty dot · exit code" },
                 { key: "ghostText", cat: "input", label: "Ghost completion", labelAr: "إكمال شبحي", hint: "Tab accepts the history suggestion" },
                 { key: "emacsKeys", cat: "input", label: "Emacs line keys", labelAr: "مفاتيح تحرير السطر", hint: "Ctrl+U/K kill, Ctrl+Y yank, Alt+B/F words" },
@@ -331,7 +331,7 @@ export default function TerminalSettingsTab({
                 { key: "linkInput", cat: "input", label: "Linked panes", labelAr: "اللوحات المرتبطة", hint: "submit runs in all idle panes" },
                 { key: "copyCwd", cat: "input", label: "Click copies folder", labelAr: "النقر ينسخ المجلد", hint: "cwd pills copy the full path" },
                 { key: "ansiColors", cat: "output", label: "ANSI colors", labelAr: "ألوان ANSI", hint: "render git/robot/pytest colors" },
-                { key: "ansiContrast", cat: "output", label: "ANSI auto-contrast", labelAr: "تباين تلقائي", hint: "readable colors on light terminals" },
+                { key: "ansiContrast", cat: "output", label: "ANSI auto-contrast", labelAr: "تباين تلقائي", hint: "readable colors on light terminals", needs: "ansiColors" },
                 { key: "fontShortcuts", cat: "output", label: "Font zoom shortcuts", labelAr: "اختصارات الخط", hint: "Ctrl+= / Ctrl+- / Ctrl+0" },
                 { key: "wordWrap", cat: "output", label: "Wrap long lines", labelAr: "التفاف الأسطر", hint: "off = horizontal scroll" },
                 { key: "lineNumbers", cat: "output", label: "Output line numbers", labelAr: "أرقام أسطر المخرجات", hint: "gutter for scrollback" },
@@ -344,17 +344,17 @@ export default function TerminalSettingsTab({
                 { key: "dedupLines", cat: "output", label: "Collapse repeats", labelAr: "طي الأسطر المكررة", hint: "3+ identical lines become one marker" },
                 { key: "foldOld", cat: "output", label: "Fold old commands", labelAr: "طي الأوامر القديمة", hint: "collapse older blocks, keep latest open" },
                 { key: "stickEcho", cat: "output", label: "Sticky command header", labelAr: "ترويسة ملتصقة", hint: "shows the command you're scrolled into" },
-                { key: "echoStatus", cat: "output", label: "Echo status marks", labelAr: "علامات الحالة", hint: "✓/✗ on echo line (+ time when Command timing is on)" },
-                { key: "filterOutput", cat: "output", label: "Filter to matches", labelAr: "تصفية حسب التطابق", hint: "funnel button in the find bar" },
+                { key: "echoStatus", cat: "output", label: "Echo status marks", labelAr: "علامات الحالة", hint: "✓/✗ on echo line for shell commands (+ time when Command timing is on)" },
+                { key: "filterOutput", cat: "output", label: "Filter to matches", labelAr: "تصفية حسب التطابق", hint: "funnel button in the find bar", needs: "findBar" },
                 { key: "runningCmd", cat: "output", label: "Show running command", labelAr: "إظهار الأمر الجاري", hint: "headers + tab tooltips" },
-                { key: "failBorder", cat: "output", label: "Failed-pane border", labelAr: "إطار اللوحة الفاشلة", hint: "red border when last command failed" },
+                { key: "failBorder", cat: "output", label: "Failed-pane border", labelAr: "إطار اللوحة الفاشلة", hint: "red border when last shell command failed" },
                 { key: "flashDone", cat: "output", label: "Slow-command flash", labelAr: "وميض الأوامر البطيئة", hint: "glow when a slow command ends (threshold above)" },
-                { key: "flashError", cat: "output", label: "Flash on failure", labelAr: "وميض عند الفشل", hint: "red flash for any failed command" },
+                { key: "flashError", cat: "output", label: "Flash on failure", labelAr: "وميض عند الفشل", hint: "red flash for any failed shell command" },
                 { key: "bellDone", cat: "output", label: "Beep on slow finish", labelAr: "صوت عند الانتهاء البطيء", hint: "sound when a slow command ends (threshold above)" },
                 { key: "clearBeforeRun", cat: "output", label: "Clear before robot runs", labelAr: "مسح قبل تشغيل الروبوت", hint: "rn/test/rerun start clean" },
-                { key: "expandErrors", cat: "output", label: "Keep failures open", labelAr: "إبقاء الإخفاقات مفتوحة", hint: "failed blocks never auto-fold (needs Fold old commands)" },
+                { key: "expandErrors", cat: "output", label: "Keep failures open", labelAr: "إبقاء الإخفاقات مفتوحة", hint: "failed blocks never auto-fold", needs: "foldOld" },
                 { key: "findBar", cat: "nav", label: "Find in output", labelAr: "بحث في المخرجات", hint: "Ctrl+F per pane" },
-                { key: "findRegex", cat: "nav", label: "Regex find", labelAr: "بحث بتعابير نمطية", hint: "`re:` prefix in find" },
+                { key: "findRegex", cat: "nav", label: "Regex find", labelAr: "بحث بتعابير نمطية", hint: ".* button or `re:` prefix in find", needs: "findBar" },
                 { key: "jumpEcho", cat: "nav", label: "Jump between commands", labelAr: "التنقل بين الأوامر", hint: "Alt+PgUp / Alt+PgDn" },
                 { key: "jumpToError", cat: "nav", label: "Jump to first failure", labelAr: "الانتقال لأول فشل", hint: "go to the error line on failure" },
                 { key: "paneKeys", cat: "nav", label: "Pane cycle keys", labelAr: "مفاتيح التنقل بين اللوحات", hint: "Alt+Up / Alt+Down" },
@@ -363,14 +363,14 @@ export default function TerminalSettingsTab({
                 { key: "autoTabCwd", cat: "nav", label: "Tabs follow folder", labelAr: "التبويبات تتبع المجلد", hint: "un-renamed tabs track the folder" },
                 { key: "splitInheritCwd", cat: "nav", label: "Splits keep folder", labelAr: "الاحتفاظ بالمجلد عند التقسيم", hint: "new panes start in the focused folder" },
                 { key: "links", cat: "links", label: "Clickable file links", labelAr: "روابط ملفات قابلة للنقر", hint: "file.robot:12 opens the editor" },
-                { key: "linksBare", cat: "links", label: "Bare path links", labelAr: "روابط المسارات المجردة", hint: "linkify paths without :line" },
-                { key: "linksUrls", cat: "links", label: "Clickable URLs", labelAr: "روابط قابلة للنقر", hint: "http(s) links open externally" },
+                { key: "linksBare", cat: "links", label: "Bare path links", labelAr: "روابط المسارات المجردة", hint: "linkify paths without :line", needs: "links" },
+                { key: "linksUrls", cat: "links", label: "Clickable URLs", labelAr: "روابط قابلة للنقر", hint: "http(s) links open externally", needs: "links" },
                 { key: "copyOnSelect", cat: "links", label: "Copy on select", labelAr: "النسخ عند التحديد", hint: "auto-copy output selections" },
                 { key: "ctxMenu", cat: "links", label: "Context menu", labelAr: "قائمة سياقية", hint: "right-click menu on output" },
-                { key: "confirmUrl", cat: "links", label: "Confirm external links", labelAr: "تأكيد الروابط الخارجية", hint: "asks before opening URLs" },
+                { key: "confirmUrl", cat: "links", label: "Confirm external links", labelAr: "تأكيد الروابط الخارجية", hint: "asks before opening URLs", needs: "links" },
                 { key: "confirmClear", cat: "safety", label: "Confirm before wiping", labelAr: "تأكيد قبل المسح", hint: "asks before clear/reset" },
                 { key: "confirmBusyClose", cat: "safety", label: "Confirm busy close", labelAr: "تأكيد الإغلاق المشغول", hint: "asks before closing running commands" },
-                { key: "confirmWindowClose", cat: "safety", label: "Confirm window close", labelAr: "تأكيد إغلاق النافذة", hint: "asks if a command is still running" },
+                { key: "confirmWindowClose", cat: "safety", label: "Confirm window close", labelAr: "تأكيد إغلاق النافذة", hint: "confirms before closing with a running command (Tauri + browser)" },
                 { key: "eofClose", cat: "safety", label: "Ctrl+D closes pane", labelAr: "إغلاق بزر Ctrl+D", hint: "EOF on an empty prompt (like q)" },
               ];
               return (
@@ -380,16 +380,24 @@ export default function TerminalSettingsTab({
                       <div className="muted" style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", margin: "10px 0 2px" }}>
                         {lang === "ar" ? c.labelAr : c.label}
                       </div>
-                      {items.filter((it) => it.cat === c.id).map((it) => (
-                        <label key={it.key} className="checkline" title={it.hint}>
-                          <input
-                            type="checkbox"
-                            checked={!!tf[it.key]}
-                            onChange={(e) => setTf({ [it.key]: e.target.checked } as Partial<TerminalSettings>)}
-                          />
-                          <span>{lang === "ar" ? it.labelAr : it.label} <span className="muted">· {it.hint}</span></span>
-                        </label>
-                      ))}
+                      {items.filter((it) => it.cat === c.id).map((it) => {
+                        const dep = it.needs ? items.find((x) => x.key === it.needs) : null;
+                        const blocked = !!it.needs && !tf[it.needs];
+                        return (
+                          <label key={it.key} className="checkline" title={it.hint} style={blocked ? { opacity: 0.55 } : undefined}>
+                            <input
+                              type="checkbox"
+                              checked={!!tf[it.key]}
+                              disabled={blocked}
+                              onChange={(e) => setTf({ [it.key]: e.target.checked } as Partial<TerminalSettings>)}
+                            />
+                            <span>
+                              {lang === "ar" ? it.labelAr : it.label} <span className="muted">· {it.hint}</span>
+                              {blocked && dep && <span className="muted"> · needs {lang === "ar" ? dep.labelAr : dep.label}</span>}
+                            </span>
+                          </label>
+                        );
+                      })}
                     </div>
                   ))}
                 </div>

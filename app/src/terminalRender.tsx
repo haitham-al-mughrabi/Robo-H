@@ -163,9 +163,10 @@ export function findRanges(
 ): Array<[number, number]> | null {
   const q = qRaw.trim();
   if (!q) return null;
-  if (regex && /^re:/i.test(q)) {
+  if (regex) {
     try {
-      const re = new RegExp(q.slice(3), caseSensitive ? "g" : "gi");
+      const pattern = /^re:/i.test(q) ? q.slice(3) : q;
+      const re = new RegExp(pattern, caseSensitive ? "g" : "gi");
       const out: Array<[number, number]> = [];
       let m: RegExpExecArray | null;
       while ((m = re.exec(text))) {

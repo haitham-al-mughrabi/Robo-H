@@ -194,8 +194,10 @@ export default function RightPanel({ projectRoot, index, importedSources, onRelo
   const varTree = useMemo(() => buildTree(vars.map((v) => ({ label: v.name, line: v.line, value: v.value, source: v.source }))), [vars]);
 
   const f = filter.toLowerCase();
-  const flatKw = f ? kws.filter((k) => k.name.toLowerCase().includes(f)).slice(0, 200) : [];
-  const flatVars = f ? vars.filter((v) => v.name.toLowerCase().includes(f)).slice(0, 200) : [];
+  const kwMatches = f ? kws.filter((k) => k.name.toLowerCase().includes(f)) : [];
+  const varMatches = f ? vars.filter((v) => v.name.toLowerCase().includes(f)) : [];
+  const flatKw = kwMatches.slice(0, 200);
+  const flatVars = varMatches.slice(0, 200);
   const selImported = selected ? imported.has(selected.source.replace(/\\/g, "/")) : false;
   const selInsertText = selected ? dropText(selected.kind, selected.label, selected.args) : "";
 
@@ -245,6 +247,12 @@ export default function RightPanel({ projectRoot, index, importedSources, onRelo
       ) : (
         <div className="kv-empty"><span className="kv-empty-ic" aria-hidden><Package size={20} /></span><span>{t("side.emptyVars")}</span></div>
       ))}
+      {!!f && tab === "kw" && kwMatches.length > flatKw.length && (
+        <div className="muted" style={{ fontSize: 11, padding: "2px 4px" }}>Showing first {flatKw.length} of {kwMatches.length} matching keywords — refine the filter to narrow results.</div>
+      )}
+      {!!f && tab === "vars" && varMatches.length > flatVars.length && (
+        <div className="muted" style={{ fontSize: 11, padding: "2px 4px" }}>Showing first {flatVars.length} of {varMatches.length} matching variables — refine the filter to narrow results.</div>
+      )}
       {!!f && tab === "kw" && (flatKw.length > 0 ? flatKw.map((k, i) => (
         <Row key={`${k.source}${k.name}${i}`} label={k.name} sub={k.docType} line={k.line} kind="kw" args={k.args} doc={k.doc} imported={imported.has(k.source.replace(/\\/g, "/"))}
           src={k.source.split("/").slice(-1)[0]}

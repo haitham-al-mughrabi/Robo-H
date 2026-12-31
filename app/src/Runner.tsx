@@ -63,6 +63,21 @@ export default function Runner({ root, settings, config, onManage, runRequest, o
     try { const p = JSON.parse(localStorage.getItem("easyrf.quarantine.v1") || "[]"); return Array.isArray(p) ? p.filter((x) => typeof x === "string").slice(0, 500) : []; }
     catch { return []; }
   });
+  // Results toggles quarantine in localStorage; sync live across panels/tabs.
+  useEffect(() => {
+    const sync = () => {
+      try {
+        const p = JSON.parse(localStorage.getItem("easyrf.quarantine.v1") || "[]");
+        setQuar(Array.isArray(p) ? p.filter((x) => typeof x === "string").slice(0, 500) : []);
+      } catch { /* ignore */ }
+    };
+    window.addEventListener("storage", sync);
+    window.addEventListener("easyrf:quarantine", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("easyrf:quarantine", sync);
+    };
+  }, []);
   const [traceOnce, setTraceOnce] = useState(false);
   const [flaky, setFlaky] = useState<{ name: string; runs: number; fails: number; rate: number }[] | null>(null);
   const [flakyBusy, setFlakyBusy] = useState(false);
@@ -82,7 +97,7 @@ export default function Runner({ root, settings, config, onManage, runRequest, o
     const cur = new Set([...quar, ...flaky.map((f) => f.name)].slice(0, 500));
     const next = [...cur];
     setQuar(next);
-    try { localStorage.setItem("easyrf.quarantine.v1", JSON.stringify(next)); } catch {}
+    try { localStorage.setItem("easyrf.quarantine.v1", JSON.stringify(next)); window.dispatchEvent(new Event("easyrf:quarantine")); } catch {}
     setPickedTests(next);
     setTestMode("exclude");
   }

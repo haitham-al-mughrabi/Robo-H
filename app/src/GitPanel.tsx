@@ -79,7 +79,8 @@ export default function GitPanel({ root, onChanged, ai, fileFilter, onClearFileF
       if (c === undefined) { c = nextColor++ % LANE_COLORS.length; colorOf.set(h, c); }
       return c;
     };
-    return graphCommits.map((c) => {
+    const byHash = new Map<string, GraphRow>();
+    for (const c of graph ?? []) {
       let lane = lanes.indexOf(c.hash);
       if (lane === -1) {
         const free = lanes.indexOf(null);
@@ -117,14 +118,18 @@ export default function GitPanel({ root, onChanged, ai, fileFilter, onClearFileF
         const pl = after.indexOf(p);
         if (pl !== -1) rails.push({ x0: lane, y0: 0.5, x1: pl, y1: 1, c: col(p) });
       });
-      return { lane, dot, rails };
-    });
-  }, [graphCommits]);
+      byHash.set(c.hash, { lane, dot, rails });
+    }
+    return graphCommits.map((c) => byHash.get(c.hash)).filter((x): x is GraphRow => !!x);
+  }, [graph, graphCommits]);
   const graphWidth = useMemo(() => {
     let w = 1;
-    for (const c of graph ?? []) w = Math.max(w, c.parents.length + 1);
+    for (const row of graphLayout) {
+      w = Math.max(w, Math.floor(row.lane) + 1);
+      for (const r of row.rails) w = Math.max(w, Math.floor(r.x0) + 1, Math.floor(r.x1) + 1);
+    }
     return Math.min(Math.max(w, 1), 8);
-  }, [graph]);
+  }, [graphLayout]);
 
   function refPills(refs: string[]): { label: string; kind: "head" | "br" | "rem" | "tag" }[] {
     const out: { label: string; kind: "head" | "br" | "rem" | "tag" }[] = [];

@@ -184,7 +184,7 @@ export default function Results({ root, refreshKey, onRerun, onRerunFailed, onRe
   function toggleQuar(name: string) {
     setQuar((prev) => {
       const next = prev.includes(name) ? prev.filter((x) => x !== name) : [...prev, name].slice(0, 500);
-      try { localStorage.setItem("easyrf.quarantine.v1", JSON.stringify(next)); } catch { }
+      try { localStorage.setItem("easyrf.quarantine.v1", JSON.stringify(next)); window.dispatchEvent(new Event("easyrf:quarantine")); } catch { }
       return next;
     });
   }

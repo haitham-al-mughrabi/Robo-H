@@ -2699,6 +2699,7 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [histOpen, histCur]);
   const findQ = (tfeat.findBar && findOpen ? (pane.find ?? "") : "").trim();
+  const regexActive = tfeat.findRegex && (findRegexOn || /^re:/i.test(findQ));
   const [filterOn, setFilterOn] = useState(false);
   const [copiedFind, setCopiedFind] = useState(false);
   // Right-click menu on output (opt-in ctxMenu): position + selected text
@@ -2795,7 +2796,7 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
       let curBlock = -2;
       const flushBlock = () => {
         if (!cur.length) return;
-        const matchesFind = !!q && cur.some((it) => countFindMatches(stripAnsiOutput(it.ln), q, findCase, findWord, findRegexOn && tfeat.findRegex) > 0);
+        const matchesFind = !!q && cur.some((it) => countFindMatches(stripAnsiOutput(it.ln), q, findCase, findWord, regexActive) > 0);
         const blockFailed = tfeat.expandErrors && cur.some((it) => /(FAIL|FAILED|ERROR|✗)/.test(stripAnsiOutput(it.ln)));
         if (curBlock >= 0 && curBlock !== latestEcho && !openBlocks.has(curBlock) && !matchesFind && !blockFailed) {
           const echoLn = pane.lines[curBlock] ?? "";
@@ -2816,11 +2817,11 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
       items = out;
     }
     if (tfeat.filterOutput && filterOn && q) {
-      items = items.filter((it) => countFindMatches(stripAnsiOutput(it.ln), q, findCase, findWord, findRegexOn && tfeat.findRegex) > 0);
+      items = items.filter((it) => countFindMatches(stripAnsiOutput(it.ln), q, findCase, findWord, regexActive) > 0);
     }
     let total = 0;
     if (q) {
-      for (const it of items) total += countFindMatches(stripAnsiOutput(it.ln), q, findCase, findWord, findRegexOn && tfeat.findRegex);
+      for (const it of items) total += countFindMatches(stripAnsiOutput(it.ln), q, findCase, findWord, regexActive);
     }
     const counter = { n: 0 };
     const cur = total ? ((findIdx % total) + total) % total : -1;
@@ -2839,7 +2840,7 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
               <span className="term-fold-n">{it.folded.count} lines</span>
             </button>
           ) : (
-            renderTerminalLine(it.ln, i, { onOpenFile, onOpenUrl, find: q || undefined, findCase, findWord, findRegex: findRegexOn && tfeat.findRegex, lightBg, counter, current: cur, links: tfeat.links, ansi: tfeat.ansiColors, bareLinks: tfeat.links && tfeat.linksBare, linksUrls: tfeat.links && tfeat.linksUrls })
+            renderTerminalLine(it.ln, i, { onOpenFile, onOpenUrl, find: q || undefined, findCase, findWord, findRegex: regexActive, lightBg, counter, current: cur, links: tfeat.links, ansi: tfeat.ansiColors, bareLinks: tfeat.links && tfeat.linksBare, linksUrls: tfeat.links && tfeat.linksUrls })
           )}
         </div>
       )),
@@ -3120,7 +3121,7 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
               if (e.key === "Enter") { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); }
               else if (e.key === "Escape") { e.preventDefault(); onFind(""); setFilterOn(false); setFindOpen(false); inputRef.current?.focus(); }
             }}
-            placeholder={tfeat.findRegex ? "Find in output — Enter next · re: for regex" : "Find in output — Enter next · Shift+Enter prev · Esc close"}
+            placeholder={tfeat.findRegex ? "Find in output — Enter next · .* or re: for regex" : "Find in output — Enter next · Shift+Enter prev · Esc close"}
             aria-label="Find in terminal output"
             style={{ flex: 1, minWidth: 0, fontFamily: "var(--mono)", fontSize: "var(--term-font-size, 12px)" }}
           />
@@ -3141,9 +3142,9 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
           ><WholeWord size={13} aria-hidden /></button>
           {tfeat.findRegex && (
             <button
-              className={`icon-btn sm${findRegexOn ? " active" : ""}`}
+              className={`icon-btn sm${findRegexOn || /^re:/i.test(pane.find ?? "") ? " active" : ""}`}
               onClick={() => setFindRegexOn((v) => !v)}
-              title="Regex mode (prefix the query with re:)"
+              title="Regex mode (toggle, or prefix query with re:)"
               aria-pressed={findRegexOn}
             ><span style={{ fontFamily: "var(--mono)", fontSize: 11, fontWeight: 700 }} aria-hidden>.*</span></button>
           )}
@@ -3160,7 +3161,7 @@ function PaneView({ pane, cwdLabel, cwdFull, bare, promptChar, gitBranch, gitDir
               const q = findQ;
               if (!q.trim()) return;
               const text = stripAnsiOutput(
-                pane.lines.filter((ln) => countFindMatches(stripAnsiOutput(ln), q, findCase, findWord, findRegexOn && tfeat.findRegex) > 0).join("\n"),
+                pane.lines.filter((ln) => countFindMatches(stripAnsiOutput(ln), q, findCase, findWord, regexActive) > 0).join("\n"),
               );
               if (!text) return;
               try {

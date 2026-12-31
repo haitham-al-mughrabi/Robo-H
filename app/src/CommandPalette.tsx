@@ -308,7 +308,7 @@ export default function CommandPalette({ commands, files, keywords, variables, i
   useEffect(() => () => { if (copyTimer.current) clearTimeout(copyTimer.current); }, []);
 
   const query = q.trim();
-  // Prefix shortcuts: `>cmd` actions, `@file` files, `#kw` keywords, `$var` variables, `?` help.
+  // Prefix shortcuts: `>cmd` actions, `@file` files, `#kw` keywords, `$var` variables, `?` commands only.
   // They set the effective filter and strip the prefix for matching.
   const { effectiveFilter, effectiveQuery } = useMemo(() => {
     const t = query;
