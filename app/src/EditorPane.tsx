@@ -166,7 +166,6 @@ function EditorPaneComp({ file, content, theme, settings, editorConfigText, proj
   const effTabSize = langTabSize || 4;
   const effInsertSpaces = editorConfig?.insertSpaces ?? (settings?.insertSpaces !== false);
   const effFolding = (settings as any)?.folding !== false;
-  const effFormatOnType = (settings as any)?.formatOnType !== false;
   const effFormatOnPaste = (settings as any)?.formatOnPaste !== false;
   const effAutoIndent = (settings as any)?.autoIndent !== false ? "full" as const : "none" as const;
   const effAutoBrackets = (settings as any)?.autoClosingBrackets !== false ? "always" as const : "never" as const;
@@ -184,17 +183,18 @@ function EditorPaneComp({ file, content, theme, settings, editorConfigText, proj
   const effSuggestTrigger = (settings as any)?.suggestOnTrigger === false || (settings as any)?.completion === false || tooLarge ? false : true;
   const effWordBased = (settings as any)?.wordBasedSuggestions === false || (settings as any)?.completion === false ? "off" as const : (language === "robotframework" ? "off" as const : "matchingDocuments" as const);
   const effSuggestPreview = (settings as any)?.suggestPreview !== false && (settings as any)?.completion !== false && !tooLarge;
-  const effAutoLayout = (settings as any)?.automaticLayout !== false;
-  const effLargeFileOpt = (settings as any)?.largeFileOptimizations !== false;
+  // Layout-critical internals are always on; they are not user switches.
+  const effAutoLayout = true;
+  const effLargeFileOpt = true;
   const effScrollBeyond = (settings as any)?.scrollBeyondLastLine === true;
   const effLineHlFocusOnly = (settings as any)?.renderLineHighlightOnlyWhenFocus === true;
   const effHideCursorRuler = (settings as any)?.hideCursorInOverviewRuler === true;
   const effOverviewRuler = (settings as any)?.overviewRuler !== false;
   const effScrollbarShadows = (settings as any)?.scrollbarShadows === true;
   const effPaddingTop = (settings as any)?.editorPadding !== false ? 8 : 0;
-  const effFixedOverflow = (settings as any)?.fixedOverflowWidgets !== false;
+  const effFixedOverflow = true;
   const effAccessibility = (settings as any)?.accessibilitySupport !== false ? "auto" as const : "off" as const;
-  const effDetectIndent = (settings as any)?.detectIndentation === true;
+  const effDetectIndent = false;
   const effAutoClosingDelete = (["always", "auto", "never"] as string[]).includes(String((settings as any)?.autoClosingDelete)) ? ((settings as any).autoClosingDelete as any) : "auto" as const;
   const effAutoClosingOvertype = (["always", "auto", "never"] as string[]).includes(String((settings as any)?.autoClosingOvertype)) ? ((settings as any).autoClosingOvertype as any) : "auto" as const;
   const effHoverDelay = (() => {
@@ -235,7 +235,7 @@ function EditorPaneComp({ file, content, theme, settings, editorConfigText, proj
     const n = Number((settings as any)?.scrollbarSize ?? 12);
     return Number.isFinite(n) ? Math.min(20, Math.max(8, Math.round(n))) : 12;
   })();
-  const effAcceptOnEnter = (["on", "smart", "off"] as string[]).includes(String((settings as any)?.acceptSuggestionOnEnter)) ? ((settings as any).acceptSuggestionOnEnter as any) : "on" as const;
+  const effAcceptOnEnter = (["on", "smart", "off"] as string[]).includes(String((settings as any)?.acceptSuggestionOnEnter)) ? ((settings as any).acceptSuggestionOnEnter as any) : "off" as const;
   const effAcceptOnCommit = (settings as any)?.acceptSuggestionOnCommit !== false;
   const effSnippetSuggestions = (["top", "inline", "bottom", "none"] as string[]).includes(String((settings as any)?.snippetSuggestions)) ? ((settings as any).snippetSuggestions as any) : "inline" as const;
   const effColorPickerOn = (["clickAndHover", "click", "hover"] as string[]).includes(String((settings as any)?.colorPickerActivation)) ? ((settings as any).colorPickerActivation as any) : "clickAndHover" as const;
@@ -278,11 +278,6 @@ function EditorPaneComp({ file, content, theme, settings, editorConfigText, proj
   const effBracketGuides = ((settings as any)?.bracketPairGuides !== false) && effGuides;
   return (
     <div className="editorwrap">
-      {settings?.trustedWorkspace === false && (
-        <div className="muted" style={{ padding: "4px 12px", fontSize: 11, background: "var(--yellow-soft)", color: "var(--yellow)" }}>
-          Untrusted workspace — AI ghost completions disabled. Enable in Settings → Editor.
-        </div>
-      )}
       {tooLarge && (
         <div className="muted" style={{ padding: "4px 12px", fontSize: 11 }}>
           {t("editor.largeFile", { kb: Math.round(content.length / 1024) })}
@@ -347,7 +342,7 @@ function EditorPaneComp({ file, content, theme, settings, editorConfigText, proj
           matchBrackets: effMatchBrackets,
           autoIndent: effAutoIndent as any,
           formatOnPaste: effFormatOnPaste,
-          formatOnType: effFormatOnType,
+          formatOnType: false,
           folding: effFolding,
           foldingStrategy: effFoldingStrategy as any,
           unfoldOnClickAfterEndOfLine: effUnfoldOnClick,

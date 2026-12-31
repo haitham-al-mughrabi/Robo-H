@@ -96,10 +96,6 @@ export function registerRound9Actions(ed: any, mon: any, ctx: Round9Ctx) {
   add({
     id: "easyrf.transposeCharacters", label: "Transpose Characters", order: 130,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.transposeCharacters === false) {
-        toast(ctx, "Transpose characters is off — enable Settings → Code editor → Transpose characters", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const pos = ed?.getPosition?.();
@@ -119,10 +115,6 @@ export function registerRound9Actions(ed: any, mon: any, ctx: Round9Ctx) {
   add({
     id: "easyrf.clearBreakpointsInFile", label: "Clear Breakpoints in File", order: 131,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.clearBreakpoints === false) {
-        toast(ctx, "Clear breakpoints is off — enable Settings → Code editor → Clear breakpoints", "warning");
-        return;
-      }
       try {
         const f = fileForEditor(ed, ctx);
         if (!f) return;

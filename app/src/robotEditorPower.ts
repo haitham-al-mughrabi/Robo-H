@@ -329,14 +329,12 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   const add = (def: { id: string; label: string; order?: number; keybindings?: number[]; run: () => void }) => {
     try { ed.addAction({ ...def, contextMenuGroupId: "easyrf-power", contextMenuOrder: def.order ?? 60, run: def.run }); } catch { /* ignore */ }
   };
-  const gate = (key: string) => edOn(ctx, key);
 
   // ---- line operations (master: lineOperations) ----
   add({
     id: "easyrf.duplicateLine", label: "Duplicate Line / Selection", order: 60,
     keybindings: undefined,
     run: () => {
-      if (!gate("lineOperations")) return;
       try {
         const model = curModel(ed);
         if (!model) return;
@@ -361,7 +359,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     id: "easyrf.moveLineUp", label: "Move Line / Selection Up", order: 61,
     keybindings: [mon.KeyMod.Alt | mon.KeyCode.UpArrow],
     run: () => {
-      if (!gate("lineOperations")) return;
       try {
         const model = curModel(ed);
         if (!model) return;
@@ -381,7 +378,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     id: "easyrf.moveLineDown", label: "Move Line / Selection Down", order: 62,
     keybindings: [mon.KeyMod.Alt | mon.KeyCode.DownArrow],
     run: () => {
-      if (!gate("lineOperations")) return;
       try {
         const { s, e } = selRange(ed, mon);
         const next = moveLinesPure(wholeText(ed), s, e, 1);
@@ -397,7 +393,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.joinLines", label: "Join Lines", order: 63,
     run: () => {
-      if (!gate("lineOperations")) return;
       try {
         const { s, e } = selRange(ed, mon);
         const next = joinLinesPure(wholeText(ed), s, e);
@@ -408,7 +403,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.deleteLine", label: "Delete Line / Selection", order: 64,
     run: () => {
-      if (!gate("lineOperations")) return;
       try {
         const { s, e } = selRange(ed, mon);
         const next = deleteLinesPure(wholeText(ed), s, e);
@@ -419,9 +413,8 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.sortLinesAsc", label: "Sort Lines Ascending", order: 65,
     run: () => {
-      if (!gate("lineOperations")) return;
       try {
-        const natural = edOn(ctx, "sortNatural", true);
+        const natural = true;
         const { s, e } = selRange(ed, mon);
         const next = sortLinesPure(wholeText(ed), s, e, false, natural);
         if (next) replaceWhole(ed, mon, next, "easyrf.sort");
@@ -431,9 +424,8 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.sortLinesDesc", label: "Sort Lines Descending", order: 66,
     run: () => {
-      if (!gate("lineOperations")) return;
       try {
-        const natural = edOn(ctx, "sortNatural", true);
+        const natural = true;
         const { s, e } = selRange(ed, mon);
         const next = sortLinesPure(wholeText(ed), s, e, true, natural);
         if (next) replaceWhole(ed, mon, next, "easyrf.sortDesc");
@@ -449,7 +441,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.toggleComment", label: "Toggle Line Comment", order: 67,
     run: () => {
-      if (!gate("commentToggle")) return;
       try {
         const model = curModel(ed);
         if (!model) return;
@@ -484,7 +475,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
       const pos = ed?.getPosition?.();
       if (!model || !sel || !pos) return null;
       if (!sel.isEmpty?.()) return { range: sel, text: model.getValueInRange(sel) ?? "", autoPicked: false };
-      if ((ctx.settingsRef?.current as any)?.editor?.autoSelectWordForTransform !== true) return null;
       const line: string = model.getLineContent(pos.lineNumber) ?? "";
       const w = wordAtColPure(line, pos.column);
       if (!w || w.word.length < 1) return null;
@@ -501,7 +491,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     return r;
   };
   const selTransform = (kind: "upper" | "lower" | "snake" | "kebab" | "title", op: string) => () => {
-    if (!gate("textTransforms")) return;
     try {
       const model = curModel(ed);
       if (!model) return;
@@ -522,7 +511,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.wrapVariable", label: "Wrap Selection as ${…}", order: 74,
     run: () => {
-      if (!gate("textTransforms")) return;
       try {
         const tgt = needSelection();
         if (!tgt) return;
@@ -533,7 +521,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.wrapQuote", label: 'Wrap Selection in quotes', order: 75,
     run: () => {
-      if (!gate("textTransforms")) return;
       try {
         const tgt = needSelection();
         if (!tgt) return;
@@ -544,7 +531,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.insertUuid", label: "Insert UUID", order: 76,
     run: () => {
-      if (!gate("textTransforms")) return;
       try {
         const pos = ed?.getPosition?.();
         const model = curModel(ed);
@@ -562,7 +548,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.insertTimestamp", label: "Insert Timestamp (ISO)", order: 77,
     run: () => {
-      if (!gate("textTransforms")) return;
       try {
         const pos = ed?.getPosition?.();
         const model = curModel(ed);
@@ -577,7 +562,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     id: "easyrf.jumpMatchingControl", label: "Jump to Matching FOR/IF/TRY…END", order: 80,
     keybindings: [mon.KeyMod.CtrlCmd | mon.KeyCode.KeyM],
     run: () => {
-      if (!gate("controlJump")) return;
       try {
         if (!isRobotEd(ed, ctx)) return;
         const pos = ed?.getPosition?.();
@@ -593,7 +577,7 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
 
   // ---- folding actions (master: foldingActions) ----
   const foldKind = (kind: "test" | "keyword" | "unfold") => () => {
-    if (!gate("foldingActions") || !gate("folding")) return;
+    if (!edOn(ctx, "folding")) return;
     try {
       if (!isRobotEd(ed, ctx)) return;
       const text = wholeText(ed);
@@ -621,7 +605,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
 
   // ---- problem navigation (master: problemNavigation, F8 / Shift+F8) ----
   const gotoProblem = (dir: 1 | -1) => () => {
-    if (!gate("problemNavigation")) return;
     try {
       const model = curModel(ed);
       if (!model) return;
@@ -645,7 +628,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     id: "easyrf.selectNextOccurrence", label: "Add Next Occurrence (Ctrl+D)", order: 86,
     keybindings: [mon.KeyMod.CtrlCmd | mon.KeyCode.KeyD],
     run: () => {
-      if (!gate("multiCursorPower")) return;
       try { (ed.getAction?.("editor.action.addSelectionToNextFindMatch") as any)?.run?.(); } catch { /* ignore */ }
     },
   });
@@ -655,7 +637,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     // do not register it here (a two-value array is read as two separate
     // bindings, hijacking Ctrl+K and duplicating Ctrl+D).
     run: () => {
-      if (!gate("multiCursorPower")) return;
       try { (ed.getAction?.("editor.action.moveSelectionToNextFindMatch") as any)?.run?.(); } catch { /* ignore */ }
     },
   });
@@ -663,7 +644,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     id: "easyrf.selectAllOccurrences", label: "Select All Occurrences (Ctrl+Shift+L)", order: 88,
     keybindings: [mon.KeyMod.CtrlCmd | mon.KeyMod.Shift | mon.KeyCode.KeyL],
     run: () => {
-      if (!gate("multiCursorPower")) return;
       try { (ed.getAction?.("editor.action.selectHighlights") as any)?.run?.(); } catch { /* ignore */ }
     },
   });
@@ -671,7 +651,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     id: "easyrf.addCursorAbove", label: "Add Cursor Above", order: 89,
     keybindings: [mon.KeyMod.Alt | mon.KeyMod.Shift | mon.KeyCode.UpArrow],
     run: () => {
-      if (!gate("multiCursorPower")) return;
       try { (ed.getAction?.("editor.action.insertCursorAbove") as any)?.run?.(); } catch { /* ignore */ }
     },
   });
@@ -679,14 +658,12 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
     id: "easyrf.addCursorBelow", label: "Add Cursor Below", order: 90,
     keybindings: [mon.KeyMod.Alt | mon.KeyMod.Shift | mon.KeyCode.DownArrow],
     run: () => {
-      if (!gate("multiCursorPower")) return;
       try { (ed.getAction?.("editor.action.insertCursorBelow") as any)?.run?.(); } catch { /* ignore */ }
     },
   });
 
   // ---- zoom controls (master: zoomControls) ----
   const zoomBy = (delta: number, reset = false) => () => {
-    if (!gate("zoomControls")) return;
     try {
       const s = (ctx.actionsRef.current as any)?.getSettings?.() ?? ctx.settingsRef.current;
       if (!s) return;
@@ -704,7 +681,6 @@ export function registerPowerActions(ed: any, mon: any, ctx: PowerCtx) {
   add({
     id: "easyrf.toggleZen", label: "Toggle Zen Mode (Distraction-Free)", order: 94,
     run: () => {
-      if (!gate("zenMode")) { toast(ctx, "Zen mode is off — enable Settings → Code editor → Zen mode", "warning"); return; }
       try { (ctx.actionsRef.current as any)?.toggleZen?.(); } catch { /* ignore */ }
     },
   });

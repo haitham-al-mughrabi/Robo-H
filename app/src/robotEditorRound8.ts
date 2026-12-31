@@ -163,10 +163,6 @@ export function registerRound8Actions(ed: any, mon: any, ctx: Round8Ctx) {
   add({
     id: "easyrf.reverseLines", label: "Reverse Lines", order: 120,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.reverseLines === false) {
-        toast(ctx, "Reverse lines is off — enable Settings → Code editor → Reverse lines", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -190,10 +186,6 @@ export function registerRound8Actions(ed: any, mon: any, ctx: Round8Ctx) {
   add({
     id: "easyrf.collapseBlankLines", label: "Collapse Blank Lines", order: 121,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.collapseBlankLines === false) {
-        toast(ctx, "Collapse blank lines is off — enable Settings → Code editor → Collapse blank lines now", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -222,10 +214,6 @@ export function registerRound8Actions(ed: any, mon: any, ctx: Round8Ctx) {
   add({
     id: "easyrf.toggleBookmark", label: "Toggle Bookmark on Current Line", order: 122,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.bookmarkToggle === false) {
-        toast(ctx, "Bookmark toggle is off — enable Settings → Code editor → Bookmark toggle", "warning");
-        return;
-      }
       try {
         const root = ctx.lookupRef?.current?.root ?? "";
         const f = fileForEditor(ed, ctx);
@@ -246,10 +234,6 @@ export function registerRound8Actions(ed: any, mon: any, ctx: Round8Ctx) {
   add({
     id: "easyrf.countCharacters", label: "Count Characters (Selection / Variable / Prompt)", order: 123,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.characterCounter === false) {
-        toast(ctx, "Character counter is off — enable Settings → Code editor → Character counter", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();

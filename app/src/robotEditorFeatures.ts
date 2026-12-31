@@ -895,13 +895,16 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       provideDocumentRangeFormattingEdits: (model: any, range: any) => {
         try {
           if (!edSetting(ctx, "formatRange")) return [];
+          const trim = edSetting(ctx, "trimTrailingWhitespace");
           const out: any[] = [];
           const end = Math.min(range.endLineNumber, range.startLineNumber + 2000);
           for (let ln = range.startLineNumber; ln <= end; ln++) {
             const raw: string = model.getLineContent(ln) ?? "";
             const cr = raw.endsWith("\r") ? "\r" : "";
             const body = cr ? raw.slice(0, -1) : raw;
-            const line = body.replace(/\t/g, "    ").replace(/[ \t]+$/g, "") + cr;
+            let line = body.replace(/\t/g, "    ");
+            if (trim) line = line.replace(/[ \t]+$/g, "");
+            line += cr;
             if (line !== raw) {
               out.push({ range: new mon.Range(ln, 1, ln, model.getLineMaxColumn(ln)), text: line });
             }
@@ -1306,7 +1309,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       mon.languages.registerCodeActionProvider("robotframework", {
         provideCodeActions: (model: any, range: any) => {
           try {
-            if (!edSetting(ctx, "quickfixImports") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+            if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
             const { root, file: focusedFile, index } = lookupRef.current;
             if (!model || !root || !index) return { actions: [], dispose: () => {} };
             const curFile = fileForModel(model);
@@ -1363,7 +1366,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       mon.languages.registerCodeActionProvider("robotframework", {
         provideCodeActions: (model: any, _range: any, context: any) => {
           try {
-            if (!edSetting(ctx, "quickfixArgs") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+            if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
             const { index } = lookupRef.current;
             if (!model || !index) return { actions: [], dispose: () => {} };
             const actions: any[] = [];
@@ -1427,7 +1430,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       mon.languages.registerCodeActionProvider("robotframework", {
         provideCodeActions: (model: any, _range: any, context: any) => {
           try {
-            if (!edSetting(ctx, "quickfixCreateKeyword") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+            if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
             if (!model || model.getLineCount() > LIMITS.featureLines) return { actions: [], dispose: () => {} };
             const actions: any[] = [];
             for (const marker of context?.markers ?? []) {
@@ -1484,7 +1487,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       mon.languages.registerCodeActionProvider("robotframework", {
         provideCodeActions: (model: any, _range: any, context: any) => {
           try {
-            if (!edSetting(ctx, "quickfixRemoveUnused") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+            if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
             if (!model || model.getLineCount() > LIMITS.featureLines) return { actions: [], dispose: () => {} };
             const actions: any[] = [];
             for (const marker of context?.markers ?? []) {
@@ -1523,7 +1526,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       mon.languages.registerCodeActionProvider("robotframework", {
         provideCodeActions: (model: any, _range: any, context: any) => {
           try {
-            if (!edSetting(ctx, "quickfixStructure") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+            if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
             if (!model || model.getLineCount() > LIMITS.featureLines) return { actions: [], dispose: () => {} };
             const actions: any[] = [];
             for (const marker of context?.markers ?? []) {
@@ -1578,7 +1581,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       mon.languages.registerCodeActionProvider("robotframework", {
         provideCodeActions: (model: any, _range: any, context: any) => {
           try {
-            if (!edSetting(ctx, "quickfixStructure") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+            if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
             if (!model || model.getLineCount() > LIMITS.featureLines) return { actions: [], dispose: () => {} };
             const actions: any[] = [];
             for (const marker of context?.markers ?? []) {
@@ -1631,7 +1634,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       mon.languages.registerCodeActionProvider("robotframework", {
         provideCodeActions: (model: any, _range: any, context: any) => {
           try {
-            if (!edSetting(ctx, "quickfixStructure") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+            if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
             if (!model || model.getLineCount() > LIMITS.featureLines) return { actions: [], dispose: () => {} };
             const actions: any[] = [];
             for (const marker of context?.markers ?? []) {
@@ -1677,7 +1680,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
       mon.languages.registerCodeActionProvider("robotframework", {
         provideCodeActions: (model: any, _range: any, context: any) => {
           try {
-            if (!edSetting(ctx, "quickfixRemoveUnused") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+            if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
             if (!model || model.getLineCount() > LIMITS.featureLines) return { actions: [], dispose: () => {} };
             const actions: any[] = [];
             for (const marker of context?.markers ?? []) {
@@ -1720,7 +1723,7 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
     mon.languages.registerCodeActionProvider("robotframework", {
       provideCodeActions: (model: any, range: any) => {
         try {
-          if (!edSetting(ctx, "quickfixNaming") || !edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
+          if (!edSetting(ctx, "lightbulb")) return { actions: [], dispose: () => {} };
           if (!model || model.getLineCount() > LIMITS.featureLines) return { actions: [], dispose: () => {} };
           const ln = range.startLineNumber;
           const line: string = model.getLineContent(ln) ?? "";
@@ -2338,14 +2341,10 @@ export function registerRobotEditorActions(
       return typeof v === "boolean" ? v : def;
     } catch { return def; }
   };
-  // Each action is gated by its owning feature toggle. Shared RF tools fall
-  // under the rfActions master; navigation/structural tools follow their keys.
-  const actionGate = (id: string): string => {
-    if (id === "easyrf.gotoNextTest" || id === "easyrf.gotoPrevTest") return "testJump";
-    if (id === "easyrf.gotoMatchingControl") return "controlJump";
-    if (id.startsWith("easyrf.surround")) return "skeletonSnippets";
-    return "rfActions";
-  };
+  // All custom RF actions live under the single rfActions subsystem master.
+  // Individual palette/context-menu commands are always available; there are
+  // no per-action gates.
+  const actionGate = (_id: string): string => "rfActions";
   // Which pane owns this editor? Falls back to the first pane with a file.
   const paneOfEditor = (e: any): string | null => {
     try {

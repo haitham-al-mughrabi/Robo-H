@@ -457,7 +457,7 @@ export default function SettingsModal({ settings, onChange, onClose, onTestToast
                   const allToggleKeys = allKeys.filter((k) => !codeEditorValueControl(k as any));
                   const allOn = allToggleKeys.filter((k) => (settings.editor as any)[k] !== false).length;
                   return (
-                    <SHead icon={Braces} title={lang === "ar" ? "محرر الأكواد" : "Code editor"} sub={lang === "ar" ? "كل ميزة لها مفتاح تشغيل/إيقاف. عطّل ما لا تريده لتسريع المحرر وتبسيط الواجهة." : "Every feature has its own on/off switch. Turn off what you don't use to speed up the editor."} count={`${allOn}/${allToggleKeys.length}`} onReset={() => {
+                    <SHead icon={Braces} title={lang === "ar" ? "محرر الأكواد" : "Code editor"} sub={lang === "ar" ? "مفاتيح مختارة لسير العمل. الخيارات الدقيقة للمحرر مخفية، وأوامر لوحة الأوامر تبقى متاحة." : "Curated workflow switches. Low-level engine knobs stay hidden; palette actions remain available."} count={`${allOn}/${allToggleKeys.length}`} onReset={() => {
                       const ak = CODE_EDITOR_GROUPS.flatMap((gg) => gg.items.map((i) => `${i.label} (${i.key as string})`));
                       openSectionReset("Code editor", ak, () => {
                         const defEd = sectionDefaults("editor") as any;

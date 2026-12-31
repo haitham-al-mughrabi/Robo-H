@@ -143,7 +143,6 @@ export function attachNavigateHistory(ed: any, _mon: any, ctx: Round5Ctx) {
     (ed as any).__navLastPush = 0;
     ed.onDidChangeCursorPosition?.((ev: any) => {
       try {
-        if (!edOn(ctx, "navigateHistory")) return;
         if ((ed as any).__navJumping) return;
         const p = ev?.position;
         if (!p || !Number.isFinite(p.lineNumber)) return;
@@ -164,7 +163,6 @@ export function attachNavigateHistory(ed: any, _mon: any, ctx: Round5Ctx) {
 
 function navJump(ed: any, ctx: Round5Ctx, dir: 1 | -1) {
   try {
-    if (!edOn(ctx, "navigateHistory")) return;
     const hist = (ed as any)?.__navHist as NavPos[];
     if (!hist?.length) { toast(ctx, "No cursor history yet — move around first", "info"); return; }
     const r = navGoPure(hist, (ed as any).__navIdx ?? hist.length - 1, dir);
@@ -347,7 +345,6 @@ export function registerRound5Actions(ed: any, mon: any, ctx: Round5Ctx) {
     id: "easyrf.goBack", label: "Go Back (Cursor History)", order: 90,
     keybindings: [mon.KeyMod.Alt | mon.KeyCode.LeftArrow],
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.navigateHistory === false) return;
       navJump(ed, ctx, -1);
     },
   });
@@ -355,7 +352,6 @@ export function registerRound5Actions(ed: any, mon: any, ctx: Round5Ctx) {
     id: "easyrf.goForward", label: "Go Forward (Cursor History)", order: 91,
     keybindings: [mon.KeyMod.Alt | mon.KeyCode.RightArrow],
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.navigateHistory === false) return;
       navJump(ed, ctx, 1);
     },
   });
@@ -363,10 +359,6 @@ export function registerRound5Actions(ed: any, mon: any, ctx: Round5Ctx) {
   add({
     id: "easyrf.sortImports", label: "Sort Imports A-Z", order: 92,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.sortImports === false) {
-        toast(ctx, "Sort imports is off — enable Settings → Code editor → Sort imports A-Z", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         if (!model) return;

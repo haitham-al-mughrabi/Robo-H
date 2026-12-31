@@ -110,7 +110,7 @@ import { editorConfigForFile } from "./editorconfig";
 import { LIMITS } from "./limits";
 import { registerRobotProFeatures, attachProEditorHandlers, syncErrorLens, listTestsInFile, listSymbolsInFile, syncProMarkers, syncBookmarkGutter, pushLocalHistory, getLocalHistorySnapshot, syncConflictMarkers } from "./robotEditorPro";
 import { attachPanelDropTarget } from "./panelDrop";
-import { registerPowerActions, attachAlignLive } from "./robotEditorPower";
+import { registerPowerActions } from "./robotEditorPower";
 import { registerDataActions } from "./robotEditorData";
 import { registerRound4Actions, attachRound4Handlers, cleanupPlusPure, getCallSignaturePure, syncLongLineDecorations } from "./robotEditorRound4";
 import { registerRound5Actions, attachRound5Handlers, autoFoldSectionsOnMount, registerExtendedColorProvider } from "./robotEditorRound5";
@@ -880,10 +880,6 @@ export default function App() {
   zenRef.current = zen;
   function enterZen() {
     if (zenRef.current) return;
-    if ((settingsRef.current as any)?.editor?.zenMode === false) {
-      showToast(t("zen.disabledHint"), "warning");
-      return;
-    }
     setZen(true);
     try { document.body.classList.add("zen"); } catch { /* ignore */ }
     showToast(t("zen.entered"), "info");
@@ -4426,7 +4422,7 @@ export default function App() {
         });
       } },
       { id: "align-cells", title: "Align Cells", hint: "selection or file", run: () => { try { editorsRef.current[focusedPane]?.getAction?.("easyrf.alignCells")?.run?.(); } catch { /* ignore */ } } },
-      { id: "goto-test", title: "Go to Test / Task in File…", hint: "pro", run: () => { if (!editorOn("testJump")) return; actionsRef.current?.gotoTestInFile?.(); } },
+      { id: "goto-test", title: "Go to Test / Task in File…", hint: "pro", run: () => { actionsRef.current?.gotoTestInFile?.(); } },
       { id: "goto-symbol", title: "Go to Keyword / Variable in File…", hint: "pro", run: () => { if (!editorOn("documentSymbols")) return; actionsRef.current?.gotoSymbolInFile?.(); } },
       { id: "copy-cell", title: "Copy Cell Under Cursor", hint: "pro", run: () => {
         try {
@@ -4598,7 +4594,6 @@ export default function App() {
       { id: "todo-list", title: "TODO: List All in Project…", hint: "scanTodos", run: () => setShowTodo(true) },
       { id: "outgoing", title: "Call Hierarchy: Outgoing Calls From Block…", hint: "what does this call", run: () => {
         try {
-          if (!editorOn("callHierarchy")) return;
           const ed = editorsRef.current[focusedPane];
           const model = ed?.getModel?.();
           const pos = ed?.getPosition?.();
@@ -4612,7 +4607,6 @@ export default function App() {
       } },
       { id: "incoming", title: "Call Hierarchy: Incoming Calls Here…", hint: "who calls this", run: () => {
         try {
-          if (!editorOn("callHierarchy")) return;
           const ed = editorsRef.current[focusedPane];
           const model = ed?.getModel?.();
           const pos = ed?.getPosition?.();
@@ -4656,7 +4650,6 @@ export default function App() {
       } },
       { id: "bp-clear", title: "Debug: Clear Breakpoints in File", hint: "breakpoints", run: () => {
         try {
-          if (!editorOn("clearBreakpoints")) return;
           const f = paneOf(focusedPane).file;
           if (!f) return;
           clearBreakpoints(f);
@@ -4816,7 +4809,6 @@ export default function App() {
       { id: "toggle-match-brackets", title: t("cmd.toggleMatchBrackets"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, matchBrackets: !s.editor.matchBrackets } }); } },
       { id: "toggle-line-highlight", title: t("cmd.toggleLineHighlight"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, renderLineHighlight: !s.editor.renderLineHighlight } }); } },
       { id: "toggle-insert-spaces", title: t("cmd.toggleInsertSpaces"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, insertSpaces: !s.editor.insertSpaces } }); } },
-      { id: "toggle-format-on-type", title: t("cmd.toggleFormatOnType"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, formatOnType: !s.editor.formatOnType } }); } },
       { id: "toggle-format-on-paste", title: t("cmd.toggleFormatOnPaste"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, formatOnPaste: !s.editor.formatOnPaste } }); } },
       { id: "toggle-definition", title: t("cmd.toggleDefinition"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, definition: !s.editor.definition } }); } },
       { id: "toggle-references", title: t("cmd.toggleReferences"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, references: !s.editor.references } }); } },
@@ -5008,10 +5000,10 @@ export default function App() {
         if (hit("newKw")) { e.preventDefault(); if (file) openBuilder(); return; }
         if (hit("newTest")) { e.preventDefault(); if (root) openTestBuilder(); return; }
         if (hit("newLocator")) { e.preventDefault(); if (root) openLocatorBuilder(); return; }
-        if (hit("gotoTest")) { e.preventDefault(); if (editorOn("testJump")) actionsRef.current?.gotoTestInFile?.(); return; }
+        if (hit("gotoTest")) { e.preventDefault(); actionsRef.current?.gotoTestInFile?.(); return; }
         if (hit("gotoSymbol")) { e.preventDefault(); if (editorOn("documentSymbols")) actionsRef.current?.gotoSymbolInFile?.(); return; }
-        if (hit("incoming")) { e.preventDefault(); if (!editorOn("callHierarchy")) return; try { const ed = editorsRef.current[focusedPane]; const model = ed?.getModel?.(); const pos = ed?.getPosition?.(); const f = paneOf(focusedPane).file; if (!ed || !model || !pos || !f) return; const text: string = model.getValue?.() ?? ""; const line: string = model.getLineContent(pos.lineNumber) ?? ""; const word = model.getWordAtPosition?.(pos)?.word ?? ""; const name = word && word.length > 1 ? word : line.trim().slice(0, 60); if (!name) return; const hits = findIncomingCallsFn(text, name); if (!hits.length) { if (name.trim()) showUsages(name.trim()); return; } setUsages({ name: `Incoming "${name}" (${hits.length})`, hits: hits.map((h) => ({ file: f, line: h.line, preview: h.preview })) }); } catch { /* ignore */ } return; }
-        if (hit("outgoing")) { e.preventDefault(); if (!editorOn("callHierarchy")) return; try { const ed = editorsRef.current[focusedPane]; const model = ed?.getModel?.(); const pos = ed?.getPosition?.(); const f = paneOf(focusedPane).file; if (ed && model && pos && f) { const text: string = model.getValue?.() ?? ""; const outs = findOutgoingCalls(text, pos.lineNumber); if (!outs.length) { showToast("No outgoing calls in this block", "info"); return; } setUsages({ name: `Outgoing (${outs.length})`, hits: outs.map((o) => ({ file: f, line: o.line, preview: o.name })) }); } } catch { /* ignore */ } return; }
+        if (hit("incoming")) { e.preventDefault(); try { const ed = editorsRef.current[focusedPane]; const model = ed?.getModel?.(); const pos = ed?.getPosition?.(); const f = paneOf(focusedPane).file; if (!ed || !model || !pos || !f) return; const text: string = model.getValue?.() ?? ""; const line: string = model.getLineContent(pos.lineNumber) ?? ""; const word = model.getWordAtPosition?.(pos)?.word ?? ""; const name = word && word.length > 1 ? word : line.trim().slice(0, 60); if (!name) return; const hits = findIncomingCallsFn(text, name); if (!hits.length) { if (name.trim()) showUsages(name.trim()); return; } setUsages({ name: `Incoming "${name}" (${hits.length})`, hits: hits.map((h) => ({ file: f, line: h.line, preview: h.preview })) }); } catch { /* ignore */ } return; }
+        if (hit("outgoing")) { e.preventDefault(); try { const ed = editorsRef.current[focusedPane]; const model = ed?.getModel?.(); const pos = ed?.getPosition?.(); const f = paneOf(focusedPane).file; if (ed && model && pos && f) { const text: string = model.getValue?.() ?? ""; const outs = findOutgoingCalls(text, pos.lineNumber); if (!outs.length) { showToast("No outgoing calls in this block", "info"); return; } setUsages({ name: `Outgoing (${outs.length})`, hits: outs.map((o) => ({ file: f, line: o.line, preview: o.name })) }); } } catch { /* ignore */ } return; }
         if (hit("todoList")) { e.preventDefault(); setShowTodo(true); return; }
         if (hit("mergeView")) { e.preventDefault(); void (async () => { try { if (!file || !root) return; const disk = await api.readFile(file).catch(() => content); setShowMerge({ base: disk ?? content, theirs: disk ?? content }); } catch { setShowMerge({ base: content, theirs: content }); } })(); return; }
         if (hit("notebook")) { e.preventDefault(); setShowNotebook(true); return; }
@@ -7065,7 +7057,7 @@ export default function App() {
           try {
             try {
               const se: any = (settingsRef.current as any)?.editor ?? {};
-              if (se?.quickfixSpelling === false || se?.lightbulb === false || se?.spellcheck === false) return { actions: [], dispose: () => {} };
+              if (se?.lightbulb === false || se?.spellcheck === false) return { actions: [], dispose: () => {} };
             } catch { /* ignore */ }
             for (const marker of context?.markers ?? []) {
               if ((marker as any).source !== "spell" && (marker as any).owner !== "spell") continue;
@@ -7338,7 +7330,7 @@ export default function App() {
                 if (sel) {
                   return {
                     range: new mon.Range(position.lineNumber, 1, position.lineNumber, line.length + 1),
-                    contents: [{ value: `**Locator** \`${sel}\`\n\nOpen Browser panel to test — CodeLens ◎ does the same.\n\nKeyword: ${mLoc[1]}` }],
+                    contents: [{ value: `**Locator** \`${sel}\`\n\nOpen the Browser panel to test this selector.\n\nKeyword: ${mLoc[1]}` }],
                   };
                 }
               }
@@ -7429,7 +7421,6 @@ export default function App() {
       autoFoldSectionsOnMount(e, mon, { actionsRef, settingsRef, editorsRef, paneFilesRef });
     } catch { /* ignore */ }
     try {
-      attachAlignLive(e, mon, { actionsRef, settingsRef, editorsRef, paneFilesRef });
     } catch { /* ignore */ }
     e.onMouseDown((ev: any) => {
       if (focusedPane !== paneId) setFocusedPane(paneId);

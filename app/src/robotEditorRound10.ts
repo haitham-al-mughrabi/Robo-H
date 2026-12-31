@@ -125,10 +125,6 @@ export function registerRound10Actions(ed: any, mon: any, ctx: Round10Ctx) {
   add({
     id: "easyrf.trimTrailingWhitespaceNow", label: "Trim Trailing Whitespace Now", order: 140,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.trimTrailingWhitespaceNow === false) {
-        toast(ctx, "Trim now is off — enable Settings → Code editor → Trim whitespace now", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -164,10 +160,6 @@ export function registerRound10Actions(ed: any, mon: any, ctx: Round10Ctx) {
   add({
     id: "easyrf.stripBlankLines", label: "Strip Blank Lines", order: 141,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.stripBlankLines === false) {
-        toast(ctx, "Strip blank lines is off — enable Settings → Code editor → Strip blank lines", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -191,10 +183,6 @@ export function registerRound10Actions(ed: any, mon: any, ctx: Round10Ctx) {
   add({
     id: "easyrf.surroundWithChar", label: "Surround With Character…", order: 142,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.surroundWithChar === false) {
-        toast(ctx, "Surround is off — enable Settings → Code editor → Surround with char", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -219,10 +207,6 @@ export function registerRound10Actions(ed: any, mon: any, ctx: Round10Ctx) {
   add({
     id: "easyrf.copyDiagnostics", label: "Copy Problems for Current Line", order: 143,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.copyDiagnostics === false) {
-        toast(ctx, "Copy problems is off — enable Settings → Code editor → Copy problems", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const pos = ed?.getPosition?.();

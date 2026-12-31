@@ -124,10 +124,6 @@ export function registerRound11Actions(ed: any, mon: any, ctx: Round11Ctx) {
   add({
     id: "easyrf.alignTrailingComments", label: "Align Trailing Comments", order: 160,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.alignTrailingComments === false) {
-        toast(ctx, "Align comments is off — enable Settings → Code editor → Align trailing comments", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -149,7 +145,6 @@ export function registerRound11Actions(ed: any, mon: any, ctx: Round11Ctx) {
   });
 
   const jumpRef = (dir: 1 | -1) => () => {
-    if ((ctx.settingsRef?.current as any)?.editor?.referenceJump === false) return;
     try {
       const model = curModel(ed);
       const pos = ed?.getPosition?.();

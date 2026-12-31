@@ -196,7 +196,6 @@ export function registerRound6Actions(ed: any, mon: any, ctx: Round6Ctx) {
   };
 
   const jumpSection = (dir: 1 | -1) => () => {
-    if ((ctx.settingsRef?.current as any)?.editor?.sectionJump === false) return;
     try {
       const model = curModel(ed);
       const pos = ed?.getPosition?.();
@@ -219,10 +218,6 @@ export function registerRound6Actions(ed: any, mon: any, ctx: Round6Ctx) {
   add({
     id: "easyrf.cursorsToLineEnds", label: "Add Cursors to Line Ends", order: 102,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.multiCursorLineEnds === false) {
-        toast(ctx, "Cursors to line ends is off — enable Settings → Code editor → Cursors to line ends", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -241,10 +236,6 @@ export function registerRound6Actions(ed: any, mon: any, ctx: Round6Ctx) {
   });
 
   const convertIndent = (toSpaces: boolean) => () => {
-    if ((ctx.settingsRef?.current as any)?.editor?.convertIndentation === false) {
-      toast(ctx, "Convert indentation is off — enable Settings → Code editor → Convert indentation", "warning");
-      return;
-    }
     try {
       const model = curModel(ed);
       const sel = ed?.getSelection?.();

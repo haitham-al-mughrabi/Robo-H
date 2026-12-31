@@ -164,10 +164,6 @@ export function registerRound7Actions(ed: any, mon: any, ctx: Round7Ctx) {
   add({
     id: "easyrf.dedupeLines", label: "Remove Duplicate Lines", order: 110,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.dedupeLines === false) {
-        toast(ctx, "Dedupe lines is off — enable Settings → Code editor → Dedupe lines", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -189,10 +185,6 @@ export function registerRound7Actions(ed: any, mon: any, ctx: Round7Ctx) {
   });
 
   const bumpNumber = (delta: 1 | -1) => () => {
-    if ((ctx.settingsRef?.current as any)?.editor?.numberIncrement === false) {
-      toast(ctx, "Number increment is off — enable Settings → Code editor → Increment/decrement number", "warning");
-      return;
-    }
     try {
       const model = curModel(ed);
       const pos = ed?.getPosition?.();
@@ -210,7 +202,6 @@ export function registerRound7Actions(ed: any, mon: any, ctx: Round7Ctx) {
   add({ id: "easyrf.decrementNumber", label: "Decrement Number Under Cursor", order: 112, run: bumpNumber(-1) });
 
   const jumpTest = (dir: 1 | -1) => () => {
-    if ((ctx.settingsRef?.current as any)?.editor?.testJump === false) return;
     try {
       const model = curModel(ed);
       const pos = ed?.getPosition?.();
@@ -231,10 +222,6 @@ export function registerRound7Actions(ed: any, mon: any, ctx: Round7Ctx) {
   add({ id: "easyrf.prevTest", label: "Previous Test / Keyword", order: 114, keybindings: [mon.KeyMod.Shift | mon.KeyCode.F7], run: jumpTest(-1) });
 
   const convertEol = (to: "LF" | "CRLF") => () => {
-    if ((ctx.settingsRef?.current as any)?.editor?.lineEndingConvert === false) {
-      toast(ctx, "Line ending convert is off — enable Settings → Code editor → Line ending convert", "warning");
-      return;
-    }
     try {
       const model = curModel(ed);
       if (!model) return;

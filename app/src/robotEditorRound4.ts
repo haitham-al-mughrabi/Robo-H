@@ -514,11 +514,9 @@ export function registerRound4Actions(ed: any, mon: any, ctx: Round4Ctx) {
   const add = (def: { id: string; label: string; order?: number; keybindings?: number[]; run: () => void }) => {
     try { ed.addAction({ ...def, contextMenuGroupId: "easyrf-r4", contextMenuOrder: def.order ?? 70, run: def.run }); } catch { /* ignore */ }
   };
-  const gate = (key: string, def = true) => edOn(ctx, key, def);
 
   // ---- bookmark navigation (master: bookmarkNavigation) ----
   const jumpBookmark = (dir: 1 | -1) => () => {
-    if (!gate("bookmarkNavigation")) return;
     try {
       const list = loadAllBookmarks();
       if (!list.length) { toast(ctx, "No bookmarks yet — pin lines in the Bookmarks panel", "info"); return; }
@@ -543,7 +541,6 @@ export function registerRound4Actions(ed: any, mon: any, ctx: Round4Ctx) {
   add({
     id: "easyrf.sortSections", label: "Sort Sections (Canonical Order)", order: 72,
     run: () => {
-      if (!gate("sortSections")) { toast(ctx, "Sort sections is off — enable Settings → Code editor → Sort sections", "warning"); return; }
       try {
         const model = curModel(ed);
         if (!model) return;
@@ -565,7 +562,6 @@ export function registerRound4Actions(ed: any, mon: any, ctx: Round4Ctx) {
   add({
     id: "easyrf.copyQualifiedName", label: "Copy Qualified Name (File.Block)", order: 73,
     run: () => {
-      if (!gate("copyQualifiedName")) return;
       try {
         const model = curModel(ed);
         const pos = ed?.getPosition?.();
@@ -589,7 +585,6 @@ export function registerRound4Actions(ed: any, mon: any, ctx: Round4Ctx) {
     id: "easyrf.selectBlock", label: "Select Enclosing Test/Keyword Block", order: 74,
     keybindings: [mon.KeyMod.CtrlCmd | mon.KeyMod.Shift | mon.KeyCode.KeyA],
     run: () => {
-      if (!gate("selectBlock")) return;
       try {
         const model = curModel(ed);
         const pos = ed?.getPosition?.();
@@ -609,7 +604,6 @@ export function registerRound4Actions(ed: any, mon: any, ctx: Round4Ctx) {
   const skel = (kind: SkeletonKind, order: number, label: string) => add({
     id: `easyrf.skeleton${kind[0].toUpperCase()}${kind.slice(1)}`, label, order,
     run: () => {
-      if (!gate("skeletonSnippets")) { toast(ctx, "Skeletons are off — enable Settings → Code editor → RF skeleton pack", "warning"); return; }
       try {
         const f = fileForEditor(ed, ctx);
         if (f && !isRobotFile(f)) { toast(ctx, "Skeletons work in .robot/.resource files", "info"); return; }

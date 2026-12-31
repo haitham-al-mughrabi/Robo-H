@@ -88,7 +88,6 @@ export function registerRound12Actions(ed: any, mon: any, ctx: Round12Ctx) {
     id: "easyrf.selectLine", label: "Select Line(s)", order: 170,
     keybindings: [mon.KeyMod.CtrlCmd | mon.KeyCode.KeyL],
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.selectLine === false) return;
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -111,10 +110,6 @@ export function registerRound12Actions(ed: any, mon: any, ctx: Round12Ctx) {
   add({
     id: "easyrf.copyEnclosingBlock", label: "Copy Enclosing Test/Keyword Block", order: 171,
     run: () => {
-      if ((ctx.settingsRef?.current as any)?.editor?.copyEnclosingBlock === false) {
-        toast(ctx, "Copy block is off — enable Settings → Code editor → Copy enclosing block", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const pos = ed?.getPosition?.();

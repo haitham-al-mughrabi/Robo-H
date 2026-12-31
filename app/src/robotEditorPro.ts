@@ -69,7 +69,7 @@ function countRefsInText(text: string, name: string): number {
 }
 
 export function registerRobotProFeatures(mon: any, lookupRef: ProLookupRef, ctx: ProCtx) {
-  // ---- CodeLens: Run above tests, refs + run above keywords, tags + locator ----
+  // ---- CodeLens: Run above tests and keyword references ----
   try {
     mon.languages.registerCodeLensProvider("robotframework", {
       provideCodeLenses: (model: any) => {
@@ -79,7 +79,7 @@ export function registerRobotProFeatures(mon: any, lookupRef: ProLookupRef, ctx:
           if (!enabled || !model || model.getLineCount() > LIMITS.featureLines) return { lenses: [], dispose: () => {} };
           const showTests = st?.codeLensTests !== false;
           const showKeywords = st?.codeLensKeywords !== false;
-          if (!showTests && !showKeywords && st?.tagLens === false && st?.locatorLens === false) return { lenses: [], dispose: () => {} };
+          if (!showTests && !showKeywords) return { lenses: [], dispose: () => {} };
           const text: string = model.getValue?.() ?? "";
           if (!text || text.length > LIMITS.featureChars) return { lenses: [], dispose: () => {} };
           const blocks = parseRobotBlocks(text);
@@ -125,28 +125,6 @@ export function registerRobotProFeatures(mon: any, lookupRef: ProLookupRef, ctx:
             }
             if (lenses.length >= 120) break;
           }
-          // Tag + locator lenses per row (capped).
-          try {
-            if ((st?.tagLens !== false || st?.locatorLens !== false) && lenses.length < 180) {
-              const n = Math.min(model.getLineCount(), 2000);
-              const tagRe = /\[Tags\]/i;
-              for (let ln = 1; ln <= n; ln++) {
-                const line: string = model.getLineContent?.(ln) ?? "";
-                if (!line || line.length > 500) continue;
-                if (st?.tagLens !== false && tagRe.test(line)) {
-                  const tags = line.split(/(?: {2,}|\t)|\|/).map((c) => c.trim()).filter((c) => c && !/^\[Tags\]$/i.test(c) && !c.startsWith("#") && !c.startsWith("|"));
-                  if (tags.length && lenses.length < 180) {
-                    lenses.push({ range: new mon.Range(ln, 1, ln, 1), command: { id: "easyrf.gotoTest", title: `${tags.length} tag${tags.length === 1 ? "" : "s"}: ${tags.slice(0, 3).join(", ")}${tags.length > 3 ? "…" : ""}`, arguments: [{ line: ln }] } });
-                  }
-                } else if (st?.locatorLens !== false && /^\s+(Click|Fill Text|Type Text|Get Text|Wait For Elements State|Hover|Focus|Get Attribute|Press Keys)\b/i.test(line)) {
-                  if (lenses.length < 180) {
-                    lenses.push({ range: new mon.Range(ln, 1, ln, 1), command: { id: "easyrf.gotoSymbol", title: "◎ Test locator in Browser panel", arguments: [{ line: ln }] } });
-                  }
-                }
-                if (lenses.length >= 180) break;
-              }
-            }
-          } catch { /* ignore */ }
           return { lenses, dispose: () => {} };
         } catch {
           return { lenses: [], dispose: () => {} };
@@ -156,10 +134,10 @@ export function registerRobotProFeatures(mon: any, lookupRef: ProLookupRef, ctx:
     });
   } catch { /* ignore */ }
 
-  // NOTE: lens commands (easyrf.runTestUnderCursor, easyrf.findUsages,
-  // easyrf.gotoTest, easyrf.gotoSymbol) resolve as per-editor actions
-  // (registered in App handleEditorMount + attachProEditorHandlers), so no
-  // global command registration is needed here.
+  // NOTE: lens commands (easyrf.runTestUnderCursor, easyrf.findUsages) resolve
+  // as per-editor actions registered in App handleEditorMount, so no global
+  // command registration is needed here. Tag/locator info lives in hover only
+  // (not CodeLens) so clicks never open unrelated navigation dialogs.
 
   // ---- Rename: F2 inline (same file). Cross-file stays in the app modal. ----
   try {
@@ -339,8 +317,8 @@ export function registerRobotProFeatures(mon: any, lookupRef: ProLookupRef, ctx:
       provideInlineCompletions: (model: any, position: any) => {
         try {
           const st = ctx.settingsRef?.current?.editor as any;
-          if (st?.trustedWorkspace === false) return { items: [] };
-          const enabled = st?.inlineCompletions !== false;
+          if (st?.completion === false) return { items: [] };
+          const enabled = st?.inlineCompletions === true;
           if (!enabled || !model) return { items: [] };
           if ((model.getLineCount?.() ?? 0) > LIMITS.featureLines) return { items: [] };
           const { index } = lookupRef.current;
@@ -373,7 +351,7 @@ export function registerRobotProFeatures(mon: any, lookupRef: ProLookupRef, ctx:
       provideCodeActions: (model: any, _range: any, context: any) => {
         try {
           const cst: any = (ctx.settingsRef?.current as any)?.editor ?? {};
-          if (cst?.quickfixMerge === false || cst?.lightbulb === false || cst?.conflictMarkers === false) return { actions: [], dispose: () => {} };
+          if (cst?.lightbulb === false || cst?.conflictMarkers === false) return { actions: [], dispose: () => {} };
           if (!model || model.getLineCount() > 10000) return { actions: [], dispose: () => {} };
           const actions: any[] = [];
           const markers = (context?.markers ?? []).filter(
@@ -679,7 +657,7 @@ export function attachProEditorHandlers(ed: any, mon: any, ctx: ProCtx) {
       } catch { return def; }
     };
     const defs: { id: string; label: string; order: number; gate?: string; run: () => void }[] = [
-      { id: "easyrf.gotoTest", label: "Go to Test / Task in File…", order: 41, gate: "testJump", run: () => (ctx.actionsRef.current as any)?.gotoTestInFile?.() },
+      { id: "easyrf.gotoTest", label: "Go to Test / Task in File…", order: 41, run: () => (ctx.actionsRef.current as any)?.gotoTestInFile?.() },
       { id: "easyrf.gotoSymbol", label: "Go to Keyword / Variable in File…", order: 42, gate: "documentSymbols", run: () => (ctx.actionsRef.current as any)?.gotoSymbolInFile?.() },
       { id: "easyrf.toggleCodeLens", label: "Toggle CodeLens", order: 43, run: () => toggleSetting(ctx, "codeLens") },
       { id: "easyrf.toggleErrorLens", label: "Toggle Inline Errors (ErrorLens)", order: 44, run: () => toggleSetting(ctx, "errorLens") },

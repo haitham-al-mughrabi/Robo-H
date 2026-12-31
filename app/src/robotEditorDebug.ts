@@ -1,4 +1,4 @@
-// Breakpoints + dry-run lint + run-to-cursor + inline debug values.
+// Breakpoints + empty-test hints + run-to-cursor + inline debug values.
 // Simulated RF debugging: breakpoints persist per file, gutter shows them,
 // run-to-cursor runs the test under cursor, dry-run surfaces syntax issues.
 import { parseRobotBlocks } from "./robotEditorFeatures";
@@ -104,7 +104,7 @@ export function syncBreakpointGutter(mon: any, editors: { ed: any; file: string 
   } catch { /* ignore */ }
 }
 
-/** Dry-run lint markers (owner "dry"): unclosed blocks + unknown settings already in rf, plus empty test bodies. */
+/** Empty-test hint markers (owner "dry"): tests with no step rows that would fail --dryrun. */
 export function computeDryRunDiagnostics(content: string): { line: number; startCol: number; endCol: number; message: string }[] {
   const out: { line: number; startCol: number; endCol: number; message: string }[] = [];
   try {

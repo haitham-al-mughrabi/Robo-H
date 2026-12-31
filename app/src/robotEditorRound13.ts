@@ -213,7 +213,6 @@ export function registerRound13Actions(ed: any, mon: any, ctx: Round13Ctx) {
     id: "easyrf.transposeWords", label: "Transpose Words", order: 180,
     keybindings: [mon.KeyMod.Alt | mon.KeyCode.KeyT],
     run: () => {
-      if (!edOn(ctx, "transposeWords")) return;
       try {
         const model = curModel(ed);
         const pos = ed?.getPosition?.();
@@ -233,10 +232,6 @@ export function registerRound13Actions(ed: any, mon: any, ctx: Round13Ctx) {
   add({
     id: "easyrf.swapCase", label: "Swap Case (UPPER <-> lower)", order: 181,
     run: () => {
-      if (!edOn(ctx, "swapCase")) {
-        toast(ctx, "Swap case is off — enable Settings → Code editor → Swap case", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -263,10 +258,6 @@ export function registerRound13Actions(ed: any, mon: any, ctx: Round13Ctx) {
   add({
     id: "easyrf.sortTagsInLine", label: "Sort Tags A-Z", order: 182,
     run: () => {
-      if (!edOn(ctx, "sortTagsInLine")) {
-        toast(ctx, "Sort tags is off — enable Settings → Code editor → Sort tags A-Z", "warning");
-        return;
-      }
       try {
         const model = curModel(ed);
         const sel = ed?.getSelection?.();
@@ -290,7 +281,6 @@ export function registerRound13Actions(ed: any, mon: any, ctx: Round13Ctx) {
   add({
     id: "easyrf.jumpToLastEdit", label: "Jump to Last Edit", order: 183,
     run: () => {
-      if (!edOn(ctx, "jumpToLastEdit")) return;
       try {
         const model = curModel(ed);
         if (!model) return;
