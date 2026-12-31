@@ -36,7 +36,6 @@ class BrowserScripting:
         js_function = "(elements,arg)=>" + "{" + script_string + "}"
         if customized_wrapper is not None:
             js_function = customized_wrapper
-        print(js_function)
         execution_result = self.browser.evaluate_javascript(element_wrapper, js_function, arg=args,
                                                             all_elements=all_elements)
         if return_values:

@@ -13,7 +13,7 @@ Library    Libraries/Keywords/Generic/Interaction/GenericTogglers.py
 Library    Libraries/Keywords/Generic/Capture/GenericTables.py
 ```
 
-All assertion keywords return a boolean and raise an assertion failure when `fail_on_error=True` (the default). Pass `fail_on_error=False` to log and return `False` instead.
+Most assertion keywords return a boolean and raise an assertion failure when `fail_on_error=True` (the default). Pass `fail_on_error=False` to log and return `False` instead. `Assert Element State` is an exception: it has no `fail_on_error` parameter and always fails on a mismatch.
 
 Common arguments:
 

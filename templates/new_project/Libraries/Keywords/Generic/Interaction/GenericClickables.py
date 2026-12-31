@@ -117,7 +117,7 @@ class GenericClickables(GenericSupport):
         if custom_menu_item_locator is not None:
             item_locator = custom_menu_item_locator
         else:
-            item_locator = self.generic_xpath_creator_by_element_attribute(
+            item_locator = self._generic_xpath_creator_by_element_attribute(
                 attribute_value=menu_item_name,
                 element_attribute=self._var(
                     "TEXT_ATTRIBUTE_WITH_NORMALIZED_SPACES", "normalize-space(text())"
@@ -131,7 +131,7 @@ class GenericClickables(GenericSupport):
 
     # Local XPath helper (same formulas as GenericGetters) so this library has
     # no dependency on another imported keyword library.
-    def generic_xpath_creator_by_element_attribute(
+    def _generic_xpath_creator_by_element_attribute(
         self,
         attribute_value,
         element_attribute="text()",

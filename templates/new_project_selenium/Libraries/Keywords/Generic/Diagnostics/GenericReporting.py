@@ -1,3 +1,4 @@
+import mimetypes
 import os
 
 from robot.api import logger
@@ -41,9 +42,10 @@ class GenericReporting(GenericSupport):
         Example:
         | Add Video Source To Logs | /tmp/video.mp4 |
         """
+        mime = mimetypes.guess_type(str(video_path))[0] or "video/webm"
         logger.info(
             f'<video width="{video_width}" controls>'
-            f'<source src="{video_path}" type="video/webm">Execution</video>',
+            f'<source src="{video_path}" type="{mime}">Execution</video>',
             html=True,
         )
 
