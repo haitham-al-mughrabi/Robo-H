@@ -97,12 +97,13 @@ import {
   isSectionHeader,
   jsDocFor,
   jsDotMembersFor,
+  keywordArgsForName,
   langOfSource,
   baseOfSource,
   libLang,
 } from "./robotLanguage";
 import { findMisspellings, loadCustomDict, suggestionsFor } from "./spellcheck";
-import { registerRobotEditorActions, registerRobotEditorFeatures, syncLayerMarkers, formatRobotText, trimTrailingWhitespace, scmDecorations, parseRobotBlocks, syncRfMarkers, computeRfDiagnostics, formatElapsed, getTestAtLine, getKeywordAtLine, collectBufferVariables, findUnclosedOpener, collectLibraryAliases, aliasKeywordLabels, countSectionBlocks, collectFileTags, isRfDefinitionLine, getJsCompletionContext, maskJsCode, alignRobotLines, findVariableAtCol, findImportAtLine, findKeywordAtCol } from "./robotEditorFeatures";
+import { registerRobotEditorActions, registerRobotEditorFeatures, syncLayerMarkers, formatRobotText, trimTrailingWhitespace, scmDecorations, parseRobotBlocks, syncRfMarkers, computeRfDiagnostics, formatElapsed, getTestAtLine, getKeywordAtLine, collectBufferVariables, findUnclosedOpener, collectLibraryAliases, aliasKeywordLabels, countSectionBlocks, collectFileTags, isRfDefinitionLine, getJsCompletionContext, maskJsCode, alignRobotLines, findVariableAtCol, findImportAtLine, findKeywordAtCol, resolveKeywordArgContext } from "./robotEditorFeatures";
 import { findSettingsAnchor, formatImportLine, getImportInsert, relativeImportPath, extractStatementPath } from "./robotImports";
 import { joinRoot, stripRootPrefix } from "./paths";
 import { editorConfigForFile } from "./editorconfig";
@@ -129,7 +130,7 @@ import { attachVimHandler, isVimEnabled } from "./robotEditorVim";
 import { syncBlameLens, syncCoverageLens, computeFlaky, createKanbanTask } from "./robotEditorGitLens";
 import { formatWithBackend } from "./robotEditorFormat";
 import { extractVariableEdit, inlineVariableEdit, moveKeywordToFileEdit, changeSignatureEdit, buildMoveTargetStub } from "./robotEditorRefactor";
-import { buildKeywordCellSuggestions, buildVariableTailSuggestions, buildJsFallbackEntries, looksLikeJsCodeCell } from "./robotComplete";
+import { buildKeywordCellSuggestions, buildVariableTailSuggestions, buildJsFallbackEntries, buildArgumentSuggestions, looksLikeJsCodeCell } from "./robotComplete";
 import NewFileDialog, { ConfirmDialog, GenerateSizedFileDialog, type NewFileKind } from "./FileDialogs";
 import GridView from "./GridView";
 import DiffModal from "./DiffModal";
@@ -3423,9 +3424,9 @@ export default function App() {
       const col = ed?.getPosition?.()?.column ?? lineText.length + 1;
       const combined = [
         ...(index?.keywords ?? []).map((k) => ({ name: k.name, args: k.args ?? [] })),
-        ...BUILTIN_KEYWORDS.map((k) => ({ name: k.name, args: [] as string[] })),
-        ...BROWSER_KEYWORDS.map((k) => ({ name: k.name, args: [] as string[] })),
-        ...API_KEYWORDS.map((k) => ({ name: k.name, args: [] as string[] })),
+        ...BUILTIN_KEYWORDS.map((k) => ({ name: k.name, args: keywordArgsForName(k.name) })),
+        ...BROWSER_KEYWORDS.map((k) => ({ name: k.name, args: keywordArgsForName(k.name) })),
+        ...API_KEYWORDS.map((k) => ({ name: k.name, args: keywordArgsForName(k.name) })),
       ];
       return getCallSignaturePure(lineText, col, combined);
     } catch { return null; }
@@ -6407,7 +6408,7 @@ export default function App() {
       // Per-model completion caches (buffer vars + import anchor, keyed by version).
       const completionCache = new WeakMap<any, { ver: number; bufVars: any; anchor: any }>();
       mon.languages.registerCompletionItemProvider("robotframework", {
-        triggerCharacters: [" ", "$", "{", "@", "&", "%", "[", "*", ".", ":"],
+        triggerCharacters: [" ", "$", "{", "@", "&", "%", "[", "*", ".", ":", "="],
         provideCompletionItems: (model: any, position: any) => {
           try {
             if (!settingsRef.current.editor.completion) return { suggestions: [] };
@@ -6666,6 +6667,49 @@ export default function App() {
                 return { suggestions: jsOut.slice(0, 80) };
               }
             } catch { /* fall through to Robot completions */ }
+
+            // --- 2c) keyword argument completions: named args + value choices ---
+            // In a cell AFTER a known keyword (same row or `...` continuation):
+            //   Evaluate JavaScript    |          -> selector= / timeout= / ...
+            //   Go To    url    wait_until=lo|    -> load value choice
+            // Only active when Argument placeholders (completionArgs) is ON.
+            try {
+              if ((settingsRef.current as any)?.editor?.completionArgs !== false) {
+                const argCtx = resolveKeywordArgContext(fullText, lineNo, position.column, idx ?? null);
+                if (argCtx) {
+                  const edc: any = (settingsRef.current as any)?.editor ?? {};
+                  const sourceOn =
+                    argCtx.library === "Browser" ? edc.completionBrowserApi !== false
+                    : argCtx.library === "API" ? edc.completionBrowserApi !== false
+                    : argCtx.library === "BuiltIn" ? edc.completionStdlib !== false
+                    : edc.completionWorkspace !== false;
+                  if (!sourceOn) return { suggestions: [] };
+                  const argEntries = buildArgumentSuggestions({
+                    keywordName: argCtx.keywordName,
+                    library: argCtx.library,
+                    args: argCtx.args,
+                    usedArgs: argCtx.usedArgs,
+                    cellText: argCtx.cellText,
+                  });
+                  if (!argEntries.length) return { suggestions: [] };
+                  const argRange = rangeFor(argCtx.cellStartCol);
+                  return {
+                    suggestions: argEntries.map((e) => ({
+                      label: e.label,
+                      kind: e.kind === "value"
+                        ? mon.languages.CompletionItemKind.Value
+                        : mon.languages.CompletionItemKind.Property,
+                      insertText: e.insertText,
+                      range: argRange,
+                      detail: e.detail,
+                      documentation: e.documentation,
+                      sortText: e.sortText,
+                      filterText: e.filterText,
+                    })),
+                  };
+                }
+              }
+            } catch { /* ignore arg completion errors, fall through */ }
 
             if (/^\[/.test(cleanCell.trim()) || /\[ *\w*$/.test(before)) {
               try {
@@ -7266,9 +7310,10 @@ export default function App() {
           const sl = matchNames(stdlibs);
           if (sl) {
             const sBest = sl.hit as any;
+            const sArgs = keywordArgsForName(sBest.name);
             return {
               range: new mon.Range(position.lineNumber, sl.span[0], position.lineNumber, sl.span[1]),
-              contents: [{ value: `**${sBest.name}**\n\n${sBest.lang} · ${sBest.lib}\n\n${sBest.doc}` }],
+              contents: [{ value: `**${sBest.name}**\n\n${sBest.lang} · ${sBest.lib}${sArgs.length ? `\n\nArguments: \`${sArgs.join("  ")}\`` : ""}\n\n${sBest.doc}` }],
             };
           }
           // Control structures and *** Settings *** names.

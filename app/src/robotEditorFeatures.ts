@@ -5,7 +5,7 @@
 // through refs so they stay fresh without re-registering.
 
 import { api } from "./api";
-import { API_KEYWORDS, BROWSER_KEYWORDS, BUILTIN_KEYWORDS, JS_EVAL_KEYWORDS, LIBRARY_NAMES, ROBOT_BDD, ROBOT_SETTINGS, getRobotCell, isSectionHeader, isRobotFile, matchSectionHeader } from "./robotLanguage";
+import { API_KEYWORDS, BROWSER_KEYWORDS, BUILTIN_KEYWORDS, JS_EVAL_KEYWORDS, LIBRARY_NAMES, ROBOT_BDD, ROBOT_SETTINGS, getRobotCell, isSectionHeader, isRobotFile, keywordArgsForName, matchSectionHeader } from "./robotLanguage";
 import { findSettingsAnchor, formatImportLine, getImportInsert, relativeImportPath } from "./robotImports";
 import { LIMITS } from "./limits";
 
@@ -334,9 +334,130 @@ function findKeyword(
     API_KEYWORDS.find((k) => k.name.toLowerCase() === low);
   if (b) {
     const detail = BROWSER_KEYWORDS.includes(b as any) ? "Browser" : API_KEYWORDS.includes(b as any) ? "API" : "BuiltIn";
-    return { args: [], doc: b.doc, detail };
+    const args = keywordArgsForName(b.name);
+    return {
+      args,
+      doc: [b.doc, args.length ? `Arguments: ${args.join("  ")}` : ""].filter(Boolean).join("\n\n"),
+      detail,
+    };
   }
   return null;
+}
+
+export type KeywordArgContext = {
+  keywordName: string;
+  library: "Browser" | "BuiltIn" | "API" | "Workspace";
+  args: string[];
+  /** Raw argument cells already present before the cursor (same row or `...` rows). */
+  usedArgs: string[];
+  /** Current cell text before the cursor. */
+  cellText: string;
+  /** 1-based start column of the current cell (replacement range start). */
+  cellStartCol: number;
+};
+
+/** Resolve whether `(lineNo, column)` is inside an argument cell of a known
+ *  keyword call (same row or a `...` continuation row). Returns null when the
+ *  cursor is in the keyword cell, outside a test/keyword body, or the call is
+ *  not a known workspace/stdlib keyword. Used by argument completion (App)
+ *  and unit tests; signature help/inlay share the same lookup helpers. */
+export function resolveKeywordArgContext(
+  content: string,
+  lineNo: number,
+  column: number,
+  index: { keywords: { name: string; args: string[]; doc?: string; source: string; docType?: string; line: number }[] } | null,
+): KeywordArgContext | null {
+  try {
+    if (!content || content.length > LIMITS.featureChars) return null;
+    const lines = content.split("\n");
+    if (lineNo < 1 || lineNo > lines.length || lines.length > LIMITS.featureLines) return null;
+    const curLine = lines[lineNo - 1] ?? "";
+    if (!curLine.trim() || /^\s*#/.test(curLine) || isSectionHeader(curLine)) return null;
+    // Section at the call row: only test/task/keyword bodies have keyword calls.
+    const sectionAt = (row: number): string => {
+      let sec = "";
+      for (let i = 0; i < row; i++) {
+        const sn = matchSectionHeader(lines[i] ?? "");
+        if (sn != null) sec = sectionKey(sn);
+      }
+      return sec;
+    };
+    // Walk up over continuation rows (and blank/comment gaps) to the call row.
+    let rootIdx = lineNo - 1;
+    let guard = 0;
+    while (rootIdx >= 0 && guard < 80) {
+      const t = lines[rootIdx] ?? "";
+      if (isContinuationRow(t) || !t.trim() || /^\s*#/.test(t)) {
+        rootIdx--;
+        guard++;
+        continue;
+      }
+      break;
+    }
+    if (rootIdx < 0) return null;
+    const root = lines[rootIdx] ?? "";
+    if (isSectionHeader(root)) return null;
+    const sec = sectionAt(rootIdx);
+    if (sec !== "test cases" && sec !== "tasks" && sec !== "keywords") return null;
+    // Body call rows: pipe rows have an empty leading cell (`| | Keyword | ... |`);
+    // space rows are indented (definitions live at column 0).
+    if (/^\s*\|/.test(root)) {
+      const parts = root.split("|");
+      const firstContent = parts.findIndex((p, i) => i > 0 && p.trim() !== "");
+      if (firstContent < 2) return null;
+    } else if (!/^\s/.test(root)) {
+      return null;
+    }
+    const rootCells = splitRfCells(root);
+    const ki = keywordCellIndex(rootCells);
+    const kwName = (rootCells[ki]?.text ?? "").trim();
+    if (!kwName || kwName.startsWith("[") || kwName.startsWith("#") || kwName.startsWith("***")) return null;
+    const found = findKeyword(kwName, index);
+    if (!found) return null;
+    const library: KeywordArgContext["library"] =
+      found.detail === "Browser" ? "Browser" : found.detail === "API" ? "API" : found.detail === "BuiltIn" ? "BuiltIn" : "Workspace";
+    const isCurContinuation = isContinuationRow(curLine);
+    const curCells = splitRfCells(curLine);
+    const cellInfo = getRobotCell(curLine, column);
+    // Locate current cell index in curCells (or insertion index when in a gap).
+    let ci = curCells.findIndex((c) => cellInfo.startCol >= c.startCol && cellInfo.startCol <= c.startCol + c.text.length);
+    if (ci < 0) ci = curCells.filter((c) => c.startCol < cellInfo.startCol).length;
+    const usedArgs: string[] = [];
+    const collect = (lineCells: { text: string }[], from: number, toExclusive: number) => {
+      for (let i = from; i < toExclusive && i < lineCells.length; i++) {
+        const t = (lineCells[i]?.text ?? "").trim();
+        if (t && !t.startsWith("#") && t !== "...") usedArgs.push(t);
+      }
+    };
+    if (isCurContinuation) {
+      const skip = curCells[0]?.text === "..." ? 1 : 0;
+      // Cursor still in the `...` marker cell itself -> not an arg yet.
+      if (ci < skip) return null;
+      if (cellInfo.cell.trim() === "..." || (curCells[ci]?.text === "..." && cellInfo.startCol === curCells[ci]?.startCol)) return null;
+      // Args from the root row and intermediate continuation rows, then current row before cursor.
+      collect(rootCells, ki + 1, rootCells.length);
+      for (let r = rootIdx + 1; r < lineNo - 1; r++) {
+        const rc = splitRfCells(lines[r] ?? "");
+        collect(rc, rc[0]?.text === "..." ? 1 : 0, rc.length);
+      }
+      collect(curCells, skip, ci);
+    } else {
+      if (ci <= ki) return null;
+      const cellText = curCells[ci]?.text ?? "";
+      if (cellText === "...") return null;
+      collect(curCells, ki + 1, ci);
+    }
+    return {
+      keywordName: kwName,
+      library,
+      args: found.args,
+      usedArgs,
+      cellText: cellInfo.cell,
+      cellStartCol: cellInfo.startCol,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Pure safe formatter (also reused for format-on-save). Returns null when no change. */
@@ -807,9 +928,15 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
           const { index } = lookupRef.current;
           if (!index) return { hints: [], dispose: () => {} };
           const byName = new Map((index.variables ?? []).map((v) => [v.name, v]));
-          const kwByName = new Map(
-            (index.keywords ?? []).filter((k) => k?.name && k.args?.length).map((k) => [k.name.toLowerCase(), k])
+          const kwByName = new Map<string, { name: string; args: string[] }>(
+            (index.keywords ?? []).filter((k) => k?.name && k.args?.length).map((k) => [k.name.toLowerCase(), k as any])
           );
+          for (const b of [...BROWSER_KEYWORDS, ...BUILTIN_KEYWORDS, ...API_KEYWORDS]) {
+            const key = b.name.toLowerCase();
+            if (kwByName.has(key)) continue;
+            const args = keywordArgsForName(b.name);
+            if (args.length) kwByName.set(key, { name: b.name, args });
+          }
           const hints: any[] = [];
           const start = Math.max(1, range.startLineNumber);
           const end = Math.min(model.getLineCount(), range.endLineNumber, start + 200);

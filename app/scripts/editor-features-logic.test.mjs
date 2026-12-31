@@ -141,4 +141,34 @@ eq(debug.computeDryRunDiagnostics("*** Test Cases ***\nReal\n    [Documentation]
 eq(r6.convertIndentToTabsPure("      x", 4), "\t  x", "convert spaces to tabs keeps remainder");
 eq(r7.incrementNumberPure("v = -01", 7, -1)?.text, "-02", "negative leading-zero decrement keeps sign+width");
 
+// --- argument completion context: keyword call arguments + continuations ---
+const argDoc = [
+  "*** Keywords ***",
+  "My Kw",
+  "    ${x}=    Evaluate JavaScript    css=body    (el) => el.textContent",
+  "    ...    assertion_operator=contains    timeout=5s    ",
+  "    Log    hello",
+  "*** Settings ***",
+  "Documentation    x",
+].join("\n");
+const argLines = argDoc.split("\n");
+const evLine = argLines[2];
+const kwCol = evLine.indexOf("Evaluate JavaScript") + 1;
+const contLine = argLines[3];
+const contCol = contLine.length + 1;
+const argCtx1 = f.resolveKeywordArgContext(argDoc, 4, contCol, null);
+ok(argCtx1 && argCtx1.keywordName === "Evaluate JavaScript" && argCtx1.library === "Browser", "Browser arg context resolved on continuation row");
+ok(argCtx1 && argCtx1.cellText === "" && argCtx1.cellStartCol === contCol, "continuation fresh arg cell position");
+ok(argCtx1 && argCtx1.usedArgs.includes("css=body") && argCtx1.usedArgs.includes("assertion_operator=contains") && argCtx1.usedArgs.includes("timeout=5s"), "previous args collected across rows");
+const argCtx2 = f.resolveKeywordArgContext(argDoc, 3, evLine.indexOf("css=body") + 1, null);
+ok(argCtx2 && argCtx2.keywordName === "Evaluate JavaScript", "arg context on call row");
+const argCtx3 = f.resolveKeywordArgContext(argDoc, 3, kwCol + 3, null);
+eq(argCtx3, null, "keyword cell is not an argument cell");
+const argCtx4 = f.resolveKeywordArgContext(argDoc, 4, 6, null);
+eq(argCtx4, null, "cursor inside ... marker is not an arg cell");
+const argCtx5 = f.resolveKeywordArgContext(argDoc, 5, argLines[4].length + 1, null);
+ok(argCtx5 && argCtx5.keywordName === "Log" && argCtx5.library === "BuiltIn", "BuiltIn keyword args resolved");
+ok(argCtx5 && argCtx5.args.length > 0, "BuiltIn static args available");
+eq(f.resolveKeywordArgContext(argDoc, 7, 20, null), null, "settings section has no keyword arg context");
+
 console.log(`editor-features: all ${n} assertions ${process.exitCode ? "FAILED" : "passed"}`);

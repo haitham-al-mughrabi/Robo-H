@@ -17,6 +17,8 @@ import {
   baseOfSource,
   fuzzyScore,
   jsDotMembersFor,
+  keywordArgValueChoices,
+  keywordArgsForName,
   keywordInsertText,
   langOfSource,
 } from "./robotLanguage";
@@ -153,6 +155,122 @@ export function buildVariableTailSuggestions(
     });
 }
 
+export type ArgumentSuggestion = {
+  label: string;
+  insertText: string;
+  detail: string;
+  documentation: string;
+  sortText: string;
+  filterText: string;
+  kind: "keyword" | "value";
+};
+
+/** Normalize a keyword argument declaration to a lookup key (`timeout=10s`,
+ *  `${alert_title}`, `*args` -> `timeout`, `alerttitle`, `args`). */
+export function argKeyOf(decl: string): string {
+  let s = String(decl ?? "").trim().replace(/^\*+/, "");
+  const eq = s.indexOf("=");
+  if (eq >= 0) s = s.slice(0, eq);
+  s = s.trim();
+  if (/^[$@&%]\{[^}]*\}$/.test(s)) s = s.slice(2, -1);
+  return s.toLowerCase().replace(/[_\s]+/g, "");
+}
+
+/** Human-facing argument name: `timeout=10s` -> `timeout`, `${alert_title}` ->
+ *  `alert_title`, `*values` -> `values`. */
+export function argDisplayName(decl: string): string {
+  let s = String(decl ?? "").trim().replace(/^\*+/, "");
+  const eq = s.indexOf("=");
+  if (eq >= 0) s = s.slice(0, eq);
+  s = s.trim();
+  if (/^[$@&%]\{[^}]*\}$/.test(s)) s = s.slice(2, -1);
+  return s.replace(/\s+/g, "_");
+}
+
+/** Pure argument completion builder. Two modes:
+ *  - inside an argument cell without `=` -> named-argument suggestions for
+ *    arguments not already passed (`wait_until=load`, `timeout=30000`,
+ *    `selector=`);
+ *  - after `name=` -> enum/boolean value choices for well-known args
+ *    (`wait_until=` -> load/domcontentloaded/networkidle/commit).
+ *  Unknown keywords/args return [] so the caller can stay quiet. */
+export function buildArgumentSuggestions(o: {
+  keywordName: string;
+  library: string;
+  args: string[];
+  usedArgs: string[];
+  cellText: string;
+}): ArgumentSuggestion[] {
+  const args = o.args ?? [];
+  if (!args.length) return [];
+  const cell = String(o.cellText ?? "");
+  const lib = o.library || "Keyword";
+  const kw = o.keywordName || "Keyword";
+  const used = new Set(
+    (o.usedArgs ?? [])
+      .map((c) => {
+        const eq = String(c ?? "").indexOf("=");
+        return eq > 0 ? argKeyOf(c.slice(0, eq)) : "";
+      })
+      .filter(Boolean),
+  );
+  const eqAt = cell.indexOf("=");
+  if (eqAt > -1) {
+    const typedName = cell.slice(0, eqAt).trim();
+    const key = argKeyOf(typedName);
+    const decl = args.find((a) => {
+      const raw = String(a ?? "").trim().replace(/^\*+/, "");
+      const eq = raw.indexOf("=");
+      const name = eq >= 0 ? raw.slice(0, eq) : raw;
+      return argKeyOf(name) === key;
+    });
+    if (!decl) return [];
+    const choices = keywordArgValueChoices(key);
+    if (!choices.length) return [];
+    const valuePrefix = cell.slice(eqAt + 1).trim();
+    const display = argDisplayName(typedName) || argDisplayName(decl);
+    return choices
+      .map((choice, i) => ({ choice, i, score: valuePrefix ? fuzzyScore(valuePrefix, choice) : 100 }))
+      .filter((x) => x.score >= 0)
+      .map(({ choice, i, score }) => ({
+        label: choice,
+        insertText: `${display}=${choice}`,
+        detail: `${lib} · ${display}=`,
+        documentation: `Keyword: ${kw}\n\nArgument: ${display}\nAllowed values: ${choices.join(", ")}`,
+        sortText: String(1000 - score).padStart(6, "0") + String(i).padStart(3, "0"),
+        filterText: choice,
+        kind: "value" as const,
+      }));
+  }
+  const needle = cell.trim();
+  const out: ArgumentSuggestion[] = [];
+  const seen = new Set<string>();
+  args.forEach((decl, i) => {
+    const raw = String(decl ?? "").trim();
+    if (!raw || raw.startsWith("**")) return; // **kwargs cannot be named individually
+    if (raw.startsWith("*")) return; // varargs take positional values
+    const key = argKeyOf(raw);
+    if (!key || used.has(key) || seen.has(key)) return;
+    const display = argDisplayName(raw);
+    const eq = raw.indexOf("=");
+    const defaultVal = eq >= 0 ? raw.slice(eq + 1) : "";
+    const label = defaultVal !== "" ? `${display}=${defaultVal}` : `${display}=`;
+    const score = needle ? Math.max(fuzzyScore(needle, label), fuzzyScore(needle, display)) : 100;
+    if (score < 0) return;
+    seen.add(key);
+    out.push({
+      label,
+      insertText: label,
+      detail: `${lib} · ${defaultVal !== "" ? `default ${defaultVal}` : "required"}`,
+      documentation: `Keyword: ${kw}\n\nArgument ${i + 1} of ${args.length}: ${display}${defaultVal !== "" ? ` (default: ${defaultVal})` : " (required)"}`,
+      sortText: String(1000 - score).padStart(6, "0") + String(i).padStart(3, "0"),
+      filterText: label,
+      kind: "keyword",
+    });
+  });
+  return out;
+}
+
 export type KeywordCellOptions = {
   keywords: WsKeyword[] | undefined;
   variables: WsVariable[] | undefined;
@@ -200,20 +318,28 @@ export function buildKeywordCellSuggestions(norm: string, o: KeywordCellOptions)
       autoStatement: "Resource",
     });
   }
+  const staticIns = (name: string) => {
+    const args = keywordArgsForName(name);
+    return o.completionArgs && args.length ? keywordInsertText(name, args) : { text: name, snippet: false };
+  };
   for (const b of BUILTIN_KEYWORDS) {
+    const ins = staticIns(b.name);
     push(b.name, {
       kind: "function",
-      insertText: b.name,
+      insertText: ins.text,
+      ...(ins.snippet ? { snippetRules: true } : {}),
       detail: "Python · BuiltIn",
       documentation: `Python · BuiltIn\n\n${b.doc}`,
     });
   }
   for (const b of BROWSER_KEYWORDS) {
+    const ins = staticIns(b.name);
     push(
       b.name,
       {
         kind: "function",
-        insertText: b.name,
+        insertText: ins.text,
+        ...(ins.snippet ? { snippetRules: true } : {}),
         detail: "JS · Browser",
         documentation: `JS · Browser\n\n${b.doc}`,
       },
@@ -221,11 +347,13 @@ export function buildKeywordCellSuggestions(norm: string, o: KeywordCellOptions)
     );
   }
   for (const b of API_KEYWORDS) {
+    const ins = staticIns(b.name);
     push(
       b.name,
       {
         kind: "function",
-        insertText: b.name,
+        insertText: ins.text,
+        ...(ins.snippet ? { snippetRules: true } : {}),
         detail: "Python · API",
         documentation: `Python · API\n\n${b.doc}`,
       },

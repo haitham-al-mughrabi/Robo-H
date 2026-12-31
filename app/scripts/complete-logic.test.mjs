@@ -144,3 +144,30 @@ const fbe = buildJsFallbackEntries("");
 ok(fbe.length > 0, "fallback offers JS on empty cell");
 
 console.log(`complete-logic: all ${n} assertions passed`);
+
+// Argument completions: named args + typed value choices.
+const argBuild = m.buildArgumentSuggestions;
+const evArgs = ["selector", "function", "*args", "assertion_operator=None", "expected_value=None", "message=None", "timeout=None"];
+let aout = argBuild({ keywordName: "Evaluate JavaScript", library: "Browser", args: evArgs, usedArgs: [], cellText: "" });
+ok(aout.some((a) => a.label === "selector=" && a.insertText === "selector="), "required named arg without default");
+ok(aout.some((a) => a.label === "timeout=None" && a.kind === "keyword"), "named arg with default shown");
+ok(!aout.some((a) => /args/.test(a.label)), "varargs skipped for named suggestions");
+aout = argBuild({ keywordName: "Go To", library: "Browser", args: ["url", "wait_until=load", "timeout=None"], usedArgs: ["wait_until=load"], cellText: "" });
+ok(!aout.some((a) => a.label.startsWith("wait_until=")), "already-used named arg hidden");
+aout = argBuild({ keywordName: "Go To", library: "Browser", args: ["url", "wait_until=load"], usedArgs: [], cellText: "wait_until=do" });
+ok(aout.length === 1 && aout[0].label === "domcontentloaded" && aout[0].insertText === "wait_until=domcontentloaded", "value choices filter by prefix");
+aout = argBuild({ keywordName: "New Browser", library: "Browser", args: ["browser=chromium", "headless=False"], usedArgs: [], cellText: "headless=" });
+ok(JSON.stringify(aout.map((a) => a.label).sort()) === JSON.stringify(["False", "True"]), "boolean value choices");
+aout = argBuild({ keywordName: "My KW", library: "Workspace", args: ["${alert_title}", "${timeout}=5s"], usedArgs: [], cellText: "alert" });
+ok(aout.length === 1 && aout[0].label === "alert_title=", "workspace variable-form arg named suggestion");
+ok(argBuild({ keywordName: "Click", library: "Browser", args: ["selector"], usedArgs: [], cellText: "unknown=" }).length === 0, "unknown named arg yields no noise");
+
+// Keyword calls with static stdlib/Browser args complete placeholders.
+out = buildKeywordCellSuggestions("Evaluate JavaScript", {
+  keywords: [], variables: [], completionArgs: true,
+  fileTags: [], inTags: false, showContinuation: false, showInVariants: false,
+});
+const ev = out.find((e) => e.label === "Evaluate JavaScript");
+ok(ev && ev.snippetRules && /\$\{1:selector\}/.test(ev.insertText), "Browser keyword completion includes arg placeholders");
+
+console.log(`complete-logic (args): ${n} total assertions passed`);

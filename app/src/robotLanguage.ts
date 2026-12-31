@@ -548,6 +548,329 @@ export const API_KEYWORDS: { name: string; doc: string }[] = [
   { name: "Set Headers", doc: "Set request headers." },
 ];
 
+/** Static argument metadata for stdlib/Browser/API keywords whose args are not
+ *  in the workspace index. Named args (`name=` / `name=default`) feed signature
+ *  help, inlay arg hints, completion placeholders and named-argument suggestions. */
+export const BROWSER_KEYWORD_ARGS: Record<string, string[]> = {
+  "new browser": ["browser=chromium", "headless=False", "args=None", "channel=None", "slow_mo=0", "timeout=30000"],
+  "new context": ["viewport=None", "user_agent=None", "locale=None", "timezone_id=None", "geolocation=None", "permissions=None", "extra_http_headers=None", "ignore_https_errors=False", "java_script_enabled=True", "timeout=30000"],
+  "new page": ["url=None"],
+  "go to": ["url", "wait_until=load", "timeout=None"],
+  "go back": ["wait_until=load", "timeout=None"],
+  "go forward": ["wait_until=load", "timeout=None"],
+  "reload": ["wait_until=load", "timeout=None"],
+  "close page": [],
+  "close browser": [],
+  "click": ["selector", "button=left", "click_count=1", "position=None", "modifiers=None", "force=False", "no_wait_after=False", "trial=False", "timeout=None"],
+  "fill text": ["selector", "text", "force=False", "no_wait_after=False", "timeout=None"],
+  "type text": ["selector", "text", "delay=0", "clear=True", "force=False", "no_wait_after=False", "timeout=None"],
+  "press keys": ["selector", "*keys", "delay=0", "clear=True", "timeout=None"],
+  "check checkbox": ["selector", "force=False", "no_wait_after=False", "timeout=None"],
+  "uncheck checkbox": ["selector", "force=False", "no_wait_after=False", "timeout=None"],
+  "select options by": ["selector", "attribute", "*values", "timeout=None"],
+  "get text": ["selector", "assertion_operator=None", "expected=None", "message=None", "timeout=None"],
+  "get title": ["assertion_operator=None", "expected=None", "message=None"],
+  "get url": ["assertion_operator=None", "expected=None", "message=None"],
+  "get attribute": ["selector", "attribute", "assertion_operator=None", "expected=None", "message=None", "timeout=None"],
+  "get element count": ["selector", "assertion_operator=None", "expected=None", "message=None"],
+  "get element states": ["selector", "assertion_operator=None", "expected=None", "message=None", "timeout=None"],
+  "take screenshot": ["filename=None", "selector=None", "full_page=False", "mask=None", "animations=allow", "caret=hide", "scale=css", "timeout=None"],
+  "wait for elements state": ["selector", "state=visible", "timeout=None", "message=None"],
+  "wait for navigation": ["wait_until=load", "timeout=None"],
+  "hover": ["selector", "modifiers=None", "position=None", "force=False", "timeout=None"],
+  "focus": ["selector", "timeout=None"],
+  "scroll to element": ["selector", "timeout=None"],
+  "set viewport size": ["width", "height"],
+  "get viewport size": ["assertion_operator=None", "expected_width=None", "expected_height=None", "message=None"],
+  "handle future dialogs": ["action=accept", "prompt_text=None"],
+  "promise to wait for download": ["path=None", "timeout=None"],
+  "upload file": ["selector", "path", "timeout=None"],
+  "local storage get item": ["key", "assertion_operator=None", "expected_value=None", "message=None"],
+  "local storage set item": ["key", "value"],
+  "evaluate javascript": ["selector", "function", "*args", "assertion_operator=None", "expected_value=None", "message=None", "timeout=None"],
+  "get cookie": ["name", "assertion_operator=None", "expected_value=None", "message=None"],
+  "add cookie": ["name", "value", "url=None", "domain=None", "path=None", "expires=None", "httpOnly=None", "secure=None", "sameSite=None"],
+};
+export const BUILTIN_KEYWORD_ARGS: Record<string, string[]> = {
+  "log": ["message", "level=INFO", "html=False", "console=False", "repr=False", "formatter=str"],
+  "log many": ["*messages", "level=INFO", "html=False", "console=False", "repr=False"],
+  "log to console": ["message", "stream=STDOUT", "no_newline=False", "format=str"],
+  "no operation": [],
+  "comment": [],
+  "set variable": ["*values"],
+  "set variable if": ["condition", "*values"],
+  "set suite variable": ["name", "*values"],
+  "set test variable": ["name", "*values"],
+  "set task variable": ["name", "*values"],
+  "set global variable": ["name", "*values"],
+  "var": ["name", "*values", "scope=LOCAL", "separator= ", "formatter=str", "ignore_case=False"],
+  "get variable value": ["name", "default=None"],
+  "get variables": ["*names", "no_decoration=False"],
+  "variable should exist": ["name", "msg=None"],
+  "variable should not exist": ["name", "msg=None"],
+  "keyword should exist": ["name", "msg=None"],
+  "replace variables": ["text"],
+  "should be equal": ["first", "second", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False", "formatter=None"],
+  "should not be equal": ["first", "second", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False", "formatter=None"],
+  "should be equal as strings": ["first", "second", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False", "formatter=None"],
+  "should be equal as numbers": ["first", "second", "msg=None", "values=True", "precision=6"],
+  "should be equal as integers": ["first", "second", "msg=None", "values=True", "base=None"],
+  "should not be equal as strings": ["first", "second", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False", "formatter=None"],
+  "should not be equal as numbers": ["first", "second", "msg=None", "values=True", "precision=6"],
+  "should not be equal as integers": ["first", "second", "msg=None", "values=True", "base=None"],
+  "should be true": ["condition", "msg=None"],
+  "should be false": ["condition", "msg=None"],
+  "should contain": ["container", "item", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False"],
+  "should not contain": ["container", "item", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False"],
+  "should contain any": ["container", "*items", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False"],
+  "should not contain any": ["container", "*items", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False"],
+  "should contain x times": ["container", "item", "count", "msg=None", "ignore_case=False"],
+  "should start with": ["string", "prefix", "msg=None", "ignore_case=False", "strip_spaces=False"],
+  "should not start with": ["string", "prefix", "msg=None", "ignore_case=False", "strip_spaces=False"],
+  "should end with": ["string", "suffix", "msg=None", "ignore_case=False", "strip_spaces=False"],
+  "should not end with": ["string", "suffix", "msg=None", "ignore_case=False", "strip_spaces=False"],
+  "should match": ["string", "pattern", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False"],
+  "should not match": ["string", "pattern", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False"],
+  "should match regexp": ["string", "pattern", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False"],
+  "should not match regexp": ["string", "pattern", "msg=None", "values=True", "ignore_case=False", "strip_spaces=False"],
+  "should be empty": ["item", "msg=None"],
+  "should not be empty": ["item", "msg=None"],
+  "length should be": ["item", "length", "msg=None"],
+  "should contain match": ["list", "pattern", "msg=None", "case_insensitive=False"],
+  "get length": ["item"],
+  "get count": ["container", "item"],
+  "convert to string": ["item"],
+  "convert to integer": ["item", "base=None"],
+  "convert to number": ["item", "precision=None"],
+  "convert to boolean": ["item"],
+  "convert to binary": ["item", "prefix=None", "length=None"],
+  "convert to octal": ["item", "prefix=None", "length=None"],
+  "convert to hex": ["item", "prefix=None", "length=None"],
+  "convert to bytes": ["input", "input_type=text"],
+  "catenate": ["*items", "separator= "],
+  "create list": ["*items"],
+  "create dictionary": ["*items"],
+  "get from list": ["list", "index"],
+  "get from dictionary": ["dictionary", "key"],
+  "set to dictionary": ["dictionary", "*key_value_pairs"],
+  "remove from dictionary": ["dictionary", "*keys"],
+  "append to list": ["list", "*values"],
+  "remove from list": ["list", "*indexes"],
+  "evaluate": ["expression", "modules=None", "namespace=None", "verbatim=False"],
+  "call method": ["object", "method_name", "*args", "**kwargs"],
+  "get time": ["format=timestamp", "time_zone=None", "increment=None", "exclude_millis=False"],
+  "sleep": ["time", "reason=None"],
+  "fail": ["msg=None", "*tags"],
+  "fatal error": ["msg=None"],
+  "pass execution": ["message", "*tags"],
+  "pass execution if": ["condition", "message", "*tags"],
+  "skip": ["msg=None"],
+  "skip if": ["condition", "msg=None"],
+  "continue for loop": [],
+  "continue for loop if": ["condition"],
+  "exit for loop": [],
+  "exit for loop if": ["condition"],
+  "set tags": ["*tags"],
+  "remove tags": ["*tags"],
+  "set suite documentation": ["documentation"],
+  "set suite metadata": ["name", "value", "top=False", "append=False"],
+  "set test documentation": ["documentation"],
+  "set test message": ["message"],
+  "run keyword": ["name", "*args"],
+  "run keyword if": ["condition", "name", "*args"],
+  "run keyword unless": ["condition", "name", "*args"],
+  "run keywords": ["*keywords"],
+  "run keyword and continue on failure": ["name", "*args"],
+  "run keyword and expect error": ["expected_error", "name", "*args"],
+  "run keyword and ignore error": ["name", "*args"],
+  "run keyword and return": ["name", "*args"],
+  "run keyword and return if": ["condition", "name", "*args"],
+  "run keyword and return status": ["name", "*args"],
+  "repeat keyword": ["repeat", "name", "*args"],
+  "wait until keyword succeeds": ["retry", "retry_interval", "name", "*args"],
+  "set library search order": ["*search_order"],
+  "get library instance": ["name=None", "all=False"],
+  "import library": ["name", "*args"],
+  "import resource": ["path"],
+  "import variables": ["path", "*args"],
+  "reload library": ["name_or_instance"],
+  "set log level": ["level"],
+  // Collections
+  "combine lists": ["*lists"],
+  "convert to list": ["item"],
+  "copy list": ["list"],
+  "count values in list": ["list", "value"],
+  "get dictionary items": ["dictionary", "sort_keys=False"],
+  "get dictionary keys": ["dictionary", "sort_keys=False"],
+  "get dictionary values": ["dictionary", "sort_keys=False"],
+  "get index from list": ["list", "value", "start=None", "end=None"],
+  "get match count": ["list", "pattern", "case_insensitive=False"],
+  "get matches": ["list", "pattern", "case_insensitive=False"],
+  "get slice from list": ["list", "start", "end=None"],
+  "insert into list": ["list", "index", "value"],
+  "keep in dictionary": ["dictionary", "*keys"],
+  "list should contain value": ["list", "value", "msg=None"],
+  "list should not contain value": ["list", "value", "msg=None"],
+  "list should contain sub list": ["list1", "list2", "msg=None", "values=True"],
+  "list should not contain duplicates": ["list", "msg=None", "ignore_case=False"],
+  "lists should be equal": ["list1", "list2", "msg=None", "values=True", "names=None", "ignore_order=False"],
+  "dictionaries should be equal": ["dict1", "dict2", "msg=None", "values=True", "names=None", "ignore_keys=None"],
+  "dictionary should contain key": ["dictionary", "key", "msg=None"],
+  "dictionary should not contain key": ["dictionary", "key", "msg=None"],
+  "dictionary should contain item": ["dictionary", "key", "value", "msg=None"],
+  "dictionary should contain value": ["dictionary", "value", "msg=None"],
+  "log list": ["list", "level=INFO"],
+  "log dictionary": ["dictionary", "level=INFO"],
+  "pop from dictionary": ["dictionary", "key", "default=__NO_DEFAULT__"],
+  "remove duplicates": ["list"],
+  "remove values from list": ["list", "*values"],
+  "reverse list": ["list"],
+  "set list value": ["list", "index", "value"],
+  "shuffle list": ["list"],
+  "sort list": ["list", "reverse=False"],
+  "sort dictionary": ["dictionary", "reverse=False"],
+  // String
+  "convert to lower case": ["string"],
+  "convert to upper case": ["string"],
+  "fetch from left": ["string", "marker"],
+  "fetch from right": ["string", "marker"],
+  "format string": ["template", "*positional", "**named"],
+  "generate random string": ["length=8", "chars=[]"],
+  "get line": ["string", "index"],
+  "get line count": ["string"],
+  "get lines containing string": ["string", "search_for", "case_insensitive=False"],
+  "get lines matching pattern": ["string", "pattern", "case_insensitive=False"],
+  "get lines matching regexp": ["string", "pattern", "partial_match=False"],
+  "get substring": ["string", "start", "end=None"],
+  "remove string": ["string", "*removables"],
+  "remove string using regexp": ["string", "*patterns"],
+  "replace string": ["string", "search_for", "replace_with=", "count=-1"],
+  "replace string using regexp": ["string", "pattern", "replace_with=", "count=-1"],
+  "should be string": ["item", "msg=None"],
+  "should be lower case": ["string", "msg=None"],
+  "should be upper case": ["string", "msg=None"],
+  "should be title case": ["string", "msg=None"],
+  "split string": ["string", "separator=None", "max_split=-1"],
+  "split to lines": ["string", "keep_trailing_newline=False"],
+  // DateTime
+  "get current date": ["format=timestamp", "time_zone=None", "increment=None", "exclude_millis=False"],
+  "convert date": ["date", "result_format=None", "exclude_millis=False"],
+  "convert time": ["time", "result_format=float", "exclude_millis=False"],
+  "add time to date": ["date", "time", "result_format=None", "exclude_millis=False"],
+  "add time to time": ["time1", "time2", "result_format=float", "exclude_millis=False"],
+  "subtract date from date": ["date1", "date2", "result_format=float", "exclude_millis=False"],
+  "subtract time from date": ["date", "time", "result_format=None", "exclude_millis=False"],
+  "subtract time from time": ["time1", "time2", "result_format=float", "exclude_millis=False"],
+  // OperatingSystem
+  "create file": ["path", "content=", "encoding=UTF-8"],
+  "create binary file": ["path", "content"],
+  "create directory": ["path"],
+  "copy file": ["source", "destination"],
+  "copy files": ["*sources_and_destination"],
+  "copy directory": ["source", "destination"],
+  "move file": ["source", "destination"],
+  "move files": ["*sources_and_destination"],
+  "move directory": ["source", "destination"],
+  "remove file": ["path"],
+  "remove files": ["*paths"],
+  "remove directory": ["path", "recursive=False"],
+  "empty directory": ["path"],
+  "file should exist": ["path", "msg=None"],
+  "file should not exist": ["path", "msg=None"],
+  "file should be empty": ["path", "msg=None"],
+  "file should not be empty": ["path", "msg=None"],
+  "directory should exist": ["path", "msg=None"],
+  "directory should not exist": ["path", "msg=None"],
+  "directory should be empty": ["path", "msg=None"],
+  "get file": ["path", "encoding=UTF-8"],
+  "get binary file": ["path"],
+  "get file size": ["path"],
+  "grep file": ["path", "pattern", "encoding=UTF-8", "encoding_errors=strict"],
+  "log file": ["path", "encoding=UTF-8"],
+  "get environment variable": ["name", "default=None"],
+  "get environment variables": [],
+  "set environment variable": ["name", "value"],
+  "remove environment variable": ["*names"],
+  "append to environment variable": ["name", "value", "separator= "],
+  "environment variable should be set": ["name", "msg=None"],
+  "join path": ["base", "*parts"],
+  "join paths": ["base", "path", "*paths"],
+  "normalize path": ["path", "case_normalize=False"],
+  "list directory": ["path", "pattern=None", "absolute=False"],
+  "list files in directory": ["path", "pattern=None", "absolute=False"],
+  "list directories in directory": ["path", "pattern=None", "absolute=False"],
+  "count files in directory": ["path", "pattern=None"],
+  "count directories in directory": ["path", "pattern=None"],
+  "count items in directory": ["path", "pattern=None"],
+  "wait until created": ["path", "timeout=1 minute"],
+  "wait until removed": ["path", "timeout=1 minute"],
+  "run": ["command"],
+  "run and return rc": ["command"],
+  "run and return rc and output": ["command"],
+};
+
+export const API_KEYWORD_ARGS: Record<string, string[]> = {
+  "get": ["url", "*args", "**kwargs"],
+  "post": ["url", "*args", "**kwargs"],
+  "put": ["url", "*args", "**kwargs"],
+  "patch": ["url", "*args", "**kwargs"],
+  "delete": ["url", "*args", "**kwargs"],
+  "create session": ["alias", "url", "headers=None", "cookies=None", "auth=None", "timeout=None", "proxies=None", "verify=True", "cert=None", "max_redirects=30", "disable_warnings=False"],
+  "set headers": ["headers"],
+};
+
+/** Well-known enum/boolean choice values for named arguments. Used by value
+ *  completion after `name=` (e.g. `wait_until=`, `headless=`, `button=`). */
+export const KEYWORD_ARG_VALUE_CHOICES: Record<string, string[]> = {
+  browser: ["chromium", "firefox", "webkit"],
+  headless: ["True", "False"],
+  java_script_enabled: ["True", "False"],
+  ignore_https_errors: ["True", "False"],
+  force: ["True", "False"],
+  no_wait_after: ["True", "False"],
+  trial: ["True", "False"],
+  clear: ["True", "False"],
+  full_page: ["True", "False"],
+  reverse: ["True", "False"],
+  sort_keys: ["True", "False"],
+  case_insensitive: ["True", "False"],
+  ignore_case: ["True", "False"],
+  values: ["True", "False"],
+  button: ["left", "right", "middle"],
+  wait_until: ["load", "domcontentloaded", "networkidle", "commit"],
+  state: ["visible", "hidden", "attached", "detached", "enabled", "disabled", "stable", "unstable"],
+  animations: ["allow", "disabled"],
+  caret: ["hide", "initial"],
+  scale: ["css", "device"],
+  assertion_operator: ["==", "!=", "<", "<=", ">", ">=", "contains", "starts", "ends", "matches", "validate"],
+  level: ["TRACE", "DEBUG", "INFO", "WARN", "ERROR", "NONE"],
+  scope: ["LOCAL", "TEST", "TASK", "SUITE", "GLOBAL"],
+  stream: ["STDOUT", "STDERR"],
+  action: ["accept", "dismiss"],
+  attribute: ["value", "index", "label", "text"],
+  result_format: ["timestamp", "datetime", "epoch", "float"],
+  time_zone: ["UTC", "local"],
+  input_type: ["text", "base64", "bytes"],
+};
+
+const ARG_VALUE_CHOICE_INDEX = new Map(
+  Object.entries(KEYWORD_ARG_VALUE_CHOICES).map(([k, v]) => [k.toLowerCase().replace(/[_\s]+/g, ""), v]),
+);
+
+/** Allowed enum/boolean values for a named argument (underscore/case-insensitive). */
+export function keywordArgValueChoices(name: string): string[] {
+  const k = String(name ?? "").trim().toLowerCase();
+  if (!k) return [];
+  return KEYWORD_ARG_VALUE_CHOICES[k] ?? ARG_VALUE_CHOICE_INDEX.get(k.replace(/[_\s]+/g, "")) ?? [];
+}
+
+/** Args for a static stdlib/Browser/API keyword, or [] when unknown. */
+export function keywordArgsForName(name: string): string[] {
+  const k = String(name ?? "").trim().toLowerCase();
+  if (!k) return [];
+  return BROWSER_KEYWORD_ARGS[k] ?? BUILTIN_KEYWORD_ARGS[k] ?? API_KEYWORD_ARGS[k] ?? [];
+}
+
 // ---- embedded JavaScript (Browser Evaluate/Execute JavaScript, Wait For Function) ----
 
 /** Keywords whose arguments (including `...` continuation rows) are JavaScript, not Robot. */
@@ -1400,14 +1723,28 @@ export function getRobotSection(model: any, position: any): string {
 
 /** Current pipe/space-separated cell + its start column (1-based). */
 export function getRobotCell(lineText: string, column: number): { cell: string; startCol: number } {
-  const before = lineText.slice(0, column - 1);
+  const before = lineText.slice(0, Math.max(0, column - 1));
+  const finish = (chunk: string, offset: number): { cell: string; startCol: number } => {
+    const lead = chunk.search(/\S/);
+    if (lead < 0) return { cell: "", startCol: column };
+    return { cell: chunk.slice(lead), startCol: offset + lead + 1 };
+  };
+  // Pipe format: the current cell is everything after the last `|`.
+  if (/^\s*\|/.test(lineText)) {
+    const pipe = before.lastIndexOf("|");
+    if (pipe < 0) return { cell: "", startCol: column };
+    return finish(before.slice(pipe + 1), pipe + 1);
+  }
+  // Space format: cells split on 2+ spaces or a tab; single spaces belong to
+  // the cell (keyword names contain single spaces). Find the LAST separator
+  // before the cursor — not the leading indentation.
+  const sep = /(?: {2,}|\t)/g;
+  let lastEnd = 0;
+  let m: RegExpExecArray | null;
+  while ((m = sep.exec(before))) lastEnd = m.index + m[0].length;
   // Empty cell right after a separator: complete from the cursor.
-  if (/(( {2,}|\t)|\|\s*)$/.test(before)) return { cell: "", startCol: column };
-  const m = before.match(/(?:^|(?: {2,}|\t)|\|\s*)([^\s|][^|]*)$/);
-  if (!m || m[1] == null) return { cell: "", startCol: column };
-  const cell = m[1];
-  const startCol = before.length - cell.length + 1;
-  return { cell, startCol };
+  if (lastEnd === before.length && lastEnd > 0) return { cell: "", startCol: column };
+  return finish(before.slice(lastEnd), lastEnd);
 }
 
 // ---- themes + Monarch grammar ----------------------------------------------

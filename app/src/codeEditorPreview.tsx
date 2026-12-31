@@ -120,7 +120,7 @@ export function CodeEditorPreview({ groupId, editor }: { groupId: string; editor
               </div>
             ))}
             <div style={{ padding: "3px 8px", fontSize: 11, color: "var(--muted)", borderTop: "1px solid var(--border)" }}>
-              {on(ed, "completionArgs") ? "Args placeholders ON" : "Args placeholders OFF"}
+              {on(ed, "completionArgs") ? "Arg suggestions ON" : "Arg suggestions OFF"}
               {" · "}
               {on(ed, "autoImport") ? "Auto-import ON" : "Auto-import OFF"}
               {" · "}
