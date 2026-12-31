@@ -35,13 +35,6 @@ function fileForEditor(ed: any, ctx: Round13Ctx): string {
   return "";
 }
 
-function edOn(ctx: Round13Ctx | undefined, key: string, def = true): boolean {
-  try {
-    const v = (ctx?.settingsRef?.current as any)?.editor?.[key];
-    return typeof v === "boolean" ? v : def;
-  } catch { return def; }
-}
-
 // ---------------------------------------------------------------------------
 // 1. Transpose words — pure helper (Alt+T, respects [A-Za-z0-9_] words)
 // ---------------------------------------------------------------------------

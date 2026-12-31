@@ -460,6 +460,18 @@ export function resolveKeywordArgContext(
   }
 }
 
+/** Format selected Robot lines: de-tab to 4 spaces; optionally trim trailing
+ *  whitespace (Format Selection honors trimTrailingWhitespace). Preserves CRLF. */
+export function formatRfRangeLines(rawLines: string[], trim: boolean): string[] {
+  return rawLines.map((raw) => {
+    const cr = raw.endsWith("\r") ? "\r" : "";
+    const body = cr ? raw.slice(0, -1) : raw;
+    let line = body.replace(/\t/g, "    ");
+    if (trim) line = line.replace(/[ \t]+$/g, "");
+    return line + cr;
+  });
+}
+
 /** Pure safe formatter (also reused for format-on-save). Returns null when no change. */
 export function formatRobotText(original: string): string | null {
   if (!original || original.length > LIMITS.featureChars) return null;
@@ -898,15 +910,14 @@ export function registerRobotEditorFeatures(mon: any, lookupRef: RobotLookupRef,
           const trim = edSetting(ctx, "trimTrailingWhitespace");
           const out: any[] = [];
           const end = Math.min(range.endLineNumber, range.startLineNumber + 2000);
-          for (let ln = range.startLineNumber; ln <= end; ln++) {
-            const raw: string = model.getLineContent(ln) ?? "";
-            const cr = raw.endsWith("\r") ? "\r" : "";
-            const body = cr ? raw.slice(0, -1) : raw;
-            let line = body.replace(/\t/g, "    ");
-            if (trim) line = line.replace(/[ \t]+$/g, "");
-            line += cr;
-            if (line !== raw) {
-              out.push({ range: new mon.Range(ln, 1, ln, model.getLineMaxColumn(ln)), text: line });
+          const lnStart = range.startLineNumber;
+          const raws: string[] = [];
+          for (let ln = lnStart; ln <= end; ln++) raws.push(model.getLineContent(ln) ?? "");
+          const formatted = formatRfRangeLines(raws, trim);
+          for (let i = 0; i < raws.length; i++) {
+            if (formatted[i] !== raws[i]) {
+              const ln = lnStart + i;
+              out.push({ range: new mon.Range(ln, 1, ln, model.getLineMaxColumn(ln)), text: formatted[i] });
             }
           }
           return out;

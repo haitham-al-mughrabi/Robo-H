@@ -14,13 +14,6 @@ export type Round6Ctx = {
   paneFilesRef?: React.MutableRefObject<Record<string, string>>;
 };
 
-function edOn(ctx: Round6Ctx | undefined, key: string, def = true): boolean {
-  try {
-    const v = (ctx?.settingsRef?.current as any)?.editor?.[key];
-    return typeof v === "boolean" ? v : def;
-  } catch { return def; }
-}
-
 function toast(ctx: Round6Ctx | undefined, msg: string, kind: "info" | "warning" | "success" = "info") {
   try { (ctx?.actionsRef?.current as any)?.showToast?.(msg, kind); } catch { /* ignore */ }
 }

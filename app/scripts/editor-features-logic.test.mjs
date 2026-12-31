@@ -171,4 +171,9 @@ ok(argCtx5 && argCtx5.keywordName === "Log" && argCtx5.library === "BuiltIn", "B
 ok(argCtx5 && argCtx5.args.length > 0, "BuiltIn static args available");
 eq(f.resolveKeywordArgContext(argDoc, 7, 20, null), null, "settings section has no keyword arg context");
 
+
+// --- Format Selection honors trimTrailingWhitespace ---
+eq(f.formatRfRangeLines(["a  ", "b\t", "c\r"], true), ["a", "b", "c\r"], "range trim ON trims trailing whitespace");
+eq(f.formatRfRangeLines(["a  ", "b\t", "c\r"], false), ["a  ", "b    ", "c\r"], "range trim OFF keeps trailing whitespace");
+
 console.log(`editor-features: all ${n} assertions ${process.exitCode ? "FAILED" : "passed"}`);

@@ -622,22 +622,6 @@ export type EditorSettings = {
   callHierarchy: boolean;
   /** F2 inline rename in current file. Cross-file rename modal still works. */
   renameProvider: boolean;
-  /** Lightbulb: import missing Resource/Variables for keyword/variable under cursor. */
-  quickfixImports: boolean;
-  /** Lightbulb: append missing `${args}` placeholders for too-few-args. Needs diagnostics. */
-  quickfixArgs: boolean;
-  /** Lightbulb: Title Case headers + snake_case variables. Needs lightbulb. */
-  quickfixNaming: boolean;
-  /** Lightbulb: insert missing END + modernize deprecated loop/tags syntax. Needs diagnostics. */
-  quickfixStructure: boolean;
-  /** Lightbulb: create `keyword` stub for Unknown keyword. Needs diagnostics. */
-  quickfixCreateKeyword: boolean;
-  /** Lightbulb: remove unused `Resource` import line. Needs diagnostics. */
-  quickfixRemoveUnused: boolean;
-  /** Lightbulb: Take Ours / Theirs / Both for `<<<<<<<` merge conflicts. Needs conflictMarkers. */
-  quickfixMerge: boolean;
-  /** Lightbulb: Fix spelling `word -> suggestion`. Needs spellcheck. */
-  quickfixSpelling: boolean;
   /** Document formatting provider (Format Document). Safe trim/de-tab/section normalize. */
   formatDocument: boolean;
   /** Range formatting provider (Format Selection). Trims/de-tabs selected lines. */
@@ -757,8 +741,6 @@ export type EditorSettings = {
   lineOperations: boolean;
   /** Ctrl+/ toggles `#` line comments for RF/Python. */
   commentToggle: boolean;
-  /** Auto-align RF cells of the current block after Tab/Enter (safe whitespace-only, ≤3 lines) + Align Now action. */
-  alignLive: boolean;
   /** UPPER/lower/snake/kebab, wrap ${}/quotes, insert UUID/timestamp. */
   textTransforms: boolean;
   /** Ctrl+M jump between FOR/IF/TRY/GROUP and its END. */
@@ -799,8 +781,6 @@ export type EditorSettings = {
   activeIndentHighlight: boolean;
   /** Keep N lines visible around cursor (0 = off, max 10). */
   cursorSurroundLines: number;
-  /** Alt+Left/Right jumps through cursor history across files. */
-  navigateHistory: boolean;
   /** Dedupe + drop unused imports on explicit save (default OFF). */
   organizeImportsOnSave: boolean;
   /** Seed find widget from selection. */
@@ -821,16 +801,10 @@ export type EditorSettings = {
   wordWrapColumn: number;
   /** Bracket-pair guides switch (default ON, needs Indent guides). */
   bracketPairGuides: boolean;
-  /** Alt+PgUp/PgDn jumps between *** section *** headers. */
-  sectionJump: boolean;
-  /** Palette/menu action placing a cursor at each selected line end. */
-  multiCursorLineEnds: boolean;
   /** Dim all lines outside the current Test/Keyword block (default OFF). */
   focusBlockDim: boolean;
   /** Save-time cleanup replacing NBSP/ZWSP/RTL marks (default OFF). */
   unicodeNormalizeOnSave: boolean;
-  /** Convert leading tabs<->spaces at current tabSize. */
-  convertIndentation: boolean;
   /** Backspace deletes the matching closer. */
   autoClosingDelete: "always" | "auto" | "never";
   /** Typing over a closer skips it. */
@@ -847,12 +821,6 @@ export type EditorSettings = {
   inlayMaxLength: number;
   /** Remove duplicate lines action. */
   dedupeLines: boolean;
-  /** +1/-1 number actions. */
-  numberIncrement: boolean;
-  /** F7/Shift+F7 test jump. */
-  testJump: boolean;
-  /** LF/CRLF convert actions. */
-  lineEndingConvert: boolean;
   /** Minimap on the right or left. */
   minimapSide: "right" | "left";
   /** Longest line shown in the minimap (50-300). */
@@ -873,10 +841,6 @@ export type EditorSettings = {
   reverseLines: boolean;
   /** Collapse 3+ blank lines action. */
   collapseBlankLines: boolean;
-  /** Pin current line in Bookmarks action. */
-  bookmarkToggle: boolean;
-  /** Count characters of selection/variable/typed string. */
-  characterCounter: boolean;
   /** Minimap slider on hover or always. */
   minimapSlider: "mouseover" | "always";
   /** Render real tiny text in the minimap. */
@@ -935,8 +899,6 @@ export type EditorSettings = {
   alignTrailingComments: boolean;
   /** Transforms auto-pick the word under cursor. */
   autoSelectWordForTransform: boolean;
-  /** Alt+F7 jump between same-word occurrences. */
-  referenceJump: boolean;
   /** Ln/Col readout in the status bar. */
   showCursorPosition: boolean;
   /** Hover stays open so docs can be selected. */
@@ -951,8 +913,6 @@ export type EditorSettings = {
   copyEnclosingBlock: boolean;
   /** Save-time leading-indent enforcement. */
   convertIndentationOnSave: "off" | "tabs" | "spaces";
-  /** Numeric-aware line sorting (Test2 < Test10). */
-  sortNatural: boolean;
   /** Go-to-line prompt accepts line:col. */
   gotoLineColumn: boolean;
   /** Unfold by clicking past the end of a folded line. */
@@ -1068,7 +1028,7 @@ export type Settings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  editor: { fontSize: 13, fontFamily: "", lineHeight: 20, cursorStyle: "line", cursorBlinking: "smooth", wordWrap: true, minimap: false, spellcheck: true, completion: true, completionArgs: true, autoImport: true, inlayHints: true, customWords: [], formatOnSave: false, trimTrailingWhitespace: true, mouseWheelZoom: true, renderWhitespace: "selection", rulers: [], glyphMargin: true, codeLens: true, errorLens: true, fontLigatures: true, stickyScroll: true, bracketColorization: true, indentGuides: true, tabSize: 4, insertSpaces: true, trimAutoWhitespace: true, smoothScrolling: false, lineNumbers: "on", inlineCompletions: false, colorPreview: true, autoCloseEnd: true, smartEnter: true, alignOnSave: false, semanticHighlight: true, vimMode: false, formatter: "builtin", perLangTabSize: true, useEditorconfig: true, unicodeHighlight: true, blameLens: false, coverageLens: false, flakyLens: true, dryRunLint: true, dropPaste: true, keywordTiming: true, docPreview: true, tagLens: true, locatorLens: true, cellNavOnTab: true, hover: true, signatureHelp: true, documentSymbols: true, workspaceSymbols: true, folding: true, selectionRanges: true, codeHighlights: true, definition: true, references: true, callHierarchy: true, renameProvider: true, quickfixImports: true, quickfixArgs: true, quickfixNaming: true, quickfixStructure: true, quickfixCreateKeyword: true, quickfixRemoveUnused: true, quickfixMerge: true, quickfixSpelling: true, formatDocument: true, formatRange: true, formatOnType: false, formatOnPaste: true, autoIndent: true, autoClosingBrackets: true, autoClosingQuotes: true, autoSurround: true, tabCompletion: true, matchBrackets: true, occurrencesHighlight: true, lightbulb: true, contextMenu: true, rfActions: true, dataActions: true, copyWithSyntaxHighlighting: true, columnSelection: false, multiCursor: true, renderLineHighlight: true, cursorSmoothCaret: true, quickSuggestions: true, suggestOnTrigger: true, wordBasedSuggestions: true, suggestPreview: true, codeLensTests: true, codeLensKeywords: true, testGutter: true, scmGutter: true, currentBlockHighlight: true, todoHighlight: true, diagnostics: true, layerValidation: false, unusedVariables: true, breakpointGutter: true, bookmarkGutter: true, conflictMarkers: true, inlayVariables: true, inlayArgs: true, completionWorkspace: true, completionStdlib: true, completionBrowserApi: true, completionRobot: true, completionSnippets: true, completionJs: true, completionPaths: true, automaticLayout: true, largeFileOptimizations: true, scrollBeyondLastLine: false, renderLineHighlightOnlyWhenFocus: false, hideCursorInOverviewRuler: false, overviewRuler: true, scrollbarShadows: false, editorPadding: true, fixedOverflowWidgets: true, accessibilitySupport: true, detectIndentation: false, breadcrumbBar: true, lineOperations: true, commentToggle: true, alignLive: false, textTransforms: true, controlJump: true, foldingActions: true, problemNavigation: true, multiCursorPower: true, zoomControls: true, zenMode: true, autoCloseVariable: true, bookmarkNavigation: true, longLineHighlight: false, saveCleanupPlus: false, sortSections: true, typewriterMode: false, copyQualifiedName: true, skeletonSnippets: true, signatureStatus: true, selectBlock: true, autoFoldOnOpen: false, activeIndentHighlight: true, cursorSurroundLines: 0, navigateHistory: true, organizeImportsOnSave: false, findSeedWithSelection: true, findLoop: true, colorPreviewExtended: true, showControlChars: false, sortImports: true, minimapScale: 1, stickyMaxLines: 5, wordWrapColumn: 0, bracketPairGuides: true, sectionJump: true, multiCursorLineEnds: true, focusBlockDim: false, unicodeNormalizeOnSave: false, convertIndentation: true, autoClosingDelete: "auto", autoClosingOvertype: "auto", hoverDelay: 300, suggestSelection: "first", findAutoFindInSelection: "never", foldingShowControls: "always", inlayMaxLength: 48, dedupeLines: true, numberIncrement: true, testJump: true, lineEndingConvert: true, minimapSide: "right", minimapMaxColumn: 100, letterSpacing: 0, fontWeight: "normal", selectionHighlight: true, foldingHighlight: true, editorLinks: true, scrollbarSize: 12, reverseLines: true, collapseBlankLines: true, bookmarkToggle: true, characterCounter: true, minimapSlider: "mouseover", minimapRenderCharacters: false, wrappingIndent: "same", multiCursorPaste: "spread", emptySelectionClipboard: true, quickSuggestionsDelay: 10, colorDecorators: true, transposeCharacters: true, normalizeSmartQuotes: false, lineEndingNormalize: "off", clearBreakpoints: true, acceptSuggestionOnEnter: "off", acceptSuggestionOnCommit: true, snippetSuggestions: "inline", colorPickerActivation: "clickAndHover", overviewRulerLanes: 3, trimTrailingWhitespaceNow: true, stripBlankLines: true, surroundWithChar: true, copyDiagnostics: true, unicodeAllowedChars: "", minimapAutohide: "none", minimapSize: "proportional", editorDragAndDrop: true, scrollbarVisibility: "auto", wordSeparators: "`~!@#$%^&*()-=+[{]}\\|;:'\",.<>/?", cursorWidth: 0, alignTrailingComments: true, autoSelectWordForTransform: true, referenceJump: true, showCursorPosition: true, hoverSticky: true, definitionLinkOpensInPeek: false, lineDecorationsWidth: 10, selectLine: true, copyEnclosingBlock: true, convertIndentationOnSave: "off", sortNatural: true, gotoLineColumn: true, unfoldOnClickAfterEndOfLine: true, foldingStrategy: "auto", bracketPairsHorizontal: true, codeLensFontSize: 0, stickyScrollModel: "outlineModel", transposeWords: true, swapCase: true, jumpToLastEdit: true, showWordCount: true, sortTagsInLine: true },
+  editor: { fontSize: 13, fontFamily: "", lineHeight: 20, cursorStyle: "line", cursorBlinking: "smooth", wordWrap: true, minimap: false, spellcheck: true, completion: true, completionArgs: true, autoImport: true, inlayHints: true, customWords: [], formatOnSave: false, trimTrailingWhitespace: true, mouseWheelZoom: true, renderWhitespace: "selection", rulers: [], glyphMargin: true, codeLens: true, errorLens: true, fontLigatures: true, stickyScroll: true, bracketColorization: true, indentGuides: true, tabSize: 4, insertSpaces: true, trimAutoWhitespace: true, smoothScrolling: false, lineNumbers: "on", inlineCompletions: false, colorPreview: true, autoCloseEnd: true, smartEnter: true, alignOnSave: false, semanticHighlight: true, vimMode: false, formatter: "builtin", perLangTabSize: true, useEditorconfig: true, unicodeHighlight: true, blameLens: false, coverageLens: false, flakyLens: true, dryRunLint: true, dropPaste: true, keywordTiming: true, docPreview: true, tagLens: true, locatorLens: true, cellNavOnTab: true, hover: true, signatureHelp: true, documentSymbols: true, workspaceSymbols: true, folding: true, selectionRanges: true, codeHighlights: true, definition: true, references: true, callHierarchy: true, renameProvider: true, formatDocument: true, formatRange: true, formatOnType: false, formatOnPaste: true, autoIndent: true, autoClosingBrackets: true, autoClosingQuotes: true, autoSurround: true, tabCompletion: true, matchBrackets: true, occurrencesHighlight: true, lightbulb: true, contextMenu: true, rfActions: true, dataActions: true, copyWithSyntaxHighlighting: true, columnSelection: false, multiCursor: true, renderLineHighlight: true, cursorSmoothCaret: true, quickSuggestions: true, suggestOnTrigger: true, wordBasedSuggestions: true, suggestPreview: true, codeLensTests: true, codeLensKeywords: true, testGutter: true, scmGutter: true, currentBlockHighlight: true, todoHighlight: true, diagnostics: true, layerValidation: false, unusedVariables: true, breakpointGutter: true, bookmarkGutter: true, conflictMarkers: true, inlayVariables: true, inlayArgs: true, completionWorkspace: true, completionStdlib: true, completionBrowserApi: true, completionRobot: true, completionSnippets: true, completionJs: true, completionPaths: true, automaticLayout: true, largeFileOptimizations: true, scrollBeyondLastLine: false, renderLineHighlightOnlyWhenFocus: false, hideCursorInOverviewRuler: false, overviewRuler: true, scrollbarShadows: false, editorPadding: true, fixedOverflowWidgets: true, accessibilitySupport: true, detectIndentation: false, breadcrumbBar: true, lineOperations: true, commentToggle: true, textTransforms: true, controlJump: true, foldingActions: true, problemNavigation: true, multiCursorPower: true, zoomControls: true, zenMode: true, autoCloseVariable: true, bookmarkNavigation: true, longLineHighlight: false, saveCleanupPlus: false, sortSections: true, typewriterMode: false, copyQualifiedName: true, skeletonSnippets: true, signatureStatus: true, selectBlock: true, autoFoldOnOpen: false, activeIndentHighlight: true, cursorSurroundLines: 0, organizeImportsOnSave: false, findSeedWithSelection: true, findLoop: true, colorPreviewExtended: true, showControlChars: false, sortImports: true, minimapScale: 1, stickyMaxLines: 5, wordWrapColumn: 0, bracketPairGuides: true, focusBlockDim: false, unicodeNormalizeOnSave: false, autoClosingDelete: "auto", autoClosingOvertype: "auto", hoverDelay: 300, suggestSelection: "first", findAutoFindInSelection: "never", foldingShowControls: "always", inlayMaxLength: 48, dedupeLines: true, minimapSide: "right", minimapMaxColumn: 100, letterSpacing: 0, fontWeight: "normal", selectionHighlight: true, foldingHighlight: true, editorLinks: true, scrollbarSize: 12, reverseLines: true, collapseBlankLines: true, minimapSlider: "mouseover", minimapRenderCharacters: false, wrappingIndent: "same", multiCursorPaste: "spread", emptySelectionClipboard: true, quickSuggestionsDelay: 10, colorDecorators: true, transposeCharacters: true, normalizeSmartQuotes: false, lineEndingNormalize: "off", clearBreakpoints: true, acceptSuggestionOnEnter: "off", acceptSuggestionOnCommit: true, snippetSuggestions: "inline", colorPickerActivation: "clickAndHover", overviewRulerLanes: 3, trimTrailingWhitespaceNow: true, stripBlankLines: true, surroundWithChar: true, copyDiagnostics: true, unicodeAllowedChars: "", minimapAutohide: "none", minimapSize: "proportional", editorDragAndDrop: true, scrollbarVisibility: "auto", wordSeparators: "`~!@#$%^&*()-=+[{]}\\|;:'\",.<>/?", cursorWidth: 0, alignTrailingComments: true, autoSelectWordForTransform: true, showCursorPosition: true, hoverSticky: true, definitionLinkOpensInPeek: false, lineDecorationsWidth: 10, selectLine: true, copyEnclosingBlock: true, convertIndentationOnSave: "off", gotoLineColumn: true, unfoldOnClickAfterEndOfLine: true, foldingStrategy: "auto", bracketPairsHorizontal: true, codeLensFontSize: 0, stickyScrollModel: "outlineModel", transposeWords: true, swapCase: true, jumpToLastEdit: true, showWordCount: true, sortTagsInLine: true },
   autosave: { enabled: true, delayMs: 1500 },
   updates: { autoCheck: true },
   robot: { python: "", logLevel: "INFO" },
@@ -1346,14 +1306,6 @@ export function loadSettings(): Settings {
         references: bool((editorRaw as any).references, DEFAULT_SETTINGS.editor.references),
         callHierarchy: bool((editorRaw as any).callHierarchy, DEFAULT_SETTINGS.editor.callHierarchy),
         renameProvider: bool((editorRaw as any).renameProvider, DEFAULT_SETTINGS.editor.renameProvider),
-        quickfixImports: bool((editorRaw as any).quickfixImports, DEFAULT_SETTINGS.editor.quickfixImports),
-        quickfixArgs: bool((editorRaw as any).quickfixArgs, DEFAULT_SETTINGS.editor.quickfixArgs),
-        quickfixNaming: bool((editorRaw as any).quickfixNaming, DEFAULT_SETTINGS.editor.quickfixNaming),
-        quickfixStructure: bool((editorRaw as any).quickfixStructure, DEFAULT_SETTINGS.editor.quickfixStructure),
-        quickfixCreateKeyword: bool((editorRaw as any).quickfixCreateKeyword, DEFAULT_SETTINGS.editor.quickfixCreateKeyword),
-        quickfixRemoveUnused: bool((editorRaw as any).quickfixRemoveUnused, DEFAULT_SETTINGS.editor.quickfixRemoveUnused),
-        quickfixMerge: bool((editorRaw as any).quickfixMerge, DEFAULT_SETTINGS.editor.quickfixMerge),
-        quickfixSpelling: bool((editorRaw as any).quickfixSpelling, DEFAULT_SETTINGS.editor.quickfixSpelling),
         formatDocument: bool((editorRaw as any).formatDocument, DEFAULT_SETTINGS.editor.formatDocument),
         formatRange: bool((editorRaw as any).formatRange, DEFAULT_SETTINGS.editor.formatRange),
         formatOnType: bool((editorRaw as any).formatOnType, DEFAULT_SETTINGS.editor.formatOnType),
@@ -1413,7 +1365,6 @@ export function loadSettings(): Settings {
         breadcrumbBar: bool((editorRaw as any).breadcrumbBar, DEFAULT_SETTINGS.editor.breadcrumbBar),
         lineOperations: bool((editorRaw as any).lineOperations, DEFAULT_SETTINGS.editor.lineOperations),
         commentToggle: bool((editorRaw as any).commentToggle, DEFAULT_SETTINGS.editor.commentToggle),
-        alignLive: bool((editorRaw as any).alignLive, DEFAULT_SETTINGS.editor.alignLive),
         textTransforms: bool((editorRaw as any).textTransforms, DEFAULT_SETTINGS.editor.textTransforms),
         controlJump: bool((editorRaw as any).controlJump, DEFAULT_SETTINGS.editor.controlJump),
         foldingActions: bool((editorRaw as any).foldingActions, DEFAULT_SETTINGS.editor.foldingActions),
@@ -1434,7 +1385,6 @@ export function loadSettings(): Settings {
         autoFoldOnOpen: bool((editorRaw as any).autoFoldOnOpen, DEFAULT_SETTINGS.editor.autoFoldOnOpen),
         activeIndentHighlight: bool((editorRaw as any).activeIndentHighlight, DEFAULT_SETTINGS.editor.activeIndentHighlight),
         cursorSurroundLines: num((editorRaw as any).cursorSurroundLines, DEFAULT_SETTINGS.editor.cursorSurroundLines, 0, 10),
-        navigateHistory: bool((editorRaw as any).navigateHistory, DEFAULT_SETTINGS.editor.navigateHistory),
         organizeImportsOnSave: bool((editorRaw as any).organizeImportsOnSave, DEFAULT_SETTINGS.editor.organizeImportsOnSave),
         findSeedWithSelection: bool((editorRaw as any).findSeedWithSelection, DEFAULT_SETTINGS.editor.findSeedWithSelection),
         findLoop: bool((editorRaw as any).findLoop, DEFAULT_SETTINGS.editor.findLoop),
@@ -1445,11 +1395,8 @@ export function loadSettings(): Settings {
         stickyMaxLines: num((editorRaw as any).stickyMaxLines, DEFAULT_SETTINGS.editor.stickyMaxLines, 1, 10),
         wordWrapColumn: ((editorRaw as any).wordWrapColumn === 0 ? 0 : num((editorRaw as any).wordWrapColumn, DEFAULT_SETTINGS.editor.wordWrapColumn, 40, 300)),
         bracketPairGuides: bool((editorRaw as any).bracketPairGuides, DEFAULT_SETTINGS.editor.bracketPairGuides),
-        sectionJump: bool((editorRaw as any).sectionJump, DEFAULT_SETTINGS.editor.sectionJump),
-        multiCursorLineEnds: bool((editorRaw as any).multiCursorLineEnds, DEFAULT_SETTINGS.editor.multiCursorLineEnds),
         focusBlockDim: bool((editorRaw as any).focusBlockDim, DEFAULT_SETTINGS.editor.focusBlockDim),
         unicodeNormalizeOnSave: bool((editorRaw as any).unicodeNormalizeOnSave, DEFAULT_SETTINGS.editor.unicodeNormalizeOnSave),
-        convertIndentation: bool((editorRaw as any).convertIndentation, DEFAULT_SETTINGS.editor.convertIndentation),
         autoClosingDelete: (["always", "auto", "never"] as string[]).includes(String((editorRaw as any).autoClosingDelete)) ? (editorRaw as any).autoClosingDelete : DEFAULT_SETTINGS.editor.autoClosingDelete,
         autoClosingOvertype: (["always", "auto", "never"] as string[]).includes(String((editorRaw as any).autoClosingOvertype)) ? (editorRaw as any).autoClosingOvertype : DEFAULT_SETTINGS.editor.autoClosingOvertype,
         hoverDelay: num((editorRaw as any).hoverDelay, DEFAULT_SETTINGS.editor.hoverDelay, 0, 2000),
@@ -1458,9 +1405,6 @@ export function loadSettings(): Settings {
         foldingShowControls: (["always", "mouseover"] as string[]).includes(String((editorRaw as any).foldingShowControls)) ? (editorRaw as any).foldingShowControls : DEFAULT_SETTINGS.editor.foldingShowControls,
         inlayMaxLength: num((editorRaw as any).inlayMaxLength, DEFAULT_SETTINGS.editor.inlayMaxLength, 10, 200),
         dedupeLines: bool((editorRaw as any).dedupeLines, DEFAULT_SETTINGS.editor.dedupeLines),
-        numberIncrement: bool((editorRaw as any).numberIncrement, DEFAULT_SETTINGS.editor.numberIncrement),
-        testJump: bool((editorRaw as any).testJump, DEFAULT_SETTINGS.editor.testJump),
-        lineEndingConvert: bool((editorRaw as any).lineEndingConvert, DEFAULT_SETTINGS.editor.lineEndingConvert),
         minimapSide: ((editorRaw as any).minimapSide === "left" ? "left" : "right") as "right" | "left",
         minimapMaxColumn: num((editorRaw as any).minimapMaxColumn, DEFAULT_SETTINGS.editor.minimapMaxColumn, 50, 300),
         letterSpacing: num((editorRaw as any).letterSpacing, DEFAULT_SETTINGS.editor.letterSpacing, 0, 10),
@@ -1471,8 +1415,6 @@ export function loadSettings(): Settings {
         scrollbarSize: num((editorRaw as any).scrollbarSize, DEFAULT_SETTINGS.editor.scrollbarSize, 8, 20),
         reverseLines: bool((editorRaw as any).reverseLines, DEFAULT_SETTINGS.editor.reverseLines),
         collapseBlankLines: bool((editorRaw as any).collapseBlankLines, DEFAULT_SETTINGS.editor.collapseBlankLines),
-        bookmarkToggle: bool((editorRaw as any).bookmarkToggle, DEFAULT_SETTINGS.editor.bookmarkToggle),
-        characterCounter: bool((editorRaw as any).characterCounter, DEFAULT_SETTINGS.editor.characterCounter),
         minimapSlider: ((editorRaw as any).minimapSlider === "always" ? "always" : "mouseover") as "mouseover" | "always",
         minimapRenderCharacters: bool((editorRaw as any).minimapRenderCharacters, DEFAULT_SETTINGS.editor.minimapRenderCharacters),
         wrappingIndent: (["none", "same", "indent", "deepIndent"] as string[]).includes(String((editorRaw as any).wrappingIndent)) ? (editorRaw as any).wrappingIndent : DEFAULT_SETTINGS.editor.wrappingIndent,
@@ -1502,7 +1444,6 @@ export function loadSettings(): Settings {
         cursorWidth: num((editorRaw as any).cursorWidth, DEFAULT_SETTINGS.editor.cursorWidth, 0, 5),
         alignTrailingComments: bool((editorRaw as any).alignTrailingComments, DEFAULT_SETTINGS.editor.alignTrailingComments),
         autoSelectWordForTransform: bool((editorRaw as any).autoSelectWordForTransform, DEFAULT_SETTINGS.editor.autoSelectWordForTransform),
-        referenceJump: bool((editorRaw as any).referenceJump, DEFAULT_SETTINGS.editor.referenceJump),
         showCursorPosition: bool((editorRaw as any).showCursorPosition, DEFAULT_SETTINGS.editor.showCursorPosition),
         hoverSticky: bool((editorRaw as any).hoverSticky, DEFAULT_SETTINGS.editor.hoverSticky),
         definitionLinkOpensInPeek: bool((editorRaw as any).definitionLinkOpensInPeek, DEFAULT_SETTINGS.editor.definitionLinkOpensInPeek),
@@ -1510,7 +1451,6 @@ export function loadSettings(): Settings {
         selectLine: bool((editorRaw as any).selectLine, DEFAULT_SETTINGS.editor.selectLine),
         copyEnclosingBlock: bool((editorRaw as any).copyEnclosingBlock, DEFAULT_SETTINGS.editor.copyEnclosingBlock),
         convertIndentationOnSave: (["off", "tabs", "spaces"] as string[]).includes(String((editorRaw as any).convertIndentationOnSave)) ? (editorRaw as any).convertIndentationOnSave : DEFAULT_SETTINGS.editor.convertIndentationOnSave,
-        sortNatural: bool((editorRaw as any).sortNatural, DEFAULT_SETTINGS.editor.sortNatural),
         gotoLineColumn: bool((editorRaw as any).gotoLineColumn, DEFAULT_SETTINGS.editor.gotoLineColumn),
         unfoldOnClickAfterEndOfLine: bool((editorRaw as any).unfoldOnClickAfterEndOfLine, DEFAULT_SETTINGS.editor.unfoldOnClickAfterEndOfLine),
         foldingStrategy: ((editorRaw as any).foldingStrategy === "indentation" ? "indentation" : "auto") as "auto" | "indentation",
@@ -1571,7 +1511,7 @@ export function loadSettings(): Settings {
     // Rev 2: a curated set of safe, high-value editor features is now ON by
     // default (inlay hints, ghost completions, doc preview, tag/locator lenses,
     // Browser/API + JS completions, color swatches, visual guides, status bar
-    // signature/word count, naming quickfix, natural sort, ...). Apply the new
+    // signature/word count, visual guides, ...). Apply the new
     // defaults once to profiles saved before this revision; each switch can
     // still be turned off again in Settings → Code editor.
     if (storedRev < 2) {
@@ -1580,12 +1520,12 @@ export function loadSettings(): Settings {
         "colorPreview", "colorPreviewExtended", "colorDecorators",
         "stickyScroll", "bracketColorization", "fontLigatures", "cursorSmoothCaret",
         "flakyLens", "keywordTiming", "docPreview", "tagLens", "locatorLens",
-        "quickfixNaming", "copyWithSyntaxHighlighting", "currentBlockHighlight",
+        "copyWithSyntaxHighlighting", "currentBlockHighlight",
         "todoHighlight", "completionBrowserApi", "completionJs",
         "selectionHighlight", "foldingHighlight", "editorLinks",
         "activeIndentHighlight", "bracketPairGuides", "bracketPairsHorizontal",
         "signatureStatus", "showWordCount", "autoSelectWordForTransform",
-        "sortNatural", "unfoldOnClickAfterEndOfLine",
+        "unfoldOnClickAfterEndOfLine",
       ];
       for (const k of usefulOn) (out.editor as any)[k] = true;
     }

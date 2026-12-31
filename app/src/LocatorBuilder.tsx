@@ -236,9 +236,11 @@ function templatePlaceholders(tpl: string): string[] {
   return out;
 }
 
-export default function LocatorBuilder({ root, defaultFile, index, onReloadIndex, onClose, onSaved, onJump, settings, sessionKey }: {
+export default function LocatorBuilder({ root, defaultFile, initialSelector, index, onReloadIndex, onClose, onSaved, onJump, settings, sessionKey }: {
   root: string;
   defaultFile?: string;
+  /** Optional selector pre-filled from the editor hover action. */
+  initialSelector?: string;
   index: { keywords: { name: string }[]; variables: VarDef[] } | null;
   onReloadIndex: () => void;
   onClose: () => void;
@@ -271,9 +273,10 @@ export default function LocatorBuilder({ root, defaultFile, index, onReloadIndex
   const [editName, setEditName] = useState("");
   const [name, setName] = useState("");
   const [mode, setMode] = useState<LocatorMode>("static");
-  const [locType, setLocType] = useState<LocatorType>("xpath");
-  const [raw, setRaw] = useState("");
-  const [value, setValue] = useState("");
+  const initialLoc = initialSelector ? decomposeSelector(initialSelector) : null;
+  const [locType, setLocType] = useState<LocatorType>(initialLoc?.type ?? "xpath");
+  const [raw, setRaw] = useState(initialLoc?.raw ?? "");
+  const [value, setValue] = useState(initialLoc?.value ?? "");
   const [role, setRole] = useState("button");
   const [params, setParams] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -285,6 +288,18 @@ export default function LocatorBuilder({ root, defaultFile, index, onReloadIndex
   const [helperFilter, setHelperFilter] = useState("");
   const [sampleFull, setSampleFull] = useState(false);
   const rawRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // Pre-fill from an editor hover command (open locator builder with selector).
+  useEffect(() => {
+    if (!initialSelector) return;
+    const dec = decomposeSelector(initialSelector);
+    setLocType(dec.type);
+    setRaw(dec.raw);
+    setValue(dec.value);
+    setError("");
+    setSavedNote("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSelector]);
 
   useEffect(() => {
     if (!defaultFile && locatorFiles.length && !targetFile) {

@@ -734,8 +734,10 @@ export default function App() {
   const [flakyMap, setFlakyMap] = useState<Record<string, { runs: number; fails: number; rate: number }>>({});
   const kwTimingRef = useRef<Record<string, { ms: number; test: string }>>({});
   const [builderLocatorFile, setBuilderLocatorFile] = useState("");
+  const [builderLocatorSeed, setBuilderLocatorSeed] = useState("");
   const [builderTestFile, setBuilderTestFile] = useState("");
   const providersRef = useRef(false);
+  const commandsRegisteredRef = useRef(false);
   const lookupRef = useRef<{ root: string; file: string; index: {
     keywords: { name: string; source: string; docType?: string; line: number; args: string[]; doc?: string }[];
     variables: { name: string; source: string; line: number; value: string }[];
@@ -1352,7 +1354,10 @@ export default function App() {
       showToast(`Inserted Resource ${rel}`, "success");
     } catch (e: any) { showToast(String(e?.message ?? e), "error"); }
   };
-  actionsRef.current = { openAt, runSingleTest, fixMissingImports, showUsages, renameKeyword, renameVariable, revealInExplorer, focusPanel, duplicateTest, duplicateKeyword, organizeCurrentFile, openTestBuilder, openBuilder, openLocatorBuilder, updateSettings, rerunFailedInFile, getSettings: () => settings, gotoTestInFile, gotoSymbolInFile, extractVariableHere, inlineVariableHere, moveKeywordHere, changeSignatureHere, toggleBreakpointHere, pasteTsvHere, insertResourceImport, toggleZen: toggleZenMode, showToast, askPrompt, isZen: () => zenRef.current, exitZen };
+  actionsRef.current = { openAt, runSingleTest, fixMissingImports, showUsages, renameKeyword, renameVariable, revealInExplorer, focusPanel, duplicateTest, duplicateKeyword, organizeCurrentFile, openTestBuilder, openBuilder, openLocatorBuilder, updateSettings, rerunFailedInFile, getSettings: () => settings, gotoTestInFile, gotoSymbolInFile, extractVariableHere, inlineVariableHere, moveKeywordHere, changeSignatureHere, toggleBreakpointHere, pasteTsvHere, insertResourceImport, toggleZen: toggleZenMode, showToast, askPrompt, isZen: () => zenRef.current, exitZen,
+    openTagFilter: (tag: string) => { const tg = String(tag ?? "").trim(); if (!tg) return; setTagFilter({ text: tg, nonce: Date.now() }); focusPanel("tags"); },
+    openLocatorWithSelector: (selector: string) => { const sel = String(selector ?? "").trim(); if (!sel) return; openLocatorBuilder(undefined, sel); },
+  };
   fileImportsRef.current = fileImports;
 
   // ---- spellcheck (debounced, Robot prose only) ----
@@ -2716,9 +2721,10 @@ export default function App() {
     setShowBuilder(true);
   }
 
-  function openLocatorBuilder(f?: string) {
+  function openLocatorBuilder(f?: string, initialSelector = "") {
     const target = f ?? (file.endsWith(".py") ? file : "");
     setBuilderLocatorFile(target);
+    setBuilderLocatorSeed(initialSelector);
     setShowLocatorBuilder(true);
   }
 
@@ -4764,16 +4770,11 @@ export default function App() {
       { id: "toggle-spellcheck", title: t("cmd.toggleSpellcheck"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, spellcheck: !s.editor.spellcheck } }); } },
       { id: "toggle-completion", title: t("cmd.toggleCompletion"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, completion: !s.editor.completion } }); } },
       { id: "toggle-autoimport", title: t("cmd.toggleAutoImport"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, autoImport: !s.editor.autoImport } }); } },
-      { id: "toggle-blame", title: t("cmd.toggleBlame"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...(s.editor as any), blameLens: !(s.editor as any).blameLens } }); } },
-      { id: "toggle-coverage", title: t("cmd.toggleCoverage"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...(s.editor as any), coverageLens: !(s.editor as any).coverageLens } }); } },
-      { id: "toggle-flaky", title: t("cmd.toggleFlaky"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...(s.editor as any), flakyLens: !(s.editor as any).flakyLens } }); } },
       { id: "toggle-dryrun", title: t("cmd.toggleDryRun"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...(s.editor as any), dryRunLint: !(s.editor as any).dryRunLint } }); } },
       { id: "toggle-autosave", title: t("cmd.toggleAutosave"), hint: "save", run: () => { const s = settingsRef.current; updateSettings({ ...s, autosave: { ...s.autosave, enabled: !s.autosave.enabled } }); } },
       { id: "toggle-inlay-hints", title: t("cmd.toggleInlayHints"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, inlayHints: !s.editor.inlayHints } }); } },
       { id: "toggle-sticky-scroll", title: t("cmd.toggleStickyScroll"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, stickyScroll: !s.editor.stickyScroll } }); } },
-      { id: "toggle-font-ligatures", title: t("cmd.toggleFontLigatures"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, fontLigatures: !s.editor.fontLigatures } }); } },
       { id: "toggle-bracket-color", title: t("cmd.toggleBracketColor"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, bracketColorization: !s.editor.bracketColorization } }); } },
-      { id: "toggle-unicode-highlight", title: t("cmd.toggleUnicodeHighlight"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, unicodeHighlight: !s.editor.unicodeHighlight } }); } },
       { id: "toggle-render-whitespace", title: t("cmd.toggleRenderWhitespace"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, renderWhitespace: s.editor.renderWhitespace === "none" ? "all" : "none" } }); } },
       { id: "toggle-line-numbers", title: t("cmd.toggleLineNumbers"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, lineNumbers: s.editor.lineNumbers === "off" ? "on" : "off" } }); } },
       { id: "toggle-format-on-save", title: t("cmd.toggleFormatOnSave"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, formatOnSave: !s.editor.formatOnSave } }); } },
@@ -4784,16 +4785,12 @@ export default function App() {
       { id: "toggle-locator-lens", title: t("cmd.toggleLocatorLens"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, locatorLens: !s.editor.locatorLens } }); } },
       { id: "toggle-drop-paste", title: t("cmd.toggleDropPaste"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, dropPaste: !s.editor.dropPaste } }); } },
       { id: "toggle-keyword-timing", title: t("cmd.toggleKeywordTiming"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, keywordTiming: !s.editor.keywordTiming } }); } },
-      { id: "toggle-trim-auto-ws", title: t("cmd.toggleTrimAutoWs"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, trimAutoWhitespace: !s.editor.trimAutoWhitespace } }); } },
-      { id: "toggle-smooth-scrolling", title: t("cmd.toggleSmoothScrolling"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, smoothScrolling: !s.editor.smoothScrolling } }); } },
-      { id: "toggle-mouse-wheel-zoom", title: t("cmd.toggleMouseWheelZoom"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, mouseWheelZoom: !s.editor.mouseWheelZoom } }); } },
       { id: "toggle-color-preview", title: t("cmd.toggleColorPreview"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, colorPreview: !s.editor.colorPreview } }); } },
       { id: "toggle-inline-completions", title: t("cmd.toggleInlineCompletions"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, inlineCompletions: !s.editor.inlineCompletions } }); } },
       { id: "toggle-auto-close-end", title: t("cmd.toggleAutoCloseEnd"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, autoCloseEnd: !s.editor.autoCloseEnd } }); } },
       { id: "toggle-smart-enter", title: t("cmd.toggleSmartEnter"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...(s.editor as any), smartEnter: !((s.editor as any)?.smartEnter ?? true) } as any }); } },
       { id: "toggle-align-on-save", title: t("cmd.toggleAlignOnSave"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, alignOnSave: !s.editor.alignOnSave } }); } },
       { id: "toggle-cell-nav-tab", title: t("cmd.toggleCellNavTab"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, cellNavOnTab: !s.editor.cellNavOnTab } }); } },
-      { id: "toggle-auto-indent", title: t("cmd.toggleAutoIndent"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, autoIndent: !s.editor.autoIndent } }); } },
       { id: "toggle-auto-close-brackets", title: t("cmd.toggleAutoCloseBrackets"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, autoClosingBrackets: !s.editor.autoClosingBrackets } }); } },
       { id: "toggle-auto-close-quotes", title: t("cmd.toggleAutoCloseQuotes"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, autoClosingQuotes: !s.editor.autoClosingQuotes } }); } },
       { id: "toggle-tab-completion", title: t("cmd.toggleTabCompletion"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, tabCompletion: !s.editor.tabCompletion } }); } },
@@ -4805,16 +4802,8 @@ export default function App() {
       { id: "toggle-codelens-tests", title: t("cmd.toggleCodeLensTests"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, codeLensTests: !s.editor.codeLensTests } }); } },
       { id: "toggle-codelens-keywords", title: t("cmd.toggleCodeLensKeywords"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, codeLensKeywords: !s.editor.codeLensKeywords } }); } },
       { id: "toggle-test-gutter", title: t("cmd.toggleTestGutter"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, testGutter: !s.editor.testGutter } }); } },
-      { id: "toggle-occurrences", title: t("cmd.toggleOccurrences"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, occurrencesHighlight: !s.editor.occurrencesHighlight } }); } },
-      { id: "toggle-match-brackets", title: t("cmd.toggleMatchBrackets"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, matchBrackets: !s.editor.matchBrackets } }); } },
-      { id: "toggle-line-highlight", title: t("cmd.toggleLineHighlight"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, renderLineHighlight: !s.editor.renderLineHighlight } }); } },
-      { id: "toggle-insert-spaces", title: t("cmd.toggleInsertSpaces"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, insertSpaces: !s.editor.insertSpaces } }); } },
-      { id: "toggle-format-on-paste", title: t("cmd.toggleFormatOnPaste"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, formatOnPaste: !s.editor.formatOnPaste } }); } },
       { id: "toggle-definition", title: t("cmd.toggleDefinition"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, definition: !s.editor.definition } }); } },
       { id: "toggle-references", title: t("cmd.toggleReferences"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, references: !s.editor.references } }); } },
-      { id: "toggle-call-hierarchy", title: t("cmd.toggleCallHierarchy"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, callHierarchy: !s.editor.callHierarchy } }); } },
-      { id: "toggle-column-select", title: t("cmd.toggleColumnSelect"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, columnSelection: !s.editor.columnSelection } }); } },
-      { id: "toggle-multi-cursor", title: t("cmd.toggleMultiCursor"), hint: "editor", run: () => { const s = settingsRef.current; updateSettings({ ...s, editor: { ...s.editor, multiCursor: !s.editor.multiCursor } }); } },
       { id: "stats", title: t("cmd.stats"), run: () => focusPanel("stats") },
       { id: "performance", title: (t as any)("cmd.performance") ?? "Open performance monitor", hint: "heap, runners, storage", run: () => focusPanel("performance") },
       { id: "reset-layout", title: t("cmd.resetLayout"), hint: "docks", run: () => resetLayout() },
@@ -6256,6 +6245,15 @@ export default function App() {
     editorsRef.current[paneId] = e;
     if (!monacoRef.current) monacoRef.current = mon;
     try { (window as any).__easyrfMonaco = mon; } catch { /* ignore */ }
+    // Global Monaco commands used by trusted hover links (tag filter / locator).
+    try {
+      if (!commandsRegisteredRef.current) {
+        commandsRegisteredRef.current = true;
+        const reg = (mon.editor as any)?.registerCommand;
+        reg?.("easyrf.openTag", (_acc: any, tag: any) => { (actionsRef.current as any)?.openTagFilter?.(String(tag ?? "")); });
+        reg?.("easyrf.openLocator", (_acc: any, selector: any) => { (actionsRef.current as any)?.openLocatorWithSelector?.(String(selector ?? "")); });
+      }
+    } catch { /* ignore */ }
     // If the saved editor font is a webfont that arrived after Monaco
     // measured, remeasure now so glyph widths are exact.
     try {
@@ -7328,9 +7326,10 @@ export default function App() {
               if (mLoc && col > line.toLowerCase().indexOf(mLoc[1].toLowerCase())) {
                 const sel = (mLoc[2] ?? "").trim().split(/\s{2,}|\t/)[0]?.slice(0, 80) ?? "";
                 if (sel) {
+                  const openLink = `[Open in Locator Builder](command:easyrf.openLocator?${encodeURIComponent(JSON.stringify([sel]))})`;
                   return {
                     range: new mon.Range(position.lineNumber, 1, position.lineNumber, line.length + 1),
-                    contents: [{ value: `**Locator** \`${sel}\`\n\nOpen the Browser panel to test this selector.\n\nKeyword: ${mLoc[1]}` }],
+                    contents: [{ value: `**Locator** \`${sel}\`\n\nTest this selector in the Browser panel, or open it pre-filled in the Locator Builder.\n\n${openLink}\n\nKeyword: ${mLoc[1]}`, isTrusted: true }],
                   };
                 }
               }
@@ -7345,9 +7344,13 @@ export default function App() {
                 const txt: string = model.getValue?.() ?? "";
                 if (txt && txt.length <= LIMITS.featureChars && (model.getLineCount?.() ?? 0) <= LIMITS.featureLines) {
                   const counts = cells.slice(0, 5).map((tg: string) => `${tg} (${countTagInFile(txt, tg)}×)`);
+                  const firstTag = cells[0];
+                  const openLink = firstTag
+                    ? `\n\n[Open "${firstTag}" in Tags panel](command:easyrf.openTag?${encodeURIComponent(JSON.stringify([firstTag]))})`
+                    : "";
                   return {
                     range: new mon.Range(position.lineNumber, 1, position.lineNumber, line.length + 1),
-                    contents: [{ value: `**Tags in this file**\n\n${counts.join("\n")}` }],
+                    contents: [{ value: `**Tags in this file**\n\n${counts.join("\n")}${openLink}`, isTrusted: true }],
                   };
                 }
               }
@@ -9096,10 +9099,10 @@ export default function App() {
           onConfigSaved={setProjectConfig} />
       )}
       {showLocatorBuilder && (
-        <LocatorBuilder root={root} defaultFile={builderLocatorFile} index={index} onReloadIndex={() => refreshIndex()}
-          onClose={() => setShowLocatorBuilder(false)}
-          onJump={(f, line) => { setShowLocatorBuilder(false); void openAt(f, line); }}
-          onSaved={(f) => { refreshTree(); openFile(f); setShowLocatorBuilder(false); }}
+        <LocatorBuilder root={root} defaultFile={builderLocatorFile} initialSelector={builderLocatorSeed} index={index} onReloadIndex={() => refreshIndex()}
+          onClose={() => { setShowLocatorBuilder(false); setBuilderLocatorSeed(""); }}
+          onJump={(f, line) => { setShowLocatorBuilder(false); setBuilderLocatorSeed(""); void openAt(f, line); }}
+          onSaved={(f) => { refreshTree(); openFile(f); setShowLocatorBuilder(false); setBuilderLocatorSeed(""); }}
           settings={settings} sessionKey={aiKey} />
       )}
       {showGrid && file && (

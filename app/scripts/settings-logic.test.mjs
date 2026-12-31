@@ -61,11 +61,11 @@ for (const k of [
   "inlayHints", "inlayVariables", "inlayArgs",
   "docPreview", "tagLens", "locatorLens", "keywordTiming", "flakyLens",
   "colorPreview", "colorPreviewExtended", "colorDecorators",
-  "completionBrowserApi", "completionJs", "quickfixNaming",
+  "completionBrowserApi", "completionJs",
   "stickyScroll", "bracketColorization", "bracketPairGuides",
   "bracketPairsHorizontal", "activeIndentHighlight", "selectionHighlight",
   "foldingHighlight", "editorLinks", "currentBlockHighlight", "todoHighlight",
-  "signatureStatus", "showWordCount", "sortNatural",
+  "signatureStatus", "showWordCount",
   "autoSelectWordForTransform", "unfoldOnClickAfterEndOfLine",
   "copyWithSyntaxHighlighting", "fontLigatures", "cursorSmoothCaret",
 ]) {
@@ -73,7 +73,7 @@ for (const k of [
 }
 // Opt-in/destructive features stay OFF by default.
 for (const k of [
-  "formatOnSave", "alignOnSave", "alignLive", "vimMode", "columnSelection",
+  "formatOnSave", "alignOnSave", "vimMode", "columnSelection",
   "blameLens", "coverageLens", "layerValidation", "typewriterMode",
   "organizeImportsOnSave", "normalizeSmartQuotes", "unicodeNormalizeOnSave",
   "inlineCompletions", "saveCleanupPlus",
@@ -206,7 +206,7 @@ okCE(new Set(ceItems.map((i) => i.key)).size === ceItems.length, "Code Editor ke
 okCE(ceItems.every((i) => i.key in DEFAULT_SETTINGS.editor), "All visible Code Editor keys exist in defaults");
 for (const removed of [
   "lineOperations", "textTransforms", "commentToggle", "multiCursorPower", "sortSections",
-  "skeletonSnippets", "quickfixImports", "trustedWorkspace", "formatOnType",
+  "skeletonSnippets", "trustedWorkspace", "formatOnType",
   "minimapScale", "letterSpacing", "automaticLayout", "largeFileOptimizations",
 ]) {
   okCE(!ceItems.some((i) => i.key === removed), `Removed/micro switch hidden: ${removed}`);
