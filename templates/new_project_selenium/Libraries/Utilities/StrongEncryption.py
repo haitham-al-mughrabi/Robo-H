@@ -23,8 +23,17 @@ class StrongEncryption:
     @keyword("Generate Encryption Key")
     def generate_encryption_key(self) -> str:
         """
-        Generate a secure AES-256 key and return it as a base64-encoded string.
+        Return this instance's current AES-256 key as a base64-encoded string.
+        (Use Generate New Encryption Key to rotate to a fresh random key.)
         """
+        return base64.urlsafe_b64encode(self.key).decode('utf-8')
+
+    @keyword("Generate New Encryption Key")
+    def generate_new_encryption_key(self) -> str:
+        """
+        Generate and install a fresh random AES-256 key, returning it as base64.
+        """
+        self.key = get_random_bytes(32)
         return base64.urlsafe_b64encode(self.key).decode('utf-8')
 
     @keyword("Encrypt Text")

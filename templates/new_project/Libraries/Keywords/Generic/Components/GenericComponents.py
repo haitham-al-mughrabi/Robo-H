@@ -681,9 +681,9 @@ class GenericComponents(GenericSupport):
             self._fail(f"Stepper step with text '{text}' was not found")
         return True
 
-    @keyword("Generic Get Tab Count")
-    def generic_get_tab_count(self, container_locator=None):
-        """Returns the number of tabs ([role=tab] or .tab) in a container/page.
+    @keyword("Generic Get Component Tab Count")
+    def generic_get_component_tab_count(self, container_locator=None):
+        """Returns the number of DOM component tabs ([role=tab] or .tab) in a container/page.
 
         Arguments:
         - ``container_locator`` (default ``None``): Optional container locator used to scope the search.
@@ -692,7 +692,7 @@ class GenericComponents(GenericSupport):
         Integer count or index.
 
         Example:
-        | ${result}= | Generic Get Tab Count |
+        | ${result}= | Generic Get Component Tab Count |
         """
         locator = self._strip_locator(container_locator) if container_locator else "body"
         count = self.web.evaluate_javascript(

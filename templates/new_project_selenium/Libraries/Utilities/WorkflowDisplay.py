@@ -461,9 +461,15 @@ class WorkflowDisplay:
             stage_steps[ 'steps' ].append(step)
         return stage_steps
 
-    @keyword(name = "Define Workflow Stags")
+    @keyword(name = "Define Workflow Stages")
     def define_stages(self, *stages_info):
+        """Define workflow stages. Kept as the primary spelling."""
         stages = [ ]
         for stage in stages_info:
             stages.append(stage)
         return stages
+
+    @keyword(name = "Define Workflow Stags")
+    def define_stages_legacy(self, *stages_info):
+        """Deprecated typo alias for Define Workflow Stages."""
+        return self.define_stages(*stages_info)
